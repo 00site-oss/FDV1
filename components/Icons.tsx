@@ -80,15 +80,15 @@ export const ArrowLeft = (p: P) => (
 
 export const CheckSquare = (p: P) => (
   <svg viewBox="0 0 24 24" fill="none" {...p}>
-    <rect x="3" y="3" width="18" height="18" rx="4" fill="#5b46e8" />
-    <path d="m7.5 12.2 3 3 6-6.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <rect x="3" y="3" width="18" height="18" rx="4" fill="#d4af61" />
+    <path d="m7.5 12.2 3 3 6-6.5" stroke="#220b13" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 export const SurveyClipboard = (p: P) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="#5b46e8" strokeWidth="1.6" {...p}>
+  <svg viewBox="0 0 24 24" fill="none" stroke="#d4af61" strokeWidth="1.6" {...p}>
     <rect x="5" y="4" width="14" height="17" rx="2.5" />
-    <rect x="9" y="2.5" width="6" height="3.5" rx="1.2" fill="#eceaff" />
+    <rect x="9" y="2.5" width="6" height="3.5" rx="1.2" fill="#3a1824" />
     <path d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4" strokeLinecap="round" />
   </svg>
 );
@@ -96,24 +96,24 @@ export const SurveyClipboard = (p: P) => (
 /* Partner offer illustrations */
 export const BankIllustration = (p: P) => (
   <svg viewBox="0 0 96 76" fill="none" {...p}>
-    <rect x="10" y="60" width="76" height="6" rx="2" fill="#c9c4ff" />
-    <path d="M48 14 86 36H10L48 14Z" fill="#dcd8ff" stroke="#5b46e8" strokeWidth="2" />
-    <rect x="20" y="38" width="8" height="20" fill="#eceaff" stroke="#5b46e8" strokeWidth="2" />
-    <rect x="36" y="38" width="8" height="20" fill="#eceaff" stroke="#5b46e8" strokeWidth="2" />
-    <rect x="52" y="38" width="8" height="20" fill="#eceaff" stroke="#5b46e8" strokeWidth="2" />
-    <rect x="68" y="38" width="8" height="20" fill="#eceaff" stroke="#5b46e8" strokeWidth="2" />
-    <circle cx="76" cy="60" r="11" fill="#5b46e8" />
-    <path d="m71 60 3.4 3.4L81 57" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    <rect x="10" y="60" width="76" height="6" rx="2" fill="#5e2e3e" />
+    <path d="M48 14 86 36H10L48 14Z" fill="#4a2230" stroke="#d4af61" strokeWidth="2" />
+    <rect x="20" y="38" width="8" height="20" fill="#3a1824" stroke="#d4af61" strokeWidth="2" />
+    <rect x="36" y="38" width="8" height="20" fill="#3a1824" stroke="#d4af61" strokeWidth="2" />
+    <rect x="52" y="38" width="8" height="20" fill="#3a1824" stroke="#d4af61" strokeWidth="2" />
+    <rect x="68" y="38" width="8" height="20" fill="#3a1824" stroke="#d4af61" strokeWidth="2" />
+    <circle cx="76" cy="60" r="11" fill="#d4af61" />
+    <path d="m71 60 3.4 3.4L81 57" stroke="#220b13" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 export const PiggyIllustration = (p: P) => (
   <svg viewBox="0 0 96 76" fill="none" {...p}>
-    <ellipse cx="46" cy="48" rx="30" ry="20" fill="#eceaff" stroke="#5b46e8" strokeWidth="2" />
-    <path d="M22 48a24 24 0 0 1 14-20" stroke="#5b46e8" strokeWidth="2" />
-    <rect x="64" y="42" width="12" height="10" rx="4" fill="#dcd8ff" stroke="#5b46e8" strokeWidth="2" />
-    <circle cx="42" cy="42" r="2.4" fill="#5b46e8" />
-    <path d="M30 64v6M58 64v6" stroke="#5b46e8" strokeWidth="2.5" strokeLinecap="round" />
+    <ellipse cx="46" cy="48" rx="30" ry="20" fill="#3a1824" stroke="#d4af61" strokeWidth="2" />
+    <path d="M22 48a24 24 0 0 1 14-20" stroke="#d4af61" strokeWidth="2" />
+    <rect x="64" y="42" width="12" height="10" rx="4" fill="#4a2230" stroke="#d4af61" strokeWidth="2" />
+    <circle cx="42" cy="42" r="2.4" fill="#d4af61" />
+    <path d="M30 64v6M58 64v6" stroke="#d4af61" strokeWidth="2.5" strokeLinecap="round" />
     <circle cx="52" cy="18" r="7" fill="#f3d27a" stroke="#c9a24a" strokeWidth="1.5" />
     <circle cx="66" cy="24" r="5" fill="#f3d27a" stroke="#c9a24a" strokeWidth="1.5" />
   </svg>
@@ -121,10 +121,10 @@ export const PiggyIllustration = (p: P) => (
 
 export const PhoneIllustration = (p: P) => (
   <svg viewBox="0 0 96 76" fill="none" {...p}>
-    <rect x="30" y="6" width="34" height="62" rx="7" fill="#eceaff" stroke="#5b46e8" strokeWidth="2" />
-    <rect x="37" y="16" width="20" height="26" rx="2" fill="#fff" stroke="#5b46e8" strokeWidth="1.6" />
+    <rect x="30" y="6" width="34" height="62" rx="7" fill="#3a1824" stroke="#d4af61" strokeWidth="2" />
+    <rect x="37" y="16" width="20" height="26" rx="2" fill="#220b13" stroke="#d4af61" strokeWidth="1.6" />
     <path d="M40 36v-6M44 36v-10M48 36v-4M52 36v-8" stroke="#7c68f5" strokeWidth="2.4" strokeLinecap="round" />
-    <path d="M44 50h6" stroke="#5b46e8" strokeWidth="2" strokeLinecap="round" />
+    <path d="M44 50h6" stroke="#d4af61" strokeWidth="2" strokeLinecap="round" />
     <circle cx="72" cy="52" r="12" fill="#f3d27a" stroke="#c9a24a" strokeWidth="1.6" />
     <path d="M72 45v14M68.5 49h5.5a2.2 2.2 0 0 1 0 4.4h-4a2.2 2.2 0 0 0 0 4.4h5.5" stroke="#8a6a20" strokeWidth="1.6" strokeLinecap="round" />
   </svg>
@@ -132,14 +132,14 @@ export const PhoneIllustration = (p: P) => (
 
 export const ReferIllustration = (p: P) => (
   <svg viewBox="0 0 96 76" fill="none" {...p}>
-    <circle cx="26" cy="42" r="12" fill="#eceaff" stroke="#5b46e8" strokeWidth="2" />
-    <circle cx="26" cy="38" r="5" fill="#dcd8ff" stroke="#5b46e8" strokeWidth="1.8" />
-    <path d="M16 56c2-5 6-7 10-7s8 2 10 7" stroke="#5b46e8" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="26" cy="42" r="12" fill="#3a1824" stroke="#d4af61" strokeWidth="2" />
+    <circle cx="26" cy="38" r="5" fill="#4a2230" stroke="#d4af61" strokeWidth="1.8" />
+    <path d="M16 56c2-5 6-7 10-7s8 2 10 7" stroke="#d4af61" strokeWidth="2" strokeLinecap="round" />
     <circle cx="70" cy="42" r="12" fill="#fdf1e0" stroke="#c9a24a" strokeWidth="2" />
     <circle cx="70" cy="38" r="5" fill="#f6e3b0" stroke="#c9a24a" strokeWidth="1.8" />
     <path d="M60 56c2-5 6-7 10-7s8 2 10 7" stroke="#c9a24a" strokeWidth="2" strokeLinecap="round" />
-    <rect x="40" y="10" width="20" height="16" rx="4" fill="#dcd8ff" stroke="#5b46e8" strokeWidth="1.8" />
-    <path d="M50 10v16M40 18h20" stroke="#5b46e8" strokeWidth="1.4" />
+    <rect x="40" y="10" width="20" height="16" rx="4" fill="#4a2230" stroke="#d4af61" strokeWidth="1.8" />
+    <path d="M50 10v16M40 18h20" stroke="#d4af61" strokeWidth="1.4" />
     <circle cx="48" cy="36" r="5" fill="#f3d27a" stroke="#c9a24a" strokeWidth="1.4" />
   </svg>
 );
@@ -147,7 +147,7 @@ export const ReferIllustration = (p: P) => (
 /* Reward illustrations */
 export const DebitCardIllustration = (p: P) => (
   <svg viewBox="0 0 96 76" fill="none" {...p}>
-    <rect x="14" y="18" width="68" height="42" rx="7" fill="#8b7cf6" stroke="#5b46e8" strokeWidth="2" />
+    <rect x="14" y="18" width="68" height="42" rx="7" fill="#8b7cf6" stroke="#d4af61" strokeWidth="2" />
     <rect x="22" y="28" width="16" height="11" rx="2.5" fill="#f3d27a" />
     <path d="M22 48h30M22 53h20" stroke="#fff" strokeOpacity=".8" strokeWidth="2.4" strokeLinecap="round" />
     <circle cx="68" cy="50" r="7" fill="#fff" fillOpacity=".35" />
@@ -165,9 +165,9 @@ export const CoffeeIllustration = (p: P) => (
 
 export const CashbackIllustration = (p: P) => (
   <svg viewBox="0 0 96 76" fill="none" {...p}>
-    <rect x="16" y="24" width="52" height="32" rx="6" fill="#eceaff" stroke="#5b46e8" strokeWidth="2" />
-    <circle cx="42" cy="40" r="9" fill="#dcd8ff" stroke="#5b46e8" strokeWidth="1.8" />
-    <path d="M42 34v12M38.5 37.5h5a2 2 0 0 1 0 4h-3a2 2 0 0 0 0 4h5" stroke="#5b46e8" strokeWidth="1.6" strokeLinecap="round" />
+    <rect x="16" y="24" width="52" height="32" rx="6" fill="#3a1824" stroke="#d4af61" strokeWidth="2" />
+    <circle cx="42" cy="40" r="9" fill="#4a2230" stroke="#d4af61" strokeWidth="1.8" />
+    <path d="M42 34v12M38.5 37.5h5a2 2 0 0 1 0 4h-3a2 2 0 0 0 0 4h5" stroke="#d4af61" strokeWidth="1.6" strokeLinecap="round" />
     <path d="M64 26c8-2 14 2 16 8" stroke="#c9a24a" strokeWidth="2.4" strokeLinecap="round" />
     <path d="m80 30-2 6-6-2" stroke="#c9a24a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     <circle cx="72" cy="50" r="8" fill="#f3d27a" stroke="#c9a24a" strokeWidth="1.6" />
@@ -176,8 +176,8 @@ export const CashbackIllustration = (p: P) => (
 
 export const StoreIllustration = (p: P) => (
   <svg viewBox="0 0 96 76" fill="none" {...p}>
-    <path d="M30 26h32l4 34H26l4-34Z" fill="#e6dcff" stroke="#5b46e8" strokeWidth="2" />
-    <path d="M38 28v-6a10 10 0 0 1 20 0v6" stroke="#5b46e8" strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M30 26h32l4 34H26l4-34Z" fill="#e6dcff" stroke="#d4af61" strokeWidth="2" />
+    <path d="M38 28v-6a10 10 0 0 1 20 0v6" stroke="#d4af61" strokeWidth="2.2" strokeLinecap="round" />
     <rect x="60" y="40" width="18" height="14" rx="3" fill="#f6e3b0" stroke="#c9a24a" strokeWidth="1.8" transform="rotate(-12 60 40)" />
     <path d="M38 40h12M38 46h8" stroke="#7c68f5" strokeWidth="2.2" strokeLinecap="round" />
   </svg>

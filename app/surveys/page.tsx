@@ -25,7 +25,7 @@ export default function SurveysPage() {
       backLabel="Back to Home"
     >
       {/* Progress card */}
-      <div className="mb-5 rounded-2xl border border-gray-100 bg-white p-5 shadow-card">
+      <div className="mb-5 rounded-2xl border border-gray-100 bg-surface p-5 shadow-card">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-ink">
             {completedCount} of {total} Daily Surveys Completed
@@ -49,7 +49,7 @@ export default function SurveysPage() {
           return (
             <div
               key={s.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-card transition hover:shadow-soft"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-surface p-4 shadow-card transition hover:shadow-soft"
             >
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50">
@@ -68,8 +68,8 @@ export default function SurveysPage() {
                 onClick={() => completeSurvey(s.id, s.points)}
                 className={`shrink-0 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                   done
-                    ? "cursor-default bg-emerald-50 text-emerald-700"
-                    : "bg-brand-600 text-white hover:bg-brand-700"
+                    ? "cursor-default bg-emerald-500/15 text-emerald-300"
+                    : "bg-brand-600 text-bg hover:bg-brand-700"
                 }`}
               >
                 {done ? "Done ✓" : "Take Survey"}

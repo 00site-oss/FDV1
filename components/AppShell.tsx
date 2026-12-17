@@ -26,8 +26,8 @@ export default function AppShell({
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-[#f7f6fc] pb-24">
-      <header className="sticky top-0 z-20 border-b border-gray-100 bg-white/85 backdrop-blur">
+    <div className="min-h-screen bg-bg pb-24">
+      <header className="sticky top-0 z-20 border-b border-gray-100 bg-bg/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">
             {backHref && (

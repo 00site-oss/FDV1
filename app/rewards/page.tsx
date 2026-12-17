@@ -59,15 +59,15 @@ export default function RewardsPage() {
       backLabel="Back"
       title="Redeem Rewards"
       right={
-        <div className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm font-semibold shadow-card">
+        <div className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-surface px-3.5 py-2 text-sm font-semibold shadow-card">
           <Coin className="h-5 w-5" />
           {points.toLocaleString()} pts
         </div>
       }
     >
       {/* Balance banner */}
-      <div className="mb-5 flex items-center gap-3 rounded-2xl border border-brand-100 bg-gradient-to-r from-brand-50 to-white p-5 shadow-card">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm">
+      <div className="mb-5 flex items-center gap-3 rounded-2xl border border-brand-100 bg-gradient-to-r from-brand-50 to-surface p-5 shadow-card">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-surface shadow-sm">
           <Coin className="h-7 w-7" />
         </div>
         <div>
@@ -86,8 +86,8 @@ export default function RewardsPage() {
             onClick={() => setCat(c)}
             className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition ${
               cat === c
-                ? "bg-brand-600 text-white shadow-sm"
-                : "border border-gray-200 bg-white text-gray-600 hover:border-brand-300 hover:text-brand-700"
+                ? "bg-brand-600 text-bg shadow-sm"
+                : "border border-gray-200 bg-surface text-gray-600 hover:border-brand-300 hover:text-brand-700"
             }`}
           >
             {c}
@@ -102,7 +102,7 @@ export default function RewardsPage() {
           return (
             <div
               key={r.id}
-              className="flex flex-col rounded-2xl border border-gray-100 bg-white p-5 shadow-card transition hover:shadow-soft"
+              className="flex flex-col rounded-2xl border border-gray-100 bg-surface p-5 shadow-card transition hover:shadow-soft"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="w-36">
@@ -122,7 +122,7 @@ export default function RewardsPage() {
                   onClick={() => handleRedeem(r)}
                   className={`w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition sm:w-auto ${
                     affordable
-                      ? "bg-brand-600 text-white hover:bg-brand-700"
+                      ? "bg-brand-600 text-bg hover:bg-brand-700"
                       : "bg-gray-100 text-gray-400 hover:bg-gray-100"
                   }`}
                 >

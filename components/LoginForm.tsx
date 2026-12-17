@@ -51,7 +51,7 @@ export default function LoginForm() {
       </div>
 
       {/* Card */}
-      <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 shadow-soft">
+      <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-surface p-6 shadow-soft">
         {/* Role Toggle */}
         <div className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-gray-100 p-1">
           {(["user", "admin"] as const).map((r) => (
@@ -61,7 +61,7 @@ export default function LoginForm() {
               onClick={() => setRole(r)}
               className={`rounded-full py-2 text-sm font-semibold capitalize transition ${
                 role === r
-                  ? "bg-brand-600 text-white shadow-sm"
+                  ? "bg-brand-600 text-bg shadow-sm"
                   : "text-gray-600 hover:text-ink"
               }`}
             >
@@ -83,7 +83,7 @@ export default function LoginForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition placeholder:text-gray-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
+                className="w-full rounded-xl border border-gray-200 bg-surface py-2.5 pl-10 pr-3 text-sm outline-none transition placeholder:text-gray-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
               />
             </div>
           </div>
@@ -100,7 +100,7 @@ export default function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-10 text-sm outline-none transition placeholder:text-gray-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
+                className="w-full rounded-xl border border-gray-200 bg-surface py-2.5 pl-10 pr-10 text-sm outline-none transition placeholder:text-gray-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
               />
               <button
                 type="button"
@@ -137,7 +137,7 @@ export default function LoginForm() {
           </div>
 
           {error && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+            <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">
               {error}
             </p>
           )}
@@ -145,7 +145,7 @@ export default function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-brand-600 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-brand-600 py-3 text-sm font-semibold text-bg shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
@@ -166,7 +166,7 @@ export default function LoginForm() {
               login("google.user@example.com", role);
               router.push(role === "admin" ? "/wallet" : "/offers");
             }}
-            className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white py-2.5 text-sm font-medium text-ink transition hover:bg-gray-50"
+            className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-surface py-2.5 text-sm font-medium text-ink transition hover:bg-gray-50"
           >
             <GoogleIcon className="h-5 w-5" /> Google
           </button>
@@ -176,7 +176,7 @@ export default function LoginForm() {
               login("apple.user@example.com", role);
               router.push(role === "admin" ? "/wallet" : "/offers");
             }}
-            className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white py-2.5 text-sm font-medium text-ink transition hover:bg-gray-50"
+            className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-surface py-2.5 text-sm font-medium text-ink transition hover:bg-gray-50"
           >
             <AppleIcon className="h-5 w-5" /> Apple
           </button>

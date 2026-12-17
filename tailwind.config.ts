@@ -9,26 +9,40 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          50: "#f5f4ff",
-          100: "#eceaff",
-          200: "#dcd8ff",
-          300: "#c2baff",
-          400: "#a394ff",
-          500: "#7c68f5",
-          600: "#5b46e8", // primary button
-          700: "#4a37c9",
-          800: "#3d2fa3",
-          900: "#342c82",
+          50: "#3a1824",
+          100: "#4a2230",
+          200: "#5e2e3e",
+          300: "#8a6a3a",
+          400: "#c9a24a",
+          500: "#d4af61",
+          600: "#d4af61", // primary button (gold)
+          700: "#e3c27a",
+          800: "#edd397",
+          900: "#f5e3b5",
         },
-        gold: "#c9a24a",
-        ink: "#1a1b2e",
+        gold: "#d4af61",
+        ink: "#f6efe6",
+        bg: "#220b13",
+        surface: "#2e1019",
+        gray: {
+          50: "#2a0e17",
+          100: "#3a1824",
+          200: "#4a2230",
+          300: "#5e2e3e",
+          400: "#a58d8f",
+          500: "#c2aeab",
+          600: "#d8c9c4",
+          700: "#e6dad4",
+          800: "#f0e8e2",
+          900: "#f8f3ee",
+        },
       },
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        card: "0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.08)",
-        soft: "0 8px 30px rgba(91,70,232,.12)",
+        card: "0 1px 2px rgba(0,0,0,.3), 0 1px 3px rgba(0,0,0,.35)",
+        soft: "0 8px 30px rgba(212,175,97,.12)",
       },
       keyframes: {
         fadeUp: {

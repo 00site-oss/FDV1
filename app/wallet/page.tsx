@@ -18,21 +18,21 @@ export default function WalletPage() {
       right={<PointsBadge points={points} />}
     >
       {/* Balance card */}
-      <div className="mb-5 overflow-hidden rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-600 to-brand-700 p-6 text-white shadow-soft">
-        <p className="text-sm text-brand-100">Total Balance</p>
+      <div className="mb-5 overflow-hidden rounded-2xl border border-brand-300 bg-gradient-to-br from-[#e3c27a] to-[#b8923f] p-6 text-bg shadow-soft">
+        <p className="text-sm text-bg/70">Total Balance</p>
         <div className="mt-2 flex items-end gap-2">
           <Coin className="h-9 w-9" />
           <span className="text-4xl font-bold leading-none">
             {points.toLocaleString()}
           </span>
-          <span className="mb-1 text-sm font-medium text-brand-100">pts</span>
+          <span className="mb-1 text-sm font-medium text-bg/70">pts</span>
         </div>
-        <p className="mt-3 text-xs text-brand-100">
+        <p className="mt-3 text-xs text-bg/70">
           Signed in as {userEmail ?? "guest"} • {role === "admin" ? "Admin" : "User"}
         </p>
         <Link
           href="/rewards"
-          className="mt-5 inline-flex rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
+          className="mt-5 inline-flex rounded-xl bg-bg px-4 py-2.5 text-sm font-semibold text-brand-600 transition hover:bg-surface"
         >
           Redeem Rewards →
         </Link>
@@ -40,13 +40,13 @@ export default function WalletPage() {
 
       {/* Summary cards */}
       <div className="mb-5 grid grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-card">
+        <div className="rounded-2xl border border-gray-100 bg-surface p-4 shadow-card">
           <p className="text-xs text-gray-500">Offers completed</p>
           <p className="mt-1 text-2xl font-bold text-ink">
             {completedOffers.length}
           </p>
         </div>
-        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-card">
+        <div className="rounded-2xl border border-gray-100 bg-surface p-4 shadow-card">
           <p className="text-xs text-gray-500">Surveys completed</p>
           <p className="mt-1 text-2xl font-bold text-ink">
             {completedSurveys.length}
@@ -58,7 +58,7 @@ export default function WalletPage() {
       <div className="space-y-3">
         <Link
           href="/offers"
-          className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-card transition hover:shadow-soft"
+          className="flex items-center justify-between rounded-2xl border border-gray-100 bg-surface p-4 shadow-card transition hover:shadow-soft"
         >
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50">
@@ -74,7 +74,7 @@ export default function WalletPage() {
 
         <Link
           href="/surveys"
-          className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-card transition hover:shadow-soft"
+          className="flex items-center justify-between rounded-2xl border border-gray-100 bg-surface p-4 shadow-card transition hover:shadow-soft"
         >
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50">

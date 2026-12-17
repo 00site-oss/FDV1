@@ -18,7 +18,7 @@ export default function BottomNav() {
   const { logout } = useRewards();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-100 bg-white/95 backdrop-blur">
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-100 bg-bg/95 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center justify-around px-2 py-2">
         {items.map(({ href, label, Icon }) => {
           const active =
