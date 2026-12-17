@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-soft: #f6f5ff;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  @apply bg-[#f8f7fd] text-ink antialiased;
+}
+
+/* Soft mesh background used on auth page */
+.bg-mesh {
+  background:
+    radial-gradient(600px 400px at 15% 20%, rgba(124,104,245,.10), transparent 60%),
+    radial-gradient(500px 380px at 85% 70%, rgba(201,162,74,.10), transparent 60%),
+    radial-gradient(420px 300px at 70% 15%, rgba(163,148,255,.12), transparent 60%),
+    #faf9ff;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
