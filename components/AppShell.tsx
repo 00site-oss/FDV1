@@ -4,6 +4,7 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import Logo from "./Logo";
 import BottomNav from "./BottomNav";
+import TopNav from "./TopNav";
 import { ArrowLeft } from "./Icons";
 
 type Props = {
@@ -26,7 +27,7 @@ export default function AppShell({
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-bg pb-24">
+    <div className="min-h-screen bg-bg pb-24 md:pb-10">
       <header className="sticky top-0 z-20 border-b border-gray-100 bg-bg/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">
@@ -41,6 +42,7 @@ export default function AppShell({
             )}
             <Logo size="sm" />
           </div>
+          <TopNav />
           {right && <div>{right}</div>}
         </div>
       </header>
@@ -63,7 +65,6 @@ export default function AppShell({
               )}
               {subtitle && <p className="mt-1 text-sm text-gray-500">{subtitle}</p>}
             </div>
-            {right && <div className="hidden sm:block">{right}</div>}
           </div>
         )}
 
