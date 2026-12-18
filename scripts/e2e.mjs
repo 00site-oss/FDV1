@@ -35,7 +35,7 @@ assert.equal((await a("/api/admin/quizzes", { title: "x" })).status, 403);
 
 // admin creates a 5-question quiz (correct answer always option 0)
 const questions = [1, 2, 3, 4, 5].map((n) => ({ prompt: `Q${n}?`, options: ["right", "wrong", "wrong2"], correctIndex: 0 }));
-const created = await admin("/api/admin/quizzes", { title: `Quiz ${run}`, description: "d", rewardPoints: 1, timeLimitSeconds: 300, questions });
+const created = await admin("/api/admin/quizzes", { title: `Quiz ${run}`, description: "d", timeLimitSeconds: 300, questions });
 ok(created, "create quiz");
 const qid = created.id;
 assert.equal((await admin("/api/admin/quizzes", { title: "bad", questions: [] })).status, 400);
@@ -71,7 +71,9 @@ const sub = await a(`/api/offers/${offerA}/submit`, { answers: [0, 0, 0, 0, 1] }
 ok(sub, "submit");
 assert.deepEqual([sub.score, sub.total, sub.stars, sub.onTime], [4, 5, 4, true]);
 assert.equal((await a(`/api/offers/${offerA}/submit`, { answers: [0, 0, 0, 0, 0] })).status, 409, "cannot submit twice");
-assert.equal((await a("/api/me")).points, 2, "bonus 1 + quiz reward 1");
+assert.equal(sub.rank, "Bronze");
+assert.equal(sub.reward, 2.5, "Bronze pays base 2.50");
+assert.equal((await a("/api/me")).points, 3.5, "signup bonus 1 + 2.50");
 
 // B declines
 ok(await b(`/api/offers/${offerB}/respond`, { action: "decline" }), "decline");
@@ -103,6 +105,25 @@ const comp = pa.rating.factors.find((f) => f.key === "completion");
 assert.equal(comp.value, "50%");
 // acceptance: accepted 2 of 2 answered = 100%
 assert.equal(pa.rating.factors[0].value, "100%");
+
+// rank pay: A is now Silver (overall 65) -> 2.50 x 1.25 = 3.13; admin adds a fixed +5 bonus event
+assert.equal((await a("/api/profile")).pay.rank, "Silver");
+assert.equal((await a("/api/admin/bonuses", { label: "x", amount: 5 })).status, 403);
+const bonus = await admin("/api/admin/bonuses", { label: "Weekend boost", amount: 5 });
+ok(bonus, "create bonus");
+assert.equal((await admin("/api/admin/bonuses", { label: "", amount: 5 })).status, 400);
+ok(await admin(`/api/admin/quizzes/${qid}/initiate`, {}), "initiate 3");
+const o3 = (await a(`/api/quizzes/${qid}`)).offer.id;
+assert.equal((await a(`/api/quizzes/${qid}`)).pay.bonus, 5);
+ok(await a(`/api/offers/${o3}/respond`, { action: "accept" }), "accept 3");
+const s3 = await a(`/api/offers/${o3}/submit`, { answers: [0, 0, 0, 0, 0] });
+ok(s3, "submit 3");
+assert.deepEqual([s3.rank, s3.multiplier, s3.base, s3.bonus, s3.reward], ["Silver", 1.25, 2.5, 5, 8.13]);
+assert.equal((await a("/api/me")).points, 3.5 + 8.13);
+// turn the bonus off: no bonus on the next payout
+ok(await admin(`/api/admin/bonuses/${bonus.id}`, { active: false }, "PATCH"), "bonus off");
+assert.equal((await a(`/api/quizzes/${qid}`)).pay.bonus, 0);
+ok(await admin(`/api/admin/bonuses/${bonus.id}`, undefined, "DELETE"), "delete bonus");
 
 // admin views
 const act = await admin("/api/admin/offers");

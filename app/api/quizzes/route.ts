@@ -1,13 +1,16 @@
 import { route } from "@/lib/api";
 import { query } from "@/lib/db";
 import { expireStale } from "@/lib/stats";
+import { payContext } from "@/lib/pay";
 
 export const dynamic = "force-dynamic";
 
 /** Offerwall cards. `offer` = the user's current offer for that quiz, if any. */
 export const GET = route(async (_req, _ctx, user) => {
   await expireStale();
+  const pay = await payContext(user.id);
   return {
+    pay,
     quizzes: await query(
       `SELECT q.id, q.title, q.description, q.reward_points, q.time_limit_seconds,
               (SELECT count(*)::int FROM questions WHERE quiz_id = q.id) AS question_count,

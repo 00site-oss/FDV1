@@ -25,11 +25,11 @@ type NewQuiz = {
 export const POST = route(async (req) => {
   const b = await body<NewQuiz>(req);
   const title = (b.title ?? "").trim();
-  const reward = Math.floor(Number(b.rewardPoints ?? 1));
+  const reward = Math.round(Number(b.rewardPoints ?? 2.5) * 100) / 100;
   const limit = Math.floor(Number(b.timeLimitSeconds ?? 300));
   const qs = b.questions ?? [];
   if (!title) throw new HttpError(400, "Title is required.");
-  if (!(reward >= 0 && reward <= 1000)) throw new HttpError(400, "Reward must be 0–1000 points.");
+  if (!(reward >= 0 && reward <= 1000)) throw new HttpError(400, "Base pay must be 0–1000 points.");
   if (!(limit >= 30 && limit <= 7200)) throw new HttpError(400, "Time limit must be 30–7200 seconds.");
   if (qs.length < 1) throw new HttpError(400, "Add at least one question.");
   const clean = qs.map((x, i) => {

@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS points_ledger (
   id         SERIAL PRIMARY KEY,
   user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  delta      INT NOT NULL,
+  delta      NUMERIC(12,2) NOT NULL,
   reason     TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS quizzes (
   id                 SERIAL PRIMARY KEY,
   title              TEXT NOT NULL,
   description        TEXT NOT NULL DEFAULT '',
-  reward_points      INT NOT NULL DEFAULT 1,
+  reward_points      NUMERIC(8,2) NOT NULL DEFAULT 2.50,
   time_limit_seconds INT NOT NULL DEFAULT 300,
   archived           BOOLEAN NOT NULL DEFAULT false,
   created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -78,7 +78,39 @@ CREATE TABLE IF NOT EXISTS offers (
   stars        NUMERIC(3,2),
   on_time      BOOLEAN,
   flagged      BOOLEAN NOT NULL DEFAULT false,
-  flag_note    TEXT
+  flag_note    TEXT,
+  base_pay     NUMERIC(8,2),
+  multiplier   NUMERIC(4,2),
+  bonus        NUMERIC(8,2),
+  payout       NUMERIC(8,2),
+  rank_name    TEXT
+);
+-- columns for databases created before payouts existed
+ALTER TABLE offers ADD COLUMN IF NOT EXISTS base_pay   NUMERIC(8,2);
+ALTER TABLE offers ADD COLUMN IF NOT EXISTS multiplier NUMERIC(4,2);
+ALTER TABLE offers ADD COLUMN IF NOT EXISTS bonus      NUMERIC(8,2);
+ALTER TABLE offers ADD COLUMN IF NOT EXISTS payout     NUMERIC(8,2);
+ALTER TABLE offers ADD COLUMN IF NOT EXISTS rank_name  TEXT;
+
+DO $$ BEGIN
+  IF (SELECT data_type FROM information_schema.columns
+      WHERE table_name = 'points_ledger' AND column_name = 'delta') = 'integer' THEN
+    ALTER TABLE points_ledger ALTER COLUMN delta TYPE NUMERIC(12,2);
+  END IF;
+  IF (SELECT data_type FROM information_schema.columns
+      WHERE table_name = 'quizzes' AND column_name = 'reward_points') = 'integer' THEN
+    ALTER TABLE quizzes ALTER COLUMN reward_points TYPE NUMERIC(8,2);
+    ALTER TABLE quizzes ALTER COLUMN reward_points SET DEFAULT 2.50;
+  END IF;
+END $$;
+
+-- Admin "bonus events": a fixed amount added to every quiz paid out while active.
+CREATE TABLE IF NOT EXISTS bonus_events (
+  id         SERIAL PRIMARY KEY,
+  label      TEXT NOT NULL,
+  amount     NUMERIC(8,2) NOT NULL CHECK (amount > 0),
+  active     BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS offers_user_idx ON offers(user_id, status);
 CREATE UNIQUE INDEX IF NOT EXISTS offers_one_active

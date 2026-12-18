@@ -113,3 +113,28 @@ export function computeRating(i: RatingInputs) {
 /** Stars a single quiz earns: 4 of 5 correct = 0.8 × 5 = 4 stars. */
 export const starsFor = (score: number, total: number) =>
   total > 0 ? Math.round((score / total) * 5 * 100) / 100 : 0;
+
+/**
+ * Ranks come from the overall rating. Pay per quiz = base × multiplier + active bonuses.
+ * Bonus events are a fixed amount and are NOT multiplied.
+ */
+export const RANKS = [
+  { name: "Bronze", min: 0, multiplier: 1 },
+  { name: "Silver", min: 55, multiplier: 1.25 },
+  { name: "Gold", min: 75, multiplier: 2.5 },
+  { name: "Platinum", min: 85, multiplier: 5 },
+] as const;
+
+export const DEFAULT_BASE_PAY = 2.5;
+
+export function rankFor(overall: number) {
+  let r: (typeof RANKS)[number] = RANKS[0];
+  for (const x of RANKS) if (overall >= x.min) r = x;
+  return r;
+}
+
+export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+export function payoutFor(base: number, multiplier: number, bonus = 0) {
+  return round2(round2(base * multiplier) + bonus);
+}

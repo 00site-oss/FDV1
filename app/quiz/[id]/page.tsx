@@ -6,15 +6,19 @@ import AppShell from "@/components/AppShell";
 import { StarIcon } from "@/components/Icons";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
+import { fmtPts } from "@/lib/format";
+import { payoutFor } from "@/lib/rating";
 
 type State = {
-  quiz: { id: number; title: string; description: string; reward_points: number; time_limit_seconds: number; question_count: number };
+  quiz: { id: number; title: string; description: string; reward_points: string; time_limit_seconds: number; question_count: number };
   state: "waiting" | "offered" | "in_progress";
   offer: { id: number; status: string; deadline_at: string | null } | null;
+  pay: Pay;
   last: { status: string; score: number | null; total: number | null; stars: string | null; on_time: boolean | null } | null;
 };
+type Pay = { rank: string; multiplier: number; bonus: number; events: { id: number; label: string; amount: number }[] };
 type Question = { id: number; prompt: string; options: string[] };
-type Result = { score: number; total: number; stars: number; onTime: boolean; reward: number };
+type Result = { score: number; total: number; stars: number; onTime: boolean; reward: number; base: number; multiplier: number; rank: string; bonus: number };
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
 
@@ -80,7 +84,8 @@ export default function QuizPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">New quiz offer</p>
           <h1 className="mt-2 text-2xl font-bold text-ink">{data.quiz.title}</h1>
           {data.quiz.description && <p className="mt-2 text-sm text-gray-500">{data.quiz.description}</p>}
-          <Facts q={data.quiz} />
+          <Facts q={data.quiz} pay={data.pay} />
+          <Breakdown q={data.quiz} pay={data.pay} />
           <p className="mt-5 text-sm text-gray-500">
             Accepting starts the timer right away. Leaving after you accept lowers your completion rate.
           </p>
@@ -112,7 +117,7 @@ export default function QuizPage() {
             <p className="mt-2 max-w-xs text-sm text-gray-500">
               “{data.quiz.title}” will appear here as an offer as soon as the admin starts it. Keep this page open.
             </p>
-            <Facts q={data.quiz} />
+            <Facts q={data.quiz} pay={data.pay} />
           </div>
           {data.last && <LastAttempt last={data.last} />}
         </Card>
@@ -129,11 +134,20 @@ function Card({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Facts({ q }: { q: State["quiz"] }) {
+function Breakdown({ q, pay }: { q: State["quiz"]; pay: Pay }) {
+  return (
+    <p className="mt-3 text-center text-xs text-gray-500">
+      {fmtPts(q.reward_points)} base × {pay.multiplier} ({pay.rank})
+      {pay.bonus > 0 && ` + ${fmtPts(pay.bonus)} bonus`}
+    </p>
+  );
+}
+
+function Facts({ q, pay }: { q: State["quiz"]; pay: Pay }) {
   const items = [
     [String(q.question_count), "questions"],
     [fmt(q.time_limit_seconds), "time limit"],
-    [`+${q.reward_points}`, q.reward_points === 1 ? "point" : "points"],
+    [`+${fmtPts(payoutFor(Number(q.reward_points), pay.multiplier, pay.bonus))}`, "points"],
   ];
   return (
     <div className="mt-6 grid w-full grid-cols-3 divide-x divide-white/10 rounded-xl bg-white/[0.04] py-3 text-center">
@@ -175,7 +189,11 @@ function ResultCard({ result, title, onDone }: { result: Result; title: string; 
         <p className="mt-2 text-sm text-gray-500">
           {Number(result.stars)} ★ rating · {result.onTime ? "finished on time" : "finished after the time limit"}
         </p>
-        <p className="mt-4 text-sm font-semibold text-gold">+{result.reward} {result.reward === 1 ? "point" : "points"} earned</p>
+        <p className="mt-4 text-sm font-semibold text-gold">+{fmtPts(result.reward)} points earned</p>
+        <p className="mt-1 text-xs text-gray-500">
+          {fmtPts(result.base)} base × {result.multiplier} ({result.rank})
+          {result.bonus > 0 && ` + ${fmtPts(result.bonus)} bonus`}
+        </p>
         <button
           onClick={onDone}
           className="mt-6 w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-bg transition hover:bg-brand-700"

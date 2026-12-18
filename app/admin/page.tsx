@@ -3,9 +3,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
+import { fmtPts } from "@/lib/format";
 
 type AQuiz = {
-  id: number; title: string; reward_points: number; time_limit_seconds: number; archived: boolean;
+  id: number; title: string; reward_points: string; time_limit_seconds: number; archived: boolean;
   question_count: number; pending: number; in_progress: number; completed: number;
 };
 type AOffer = {
@@ -13,6 +14,7 @@ type AOffer = {
   on_time: boolean | null; flagged: boolean; email: string; title: string;
 };
 type AUser = { id: number; email: string; name: string | null; points: number; overall: number };
+type ABonus = { id: number; label: string; amount: string; active: boolean };
 type QDraft = { prompt: string; options: string[]; correctIndex: number };
 
 const blankQ = (): QDraft => ({ prompt: "", options: ["", "", "", ""], correctIndex: 0 });
@@ -20,10 +22,13 @@ const input =
   "w-full rounded-xl border border-transparent bg-white/[0.06] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
 
 export default function AdminPage() {
-  const [tab, setTab] = useState<"quizzes" | "activity" | "users">("quizzes");
+  const [tab, setTab] = useState<"quizzes" | "activity" | "users" | "bonuses">("quizzes");
   const [quizzes, setQuizzes] = useState<AQuiz[]>([]);
   const [offers, setOffers] = useState<AOffer[]>([]);
   const [users, setUsers] = useState<AUser[]>([]);
+  const [bonuses, setBonuses] = useState<ABonus[]>([]);
+  const [bLabel, setBLabel] = useState("");
+  const [bAmount, setBAmount] = useState(5);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -34,11 +39,13 @@ export default function AdminPage() {
 
   const load = useCallback(async () => {
     try {
-      const [q, o, u] = await Promise.all([
+      const [q, o, u, bo] = await Promise.all([
         api<{ quizzes: AQuiz[] }>("/api/admin/quizzes"),
         api<{ offers: AOffer[] }>("/api/admin/offers"),
         api<{ users: AUser[] }>("/api/admin/users"),
+        api<{ bonuses: ABonus[] }>("/api/admin/bonuses"),
       ]);
+      setBonuses(bo.bonuses);
       setQuizzes(q.quizzes);
       setOffers(o.offers);
       setUsers(u.users);
@@ -77,7 +84,7 @@ export default function AdminPage() {
       )}
 
       <div className="mb-5 flex gap-2">
-        {(["quizzes", "activity", "users"] as const).map((t) => (
+        {(["quizzes", "activity", "users", "bonuses"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -107,7 +114,7 @@ export default function AdminPage() {
               <div key={q.id} className={`rounded-2xl border border-gray-100 bg-surface p-4 shadow-card ${q.archived ? "opacity-50" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="text-base font-semibold text-ink">{q.title}</h3>
-                  <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">+{q.reward_points} pts</span>
+                  <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">{fmtPts(q.reward_points)} base pts</span>
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
                   {q.question_count} questions · {Math.round(q.time_limit_seconds / 60 * 10) / 10} min
@@ -169,6 +176,50 @@ export default function AdminPage() {
         </div>
       )}
 
+      {tab === "bonuses" && (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-gold/30 bg-surface p-5">
+            <h2 className="text-lg font-bold text-ink">New bonus event</h2>
+            <p className="mt-1 text-xs text-gray-500">
+              A fixed amount added to every quiz paid out while the event is on. It is not multiplied by rank.
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_140px_auto]">
+              <input className={input} placeholder="Name, e.g. Weekend boost" value={bLabel} onChange={(e) => setBLabel(e.target.value)} />
+              <input type="number" min={0.01} step={0.01} className={input} value={bAmount} onChange={(e) => setBAmount(Number(e.target.value))} />
+              <button
+                onClick={() => act(async () => { await api("/api/admin/bonuses", { body: { label: bLabel, amount: bAmount } }); setBLabel(""); return "Bonus event is live."; })}
+                className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700"
+              >
+                Start
+              </button>
+            </div>
+          </div>
+          {bonuses.map((b) => (
+            <div key={b.id} className="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-surface p-4">
+              <div>
+                <p className="text-sm font-semibold text-ink">{b.label}</p>
+                <p className="text-xs text-gray-500">+{fmtPts(b.amount)} pts per quiz · {b.active ? "live now" : "off"}</p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => act(async () => { await api(`/api/admin/bonuses/${b.id}`, { method: "PATCH", body: { active: !b.active } }); return b.active ? "Bonus turned off." : "Bonus is live."; })}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${b.active ? "bg-gold text-bg" : "border border-gray-200 text-gray-500"}`}
+                >
+                  {b.active ? "Turn off" : "Turn on"}
+                </button>
+                <button
+                  onClick={() => act(async () => { await api(`/api/admin/bonuses/${b.id}`, { method: "DELETE" }); return "Deleted."; })}
+                  className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-red-300"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+          {bonuses.length === 0 && <p className="text-sm text-gray-500">No bonus events yet.</p>}
+        </div>
+      )}
+
       {tab === "users" && (
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[480px] text-left text-sm">
@@ -179,7 +230,7 @@ export default function AdminPage() {
               {users.map((u) => (
                 <tr key={u.id}>
                   <td className="px-4 py-3 text-ink">{u.name ? `${u.name} · ` : ""}{u.email}</td>
-                  <td className="px-4 py-3 text-gray-600">{u.points}</td>
+                  <td className="px-4 py-3 text-gray-600">{fmtPts(u.points)}</td>
                   <td className="px-4 py-3 font-semibold text-gold">{u.overall}</td>
                 </tr>
               ))}
@@ -195,7 +246,7 @@ export default function AdminPage() {
 function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () => void }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [reward, setReward] = useState(1);
+  const [reward, setReward] = useState(2.5);
   const [minutes, setMinutes] = useState(5);
   const [qs, setQs] = useState<QDraft[]>([blankQ()]);
   const [err, setErr] = useState("");
@@ -223,8 +274,8 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
       <input className={input} placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
       <input className={input} placeholder="Short description (optional)" value={description} onChange={(e) => setDescription(e.target.value)} />
       <div className="grid grid-cols-2 gap-3">
-        <label className="text-xs text-gray-500">Reward (points)
-          <input type="number" min={0} className={`${input} mt-1`} value={reward} onChange={(e) => setReward(Number(e.target.value))} />
+        <label className="text-xs text-gray-500">Base pay (points)
+          <input type="number" min={0} step={0.01} className={`${input} mt-1`} value={reward} onChange={(e) => setReward(Number(e.target.value))} />
         </label>
         <label className="text-xs text-gray-500">Time limit (minutes)
           <input type="number" min={0.5} step={0.5} className={`${input} mt-1`} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />

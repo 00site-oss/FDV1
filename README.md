@@ -33,6 +33,22 @@ Local dev: copy `.env.example` to `.env.local`, then `npm install && npm run dev
 
 Gauge milestones: 55 · 75 · 85.
 
+## Pay, ranks and bonuses
+
+Pay per quiz = **base pay × rank multiplier + active bonus events** (rounded to 2 decimals).
+Base pay defaults to **2.50 pts** and can be set per quiz when creating it.
+
+| Rank | Overall rating | Multiplier |
+|---|---|---|
+| Bronze | 0–54 | ×1 |
+| Silver | 55+ | ×1.25 |
+| Gold | 75+ | ×2.5 |
+| Platinum | 85+ | ×5 |
+
+The rank used is the one the user holds when they submit. **Admin → Bonuses** creates a
+bonus event (e.g. "Weekend boost", +5): a fixed amount added to every quiz paid while it is on,
+not multiplied by rank. Ranks and multipliers live in `lib/rating.ts` (`RANKS`).
+
 ## Tests
 
 - `npx tsx scripts/rating-test.ts` — rating math (reproduces the reference example: 69).

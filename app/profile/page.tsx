@@ -5,6 +5,8 @@ import AppShell from "@/components/AppShell";
 import RatingGauge from "@/components/RatingGauge";
 import { ChevronRight, StarIcon } from "@/components/Icons";
 import { api } from "@/lib/client";
+import { fmtPts } from "@/lib/format";
+import { payoutFor } from "@/lib/rating";
 
 type Factor = {
   key: string; label: string; value: string; isStar?: boolean;
@@ -13,8 +15,11 @@ type Factor = {
 type Profile = {
   user: { email: string; name: string | null };
   points: number;
+  pay: { rank: string; multiplier: number; bonus: number; events: { id: number; label: string; amount: number }[] };
+  ranks: { name: string; min: number; multiplier: number }[];
+  defaultBase: number;
   rating: { overall: number; factors: Factor[]; tiers: number[]; tierReached: number };
-  history: { id: number; title: string; score: number; total: number; stars: string; on_time: boolean; flagged: boolean; submitted_at: string }[];
+  history: { id: number; title: string; score: number; total: number; stars: string; on_time: boolean; flagged: boolean; submitted_at: string; payout: string | null }[];
 };
 
 const LEVEL_STYLE: Record<string, { dot: string; text: string }> = {
@@ -93,8 +98,40 @@ export default function ProfilePage() {
               </p>
             )}
             <p className="mt-4 text-center text-xs text-gray-500">
-              {p.points} {p.points === 1 ? "point" : "points"} in your balance
+              {fmtPts(p.points)} {p.points === 1 ? "point" : "points"} in your balance
             </p>
+          </section>
+
+          <section className="mb-6 rounded-2xl border border-gray-100 bg-surface p-5 shadow-card">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-[0.14em] text-gray-500">Your rank</p>
+                <p className="mt-1 text-2xl font-bold text-gold">{p.pay.rank}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-gray-500">Pay multiplier</p>
+                <p className="text-2xl font-bold text-ink">×{p.pay.multiplier}</p>
+              </div>
+            </div>
+            <p className="mt-3 text-sm text-gray-500">
+              A {fmtPts(p.defaultBase)}-point quiz pays you{" "}
+              <span className="font-semibold text-ink">
+                {fmtPts(payoutFor(p.defaultBase, p.pay.multiplier, p.pay.bonus))} pts
+              </span>
+              {p.pay.bonus > 0 && ` (including +${fmtPts(p.pay.bonus)} bonus)`}.
+            </p>
+            <div className="mt-4 grid grid-cols-4 gap-2 text-center text-xs">
+              {p.ranks.map((r) => (
+                <div
+                  key={r.name}
+                  className={`rounded-xl px-1 py-2 ${r.name === p.pay.rank ? "bg-gold/15 ring-1 ring-gold/50" : "bg-white/[0.04]"}`}
+                >
+                  <p className={`font-semibold ${r.name === p.pay.rank ? "text-gold" : "text-ink"}`}>{r.name}</p>
+                  <p className="text-gray-500">×{r.multiplier}</p>
+                  <p className="text-gray-400">{r.min === 0 ? "start" : `${r.min}+`}</p>
+                </div>
+              ))}
+            </div>
           </section>
 
           <h2 className="mb-3 text-xl font-bold text-ink">Your rating factors</h2>
@@ -147,6 +184,7 @@ export default function ProfilePage() {
                     </p>
                   </div>
                   <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-gold">
+                    {h.payout !== null && <span className="mr-2 text-gray-500">+{fmtPts(h.payout)} pts</span>}
                     {Number(h.stars)} <StarIcon className="h-4 w-4" />
                   </span>
                 </div>

@@ -1,6 +1,7 @@
 import { route, body, toId, HttpError } from "@/lib/api";
 import { tx } from "@/lib/db";
-import { starsFor } from "@/lib/rating";
+import { starsFor, payoutFor } from "@/lib/rating";
+import { payContext } from "@/lib/pay";
 import { expireStale } from "@/lib/stats";
 
 export const POST = route(async (req, ctx, user) => {
@@ -8,6 +9,7 @@ export const POST = route(async (req, ctx, user) => {
   const { answers } = await body<{ answers?: (number | null)[] }>(req);
   if (!Array.isArray(answers)) throw new HttpError(400, "Answers are required.");
   await expireStale();
+  const pay = await payContext(user.id); // rank is the one held before this quiz
 
   return tx(async (q) => {
     const [o] = await q(
@@ -30,10 +32,19 @@ export const POST = route(async (req, ctx, user) => {
          score = $2, total = $3, stars = $4, on_time = $5 WHERE id = $1`,
       [id, score, total, stars, o.on_time]
     );
-    if (o.reward_points > 0)
+    const base = Number(o.reward_points);
+    const payout = payoutFor(base, pay.multiplier, pay.bonus);
+    await q(
+      `UPDATE offers SET base_pay = $2, multiplier = $3, bonus = $4, payout = $5, rank_name = $6 WHERE id = $1`,
+      [id, base, pay.multiplier, pay.bonus, payout, pay.rank]
+    );
+    if (payout > 0)
       await q("INSERT INTO points_ledger (user_id, delta, reason) VALUES ($1,$2,$3)", [
-        user.id, o.reward_points, `Quiz: ${o.title}`,
+        user.id, payout, `Quiz: ${o.title}`,
       ]);
-    return { score, total, stars, onTime: o.on_time, reward: o.reward_points };
+    return {
+      score, total, stars, onTime: o.on_time,
+      reward: payout, base, multiplier: pay.multiplier, rank: pay.rank, bonus: pay.bonus,
+    };
   });
 });
