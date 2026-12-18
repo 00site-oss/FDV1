@@ -3,6 +3,7 @@ import { tx } from "@/lib/db";
 import { starsFor, payoutFor } from "@/lib/rating";
 import { payContext } from "@/lib/pay";
 import { expireStale } from "@/lib/stats";
+import { checkAndMaybeSuspend } from "@/lib/suspension";
 
 export const POST = route(async (req, ctx, user) => {
   const id = toId(ctx.params.id);
@@ -11,7 +12,7 @@ export const POST = route(async (req, ctx, user) => {
   await expireStale();
   const pay = await payContext(user.id); // rank is the one held before this quiz
 
-  return tx(async (q) => {
+  const result = await tx(async (q) => {
     const [o] = await q(
       `SELECT o.id, o.status, o.deadline_at, o.quiz_id, qz.title, qz.reward_points,
               (now() <= o.deadline_at) AS on_time
@@ -47,4 +48,9 @@ export const POST = route(async (req, ctx, user) => {
       reward: payout, base, multiplier: pay.multiplier, rank: pay.rank, bonus: pay.bonus,
     };
   });
+
+  // Check suspension after completion is recorded
+  await checkAndMaybeSuspend(user.id);
+
+  return result;
 });

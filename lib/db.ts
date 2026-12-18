@@ -115,6 +115,23 @@ CREATE TABLE IF NOT EXISTS bonus_events (
 CREATE INDEX IF NOT EXISTS offers_user_idx ON offers(user_id, status);
 CREATE UNIQUE INDEX IF NOT EXISTS offers_one_active
   ON offers(quiz_id, user_id) WHERE status IN ('pending','in_progress');
+
+-- Suspension fields
+ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended_at TIMESTAMPTZ;
+
+-- Appeals
+CREATE TABLE IF NOT EXISTS appeals (
+  id          SERIAL PRIMARY KEY,
+  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  message     TEXT NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  reviewed_at TIMESTAMPTZ,
+  reviewer_id INT REFERENCES users(id)
+);
+CREATE INDEX IF NOT EXISTS appeals_user_idx ON appeals(user_id);
+CREATE INDEX IF NOT EXISTS appeals_status_idx ON appeals(status) WHERE status = 'pending';
 `;
 
 async function migrate() {

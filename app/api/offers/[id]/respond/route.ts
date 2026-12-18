@@ -1,7 +1,10 @@
 import { route, body, toId, HttpError } from "@/lib/api";
 import { one } from "@/lib/db";
+import { isSuspended } from "@/lib/suspension";
 
 export const POST = route(async (req, ctx, user) => {
+  if (await isSuspended(user.id)) throw new HttpError(403, "Your account is suspended. Please submit an appeal from your profile.");
+
   const id = toId(ctx.params.id);
   const { action } = await body<{ action?: string }>(req);
   if (action !== "accept" && action !== "decline") throw new HttpError(400, "Bad action.");
