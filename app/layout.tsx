@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { RewardsProvider } from "@/components/providers/RewardsProvider";
+import { AuthProvider } from "@/components/providers/AuthProvider";
 
 export const metadata: Metadata = {
-  title: "FlyDollar — Rewards",
-  description: "Earn points on partner offers, surveys & redeem rewards.",
+  title: "FlyDollar",
+  description: "Take quizzes, earn points and build your rating.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <RewardsProvider>{children}</RewardsProvider>
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

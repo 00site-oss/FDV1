@@ -6,6 +6,8 @@ import Logo from "./Logo";
 import BottomNav from "./BottomNav";
 import TopNav from "./TopNav";
 import { ArrowLeft } from "./Icons";
+import PointsBadge from "./PointsBadge";
+import { useAuth } from "./providers/AuthProvider";
 
 type Props = {
   title?: string;
@@ -13,6 +15,7 @@ type Props = {
   backHref?: string;
   backLabel?: string;
   right?: React.ReactNode;
+  admin?: boolean;
   children: React.ReactNode;
 };
 
@@ -22,9 +25,23 @@ export default function AppShell({
   backHref,
   backLabel,
   right,
+  admin,
   children,
 }: Props) {
   const router = useRouter();
+  const { user, points, loading } = useAuth();
+
+  // Route guard: signed-out → login; admins and users stay in their own area.
+  React.useEffect(() => {
+    if (loading) return;
+    if (!user) router.replace("/");
+    else if (admin && user.role !== "admin") router.replace("/home");
+    else if (!admin && user.role === "admin") router.replace("/admin");
+  }, [loading, user, admin, router]);
+
+  if (loading || !user || (admin ? user.role !== "admin" : user.role === "admin")) {
+    return <div className="min-h-screen bg-bg" />;
+  }
 
   return (
     <div className="min-h-screen bg-bg pb-24 md:pb-10">
@@ -43,7 +60,7 @@ export default function AppShell({
             <Logo size="sm" />
           </div>
           <TopNav />
-          {right && <div>{right}</div>}
+          <div>{right ?? (user.role === "user" && <PointsBadge points={points} />)}</div>
         </div>
       </header>
 

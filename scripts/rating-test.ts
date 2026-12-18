@@ -1,0 +1,11 @@
+import { computeRating, starsFor } from "../lib/rating";
+import assert from "node:assert/strict";
+const r = computeRating({ acceptancePct: 26, completionPct: 96, onTimePct: 100, qualityPct: 100, customerStars: 5, orders30: 66 });
+console.log(r.factors.map((f) => `${f.label}: ${f.value} → ${f.points}/${f.max} ${f.level}`).join("\n"), "\noverall", r.overall);
+assert.deepEqual(r.factors.map((f) => f.points), [11, 7, 30, 10, 10, 1]);
+assert.deepEqual(r.factors.map((f) => f.level), ["Low", "Moderate", "Very high", "Very high", "Very high", "Moderate"]);
+assert.equal(r.overall, 69);
+assert.equal(r.tierReached, 1);
+assert.equal(starsFor(4, 5), 4);
+assert.equal(starsFor(3, 5), 3);
+console.log("rating tests OK");

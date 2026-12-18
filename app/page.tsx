@@ -1,5 +1,5 @@
-import LoginForm from "@/components/LoginForm";
+import AuthForm from "@/components/AuthForm";
 
-export default function LoginPage() {
-  return <LoginForm />;
+export default function Page() {
+  return <AuthForm />;
 }

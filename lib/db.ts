@@ -1,0 +1,147 @@
+import { Pool, type QueryResultRow } from "pg";
+import bcrypt from "bcryptjs";
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __pgPool: Pool | undefined;
+  // eslint-disable-next-line no-var
+  var __schemaReady: Promise<void> | undefined;
+}
+
+function pool(): Pool {
+  if (!global.__pgPool) {
+    const url = process.env.DATABASE_URL;
+    if (!url) throw new Error("DATABASE_URL is not set");
+    const local = /localhost|127\.0\.0\.1/.test(url);
+    global.__pgPool = new Pool({
+      connectionString: url,
+      ssl: local ? false : { rejectUnauthorized: false },
+      max: 3,
+    });
+  }
+  return global.__pgPool;
+}
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS users (
+  id            SERIAL PRIMARY KEY,
+  email         TEXT NOT NULL UNIQUE,
+  name          TEXT,
+  password_hash TEXT NOT NULL,
+  role          TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','admin')),
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS points_ledger (
+  id         SERIAL PRIMARY KEY,
+  user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  delta      INT NOT NULL,
+  reason     TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS points_ledger_user_idx ON points_ledger(user_id);
+
+CREATE TABLE IF NOT EXISTS quizzes (
+  id                 SERIAL PRIMARY KEY,
+  title              TEXT NOT NULL,
+  description        TEXT NOT NULL DEFAULT '',
+  reward_points      INT NOT NULL DEFAULT 1,
+  time_limit_seconds INT NOT NULL DEFAULT 300,
+  archived           BOOLEAN NOT NULL DEFAULT false,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS questions (
+  id            SERIAL PRIMARY KEY,
+  quiz_id       INT NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+  position      INT NOT NULL,
+  prompt        TEXT NOT NULL,
+  options       JSONB NOT NULL,
+  correct_index INT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS questions_quiz_idx ON questions(quiz_id, position);
+
+-- One row = one quiz offered to one user by an admin "initiate".
+CREATE TABLE IF NOT EXISTS offers (
+  id           SERIAL PRIMARY KEY,
+  quiz_id      INT NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+  user_id      INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status       TEXT NOT NULL DEFAULT 'pending'
+               CHECK (status IN ('pending','declined','in_progress','completed','abandoned')),
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  responded_at TIMESTAMPTZ,
+  started_at   TIMESTAMPTZ,
+  deadline_at  TIMESTAMPTZ,
+  submitted_at TIMESTAMPTZ,
+  score        INT,
+  total        INT,
+  stars        NUMERIC(3,2),
+  on_time      BOOLEAN,
+  flagged      BOOLEAN NOT NULL DEFAULT false,
+  flag_note    TEXT
+);
+CREATE INDEX IF NOT EXISTS offers_user_idx ON offers(user_id, status);
+CREATE UNIQUE INDEX IF NOT EXISTS offers_one_active
+  ON offers(quiz_id, user_id) WHERE status IN ('pending','in_progress');
+`;
+
+async function migrate() {
+  const p = pool();
+  await p.query(SCHEMA);
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (email && password) {
+    const hash = await bcrypt.hash(password, 10);
+    await p.query(
+      `INSERT INTO users (email, name, password_hash, role)
+       VALUES ($1, 'Admin', $2, 'admin')
+       ON CONFLICT (email) DO UPDATE SET role = 'admin'`,
+      [email, hash]
+    );
+  }
+}
+
+/** Runs once per server instance: creates tables if missing, seeds the admin. */
+export function ready(): Promise<void> {
+  if (!global.__schemaReady) {
+    global.__schemaReady = migrate().catch((e) => {
+      global.__schemaReady = undefined;
+      throw e;
+    });
+  }
+  return global.__schemaReady;
+}
+
+export async function query<T extends QueryResultRow = any>(
+  text: string,
+  params: unknown[] = []
+): Promise<T[]> {
+  await ready();
+  const r = await pool().query<T>(text, params);
+  return r.rows;
+}
+
+export async function one<T extends QueryResultRow = any>(
+  text: string,
+  params: unknown[] = []
+): Promise<T | null> {
+  return (await query<T>(text, params))[0] ?? null;
+}
+
+export async function tx<T>(fn: (q: typeof query) => Promise<T>): Promise<T> {
+  await ready();
+  const client = await pool().connect();
+  try {
+    await client.query("BEGIN");
+    const q = async (text: string, params: unknown[] = []) =>
+      (await client.query(text, params)).rows as any[];
+    const out = await fn(q as typeof query);
+    await client.query("COMMIT");
+    return out;
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e;
+  } finally {
+    client.release();
+  }
+}

@@ -1,0 +1,13 @@
+import { route, toId, HttpError } from "@/lib/api";
+import { one } from "@/lib/db";
+
+/** Leaving after accepting = "unassigning": counts against completion rate. */
+export const POST = route(async (_req, ctx, user) => {
+  const row = await one(
+    `UPDATE offers SET status = 'abandoned'
+     WHERE id = $1 AND user_id = $2 AND status = 'in_progress' RETURNING id`,
+    [toId(ctx.params.id), user.id]
+  );
+  if (!row) throw new HttpError(409, "Nothing to leave.");
+  return { ok: true };
+});
