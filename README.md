@@ -1,8 +1,8 @@
 # FlyDollar
 
-Quiz platform: users sign up (+1 bonus point), see quiz cards, wait for the admin to
-start a quiz, **Accept / Decline** the offer, take it, and get an automatic star rating.
-Their profile shows an **overall rating** built from six factors.
+Task platform: users sign up (+1 bonus point), see task cards, wait for the admin to
+start a task, **Accept / Decline** the offer, then follow a guided browse-and-find flow
+and earn points.
 
 ## Setup (Neon + Vercel)
 
@@ -16,40 +16,41 @@ Local dev: copy `.env.example` to `.env.local`, then `npm install && npm run dev
 
 ## How it works
 
-- **Admin → Quizzes → Initiate quiz** sends an Accept/Decline offer to every user.
-  Until then users only see "Waiting for the quiz to start".
-- **Customer rating** is automatic: `correct ÷ total × 5` (4 of 5 correct = 4 stars),
-  averaged over the user's last 100 completed quizzes.
-- **Overall rating (0–100)** = sum of factor points. Tuning lives in `lib/rating.ts`.
+- **Admin → Tasks → New task** defines the steps (below). **Initiate task** sends an
+  Accept/Decline offer to every user. Until then users only see "Waiting for the task to start".
+- **Pay per task** = base pay + every active **bonus event** (Admin → Bonuses), rounded to 2 decimals.
+- Leaving a task, running out of time or using up 5 wrong submissions counts as not completed.
+  Completion below 90% (with at least 5 accepted tasks) suspends the account until an admin approves an appeal.
 
-| Factor | Max | Based on |
-|---|---|---|
-| Acceptance rate | 30 | accepted ÷ (accepted + declined), last 100 offers |
-| On-time rate | 30 | completed within the time limit, last 100 completed |
-| Completion rate | 15 | completed ÷ accepted (leaving/timeout = not completed), last 100 |
-| Quality rate | 10 | completed quizzes not flagged by an admin, last 100 |
-| Customer rating | 10 | average stars, last 100 completed |
-| Last 30-day quizzes | 5 | quizzes accepted in the last 30 days |
+### What the user does after accepting
 
-Gauge milestones: 55 · 75 · 85.
+Three checkpoints tick off automatically (the server verifies each one, in order):
 
-## Pay, ranks and bonuses
+1. **Search** – the user types the required phrase into the in-app search box.
+2. **Open** – they click the result and the website opens *inside the app*.
+3. **Copy** – they browse to the right page and copy its address (address bar or **Copy URL** button).
+   It only ticks if it is the page the admin set.
 
-Pay per quiz = **base pay × rank multiplier + active bonus events** (rounded to 2 decimals).
-Base pay defaults to **2.50 pts** and can be set per quiz when creating it.
+Then two text boxes, **each limited to 100 characters**: the copied URL, and the thing they were asked to find.
+Submit is checked on the server (URL and answer are never sent to the browser; comparison ignores
+`http`/`https`, `www`, `#hash`, trailing slash, capitalisation and extra spaces).
 
-| Rank | Overall rating | Multiplier |
-|---|---|---|
-| Bronze | 0–54 | ×1 |
-| Silver | 55+ | ×1.25 |
-| Gold | 75+ | ×2.5 |
-| Platinum | 85+ | ×5 |
+### Admin task fields
 
-The rank used is the one the user holds when they submit. **Admin → Bonuses** creates a
-bonus event (e.g. "Weekend boost", +5): a fixed amount added to every quiz paid while it is on,
-not multiplied by rank. Ranks and multipliers live in `lib/rating.ts` (`RANKS`).
+| Field | Meaning |
+|---|---|
+| Search phrase | Words the user must type into the search box |
+| Website to open | The search result opens this (defaults to the URL below) |
+| URL to copy | Exact page the user must copy (max 100 chars, same website) |
+| What to find / answer | Label above the answer box and the correct answer (max 100 chars) |
 
-## Tests
+### The in-app browser
 
-- `npx tsx scripts/rating-test.ts` — rating math (reproduces the reference example: 69).
-- `BASE=http://localhost:3000 node scripts/e2e.mjs` — full API flow against a running server + database.
+Real google.com and most websites refuse to be embedded in other sites, so the search step is a
+search box built into the app, and websites are loaded through `/api/browse`, a locked-down proxy:
+only the website the task is about, public internet addresses only (checked on every redirect),
+HTML pages only, and pages are served in a sandbox so they cannot read this site's cookies.
+Pages that rely heavily on their own JavaScript/API calls may not work inside the sandbox.
+
+Local dev: copy `.env.example` to `.env.local`, then `npm install && npm run dev`.
+API test: `BASE=http://localhost:3000 node scripts/e2e.mjs` (needs a running server and database).

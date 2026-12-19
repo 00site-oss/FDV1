@@ -58,7 +58,7 @@ export default function AuthForm() {
         </h1>
         <p className="mt-1.5 text-center text-sm text-gray-500">
           {mode === "login"
-            ? "Sign in to see your quizzes and rating"
+            ? "Sign in to see your tasks and points"
             : "Sign up and get 1 bonus point"}
         </p>
 

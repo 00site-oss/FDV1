@@ -1,56 +1,78 @@
 import { route, body, toId, HttpError } from "@/lib/api";
 import { tx } from "@/lib/db";
-import { starsFor, payoutFor } from "@/lib/rating";
+import { payoutFor } from "@/lib/payout";
 import { payContext } from "@/lib/pay";
 import { expireStale } from "@/lib/stats";
 import { checkAndMaybeSuspend } from "@/lib/suspension";
+import { FIELD_LIMIT, normalizeText, normalizeUrl } from "@/lib/url";
+
+const MAX_ATTEMPTS = 5;
+
+type Outcome =
+  | { ok: true; reward: number; base: number; bonus: number }
+  | { ok: false; message: string; attemptsLeft: number };
 
 export const POST = route(async (req, ctx, user) => {
   const id = toId(ctx.params.id);
-  const { answers } = await body<{ answers?: (number | null)[] }>(req);
-  if (!Array.isArray(answers)) throw new HttpError(400, "Answers are required.");
+  const b = await body<{ url?: string; answer?: string }>(req);
+  const url = String(b.url ?? "").trim();
+  const answer = String(b.answer ?? "").trim();
+  if (!url || !answer) throw new HttpError(400, "Fill in both fields.");
+  if (url.length > FIELD_LIMIT || answer.length > FIELD_LIMIT)
+    throw new HttpError(400, `Each field is limited to ${FIELD_LIMIT} characters.`);
   await expireStale();
-  const pay = await payContext(user.id); // rank is the one held before this quiz
+  const pay = await payContext();
 
-  const result = await tx(async (q) => {
+  // A wrong answer must be *returned* (not thrown) so the attempt counter commits.
+  const out: Outcome = await tx(async (q) => {
     const [o] = await q(
-      `SELECT o.id, o.status, o.deadline_at, o.quiz_id, qz.title, qz.reward_points,
-              (now() <= o.deadline_at) AS on_time
+      `SELECT o.id, o.status, o.attempts, o.searched_at, o.opened_at, o.copied_at,
+              (now() <= o.deadline_at) AS on_time,
+              qz.title, qz.reward_points, qz.target_url, qz.find_answer
        FROM offers o JOIN quizzes qz ON qz.id = o.quiz_id
        WHERE o.id = $1 AND o.user_id = $2 FOR UPDATE OF o`,
       [id, user.id]
     );
     if (!o) throw new HttpError(404, "Offer not found.");
-    if (o.status !== "in_progress") throw new HttpError(409, "This quiz can no longer be submitted.");
+    if (o.status !== "in_progress") throw new HttpError(409, "This task can no longer be submitted.");
+    if (!o.searched_at || !o.opened_at || !o.copied_at)
+      throw new HttpError(409, "Finish all three checkpoints first.");
 
-    const qs = await q("SELECT correct_index FROM questions WHERE quiz_id = $1 ORDER BY position", [o.quiz_id]);
-    const total = qs.length;
-    const score = qs.reduce((s: number, r: any, i: number) => s + (answers[i] === r.correct_index ? 1 : 0), 0);
-    const stars = starsFor(score, total);
+    const urlOk = normalizeUrl(url) === normalizeUrl(o.target_url);
+    const answerOk = normalizeText(answer) === normalizeText(o.find_answer);
+    if (!urlOk || !answerOk) {
+      const attempts = o.attempts + 1;
+      const done = attempts >= MAX_ATTEMPTS;
+      await q("UPDATE offers SET attempts = $2, status = $3 WHERE id = $1", [
+        id, attempts, done ? "abandoned" : "in_progress",
+      ]);
+      const what =
+        !urlOk && !answerOk ? "Neither the URL nor the answer is correct."
+        : !urlOk ? "The URL is not the right page."
+        : "The answer is not correct.";
+      return {
+        ok: false,
+        message: done ? `${what} No attempts left, so this task has ended.` : what,
+        attemptsLeft: MAX_ATTEMPTS - attempts,
+      };
+    }
 
-    await q(
-      `UPDATE offers SET status = 'completed', submitted_at = now(),
-         score = $2, total = $3, stars = $4, on_time = $5 WHERE id = $1`,
-      [id, score, total, stars, o.on_time]
-    );
     const base = Number(o.reward_points);
-    const payout = payoutFor(base, pay.multiplier, pay.bonus);
+    const payout = payoutFor(base, pay.bonus);
     await q(
-      `UPDATE offers SET base_pay = $2, multiplier = $3, bonus = $4, payout = $5, rank_name = $6 WHERE id = $1`,
-      [id, base, pay.multiplier, pay.bonus, payout, pay.rank]
+      `UPDATE offers SET status = 'completed', submitted_at = now(), on_time = $2,
+         submitted_url = $3, submitted_answer = $4,
+         base_pay = $5, bonus = $6, payout = $7 WHERE id = $1`,
+      [id, o.on_time, url, answer, base, pay.bonus, payout]
     );
     if (payout > 0)
       await q("INSERT INTO points_ledger (user_id, delta, reason) VALUES ($1,$2,$3)", [
-        user.id, payout, `Quiz: ${o.title}`,
+        user.id, payout, `Task: ${o.title}`,
       ]);
-    return {
-      score, total, stars, onTime: o.on_time,
-      reward: payout, base, multiplier: pay.multiplier, rank: pay.rank, bonus: pay.bonus,
-    };
+    return { ok: true, reward: payout, base, bonus: pay.bonus };
   });
 
-  // Check suspension after completion is recorded
   await checkAndMaybeSuspend(user.id);
-
-  return result;
+  if (!out.ok) throw new HttpError(422, out.message);
+  return { reward: out.reward, base: out.base, bonus: out.bonus };
 });

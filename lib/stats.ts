@@ -1,5 +1,4 @@
 import { query, one } from "./db";
-import { computeRating, type RatingInputs } from "./rating";
 
 export const GRACE_SECONDS = 120;
 
@@ -20,44 +19,16 @@ export async function balance(userId: number): Promise<number> {
   return Number(r?.b ?? 0);
 }
 
-const num = (v: string | null) => (v === null || v === undefined ? null : Number(v));
-
-export async function ratingInputs(userId: number): Promise<RatingInputs> {
-  const r = await one<Record<string, string | null>>(
-    `WITH answered AS (
-       SELECT status FROM offers
-       WHERE user_id = $1 AND status IN ('declined','in_progress','completed','abandoned')
-       ORDER BY responded_at DESC NULLS LAST LIMIT 100),
-     accepted AS (
+/** Share (0-100) of accepted tasks the user finished, or null with no data. Last 100 accepted. */
+export async function completionPct(userId: number): Promise<number | null> {
+  await expireStale();
+  const r = await one<{ pct: string | null }>(
+    `WITH accepted AS (
        SELECT status FROM offers
        WHERE user_id = $1 AND status IN ('completed','abandoned')
-       ORDER BY responded_at DESC LIMIT 100),
-     done AS (
-       SELECT on_time, flagged, stars FROM offers
-       WHERE user_id = $1 AND status = 'completed'
-       ORDER BY submitted_at DESC LIMIT 100)
-     SELECT
-       (SELECT 100.0 * count(*) FILTER (WHERE status <> 'declined') / NULLIF(count(*),0) FROM answered) AS acceptance,
-       (SELECT 100.0 * count(*) FILTER (WHERE status = 'completed') / NULLIF(count(*),0) FROM accepted) AS completion,
-       (SELECT 100.0 * count(*) FILTER (WHERE on_time) / NULLIF(count(*),0) FROM done) AS on_time,
-       (SELECT 100.0 * count(*) FILTER (WHERE NOT flagged) / NULLIF(count(*),0) FROM done) AS quality,
-       (SELECT avg(stars) FROM done) AS stars,
-       (SELECT count(*) FROM offers WHERE user_id = $1
-          AND status IN ('in_progress','completed','abandoned')
-          AND responded_at > now() - interval '30 days') AS orders30`,
+       ORDER BY responded_at DESC LIMIT 100)
+     SELECT 100.0 * count(*) FILTER (WHERE status = 'completed') / NULLIF(count(*),0) AS pct FROM accepted`,
     [userId]
   );
-  return {
-    acceptancePct: num(r?.acceptance ?? null),
-    completionPct: num(r?.completion ?? null),
-    onTimePct: num(r?.on_time ?? null),
-    qualityPct: num(r?.quality ?? null),
-    customerStars: num(r?.stars ?? null),
-    orders30: Number(r?.orders30 ?? 0),
-  };
-}
-
-export async function ratingFor(userId: number) {
-  await expireStale();
-  return computeRating(await ratingInputs(userId));
+  return r?.pct === null || r?.pct === undefined ? null : Number(r.pct);
 }
