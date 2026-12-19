@@ -1,7 +1,7 @@
 import React from "react";
 
 export default function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
-  const h = size === "sm" ? 28 : size === "lg" ? 64 : 40;
+  const h = size === "sm" ? 36 : size === "lg" ? 88 : 52;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
