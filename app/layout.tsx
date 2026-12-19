@@ -4,7 +4,7 @@ import { AuthProvider } from "@/components/providers/AuthProvider";
 
 export const metadata: Metadata = {
   title: "FlyDollar",
-  description: "Take quizzes, earn points and build your rating.",
+  description: "Complete tasks and earn points.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

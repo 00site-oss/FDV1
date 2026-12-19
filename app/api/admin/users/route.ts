@@ -1,6 +1,6 @@
 import { route } from "@/lib/api";
 import { query } from "@/lib/db";
-import { balance, ratingFor } from "@/lib/stats";
+import { balance } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,6 @@ export const GET = route(async () => {
       users.map(async (u) => ({
         ...u,
         points: await balance(u.id),
-        overall: (await ratingFor(u.id)).overall,
       }))
     ),
   };

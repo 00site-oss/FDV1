@@ -5,25 +5,24 @@ import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
 import { fmtPts } from "@/lib/format";
 
-type AQuiz = {
+type ATask = {
   id: number; title: string; reward_points: string; time_limit_seconds: number; archived: boolean;
-  question_count: number; pending: number; in_progress: number; completed: number;
+  search_phrase: string; start_url: string; target_url: string; find_prompt: string; find_answer: string;
+  pending: number; in_progress: number; completed: number;
 };
 type AOffer = {
-  id: number; status: string; score: number | null; total: number | null; stars: string | null;
-  on_time: boolean | null; flagged: boolean; email: string; title: string;
+  id: number; status: string; on_time: boolean | null; flagged: boolean; email: string; title: string;
+  attempts: number; submitted_url: string | null; submitted_answer: string | null;
 };
-type AUser = { id: number; email: string; name: string | null; points: number; overall: number };
+type AUser = { id: number; email: string; name: string | null; points: number };
 type ABonus = { id: number; label: string; amount: string; active: boolean };
-type QDraft = { prompt: string; options: string[]; correctIndex: number };
 
-const blankQ = (): QDraft => ({ prompt: "", options: ["", "", "", ""], correctIndex: 0 });
 const input =
   "w-full rounded-xl border border-transparent bg-white/[0.06] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
 
 export default function AdminPage() {
-  const [tab, setTab] = useState<"quizzes" | "activity" | "users" | "bonuses">("quizzes");
-  const [quizzes, setQuizzes] = useState<AQuiz[]>([]);
+  const [tab, setTab] = useState<"tasks" | "activity" | "users" | "bonuses">("tasks");
+  const [tasks, setTasks] = useState<ATask[]>([]);
   const [offers, setOffers] = useState<AOffer[]>([]);
   const [users, setUsers] = useState<AUser[]>([]);
   const [bonuses, setBonuses] = useState<ABonus[]>([]);
@@ -40,13 +39,13 @@ export default function AdminPage() {
   const load = useCallback(async () => {
     try {
       const [q, o, u, bo] = await Promise.all([
-        api<{ quizzes: AQuiz[] }>("/api/admin/quizzes"),
+        api<{ tasks: ATask[] }>("/api/admin/tasks"),
         api<{ offers: AOffer[] }>("/api/admin/offers"),
         api<{ users: AUser[] }>("/api/admin/users"),
         api<{ bonuses: ABonus[] }>("/api/admin/bonuses"),
       ]);
       setBonuses(bo.bonuses);
-      setQuizzes(q.quizzes);
+      setTasks(q.tasks);
       setOffers(o.offers);
       setUsers(u.users);
     } catch {
@@ -69,14 +68,14 @@ export default function AdminPage() {
     }
   };
 
-  const initiate = (q: AQuiz) =>
+  const initiate = (q: ATask) =>
     act(async () => {
-      const r = await api<{ offered: number }>(`/api/admin/quizzes/${q.id}/initiate`, { body: {} });
-      return r.offered ? `Offer sent to ${r.offered} user${r.offered === 1 ? "" : "s"}.` : "Everyone already has an open offer for this quiz.";
+      const r = await api<{ offered: number }>(`/api/admin/tasks/${q.id}/initiate`, { body: {} });
+      return r.offered ? `Offer sent to ${r.offered} user${r.offered === 1 ? "" : "s"}.` : "Everyone already has an open offer for this task.";
     });
 
   return (
-    <AppShell admin title="Admin" subtitle="Create quizzes and start them for your users" right={<span className="rounded-full bg-gold/15 px-3 py-1.5 text-xs font-semibold text-gold">Admin</span>}>
+    <AppShell admin title="Admin" subtitle="Create tasks and start them for your users" right={<span className="rounded-full bg-gold/15 px-3 py-1.5 text-xs font-semibold text-gold">Admin</span>}>
       {msg && (
         <div className={`fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${msg.ok ? "bg-emerald-600 text-white" : "bg-red-600 text-white"}`}>
           {msg.text}
@@ -84,7 +83,7 @@ export default function AdminPage() {
       )}
 
       <div className="mb-5 flex gap-2">
-        {(["quizzes", "activity", "users", "bonuses"] as const).map((t) => (
+        {(["tasks", "activity", "users", "bonuses"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -97,28 +96,30 @@ export default function AdminPage() {
         ))}
       </div>
 
-      {tab === "quizzes" && (
+      {tab === "tasks" && (
         <>
           {creating ? (
             <Creator
               onCancel={() => setCreating(false)}
-              onCreated={() => { setCreating(false); flash(true, "Quiz created."); load(); }}
+              onCreated={() => { setCreating(false); flash(true, "Task created."); load(); }}
             />
           ) : (
             <button onClick={() => setCreating(true)} className="mb-4 rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700">
-              + New quiz
+              + New task
             </button>
           )}
           <div className="grid gap-3 md:grid-cols-2">
-            {quizzes.map((q) => (
+            {tasks.map((q) => (
               <div key={q.id} className={`rounded-2xl border border-gray-100 bg-surface p-4 shadow-card ${q.archived ? "opacity-50" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="text-base font-semibold text-ink">{q.title}</h3>
                   <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">{fmtPts(q.reward_points)} base pts</span>
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  {q.question_count} questions · {Math.round(q.time_limit_seconds / 60 * 10) / 10} min
+                  Search “{q.search_phrase}” · {Math.round(q.time_limit_seconds / 60 * 10) / 10} min
                 </p>
+                <p className="mt-1 truncate text-xs text-gray-400" title={q.target_url}>Copy: {q.target_url}</p>
+                <p className="truncate text-xs text-gray-400">Answer: {q.find_answer}</p>
                 <p className="mt-3 text-xs text-gray-500">
                   {q.pending} waiting for reply · {q.in_progress} taking it · {q.completed} completed
                 </p>
@@ -128,10 +129,10 @@ export default function AdminPage() {
                     onClick={() => initiate(q)}
                     className="flex-1 rounded-xl bg-gold py-2.5 text-sm font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-40"
                   >
-                    Initiate quiz
+                    Initiate task
                   </button>
                   <button
-                    onClick={() => act(async () => { await api(`/api/admin/quizzes/${q.id}/archive`, { body: { archived: !q.archived } }); return q.archived ? "Restored." : "Archived."; })}
+                    onClick={() => act(async () => { await api(`/api/admin/tasks/${q.id}/archive`, { body: { archived: !q.archived } }); return q.archived ? "Restored." : "Archived."; })}
                     className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-600 transition hover:border-gold/40"
                   >
                     {q.archived ? "Restore" : "Archive"}
@@ -139,7 +140,7 @@ export default function AdminPage() {
                 </div>
               </div>
             ))}
-            {quizzes.length === 0 && !creating && <p className="text-sm text-gray-500">No quizzes yet. Create your first one.</p>}
+            {tasks.length === 0 && !creating && <p className="text-sm text-gray-500">No tasks yet. Create your first one.</p>}
           </div>
         </>
       )}
@@ -148,7 +149,7 @@ export default function AdminPage() {
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
-              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Quiz</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Score</th><th className="px-4 py-3">Stars</th><th className="px-4 py-3" /></tr>
+              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Task</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Submitted</th><th className="px-4 py-3">Tries</th><th className="px-4 py-3" /></tr>
             </thead>
             <tbody className="divide-y divide-white/5">
               {offers.map((o) => (
@@ -156,8 +157,10 @@ export default function AdminPage() {
                   <td className="px-4 py-3 text-ink">{o.email}</td>
                   <td className="px-4 py-3 text-gray-600">{o.title}</td>
                   <td className="px-4 py-3 text-gray-600">{o.status.replace("_", " ")}{o.status === "completed" && !o.on_time ? " (late)" : ""}</td>
-                  <td className="px-4 py-3 text-gray-600">{o.score !== null ? `${o.score}/${o.total}` : "—"}</td>
-                  <td className="px-4 py-3 text-gold">{o.stars !== null ? `${Number(o.stars)} ★` : "—"}</td>
+                  <td className="max-w-[240px] truncate px-4 py-3 text-gray-600" title={o.submitted_url ? `${o.submitted_url} · ${o.submitted_answer}` : ""}>
+                    {o.submitted_answer ?? "—"}
+                  </td>
+                  <td className="px-4 py-3 text-gray-600">{o.attempts}</td>
                   <td className="px-4 py-3 text-right">
                     {o.status === "completed" && (
                       <button
@@ -181,7 +184,7 @@ export default function AdminPage() {
           <div className="rounded-2xl border border-gold/30 bg-surface p-5">
             <h2 className="text-lg font-bold text-ink">New bonus event</h2>
             <p className="mt-1 text-xs text-gray-500">
-              A fixed amount added to every quiz paid out while the event is on. It is not multiplied by rank.
+              A fixed amount added to every task paid out while the event is on.
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_140px_auto]">
               <input className={input} placeholder="Name, e.g. Weekend boost" value={bLabel} onChange={(e) => setBLabel(e.target.value)} />
@@ -198,7 +201,7 @@ export default function AdminPage() {
             <div key={b.id} className="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-surface p-4">
               <div>
                 <p className="text-sm font-semibold text-ink">{b.label}</p>
-                <p className="text-xs text-gray-500">+{fmtPts(b.amount)} pts per quiz · {b.active ? "live now" : "off"}</p>
+                <p className="text-xs text-gray-500">+{fmtPts(b.amount)} pts per task · {b.active ? "live now" : "off"}</p>
               </div>
               <div className="flex gap-2">
                 <button
@@ -224,17 +227,16 @@ export default function AdminPage() {
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[480px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
-              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Points</th><th className="px-4 py-3">Overall rating</th></tr>
+              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Points</th></tr>
             </thead>
             <tbody className="divide-y divide-white/5">
               {users.map((u) => (
                 <tr key={u.id}>
                   <td className="px-4 py-3 text-ink">{u.name ? `${u.name} · ` : ""}{u.email}</td>
                   <td className="px-4 py-3 text-gray-600">{fmtPts(u.points)}</td>
-                  <td className="px-4 py-3 font-semibold text-gold">{u.overall}</td>
                 </tr>
               ))}
-              {users.length === 0 && <tr><td colSpan={3} className="px-4 py-6 text-center text-gray-500">No users yet.</td></tr>}
+              {users.length === 0 && <tr><td colSpan={2} className="px-4 py-6 text-center text-gray-500">No users yet.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -244,23 +246,22 @@ export default function AdminPage() {
 }
 
 function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () => void }) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [f, setF] = useState({
+    title: "", description: "", instructions: "", searchPhrase: "", startUrl: "", targetUrl: "",
+    findPrompt: "", findAnswer: "",
+  });
   const [reward, setReward] = useState(2.5);
-  const [minutes, setMinutes] = useState(5);
-  const [qs, setQs] = useState<QDraft[]>([blankQ()]);
+  const [minutes, setMinutes] = useState(10);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-
-  const setQ = (i: number, patch: Partial<QDraft>) => setQs((a) => a.map((q, k) => (k === i ? { ...q, ...patch } : q)));
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setF((v) => ({ ...v, [k]: e.target.value }));
 
   const save = async () => {
     setErr("");
     setBusy(true);
     try {
-      await api("/api/admin/quizzes", {
-        body: { title, description, rewardPoints: reward, timeLimitSeconds: Math.round(minutes * 60), questions: qs },
-      });
+      await api("/api/admin/tasks", { body: { ...f, rewardPoints: reward, timeLimitSeconds: Math.round(minutes * 60) } });
       onCreated();
     } catch (e) {
       setErr((e as Error).message);
@@ -268,41 +269,52 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
     }
   };
 
+  const lbl = "block text-xs text-gray-500";
   return (
     <div className="mb-6 space-y-4 rounded-2xl border border-gold/30 bg-surface p-5">
-      <h2 className="text-lg font-bold text-ink">New quiz</h2>
-      <input className={input} placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
-      <input className={input} placeholder="Short description (optional)" value={description} onChange={(e) => setDescription(e.target.value)} />
-      <div className="grid grid-cols-2 gap-3">
-        <label className="text-xs text-gray-500">Base pay (points)
-          <input type="number" min={0} step={0.01} className={`${input} mt-1`} value={reward} onChange={(e) => setReward(Number(e.target.value))} />
+      <h2 className="text-lg font-bold text-ink">New task</h2>
+      <input className={input} placeholder="Title" value={f.title} onChange={set("title")} />
+      <input className={input} placeholder="Short description (shown on the task card)" value={f.description} onChange={set("description")} />
+      <label className={lbl}>Instructions the user will read (optional)
+        <textarea className={`${input} mt-1 min-h-[88px]`} placeholder="e.g. Search for the phrase below, open the site, find the pricing page…" value={f.instructions} onChange={set("instructions")} />
+      </label>
+
+      <div className="space-y-3 rounded-xl border border-white/10 p-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">The checkpoints</p>
+        <label className={lbl}>1 · Search phrase the user must type into the search box
+          <input className={`${input} mt-1`} placeholder="e.g. acme pricing" value={f.searchPhrase} onChange={set("searchPhrase")} />
         </label>
-        <label className="text-xs text-gray-500">Time limit (minutes)
-          <input type="number" min={0.5} step={0.5} className={`${input} mt-1`} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
+        <label className={lbl}>2 · Website to open (the search result links here)
+          <input className={`${input} mt-1`} placeholder="https://www.example.com" value={f.startUrl} onChange={set("startUrl")} />
+          <span className="mt-1 block text-gray-400">Leave blank to use the URL below.</span>
+        </label>
+        <label className={lbl}>3 · Exact page URL the user must copy (max 100 characters, same website)
+          <input className={`${input} mt-1`} maxLength={100} placeholder="https://www.example.com/pricing" value={f.targetUrl} onChange={set("targetUrl")} />
         </label>
       </div>
 
-      {qs.map((q, i) => (
-        <div key={i} className="space-y-2 rounded-xl border border-white/10 p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Question {i + 1}</p>
-            {qs.length > 1 && <button onClick={() => setQs((a) => a.filter((_, k) => k !== i))} className="text-xs text-red-300 hover:underline">Remove</button>}
-          </div>
-          <input className={input} placeholder="Question text" value={q.prompt} onChange={(e) => setQ(i, { prompt: e.target.value })} />
-          {q.options.map((o, n) => (
-            <div key={n} className="flex items-center gap-2">
-              <input type="radio" name={`c${i}`} checked={q.correctIndex === n} onChange={() => setQ(i, { correctIndex: n })} title="Correct answer" />
-              <input className={input} placeholder={`Option ${n + 1}`} value={o} onChange={(e) => setQ(i, { options: q.options.map((x, k) => (k === n ? e.target.value : x)) })} />
-            </div>
-          ))}
-          <p className="text-xs text-gray-400">Select the circle next to the correct answer. Blank options are ignored.</p>
-        </div>
-      ))}
-      <button onClick={() => setQs((a) => [...a, blankQ()])} className="text-sm font-semibold text-gold hover:underline">+ Add question</button>
+      <div className="space-y-3 rounded-xl border border-white/10 p-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">What they must find</p>
+        <label className={lbl}>Label shown above the answer box
+          <input className={`${input} mt-1`} placeholder="e.g. What is the price of the Pro plan?" value={f.findPrompt} onChange={set("findPrompt")} />
+        </label>
+        <label className={lbl}>Correct answer (max 100 characters, not case sensitive)
+          <input className={`${input} mt-1`} maxLength={100} placeholder="e.g. $29/month" value={f.findAnswer} onChange={set("findAnswer")} />
+        </label>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <label className={lbl}>Base pay (points)
+          <input type="number" min={0} step={0.01} className={`${input} mt-1`} value={reward} onChange={(e) => setReward(Number(e.target.value))} />
+        </label>
+        <label className={lbl}>Time limit (minutes)
+          <input type="number" min={1} step={0.5} className={`${input} mt-1`} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
+        </label>
+      </div>
 
       {err && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">{err}</p>}
       <div className="flex gap-3">
-        <button disabled={busy} onClick={save} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-60">Save quiz</button>
+        <button disabled={busy} onClick={save} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-60">Save task</button>
         <button onClick={onCancel} className="rounded-xl border border-gray-200 px-5 py-3 text-sm text-gray-600">Cancel</button>
       </div>
     </div>

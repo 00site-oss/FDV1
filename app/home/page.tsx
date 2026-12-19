@@ -6,7 +6,7 @@ import AppShell from "@/components/AppShell";
 import { SurveyClipboard, ChevronRight } from "@/components/Icons";
 import { api } from "@/lib/client";
 import { fmtPts } from "@/lib/format";
-import { payoutFor } from "@/lib/rating";
+import { payoutFor } from "@/lib/payout";
 
 type Card = {
   id: number;
@@ -14,12 +14,11 @@ type Card = {
   description: string;
   reward_points: string;
   time_limit_seconds: number;
-  question_count: number;
   offer_id: number | null;
   offer_status: "pending" | "in_progress" | "completed" | "declined" | "abandoned" | null;
 };
 
-type Pay = { rank: string; multiplier: number; bonus: number; events: { id: number; label: string; amount: number }[] };
+type Pay = { bonus: number; events: { id: number; label: string; amount: number }[] };
 
 const mins = (s: number) => (s < 120 ? `${s} sec` : `${Math.round(s / 60)} min`);
 
@@ -29,8 +28,8 @@ export default function HomePage() {
 
   const load = useCallback(async () => {
     try {
-      const d = await api<{ quizzes: Card[]; pay: Pay }>("/api/quizzes");
-      setCards(d.quizzes);
+      const d = await api<{ tasks: Card[]; pay: Pay }>("/api/tasks");
+      setCards(d.tasks);
       setPay(d.pay);
     } catch {
       /* keep what we have */
@@ -44,17 +43,13 @@ export default function HomePage() {
   }, [load]);
 
   return (
-    <AppShell title="Quizzes" subtitle="Pick a quiz and wait for it to start">
+    <AppShell title="Tasks" subtitle="Pick a task and wait for it to start">
       {pay && (
         <div className="mb-5 space-y-2">
-          <div className="flex items-center justify-between rounded-2xl border border-gray-100 bg-surface px-4 py-3 text-sm">
-            <span className="text-gray-500">Your rank</span>
-            <span className="font-semibold text-gold">{pay.rank} · ×{pay.multiplier} pay</span>
-          </div>
           {pay.events.map((e) => (
             <div key={e.id} className="flex items-center justify-between rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm">
               <span className="font-medium text-ink">🎉 {e.label}</span>
-              <span className="font-semibold text-gold">+{fmtPts(e.amount)} pts per quiz</span>
+              <span className="font-semibold text-gold">+{fmtPts(e.amount)} pts per task</span>
             </div>
           ))}
         </div>
@@ -63,7 +58,7 @@ export default function HomePage() {
         <p className="text-sm text-gray-500">Loading…</p>
       ) : cards.length === 0 ? (
         <div className="rounded-2xl border border-gray-100 bg-surface p-8 text-center text-sm text-gray-500">
-          No quizzes yet. Check back soon.
+          No tasks yet. Check back soon.
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -73,7 +68,7 @@ export default function HomePage() {
             return (
               <Link
                 key={c.id}
-                href={`/quiz/${c.id}`}
+                href={`/task/${c.id}`}
                 className={`group relative flex flex-col rounded-2xl border bg-surface p-5 shadow-card transition hover:border-gold/40 ${
                   offered || live ? "border-gold/60" : "border-gray-100"
                 }`}
@@ -83,7 +78,7 @@ export default function HomePage() {
                     <SurveyClipboard className="h-5 w-5" />
                   </div>
                   <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
-                    +{fmtPts(payoutFor(Number(c.reward_points), pay?.multiplier ?? 1, pay?.bonus ?? 0))} pts
+                    +{fmtPts(payoutFor(Number(c.reward_points), pay?.bonus ?? 0))} pts
                   </span>
                 </div>
                 <h3 className="mt-4 text-base font-semibold text-ink">{c.title}</h3>
@@ -91,7 +86,7 @@ export default function HomePage() {
                   {c.description || "Tap to open"}
                 </p>
                 <p className="mt-3 text-xs text-gray-500">
-                  {c.question_count} questions · {mins(c.time_limit_seconds)} · base {fmtPts(c.reward_points)}
+                  {mins(c.time_limit_seconds)} · base {fmtPts(c.reward_points)}
                 </p>
                 <div className="mt-4 flex items-center justify-between">
                   {offered ? (

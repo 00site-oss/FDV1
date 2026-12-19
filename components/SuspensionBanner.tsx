@@ -24,7 +24,7 @@ export default function SuspensionBanner({ suspended }: { suspended: boolean }) 
     <div className="mb-6 rounded-2xl border border-red-500/40 bg-red-950/40 p-5">
       <h3 className="text-lg font-semibold text-red-300">Account suspended</h3>
       <p className="mt-1 text-sm text-red-200/80">
-        Your completion rate dropped below 90%. You cannot accept new quizzes until an admin reviews your appeal.
+        Your completion rate dropped below 90%. You cannot accept new tasks until an admin reviews your appeal.
       </p>
       {sent ? (
         <p className="mt-3 text-sm text-emerald-300">Appeal submitted. An admin will review it soon.</p>

@@ -1,13 +1,13 @@
 import { query, one } from "./db";
-import { ratingInputs } from "./stats";
+import { completionPct } from "./stats";
 
 const MIN_ACCEPTED_FOR_SUSPENSION = 5;
 const COMPLETION_THRESHOLD = 90;
 
 /** Call after offer status changes (submit/quit/expire). Suspends if completion < 90% with enough data. */
 export async function checkAndMaybeSuspend(userId: number): Promise<boolean> {
-  const inputs = await ratingInputs(userId);
-  if (inputs.completionPct === null) return false;
+  const completion = await completionPct(userId);
+  if (completion === null) return false;
 
   // Count how many accepted (completed+abandoned) in the window used for the rate
   const count = await one<{ n: string }>(
@@ -18,7 +18,7 @@ export async function checkAndMaybeSuspend(userId: number): Promise<boolean> {
   const accepted = Number(count?.n ?? 0);
   if (accepted < MIN_ACCEPTED_FOR_SUSPENSION) return false;
 
-  if (inputs.completionPct < COMPLETION_THRESHOLD) {
+  if (completion < COMPLETION_THRESHOLD) {
     await query(
       `UPDATE users SET suspended = true, suspended_at = COALESCE(suspended_at, now())
        WHERE id = $1 AND role = 'user' AND suspended = false`,
