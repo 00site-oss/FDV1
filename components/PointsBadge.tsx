@@ -9,10 +9,10 @@ export default function PointsBadge({ points }: { points: number }) {
     <Link
       href="/wallet"
       title="Overall Score"
-      className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-surface px-3.5 py-2 shadow-card"
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-200 bg-surface px-2.5 py-1.5 shadow-card sm:gap-2 sm:px-3.5 sm:py-2"
     >
-      <Coin className="h-5 w-5" />
-      <span className="text-sm font-semibold text-ink">{fmtPts(points)} score</span>
+      <Coin className="h-4 w-4 sm:h-5 sm:w-5" />
+      <span className="text-[13px] font-semibold text-ink sm:text-sm">{fmtPts(points)} <span className="hidden min-[400px]:inline">score</span></span>
     </Link>
   );
 }
