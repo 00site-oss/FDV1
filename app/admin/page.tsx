@@ -23,7 +23,7 @@ type ASavings = {
 };
 type AGiveaway = { id: number; title: string; target_score: number; reward_cents: number; max_winners: number; winners: number; ends_at: string; live: boolean };
 type AGift = { id: number; email: string; amount_cents: number; points: number; status: string; code: string | null; created_at: string };
-type Tab = "tasks" | "activity" | "users" | "savings" | "gift cards";
+type Tab = "tasks" | "activity" | "users" | "savings" | "gift cards" | "cleanup";
 
 const input =
   "w-full rounded-xl border border-transparent bg-white/[0.06] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
@@ -95,7 +95,7 @@ export default function AdminPage() {
       )}
 
       <div className="mb-5 flex flex-wrap gap-2">
-        {(["tasks", "activity", "users", "savings", "gift cards"] as Tab[]).map((t) => (
+        {(["tasks", "activity", "users", "savings", "gift cards", "cleanup"] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -194,6 +194,8 @@ export default function AdminPage() {
       {tab === "savings" && sv && <SavingsTab sv={sv} giveaways={giveaways} act={act} />}
 
       {tab === "gift cards" && <GiftCardsTab gifts={gifts} act={act} />}
+
+      {tab === "cleanup" && <CleanupTab act={act} />}
 
       {tab === "users" && (
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
@@ -449,6 +451,76 @@ function GiftCardsTab({ gifts, act }: { gifts: AGift[]; act: Act }) {
         </div>
       ))}
       {gifts.length === 0 && <p className="text-sm text-gray-500">No gift card requests yet.</p>}
+    </div>
+  );
+}
+
+type Legacy = {
+  quizzes: number; completed: number; offers: number; users: number;
+  list: { id: number; title: string; created_at: string; completed: number }[];
+};
+
+function CleanupTab({ act }: { act: Act }) {
+  const [l, setL] = useState<Legacy | null>(null);
+  const [typed, setTyped] = useState("");
+  const load = useCallback(() => { api<Legacy>("/api/admin/legacy").then(setL).catch(() => {}); }, []);
+  useEffect(() => { load(); }, [load]);
+  if (!l) return <p className="text-sm text-gray-500">Loading…</p>;
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-red-500/30 bg-surface p-5">
+        <h2 className="text-lg font-bold text-ink">Erase legacy quizzes</h2>
+        <p className="mt-1 text-sm text-gray-600">
+          Old multiple-choice quizzes from before browse-and-find tasks. Their completed results still count
+          toward users&apos; Overall Score as 100% correct. Erasing removes the quizzes, their questions and every
+          result on them. <b className="text-ink">This cannot be undone.</b>
+        </p>
+        <dl className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+          <div><dt className="text-xs text-gray-500">Legacy quizzes</dt><dd className="font-semibold text-ink">{l.quizzes}</dd></div>
+          <div><dt className="text-xs text-gray-500">Completed results</dt><dd className="font-semibold text-ink">{l.completed}</dd></div>
+          <div><dt className="text-xs text-gray-500">All results</dt><dd className="font-semibold text-ink">{l.offers}</dd></div>
+          <div><dt className="text-xs text-gray-500">Users affected</dt><dd className="font-semibold text-ink">{l.users}</dd></div>
+        </dl>
+        {l.quizzes > 0 && (
+          <>
+            <p className="mt-4 text-xs text-gold">
+              Affected users&apos; Overall Score will go down, because these results stop counting. Points they already
+              converted or used for gift cards stay spent, so some scores may drop below zero.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <input
+                className="rounded-xl bg-white/[0.06] px-4 py-2.5 text-sm text-ink outline-none"
+                placeholder="Type ERASE to confirm"
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+              />
+              <button
+                disabled={typed !== "ERASE"}
+                onClick={() => act(async () => {
+                  const r = await api<{ erased: { quizzes: number; completed: number } }>("/api/admin/legacy", { body: { confirm: typed } });
+                  setTyped("");
+                  load();
+                  return `Erased ${r.erased.quizzes} legacy quizzes and ${r.erased.completed} completed results.`;
+                })}
+                className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
+              >
+                Erase all legacy quizzes
+              </button>
+            </div>
+          </>
+        )}
+        {l.quizzes === 0 && <p className="mt-4 text-sm text-emerald-400">No legacy quizzes left.</p>}
+      </div>
+      {l.list.length > 0 && (
+        <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-gray-100 bg-surface">
+          {l.list.map((q) => (
+            <div key={q.id} className="flex items-center justify-between px-4 py-3 text-sm">
+              <span className="text-ink">{q.title}</span>
+              <span className="text-xs text-gray-500">{new Date(q.created_at).toLocaleDateString()} · {q.completed} completed</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
