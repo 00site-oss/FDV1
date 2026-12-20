@@ -1,78 +1,180 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Logo from "./Logo";
 import { useAuth } from "./providers/AuthProvider";
 import { api } from "@/lib/client";
 
+/* ---------- content (kept true to how FlyDollar works) ---------- */
+
+const NAV = [
+  { href: "/", label: "Home" },
+  { href: "/home", label: "Tasks" },
+  { href: "#daily", label: "Daily Goal" },
+  { href: "/wallet", label: "Cash Out" },
+  { href: "#how", label: "How It Works" },
+  { href: "#faq", label: "FAQ" },
+];
+
 const FEATURES = [
   {
-    title: "Paid Surveys",
-    text: "Take short market research surveys on brands you know and earn instant rewards.",
-    cta: "View Surveys",
+    title: "Write & Draw Tasks",
+    text: "Quick tasks that open for 1 hour. Write and sketch what's asked — 80% match or better counts as correct.",
+    cta: "View Tasks",
     href: "/home",
     primary: false,
+    icon: "tasks",
   },
   {
-    title: "Offers & Tasks",
-    text: "Discover free apps, videos, and partner offers tailored to your interests.",
-    cta: "Browse Offers",
-    href: "/home",
-    primary: false,
-  },
-  {
-    title: "Daily Check-In",
-    text: "Claim your free daily point bonus every 24 hours and build your streak.",
-    cta: "Claim Bonus",
+    title: "Overall Score",
+    text: "Every correct task grows your score — about 6 points for a perfect answer. It's your main balance.",
+    cta: "See Your Score",
     href: "/profile",
+    primary: false,
+    icon: "score",
+  },
+  {
+    title: "Daily Goal",
+    text: "Open the app on task days and get 2 tasks correct to keep your Account Score at 100.",
+    cta: "Today's Tasks",
+    href: "/home",
     primary: true,
+    icon: "daily",
   },
   {
     title: "Cash Out",
-    text: "Redeem earnings via PayPal, Bank Transfer, or popular Gift Cards.",
-    cta: "Request Payout",
+    text: "Convert points (10 = $0.07). Every $1.00 you earn unlocks a $1 gift card from the reward fund.",
+    cta: "Open Wallet",
     href: "/wallet",
     primary: false,
+    icon: "cash",
   },
 ];
 
 const STEPS = [
-  { n: 1, title: "Join Free", text: "Create your free account in seconds and get a $1 bonus." },
-  { n: 2, title: "Complete Tasks", text: "Take surveys, check in daily, and complete partner offers." },
-  { n: 3, title: "Get Paid", text: "Cash out securely via PayPal, bank transfer, or gift cards." },
+  { n: "01", title: "Join Free", text: "Create your free account in seconds — no fees, no card needed." },
+  { n: "02", title: "Complete Tasks", text: "Start tasks while they're open, write and draw, and get 2 correct each task day." },
+  { n: "03", title: "Get Rewarded", text: "Convert your score to cash and redeem $1 gift cards from your Wallet." },
 ];
 
-const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/home", label: "Surveys" },
-  { href: "/home", label: "Offers" },
-  { href: "/profile", label: "Daily Check-In" },
-  { href: "/wallet", label: "Cash Out" },
-  { href: "/signup", label: "Refer & Earn" },
-  { href: "/", label: "FAQ" },
+const FAQ = [
+  {
+    q: "Is FlyDollar free?",
+    a: "Yes. Joining and doing tasks is free.",
+  },
+  {
+    q: "How are tasks scored?",
+    a: "Your text and drawing are compared with the correct answer and get a match percentage. 80% or more is Correct. Late answers lose 10%. You get one try per task.",
+  },
+  {
+    q: "How much can I earn?",
+    a: "Every 10 Overall Score points converts to $0.07. A perfect task adds about 6 points, so a $1 gift card takes roughly 26 perfect tasks.",
+  },
+  {
+    q: "How do gift cards work?",
+    a: "Every $1.00 of lifetime earnings unlocks a $1 gift card. It's paid from a shared reward fund that grows by $0.03 each time anyone converts 10 points. The admin doesn't add money, so cards are available once the fund has $1.",
+  },
+  {
+    q: "What is the Account Score?",
+    a: "It starts at 100. On a day with tasks, if you don't open the app or get fewer than 2 tasks correct, you lose 10. At 0 the account is suspended — you can appeal and, if approved, start again at 100.",
+  },
 ];
 
-const ICONS = [
-  <svg key="s" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>,
-  <svg key="o" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" /></svg>,
-  <svg key="d" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>,
-  <svg key="c" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>,
-];
+type Stats = {
+  members: number;
+  cardsSent: number;
+  paidCents: number;
+  tasksDone: number;
+  recent: { who: string; amountCents: number; at: string }[];
+};
+
+const money = (c: number) => `$${(c / 100).toFixed(2)}`;
+const ago = (t: string) => {
+  const m = Math.max(1, Math.round((Date.now() - new Date(t).getTime()) / 60000));
+  if (m < 60) return `${m}m ago`;
+  const h = Math.round(m / 60);
+  return h < 48 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
+};
+
+/* ---------- icons & art ---------- */
+
+const Icon = ({ name }: { name: string }) => {
+  const p = { className: "h-[22px] w-[22px]", fill: "none", viewBox: "0 0 24 24", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  if (name === "tasks")
+    return <svg {...p}><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>;
+  if (name === "score")
+    return <svg {...p}><path d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" /></svg>;
+  if (name === "daily")
+    return (
+      <span className="relative">
+        <svg {...p}><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+        <svg className="absolute -bottom-1.5 -right-2 h-3.5 w-3.5 text-orange-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 5 5 10a5 5 0 01-10 0c0-2 1-3.5 1-3.5S9 11 10.5 11C10.5 7 12 2 12 2z" /></svg>
+      </span>
+    );
+  return <svg {...p}><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>;
+};
+
+const Coin = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 40 40" className={className} aria-hidden>
+    <defs>
+      <radialGradient id="cg" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#ffe08a" /><stop offset=".6" stopColor="#e9ad2c" /><stop offset="1" stopColor="#a8731a" /></radialGradient>
+    </defs>
+    <ellipse cx="20" cy="22" rx="17" ry="16" fill="#8a5d12" />
+    <ellipse cx="20" cy="19" rx="17" ry="16" fill="url(#cg)" />
+    <ellipse cx="20" cy="19" rx="11.5" ry="10.5" fill="none" stroke="#a8731a" strokeOpacity=".55" strokeWidth="1.6" />
+  </svg>
+);
+
+const Bill = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 90 54" className={className} aria-hidden>
+    <rect x="1" y="1" width="88" height="52" rx="5" fill="#3f9a5c" stroke="#2c7044" strokeWidth="2" />
+    <rect x="7" y="7" width="76" height="40" rx="3" fill="none" stroke="#a9e0b6" strokeOpacity=".55" />
+    <circle cx="45" cy="27" r="12" fill="#5cbb78" stroke="#a9e0b6" strokeOpacity=".7" />
+    <text x="45" y="33" textAnchor="middle" fontSize="16" fontWeight="700" fill="#d8f5df" fontFamily="Arial">$</text>
+  </svg>
+);
+
+const GiftCard = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 90 60" className={className} aria-hidden>
+    <defs><linearGradient id="gcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff7a6b" /><stop offset="1" stopColor="#e2344f" /></linearGradient></defs>
+    <rect x="1" y="1" width="88" height="58" rx="7" fill="url(#gcg)" />
+    <rect x="38" y="1" width="9" height="58" fill="#fff" fillOpacity=".85" />
+    <rect x="1" y="24" width="88" height="9" fill="#fff" fillOpacity=".85" />
+    <path d="M42 24c-8-10-18-8-14-2 3 4 14 2 14 2zm2 0c8-10 18-8 14-2-3 4-14 2-14 2z" fill="#fff" />
+  </svg>
+);
+
+const BankCard = ({ className = "", tone = "gold" }: { className?: string; tone?: "gold" | "violet" }) => (
+  <svg viewBox="0 0 90 58" className={className} aria-hidden>
+    <defs>
+      <linearGradient id={`bc-${tone}`} x1="0" y1="0" x2="1" y2="1">
+        {tone === "gold" ? (<><stop offset="0" stopColor="#f6c86a" /><stop offset="1" stopColor="#c98a24" /></>) : (<><stop offset="0" stopColor="#8b6cf0" /><stop offset="1" stopColor="#4a33b8" /></>)}
+      </linearGradient>
+    </defs>
+    <rect x="1" y="1" width="88" height="56" rx="7" fill={`url(#bc-${tone})`} />
+    <rect x="1" y="12" width="88" height="9" fill="#000" fillOpacity=".25" />
+    <rect x="10" y="30" width="16" height="12" rx="2" fill="#fff" fillOpacity=".6" />
+    <circle cx="68" cy="44" r="6" fill="#ff4d5e" fillOpacity=".9" />
+    <circle cx="76" cy="44" r="6" fill="#ffb347" fillOpacity=".9" />
+  </svg>
+);
+
+/* ---------- header login ---------- */
 
 function LoginBox() {
   const router = useRouter();
   const { refresh } = useAuth();
-  const [email, setEmail] = React.useState("");
-  const [password, setPassword] = React.useState("");
-  const [error, setError] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!email || !password) return setError("Enter email and password.");
+    if (!email || !password) return setError("Enter your email and password.");
     setBusy(true);
     try {
       const r = await api<{ role: string }>("/api/auth/login", { body: { email, password } });
@@ -84,198 +186,265 @@ function LoginBox() {
     }
   };
 
+  const field =
+    "h-8 w-full rounded-md border border-white/10 bg-white/[0.06] px-2.5 text-[13px] text-white outline-none placeholder:text-white/35 focus:border-rose-400/60 sm:w-[136px]";
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
-      <span className="hidden text-xs font-medium text-white/70 sm:inline">Member Login</span>
-      <input type="email" placeholder="Username" value={email} onChange={(e) => setEmail(e.target.value)}
-        className="h-8 w-[120px] rounded-md border border-white/20 bg-white/10 px-2.5 text-sm text-white placeholder:text-white/40 outline-none focus:border-pink-400/50 focus:bg-white/15" />
-      <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)}
-        className="h-8 w-[120px] rounded-md border border-white/20 bg-white/10 px-2.5 text-sm text-white placeholder:text-white/40 outline-none focus:border-pink-400/50 focus:bg-white/15" />
-      <button type="submit" disabled={busy}
-        className="h-8 rounded-md bg-white/15 px-3 text-sm font-semibold text-white hover:bg-white/25 disabled:opacity-60">
-        {busy ? "…" : "Login"}
-      </button>
-      <Link href="/signup"
-        className="h-8 rounded-md bg-gradient-to-r from-pink-500 to-rose-600 px-3 text-sm font-semibold leading-8 text-white shadow-lg shadow-rose-500/30 hover:brightness-110">
-        Register
-      </Link>
-      {error && <p className="w-full text-xs text-rose-300">{error}</p>}
+    <form onSubmit={submit} className="w-full sm:w-auto">
+      <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+        <span className="hidden text-xs text-white/55 lg:inline">Member Login</span>
+        <input type="email" aria-label="Email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+        <input type="password" aria-label="Password" autoComplete="current-password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
+        <button type="submit" disabled={busy} className="h-8 rounded-md border border-white/10 bg-white/[0.08] px-3.5 text-[13px] font-semibold text-white transition hover:bg-white/15 disabled:opacity-60">
+          {busy ? "…" : "Login"}
+        </button>
+        <Link href="/signup" className="h-8 rounded-md bg-[#e8334a] px-3.5 text-[13px] font-semibold leading-8 text-white shadow-[0_0_18px_rgba(232,51,74,.45)] transition hover:bg-[#f0445a]">
+          Register
+        </Link>
+      </div>
+      {error && <p className="mt-1 text-xs text-rose-300">{error}</p>}
     </form>
   );
 }
 
+/* ---------- page ---------- */
+
 export default function Landing() {
   const router = useRouter();
-  const { user, loading, logout } = useAuth();
+  const { user, loading } = useAuth();
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [open, setOpen] = useState<number | null>(0);
 
   useEffect(() => {
     if (!loading && user) router.replace(user.role === "admin" ? "/admin" : "/home");
   }, [loading, user, router]);
 
+  useEffect(() => {
+    api<Stats>("/api/public/stats").then(setStats).catch(() => {});
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#0a0612] text-white">
+    <div className="min-h-screen overflow-x-hidden bg-[#0b0d14] text-white">
+      {/* background: soft red/violet glow + faint grid */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-32 top-0 h-[500px] w-[500px] rounded-full bg-rose-900/30 blur-[120px]" />
-        <div className="absolute -right-20 top-40 h-[400px] w-[400px] rounded-full bg-fuchsia-900/20 blur-[100px]" />
-        <div className="absolute bottom-0 left-1/3 h-[300px] w-[600px] rounded-full bg-red-950/40 blur-[100px]" />
+        <div className="absolute -left-40 top-24 h-[520px] w-[520px] rounded-full bg-[#e8334a]/[0.13] blur-[130px]" />
+        <div className="absolute -right-40 top-40 h-[460px] w-[460px] rounded-full bg-[#6d3df5]/[0.10] blur-[130px]" />
+        <div
+          className="absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+            maskImage: "radial-gradient(ellipse at 50% 30%, black 30%, transparent 75%)",
+            WebkitMaskImage: "radial-gradient(ellipse at 50% 30%, black 30%, transparent 75%)",
+          }}
+        />
       </div>
 
-      <header className="relative z-20 border-b border-white/5">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
+      {/* header */}
+      <header className="relative z-20 border-b border-white/[0.06] bg-[#0b0d14]/80 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
             <Link href="/" aria-label="FlyDollar home">
-              <Logo size="header" className="brightness-110 drop-shadow-[0_0_8px_rgba(255,80,120,.4)]" />
+              <Logo size="md" className="drop-shadow-[0_0_10px_rgba(232,51,74,.35)]" />
             </Link>
-            <p className="hidden text-xs leading-snug text-white/50 md:block">
-              Earn Rewards for Everyday Tasks · Est. 2012
-            </p>
+            <p className="hidden text-xs text-white/45 md:block">Earn Rewards for Everyday Tasks</p>
           </div>
-          <div className="flex items-center">
-            {loading ? null : user ? (
-              <div className="flex items-center gap-3 text-sm">
-                <span className="text-white/70">{user.name || user.email}</span>
-                <button onClick={async () => { await logout(); router.push("/"); }}
-                  className="rounded-md bg-white/10 px-3 py-1.5 hover:bg-white/20">Log Out</button>
-              </div>
-            ) : (
-              <LoginBox />
-            )}
-          </div>
+          {!loading && !user && <LoginBox />}
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-3">
-          {NAV.map((item) => (
-            <Link key={item.label} href={item.href}
-              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
-                item.label === "Home" ? "bg-white/15 text-white" : "text-white/60 hover:bg-white/10 hover:text-white"
-              }`}>{item.label}</Link>
-          ))}
+        <nav className="border-t border-white/[0.06]">
+          <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2">
+            {NAV.map((n) => (
+              <Link
+                key={n.label}
+                href={n.href}
+                className={`whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium transition ${
+                  n.label === "Home" ? "bg-white/[0.09] text-white" : "text-white/60 hover:bg-white/[0.06] hover:text-white"
+                }`}
+              >
+                {n.label}
+              </Link>
+            ))}
+          </div>
         </nav>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-8">
-        <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#2a0a18] via-[#1a0610] to-[#0d0410] p-6 shadow-2xl shadow-rose-950/50 sm:p-10">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-rose-600/20 blur-3xl" />
-          <div className="pointer-events-none absolute bottom-0 right-1/4 h-40 w-40 rounded-full bg-pink-500/15 blur-2xl" />
-          <div className="relative grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
-            <div>
-              <div className="mb-5"><Logo size="lg" className="brightness-110" /></div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                100% Free to Join · Instant Rewards
-              </div>
-              <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-                Earn Cash &amp; Rewards<br />Online
-              </h1>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-white/70">
-                Complete simple tasks, share your opinions, and claim daily rewards. Always 100% free to join.
-              </p>
-              <Link href="/signup"
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-rose-500/40 transition hover:brightness-110">
-                Join Free Now
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </Link>
-              <p className="mt-3 flex items-center gap-1.5 text-sm text-white/50">
-                <svg className="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-                Takes 30 seconds · $1.00 Sign-up Bonus
-              </p>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm">
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-20">
+        {/* hero */}
+        <section className="grid items-center gap-10 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/[0.08] px-3 py-1 text-xs font-medium text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              100% Free to Join · Fresh Tasks Every Day
+            </span>
+            <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[56px]">
+              Earn <span className="text-[#ff3d57]">Cash &amp; Rewards</span>
+              <br />
+              Online
+            </h1>
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/60">
+              Complete quick write-and-draw tasks, build your Overall Score, and redeem $1 gift cards. Always 100% free to join.
+            </p>
+            <Link
+              href="/signup"
+              className="mt-7 inline-flex items-center gap-2 rounded-lg bg-[#e8334a] px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_0_30px_rgba(232,51,74,.45)] transition hover:bg-[#f0445a]"
+            >
+              Join Free Now
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </Link>
+            <p className="mt-3 flex items-center gap-1.5 text-xs text-white/45">
+              <svg className="h-3.5 w-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              Takes 30 seconds · No card needed
+            </p>
+          </div>
+
+          {/* rewards card with floating art */}
+          <div className="relative mx-auto w-full max-w-[420px] py-10">
+            <Bill className="absolute -left-6 top-0 w-24 -rotate-12 drop-shadow-xl" />
+            <Coin className="absolute right-24 -top-2 w-9" />
+            <GiftCard className="absolute -right-6 top-2 w-24 rotate-12 drop-shadow-xl" />
+            <Coin className="absolute -right-4 top-1/2 w-7" />
+            <Coin className="absolute -left-8 top-1/2 w-6 opacity-80" />
+            <BankCard className="absolute -left-4 bottom-0 w-24 -rotate-[14deg] drop-shadow-xl" tone="gold" />
+            <BankCard className="absolute -right-6 bottom-4 w-24 rotate-[10deg] drop-shadow-xl" tone="violet" />
+            <Coin className="absolute bottom-[-14px] left-1/2 w-8" />
+
+            <div className="relative rounded-2xl border border-white/10 bg-[#161a26]/90 p-5 shadow-[0_0_60px_rgba(232,51,74,.18)] backdrop-blur">
               <div className="mb-4 flex items-center justify-between">
-                <span className="text-sm font-semibold text-white/80">Payout Partners</span>
-                <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-medium text-emerald-300">Instant</span>
+                <span className="text-sm font-semibold text-white/85">How Rewards Work</span>
+                <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">Free</span>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="flex flex-col items-center justify-center rounded-lg border border-white/10 bg-white/5 px-3 py-4">
-                  <span className="text-lg font-bold tracking-tight text-[#003087]">Pay<span className="text-[#009cde]">Pal</span></span>
-                  <span className="mt-1 text-[11px] text-white/40">Fast payouts</span>
-                </div>
-                <div className="flex flex-col items-center justify-center rounded-lg border border-white/10 bg-white/5 px-3 py-4">
-                  <span className="text-sm font-bold tracking-tight"><span className="text-white">amazon</span><span className="text-amber-400"> gift cards</span></span>
-                  <span className="mt-1 text-[11px] text-white/40">Popular choice</span>
-                </div>
-                <div className="flex flex-col items-center justify-center rounded-lg border border-white/10 bg-white/5 px-3 py-4">
-                  <span className="text-base font-bold text-white">$1.4M+</span>
-                  <span className="mt-1 text-[11px] text-white/40">Paid Out</span>
-                </div>
-                <div className="flex flex-col items-center justify-center rounded-lg border border-white/10 bg-white/5 px-3 py-4">
-                  <span className="text-sm font-bold text-white">Bank Transfer</span>
-                  <span className="mt-1 text-[11px] text-white/40">&amp; More</span>
-                </div>
+                <Tile big="10 pts = $0.07" small="Convert anytime" />
+                <Tile big="$1 Gift Cards" small="Every $1.00 earned" />
+                <Tile big={stats ? money(stats.paidCents) : "—"} small="Paid out in gift cards" />
+                <Tile big="Giveaways" small="& promocodes" />
               </div>
             </div>
           </div>
         </section>
 
-        <section className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm backdrop-blur-sm">
+        {/* live bar — real data only */}
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-[13px]">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 px-2.5 py-0.5 text-xs font-semibold text-rose-300">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-400" />LIVE
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8334a]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#ff6b7e]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff3d57]" />
+              LIVE
             </span>
-            <span className="text-white/50">Recent Payouts:</span>
-            <span className="text-white/80">david_m ($12.50 via PayPal)</span>
-            <span className="hidden text-white/30 sm:inline">·</span>
-            <span className="hidden text-white/80 sm:inline">sarah_k ($5.00 Amazon GC)</span>
-            <span className="hidden text-white/30 md:inline">·</span>
-            <span className="hidden text-white/80 md:inline">jason_b ($15.00 via PayPal)</span>
+            <span className="text-white/45">Recent rewards:</span>
+            {stats && stats.recent.length > 0 ? (
+              stats.recent.map((r, i) => (
+                <span key={i} className={`text-white/80 ${i > 0 ? "hidden sm:inline" : ""}`}>
+                  {i > 0 && <span className="mr-3 text-white/25">·</span>}
+                  {r.who} ({money(r.amountCents)} gift card, {ago(r.at)})
+                </span>
+              ))
+            ) : (
+              <span className="text-white/70">No gift cards sent yet — be one of the first.</span>
+            )}
           </div>
-          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/60">Total paid out: $1,428,510+</span>
+          {stats && (
+            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-white/55">
+              {stats.members.toLocaleString()} members · {stats.tasksDone.toLocaleString()} tasks completed
+            </span>
+          )}
         </section>
 
+        {/* features */}
         <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((f, i) => (
-            <div key={f.title} className="flex flex-col rounded-xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm transition hover:border-white/20 hover:bg-white/[0.07]">
-              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-gradient-to-br from-rose-500/20 to-pink-600/10 text-rose-300">
-                {ICONS[i]}
+          {FEATURES.map((f) => (
+            <div
+              key={f.title}
+              id={f.icon === "daily" ? "daily" : undefined}
+              className="flex scroll-mt-28 flex-col rounded-xl border border-white/[0.08] bg-[#121621] p-5 transition hover:border-white/15"
+            >
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-[#e8334a]/15 text-[#ff5c71]">
+                <Icon name={f.icon} />
               </div>
-              <h2 className="text-base font-bold text-white">{f.title}</h2>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-white/55">{f.text}</p>
-              <Link href={f.href}
-                className={`mt-4 block rounded-lg px-4 py-2 text-center text-sm font-semibold transition ${
+              <h2 className="text-[15px] font-bold">{f.title}</h2>
+              <p className="mt-2 flex-1 text-[13px] leading-relaxed text-white/50">{f.text}</p>
+              <Link
+                href={f.href}
+                className={`mt-5 block rounded-md py-2 text-center text-[13px] font-semibold transition ${
                   f.primary
-                    ? "bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/30 hover:brightness-110"
-                    : "border border-white/15 bg-white/5 text-white/90 hover:bg-white/10"
-                }`}>{f.cta}</Link>
+                    ? "bg-[#e8334a] text-white shadow-[0_0_20px_rgba(232,51,74,.35)] hover:bg-[#f0445a]"
+                    : "border border-white/10 bg-white/[0.06] text-white/90 hover:bg-white/10"
+                }`}
+              >
+                {f.cta}
+              </Link>
             </div>
           ))}
         </section>
 
-        <section className="mt-14 text-center">
-          <h2 className="text-2xl font-bold tracking-tight">How It Works</h2>
-          <p className="mt-1 text-sm text-white/50">Start earning in three simple steps</p>
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {STEPS.map((s) => (
-              <div key={s.n} className="relative rounded-xl border border-white/10 bg-white/[0.04] px-5 py-6 text-left backdrop-blur-sm">
-                <span className="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-pink-600 text-sm font-bold text-white shadow-md shadow-rose-500/30">{s.n}</span>
-                <h3 className="text-base font-bold text-white">{s.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-white/55">{s.text}</p>
+        {/* how it works */}
+        <section id="how" className="mt-20 scroll-mt-28 text-center">
+          <h2 className="text-2xl font-bold">How It Works</h2>
+          <p className="mt-1 text-[13px] text-white/45">Start earning in three simple steps</p>
+          <div className="mt-8 grid grid-cols-1 items-stretch gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
+            {STEPS.map((s, i) => (
+              <React.Fragment key={s.n}>
+                <div className="rounded-xl border border-white/[0.08] bg-[#121621] p-5 text-left">
+                  <span className="rounded-full bg-[#e8334a]/15 px-2.5 py-1 text-[11px] font-bold tracking-wide text-[#ff6b7e]">STEP {s.n}</span>
+                  <h3 className="mt-4 text-[15px] font-bold">{s.title}</h3>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-white/50">{s.text}</p>
+                </div>
+                {i < STEPS.length - 1 && (
+                  <div className="hidden items-center text-[#ff5c71] md:flex" aria-hidden>
+                    <svg className="h-4 w-10" viewBox="0 0 40 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="3 3">
+                      <path d="M0 8h34" />
+                      <path d="M30 3l6 5-6 5" strokeDasharray="0" />
+                    </svg>
+                  </div>
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="mx-auto mt-20 max-w-3xl scroll-mt-28">
+          <h2 className="text-center text-2xl font-bold">FAQ</h2>
+          <div className="mt-6 divide-y divide-white/[0.06] rounded-xl border border-white/[0.08] bg-[#121621]">
+            {FAQ.map((f, i) => (
+              <div key={f.q}>
+                <button
+                  onClick={() => setOpen(open === i ? null : i)}
+                  className="flex w-full items-center justify-between px-5 py-4 text-left text-[14px] font-semibold"
+                  aria-expanded={open === i}
+                >
+                  {f.q}
+                  <span className={`text-[#ff5c71] transition ${open === i ? "rotate-45" : ""}`}>+</span>
+                </button>
+                {open === i && <p className="px-5 pb-4 text-[13px] leading-relaxed text-white/55">{f.a}</p>}
               </div>
             ))}
           </div>
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-white/5 bg-black/30">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-6 sm:flex-row sm:justify-between">
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-white/40">
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />SSL 256-Bit Secured</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-blue-400" />PayPal Verified</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-red-400" />McAfee Secure</span>
+      <footer className="relative z-10 border-t border-white/[0.06] bg-black/30">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-white/40 sm:flex-row">
+          <span>© {new Date().getFullYear()} FlyDollar. All rights reserved.</span>
+          <div className="flex gap-4">
+            <a href="#how" className="hover:text-white/70">How It Works</a>
+            <a href="#faq" className="hover:text-white/70">FAQ</a>
+            <Link href="/signup" className="hover:text-white/70">Join Free</Link>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-white/40">
-            <Link href="/" className="hover:text-white/70">About Us</Link>
-            <Link href="/" className="hover:text-white/70">Privacy Policy</Link>
-            <Link href="/" className="hover:text-white/70">Terms of Service</Link>
-            <Link href="/" className="hover:text-white/70">Contact Support</Link>
-          </div>
-        </div>
-        <div className="border-t border-white/5 py-3 text-center text-xs text-white/30">
-          © {new Date().getFullYear()} FLY DOLLAR Rewards. All rights reserved.
         </div>
       </footer>
+    </div>
+  );
+}
+
+function Tile({ big, small }: { big: string; small: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-4 text-center">
+      <span className="text-[15px] font-bold text-white">{big}</span>
+      <span className="mt-1 text-[11px] text-white/45">{small}</span>
     </div>
   );
 }
