@@ -505,8 +505,8 @@ function GiftCardsTab({ gifts, act }: { gifts: AGift[]; act: Act }) {
   return (
     <div className="space-y-3">
       <p className="text-xs text-gray-500">
-        Users claim a $1 gift card when their Overall Score passes the target and savings has at least $1.
-        Send the card, then enter its code here. Rejecting refunds the user&apos;s points and the savings.
+        Every $1.00 of cash a user earns unlocks one $1 gift card, paid from Admin Savings (it needs at least $1).
+        Send the card, then enter its code here. Rejecting returns the $1 to savings and gives the user the claim back.
       </p>
       {gifts.map((g) => (
         <div key={g.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-surface p-4">

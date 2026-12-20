@@ -16,7 +16,6 @@ export const MIN_TO_CONVERT = 10;
 export const BLOCK_VALUE_CENTS = 10; // 10 points = $0.10 in total
 export const USER_CENTS_PER_BLOCK = 7; // 70% to the user
 export const ADMIN_CENTS_PER_BLOCK = 3; // 30% to Admin Savings
-export const GIFT_CARD_TARGET = 150; // recommended score target for the $1 gift card
 export const GIFT_CARD_CENTS = 100;
 
 // How a write & draw task becomes a percentage:
@@ -62,18 +61,25 @@ export function conversionFor(blocks: number) {
   };
 }
 
-export function giftCardProgress(score: number, savingsCents: number, target = GIFT_CARD_TARGET) {
-  const needed = round2(Math.max(0, target - score));
+/**
+ * $1 gift card progress, in USD. Every $1.00 of cash a user earns (conversions, giveaways, promocode)
+ * unlocks one $1 gift card, paid from Admin Savings. Claiming doesn't reduce the user's score or cash.
+ * towardCents = cash earned − $1 for every gift card already claimed.
+ */
+export function giftCardProgress(towardCents: number, savingsCents: number) {
+  const have = Math.max(0, towardCents);
+  const neededCents = Math.max(0, GIFT_CARD_CENTS - have);
   const fundsAvailable = savingsCents >= GIFT_CARD_CENTS;
+  const blocks = Math.ceil(neededCents / USER_CENTS_PER_BLOCK);
   return {
-    target,
-    score,
-    needed,
-    pct: Math.max(0, Math.min(100, (score / target) * 100)),
+    targetCents: GIFT_CARD_CENTS,
+    haveCents: Math.min(have, GIFT_CARD_CENTS),
+    neededCents,
+    pointsToConvert: blocks * BLOCK, // about how many more points to convert to get there
+    pct: Math.min(100, (have / GIFT_CARD_CENTS) * 100),
     fundsAvailable,
     fundsStatus: fundsAvailable ? "Available" : "Keep going – funds are being collected",
-    // claiming must not leave the score at 0, so it needs strictly more than the target
-    canClaim: fundsAvailable && round2(score - target) > 0,
+    canClaim: fundsAvailable && neededCents === 0,
   };
 }
 

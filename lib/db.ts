@@ -191,7 +191,8 @@ CREATE TABLE IF NOT EXISTS conversions (
 );
 CREATE INDEX IF NOT EXISTS conversions_user_idx ON conversions(user_id);
 
--- $1 gift cards: cost the user GIFT_CARD_TARGET score and are paid from Admin Savings.
+-- $1 gift cards, paid from Admin Savings. One per $1.00 of cash the user has earned.
+-- (points is only set on cards from the first version, which cost 150 Overall Score.)
 CREATE TABLE IF NOT EXISTS gift_cards (
   id           SERIAL PRIMARY KEY,
   user_id      INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
