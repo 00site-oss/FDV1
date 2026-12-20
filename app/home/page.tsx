@@ -56,9 +56,9 @@ export default function HomePage() {
         <div className="mb-4 rounded-2xl border border-gray-100 bg-surface px-4 py-3 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-gray-600">
-              Account Score <b className={standing.accountScore <= 30 ? "text-red-300" : "text-ink"}>{standing.accountScore}/100</b>
+              Account Score <b className={standing.accountScore <= 30 ? "text-red-700" : "text-ink"}>{standing.accountScore}/100</b>
             </span>
-            <span className={`font-semibold ${standing.today.correct >= standing.required ? "text-emerald-400" : "text-gold"}`}>
+            <span className={`font-semibold ${standing.today.correct >= standing.required ? "text-emerald-700" : "text-gold"}`}>
               Today: {Math.min(standing.today.correct, standing.required)}/{standing.required} correct tasks
               {standing.today.correct >= standing.required ? " ✓" : ""}
             </span>

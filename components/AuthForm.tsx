@@ -1,16 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Logo from "./Logo";
+import SiteShell from "./SiteShell";
 import { useAuth } from "./providers/AuthProvider";
 import { api } from "@/lib/client";
 import { MailIcon, LockIcon, EyeIcon, EyeOffIcon, UserIcon } from "./Icons";
 
-export default function AuthForm() {
+export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const { user, loading, refresh } = useAuth();
-  const [mode, setMode] = useState<"login" | "signup">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,21 +40,13 @@ export default function AuthForm() {
   };
 
   const field =
-    "w-full rounded-xl border border-transparent bg-white/[0.06] py-3.5 pl-11 text-[15px] text-ink outline-none transition placeholder:text-gray-400 hover:bg-white/[0.08] focus:border-gold/70 focus:bg-white/[0.08] focus:ring-4 focus:ring-gold/10";
+    "w-full rounded-[4px] border border-gray-300 bg-white py-3 pl-11 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15";
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-bg px-5 py-10">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[720px] -translate-x-1/2 -translate-y-1/3 rounded-full bg-gold/[0.07] blur-[100px]"
-      />
-      <div className="relative w-full max-w-[400px]">
-        <div className="mb-10 flex justify-center">
-          <Logo size="lg" />
-        </div>
-
-        <h1 className="text-center text-[28px] font-bold tracking-tight text-ink">
-          {mode === "login" ? "Welcome back" : "Create your account"}
+    <SiteShell>
+      <div className="mx-auto max-w-[420px] rounded-lg border border-gray-300 bg-surface p-6 shadow-card sm:p-8">
+        <h1 className="text-center text-[24px] font-bold text-brand-700">
+          {mode === "login" ? "Welcome back" : "Join Free Now"}
         </h1>
         <p className="mt-1.5 text-center text-sm text-gray-500">
           {mode === "login"
@@ -62,7 +54,7 @@ export default function AuthForm() {
             : "Sign up, complete tasks, cash out your score"}
         </p>
 
-        <form onSubmit={submit} className="mt-8 space-y-4">
+        <form onSubmit={submit} className="mt-6 space-y-4">
           {mode === "signup" && (
             <div className="relative">
               <UserIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
@@ -108,33 +100,27 @@ export default function AuthForm() {
             </button>
           </div>
 
-          {error && (
-            <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">{error}</p>
-          )}
+          {error && <p className="rounded bg-red-500/15 px-3 py-2 text-sm text-red-700">{error}</p>}
 
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-bg shadow-[0_8px_24px_rgba(212,175,97,.25)] transition hover:bg-brand-700 active:scale-[.99] disabled:opacity-60"
+            className="w-full rounded-[5px] border border-brand-800 bg-gradient-to-b from-crimson-light to-crimson-dark py-3 text-[16px] font-bold text-white shadow-[0_2px_6px_rgba(0,0,0,.25)] transition hover:brightness-110 active:scale-[.99] disabled:opacity-60"
           >
             {busy ? "Please wait..." : mode === "login" ? "Sign In" : "Sign Up"}
           </button>
         </form>
 
-        <p className="mt-8 text-center text-sm text-gray-500">
+        <p className="mt-6 text-center text-sm text-gray-500">
           {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setMode(mode === "login" ? "signup" : "login");
-              setError("");
-            }}
-            className="font-semibold text-gold hover:underline"
+          <Link
+            href={mode === "login" ? "/signup" : "/login"}
+            className="font-semibold text-brand-600 hover:underline"
           >
             {mode === "login" ? "Sign up" : "Sign in"}
-          </button>
+          </Link>
         </p>
       </div>
-    </div>
+    </SiteShell>
   );
 }

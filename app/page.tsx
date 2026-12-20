@@ -1,5 +1,5 @@
-import AuthForm from "@/components/AuthForm";
+import Landing from "@/components/Landing";
 
 export default function Page() {
-  return <AuthForm />;
+  return <Landing />;
 }

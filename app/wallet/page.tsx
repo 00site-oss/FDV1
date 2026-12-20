@@ -33,7 +33,7 @@ type Wallet = {
 const card = "rounded-2xl border border-gray-100 bg-surface p-5 shadow-card";
 const btn = "rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-40";
 const input =
-  "w-full rounded-xl border border-transparent bg-white/[0.06] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
+  "w-full rounded-xl border border-transparent bg-black/[0.05] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
 
 export default function WalletPage() {
   const { refresh } = useAuth();
@@ -78,7 +78,7 @@ export default function WalletPage() {
   return (
     <AppShell title="Wallet" subtitle="Your Overall Score, cashout and rewards">
       {msg && (
-        <p className={`mb-4 rounded-xl px-4 py-3 text-sm ${msg.ok ? "bg-emerald-500/15 text-emerald-300" : "bg-red-500/15 text-red-300"}`}>
+        <p className={`mb-4 rounded-xl px-4 py-3 text-sm ${msg.ok ? "bg-emerald-500/15 text-emerald-700" : "bg-red-500/15 text-red-700"}`}>
           {msg.text}
         </p>
       )}
@@ -95,7 +95,7 @@ export default function WalletPage() {
           <p className="mt-1 text-xs text-gray-500">Total earned since you joined</p>
         </div>
       </section>
-      <p className="-mt-2 mb-5 rounded-xl bg-white/[0.04] px-4 py-3 text-xs leading-relaxed text-gray-500">
+      <p className="-mt-2 mb-5 rounded-xl bg-black/[0.03] px-4 py-3 text-xs leading-relaxed text-gray-500">
         ℹ️ Lifetime earnings is a running total of everything you&apos;ve earned, not your main balance, and it never
         goes down. Every $1.00 of it unlocks one $1 gift card. After you claim one, the progress bar below starts again
         toward your next $1.00.
@@ -107,7 +107,7 @@ export default function WalletPage() {
           <h2 className="text-lg font-bold text-ink">$1 Gift Card</h2>
           <span className="text-sm font-semibold text-ink">{money(g.haveCents)} / {money(g.targetCents)}</span>
         </div>
-        <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-white/[0.08]" role="progressbar"
+        <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-black/[0.07]" role="progressbar"
              aria-valuemin={0} aria-valuemax={g.targetCents} aria-valuenow={g.haveCents}>
           <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${g.pct}%` }} />
         </div>
@@ -123,7 +123,7 @@ export default function WalletPage() {
         </p>
         <p className="mt-1 text-sm">
           Reward funds:{" "}
-          <span className={g.fundsAvailable ? "font-semibold text-emerald-400" : "font-semibold text-gold"}>{g.fundsStatus}</span>
+          <span className={g.fundsAvailable ? "font-semibold text-emerald-700" : "font-semibold text-gold"}>{g.fundsStatus}</span>
         </p>
         <p className="mt-1 text-xs text-gray-500">
           Every $1.00 you earn unlocks a $1 gift card, paid from the reward fund. Your score and cash stay as they are.

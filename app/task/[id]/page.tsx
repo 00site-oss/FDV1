@@ -24,7 +24,7 @@ type Done = { pct: number; correct: boolean; score: number; textPct: number | nu
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
 const field =
-  "w-full rounded-xl border border-transparent bg-white/[0.06] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
+  "w-full rounded-xl border border-transparent bg-black/[0.05] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
 
 export default function TaskPage() {
   const { id } = useParams<{ id: string }>();
@@ -68,7 +68,7 @@ export default function TaskPage() {
 
   return (
     <AppShell backHref="/home" backLabel="Back to tasks">
-      {error && <p className="mb-4 rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">{error}</p>}
+      {error && <p className="mb-4 rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-700">{error}</p>}
       {!data ? (
         <p className="text-sm text-gray-500">Loading…</p>
       ) : done ? (
@@ -86,7 +86,7 @@ export default function TaskPage() {
           {data.task.description && <p className="mt-2 text-sm text-gray-500">{data.task.description}</p>}
           <Facts t={data.task} />
           {data.suspended ? (
-            <p className="mt-5 rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">
+            <p className="mt-5 rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-700">
               Your account is suspended. Send an appeal from your profile.
             </p>
           ) : (
@@ -98,7 +98,7 @@ export default function TaskPage() {
               <button
                 disabled={busy || closing === "Closed"}
                 onClick={start}
-                className="mt-6 w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-bg shadow-[0_8px_24px_rgba(212,175,97,.22)] transition hover:bg-brand-700 disabled:opacity-60"
+                className="mt-6 w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-bg shadow-[0_8px_24px_rgba(140,15,29,.25)] transition hover:bg-brand-700 disabled:opacity-60"
               >
                 Start task
               </button>
@@ -137,7 +137,7 @@ function Facts({ t }: { t: State["task"] }) {
     [`${Math.round(PASS_MARK * 100)}%+`, "to count as correct"],
   ];
   return (
-    <div className="mt-6 grid w-full grid-cols-2 divide-x divide-white/10 rounded-xl bg-white/[0.04] py-3 text-center">
+    <div className="mt-6 grid w-full grid-cols-2 divide-x divide-black/10 rounded-xl bg-black/[0.03] py-3 text-center">
       {items.map(([v, l]) => (
         <div key={l}>
           <p className="text-lg font-bold text-ink">{v}</p>
@@ -152,10 +152,10 @@ function DoneCard({ done, title, onDone }: { done: Done; title: string; onDone: 
   return (
     <Card>
       <div className="text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 text-2xl text-emerald-400">✓</div>
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 text-2xl text-emerald-700">✓</div>
         <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-gold">Task complete</p>
         <h1 className="mt-2 text-xl font-bold text-ink">{title}</h1>
-        <p className={`mt-4 text-2xl font-bold ${done.correct ? "text-emerald-400" : "text-red-300"}`}>
+        <p className={`mt-4 text-2xl font-bold ${done.correct ? "text-emerald-700" : "text-red-700"}`}>
           {Math.round(done.pct * 100)}% · {done.correct ? "Correct" : "Error"}
         </p>
         <div className="mt-3 flex justify-center gap-4 text-xs text-gray-500">
@@ -212,7 +212,7 @@ function Working({ offerId, onDone, onEnded }: { offerId: number; onDone: (r: Do
     return () => clearInterval(t);
   }, [deadline, onEnded]);
 
-  if (err) return <Card><p className="text-sm text-red-300">{err}</p></Card>;
+  if (err) return <Card><p className="text-sm text-red-700">{err}</p></Card>;
   if (!w) return <p className="text-sm text-gray-500">Loading…</p>;
   const t = w.task;
 
@@ -245,7 +245,7 @@ function Working({ offerId, onDone, onEnded }: { offerId: number; onDone: (r: Do
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex items-center justify-between text-sm">
         <span className="font-medium text-gray-500">{t.title}</span>
-        <span className={`rounded-full px-3 py-1 font-semibold tabular-nums ${left <= 30 ? "bg-red-500/15 text-red-300" : "bg-white/[0.06] text-ink"}`}>
+        <span className={`rounded-full px-3 py-1 font-semibold tabular-nums ${left <= 30 ? "bg-red-500/15 text-red-700" : "bg-black/[0.05] text-ink"}`}>
           {fmt(left)}
         </span>
       </div>
@@ -281,7 +281,7 @@ function Working({ offerId, onDone, onEnded }: { offerId: number; onDone: (r: Do
               <DrawPad value={drawing} onChange={setDrawing} className="mt-1.5" />
             </div>
           )}
-          {submitErr && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">{submitErr}</p>}
+          {submitErr && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-700">{submitErr}</p>}
           <button
             disabled={!ready || busy}
             className="w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-40"

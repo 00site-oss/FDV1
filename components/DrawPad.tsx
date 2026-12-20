@@ -102,7 +102,7 @@ export default function DrawPad({ value, onChange, className = "" }: Props) {
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
-        className={`block w-full rounded-xl border border-white/10 bg-white ${onChange ? "cursor-crosshair touch-none" : ""}`}
+        className={`block w-full rounded-xl border border-black/10 bg-white ${onChange ? "cursor-crosshair touch-none" : ""}`}
         style={{ aspectRatio: `${CANVAS_W} / ${CANVAS_H}` }}
         aria-label={onChange ? "Drawing box" : "Drawing"}
       />

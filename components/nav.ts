@@ -1,8 +1,14 @@
-import { HomeIcon, UserIcon, ShieldIcon, WalletIcon } from "./Icons";
+export type NavItem = { href: string; label: string };
 
-export const USER_NAV = [
-  { href: "/home", label: "Home", Icon: HomeIcon },
-  { href: "/wallet", label: "Wallet", Icon: WalletIcon },
-  { href: "/profile", label: "Profile", Icon: UserIcon },
+/** Tabs shown under the header. Signed-out visitors see the public set. */
+export const GUEST_NAV: NavItem[] = [
+  { href: "/", label: "Home" },
+  { href: "/home", label: "Tasks" },
+  { href: "/wallet", label: "Cash Out" },
 ];
-export const ADMIN_NAV = [{ href: "/admin", label: "Admin", Icon: ShieldIcon }];
+export const USER_NAV: NavItem[] = [
+  { href: "/home", label: "Home" },
+  { href: "/wallet", label: "Cash Out" },
+  { href: "/profile", label: "Profile" },
+];
+export const ADMIN_NAV: NavItem[] = [{ href: "/admin", label: "Admin" }];

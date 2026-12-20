@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --bg-soft: #220b13;
+  --bg-soft: #f3f3f3;
 }
 
 html, body {
@@ -14,17 +14,9 @@ body {
   @apply bg-bg text-ink antialiased;
 }
 
-/* Soft mesh background used on auth page */
-.bg-mesh {
-  background:
-    radial-gradient(600px 400px at 15% 20%, rgba(212,175,97,.10), transparent 60%),
-    radial-gradient(500px 380px at 85% 70%, rgba(212,175,97,.07), transparent 60%),
-    radial-gradient(420px 300px at 70% 15%, rgba(255,255,255,.04), transparent 60%),
-    #220b13;
-}
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-html { color-scheme: dark; }
-input[type="checkbox"] { accent-color: #d4af61; }
+html { color-scheme: light; }
+input[type="checkbox"] { accent-color: #a3121f; }

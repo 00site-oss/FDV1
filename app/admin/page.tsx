@@ -33,7 +33,7 @@ type AGift = { id: number; email: string; amount_cents: number; points: number; 
 type Tab = "tasks" | "activity" | "users" | "appeals" | "savings" | "gift cards" | "cleanup";
 
 const input =
-  "w-full rounded-xl border border-transparent bg-white/[0.06] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
+  "w-full rounded-xl border border-transparent bg-black/[0.05] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
 
 export default function AdminPage() {
   const [tab, setTab] = useState<Tab>("tasks");
@@ -146,7 +146,7 @@ export default function AdminPage() {
                   {q.in_progress} working · {q.completed} completed · {q.abandoned} left
                 </p>
                 <div className="mt-4 flex items-center gap-2">
-                  <span className={`flex-1 rounded-xl py-2.5 text-center text-sm font-semibold ${!q.archived && !q.expired ? "bg-gold/15 text-gold" : "bg-white/[0.04] text-gray-500"}`}>
+                  <span className={`flex-1 rounded-xl py-2.5 text-center text-sm font-semibold ${!q.archived && !q.expired ? "bg-gold/15 text-gold" : "bg-black/[0.03] text-gray-500"}`}>
                     {q.archived ? "Archived" : q.expired ? "Closed" : closesIn(q.expires_at, now) ?? "Open (no time limit)"}
                   </span>
                   <button
@@ -169,10 +169,10 @@ export default function AdminPage() {
           {viewing && <Submission o={viewing} task={tasks.find((t) => t.id === viewing.quiz_id)} />}
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="border-b border-black/10 text-xs uppercase tracking-wider text-gray-500">
               <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Task</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Text / drawing match</th><th className="px-4 py-3">Score</th><th className="px-4 py-3" /></tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-black/5">
               {offers.map((o) => (
                 <tr key={o.id}>
                   <td className="px-4 py-3 text-ink">{o.email}</td>
@@ -194,7 +194,7 @@ export default function AdminPage() {
                     {o.status === "completed" && (
                       <button
                         onClick={() => act(async () => { await api(`/api/admin/offers/${o.id}/flag`, { body: { flagged: !o.flagged } }); return o.flagged ? "Flag removed." : "Flagged as issue."; })}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${o.flagged ? "bg-red-500/20 text-red-300" : "border border-gray-200 text-gray-500 hover:border-gold/40"}`}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${o.flagged ? "bg-red-500/20 text-red-700" : "border border-gray-200 text-gray-500 hover:border-gold/40"}`}
                       >
                         {o.flagged ? "Flagged" : "Flag issue"}
                       </button>
@@ -241,7 +241,7 @@ export default function AdminPage() {
                     </button>
                     <button
                       onClick={() => act(async () => { await api(`/api/admin/appeals/${ap.id}/review`, { body: { action: "reject" } }); return "Appeal rejected."; })}
-                      className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-red-300"
+                      className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-red-700"
                     >
                       Reject
                     </button>
@@ -257,10 +257,10 @@ export default function AdminPage() {
       {tab === "users" && (
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[480px] text-left text-sm">
-            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="border-b border-black/10 text-xs uppercase tracking-wider text-gray-500">
               <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Overall Score</th><th className="px-4 py-3">Correct / Errors</th><th className="px-4 py-3">Lifetime earnings</th><th className="px-4 py-3">Account Score</th></tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-black/5">
               {users.map((u) => (
                 <tr key={u.id}>
                   <td className="px-4 py-3 text-ink">{u.name ? `${u.name} · ` : ""}{u.email}</td>
@@ -268,9 +268,9 @@ export default function AdminPage() {
                   <td className="px-4 py-3 text-gray-600">{u.correct} / {u.errors}</td>
                   <td className="px-4 py-3 text-gray-600">{money(u.cashCents)}</td>
                   <td className="px-4 py-3">
-                    <span className={u.accountScore <= 30 ? "text-red-300" : "text-gray-600"}>{u.accountScore}/100</span>
+                    <span className={u.accountScore <= 30 ? "text-red-700" : "text-gray-600"}>{u.accountScore}/100</span>
                     <span className="text-xs text-gray-500"> · {u.badDays} bad {u.badDays === 1 ? "day" : "days"}</span>
-                    {u.suspended && <span className="ml-2 rounded-full bg-red-500/20 px-2 py-0.5 text-xs font-semibold text-red-300">Suspended</span>}
+                    {u.suspended && <span className="ml-2 rounded-full bg-red-500/20 px-2 py-0.5 text-xs font-semibold text-red-700">Suspended</span>}
                   </td>
                 </tr>
               ))}
@@ -314,7 +314,7 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
         <textarea className={`${input} mt-1 min-h-[88px]`} placeholder="e.g. Write the welcome message from our homepage, then draw our logo." value={f.instructions} onChange={set("instructions")} />
       </label>
 
-      <div className="space-y-3 rounded-xl border border-white/10 p-4">
+      <div className="space-y-3 rounded-xl border border-black/10 p-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Hidden answer (never shown to users)</p>
         <label className={lbl}>Answer text — leave empty if the task is drawing only
           <textarea className={`${input} mt-1 min-h-[140px]`} maxLength={TEXT_LIMIT} value={f.answerText} onChange={set("answerText")} placeholder="The paragraphs the user's text is compared with" />
@@ -337,7 +337,7 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
         <input type="number" min={1} step={0.5} className={`${input} mt-1 max-w-[160px]`} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
       </label>
 
-      {err && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">{err}</p>}
+      {err && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-700">{err}</p>}
       <div className="flex gap-3">
         <button disabled={busy} onClick={save} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-60">Save and open task</button>
         <button onClick={onCancel} className="rounded-xl border border-gray-200 px-5 py-3 text-sm text-gray-600">Cancel</button>
@@ -357,7 +357,7 @@ function Submission({ o, task }: { o: AOffer; task?: ATask }) {
           {o.submitted_text !== null && (
             <>
               <p className="mt-2 text-xs text-gray-500">Text{pct(o.text_pct)}</p>
-              <p className="mt-1 whitespace-pre-wrap rounded-xl bg-white/[0.04] p-3 text-sm text-ink">{o.submitted_text}</p>
+              <p className="mt-1 whitespace-pre-wrap rounded-xl bg-black/[0.03] p-3 text-sm text-ink">{o.submitted_text}</p>
             </>
           )}
           {o.submitted_drawing && (
@@ -372,7 +372,7 @@ function Submission({ o, task }: { o: AOffer; task?: ATask }) {
           {task?.answer_text && (
             <>
               <p className="mt-2 text-xs text-gray-500">Text</p>
-              <p className="mt-1 whitespace-pre-wrap rounded-xl bg-white/[0.04] p-3 text-sm text-ink">{task.answer_text}</p>
+              <p className="mt-1 whitespace-pre-wrap rounded-xl bg-black/[0.03] p-3 text-sm text-ink">{task.answer_text}</p>
             </>
           )}
           {task?.answer_drawing && (
@@ -521,7 +521,7 @@ function GiftCardsTab({ gifts, act }: { gifts: AGift[]; act: Act }) {
           {g.status === "pending" && (
             <div className="flex gap-2">
               <input
-                className="rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs text-ink outline-none"
+                className="rounded-lg bg-black/[0.05] px-3 py-1.5 text-xs text-ink outline-none"
                 placeholder="Gift card code"
                 value={codes[g.id] ?? ""}
                 onChange={(e) => setCodes({ ...codes, [g.id]: e.target.value })}
@@ -534,7 +534,7 @@ function GiftCardsTab({ gifts, act }: { gifts: AGift[]; act: Act }) {
               </button>
               <button
                 onClick={() => act(async () => { await api(`/api/admin/giftcards/${g.id}`, { method: "PATCH", body: { status: "rejected" } }); return "Rejected and refunded."; })}
-                className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-red-300"
+                className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-red-700"
               >
                 Reject
               </button>
@@ -581,7 +581,7 @@ function CleanupTab({ act }: { act: Act }) {
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <input
-                className="rounded-xl bg-white/[0.06] px-4 py-2.5 text-sm text-ink outline-none"
+                className="rounded-xl bg-black/[0.05] px-4 py-2.5 text-sm text-ink outline-none"
                 placeholder="Type ERASE to confirm"
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
@@ -601,10 +601,10 @@ function CleanupTab({ act }: { act: Act }) {
             </div>
           </>
         )}
-        {l.quizzes === 0 && <p className="mt-4 text-sm text-emerald-400">No legacy quizzes left.</p>}
+        {l.quizzes === 0 && <p className="mt-4 text-sm text-emerald-700">No legacy quizzes left.</p>}
       </div>
       {l.list.length > 0 && (
-        <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-gray-100 bg-surface">
+        <div className="divide-y divide-black/5 overflow-hidden rounded-2xl border border-gray-100 bg-surface">
           {l.list.map((q) => (
             <div key={q.id} className="flex items-center justify-between px-4 py-3 text-sm">
               <span className="text-ink">{q.title}</span>

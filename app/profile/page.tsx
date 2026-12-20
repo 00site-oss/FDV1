@@ -38,10 +38,10 @@ export default function ProfilePage() {
           <section className="mb-4 rounded-2xl border border-gray-100 bg-surface p-5">
             <div className="flex items-baseline justify-between">
               <p className="text-xs font-medium uppercase tracking-[0.14em] text-gray-500">Account Score</p>
-              <p className={`text-2xl font-bold ${p.standing.accountScore <= 30 ? "text-red-300" : "text-ink"}`}>{p.standing.accountScore}/100</p>
+              <p className={`text-2xl font-bold ${p.standing.accountScore <= 30 ? "text-red-700" : "text-ink"}`}>{p.standing.accountScore}/100</p>
             </div>
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
-              <div className={`h-full rounded-full ${p.standing.accountScore <= 30 ? "bg-red-400" : "bg-emerald-400"}`} style={{ width: `${p.standing.accountScore}%` }} />
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-black/[0.07]">
+              <div className={`h-full rounded-full ${p.standing.accountScore <= 30 ? "bg-red-500" : "bg-emerald-500"}`} style={{ width: `${p.standing.accountScore}%` }} />
             </div>
             <p className="mt-2 text-xs text-gray-500">
               On every day that has tasks, open the app and finish at least {p.standing.required} tasks at 80% or more.
@@ -52,11 +52,11 @@ export default function ProfilePage() {
               {p.standing.today.tasksPosted === 0 && " · no tasks posted yet today"}
             </p>
             {p.standing.recent.length > 0 && (
-              <ul className="mt-3 divide-y divide-white/5 text-xs">
+              <ul className="mt-3 divide-y divide-black/5 text-xs">
                 {p.standing.recent.map((d) => (
                   <li key={d.day} className="flex justify-between py-1.5">
                     <span className="text-gray-500">{new Date(d.day + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}</span>
-                    <span className={d.ok ? "text-emerald-400" : "text-red-300"}>
+                    <span className={d.ok ? "text-emerald-700" : "text-red-700"}>
                       {!d.loggedIn ? "Didn't open the app · −10" : d.ok ? `${d.correct} correct ✓` : `${d.correct}/${p.standing.required} correct · −10`}
                     </span>
                   </li>
@@ -81,7 +81,7 @@ export default function ProfilePage() {
               Complete your first task to see it here.
             </p>
           ) : (
-            <div className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-gray-100 bg-surface">
+            <div className="divide-y divide-black/10 overflow-hidden rounded-2xl border border-gray-100 bg-surface">
               {p.history.map((h) => (
                 <div key={h.id} className="flex items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0">
@@ -92,7 +92,7 @@ export default function ProfilePage() {
                       {h.flagged && " · flagged"}
                     </p>
                   </div>
-                  <span className={`shrink-0 text-sm font-semibold ${isCorrect(h.pct) ? "text-emerald-400" : "text-red-300"}`}>
+                  <span className={`shrink-0 text-sm font-semibold ${isCorrect(h.pct) ? "text-emerald-700" : "text-red-700"}`}>
                     {Math.round(h.pct * 100)}% · {isCorrect(h.pct) ? "Correct" : "Error"}
                   </span>
                 </div>
