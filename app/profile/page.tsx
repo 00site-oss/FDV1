@@ -64,7 +64,7 @@ export default function ProfilePage() {
               </ul>
             )}
           </section>
-          <section className="mb-6 rounded-3xl border border-gold/25 bg-gradient-to-b from-[#34141f] to-surface p-6 text-center shadow-soft">
+          <section className="mb-6 rounded-3xl border border-gold/25 fd-score p-6 text-center shadow-soft">
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-gray-500">Overall Score</p>
             <p className="mt-1 text-4xl font-bold text-ink">{fmtPts(p.points)}</p>
             <p className="text-sm text-gray-500">

@@ -60,7 +60,7 @@ function LoginBox() {
         <button
           type="submit"
           disabled={busy}
-          className="h-[30px] rounded-[3px] border border-gray-300 bg-gradient-to-b from-white to-gray-100 px-3 text-[13px] font-bold text-gray-800 shadow-sm hover:from-gray-50 disabled:opacity-60"
+          className="h-[30px] rounded-[3px] border border-gray-300 fd-btn-white px-3 text-[13px] font-bold text-gray-800 shadow-sm hover:from-gray-50 disabled:opacity-60"
         >
           {busy ? "…" : "Login"}
         </button>
@@ -80,7 +80,7 @@ export default function SiteHeader() {
   const items = !user ? GUEST_NAV : user.role === "admin" ? ADMIN_NAV : USER_NAV;
 
   return (
-    <header className="relative z-10 bg-gradient-to-b from-crimson-light via-crimson to-crimson-dark pb-0 shadow-[0_2px_0_rgba(0,0,0,.18)]">
+    <header className="relative z-10 fd-header pb-0 shadow-[0_2px_0_rgba(0,0,0,.18)]">
       <div className="mx-auto max-w-[920px] px-4 pt-6">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-start">
           <div className="flex items-center gap-4">
@@ -118,7 +118,7 @@ export default function SiteHeader() {
         {/* Tab bar straddles the header's bottom edge, like the reference design */}
         <nav
           aria-label="Main"
-          className="no-scrollbar relative mt-6 -mb-[22px] translate-y-0 flex overflow-x-auto rounded-[6px] border border-gray-300 bg-gradient-to-b from-white to-[#e9e9e9] shadow-[0_2px_5px_rgba(0,0,0,.25)]"
+          className="no-scrollbar relative mt-6 -mb-[22px] translate-y-0 flex overflow-x-auto rounded-[6px] border border-gray-300 fd-tabbar shadow-[0_2px_5px_rgba(0,0,0,.25)]"
         >
           {items.map(({ href, label }) => {
             const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
@@ -128,7 +128,7 @@ export default function SiteHeader() {
                 href={href}
                 className={`whitespace-nowrap border-r border-gray-300 px-[18px] py-[10px] text-[15px] transition first:rounded-l-[5px] ${
                   active
-                    ? "bg-gradient-to-b from-crimson-light to-crimson-dark font-medium text-white"
+                    ? "fd-tab-on font-medium"
                     : "text-gray-700 hover:bg-white hover:text-brand-600"
                 }`}
               >

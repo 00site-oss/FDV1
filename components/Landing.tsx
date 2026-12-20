@@ -15,7 +15,7 @@ const CARDS = [
 ];
 
 const redBtn =
-  "inline-block rounded-[4px] border border-brand-800 bg-gradient-to-b from-crimson-light to-crimson-dark text-center font-bold text-white shadow-[0_2px_4px_rgba(0,0,0,.3)] transition hover:brightness-110";
+  "inline-block rounded-[4px] border border-brand-800 fd-btn text-center font-bold text-white shadow-[0_2px_4px_rgba(0,0,0,.3)] transition hover:brightness-110";
 
 export default function Landing() {
   const router = useRouter();
@@ -28,7 +28,7 @@ export default function Landing() {
   return (
     <SiteShell>
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-[8px] border border-gray-300 bg-gradient-to-br from-[#b01c2c] via-[#8c0f1d] to-[#650a14] shadow-[0_2px_6px_rgba(0,0,0,.35)] ring-1 ring-white/70">
+      <section className="relative overflow-hidden rounded-[8px] border border-gray-300 fd-hero shadow-[0_2px_6px_rgba(0,0,0,.35)] ring-1 ring-white/70">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(420px_220px_at_78%_30%,rgba(255,255,255,.16),transparent_70%)]" />
         <div className="relative grid items-center gap-4 p-6 sm:p-8 md:grid-cols-[1.1fr_1fr]">
           <div className="text-white">
@@ -58,7 +58,7 @@ export default function Landing() {
         {CARDS.map(({ Icon, title, text, cta, href }) => (
           <div
             key={title}
-            className="flex flex-col items-center rounded-[8px] border border-gray-300 bg-gradient-to-b from-white to-[#ececec] px-4 pb-5 pt-5 text-center shadow-card"
+            className="flex flex-col items-center rounded-[8px] border border-gray-300 fd-card px-4 pb-5 pt-5 text-center shadow-card"
           >
             <Icon className="h-[54px] w-[54px] text-brand-700" />
             <h2 className="mt-2 text-[16px] font-bold text-brand-700">{title}</h2>

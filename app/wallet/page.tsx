@@ -84,7 +84,7 @@ export default function WalletPage() {
       )}
 
       <section className="mb-5 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-3xl border border-gold/25 bg-gradient-to-b from-[#34141f] to-surface p-6 text-center shadow-soft">
+        <div className="rounded-3xl border border-gold/25 fd-score p-6 text-center shadow-soft">
           <p className="text-xs font-medium uppercase tracking-[0.14em] text-gray-500">Overall Score</p>
           <p className="mt-1 text-4xl font-bold text-ink">{fmtPts(w.score)}</p>
           <p className="mt-1 text-xs text-gray-500">Your main balance</p>
