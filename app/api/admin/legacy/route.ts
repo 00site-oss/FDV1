@@ -8,12 +8,12 @@ export const dynamic = "force-dynamic";
  * (rows in `quizzes` with no search phrase). Their completed results still count toward
  * users' Overall Score (as 100% correct), so the admin can erase them here.
  */
-const LEGACY = "SELECT id FROM quizzes WHERE search_phrase IS NULL";
+const LEGACY = "SELECT id FROM quizzes WHERE search_phrase IS NULL AND kind IS NULL";
 
 async function summary(q: typeof query) {
   const [counts] = await q(
     `SELECT
-       (SELECT count(*)::int FROM quizzes WHERE search_phrase IS NULL) AS quizzes,
+       (SELECT count(*)::int FROM quizzes WHERE search_phrase IS NULL AND kind IS NULL) AS quizzes,
        (SELECT count(*)::int FROM offers WHERE quiz_id IN (${LEGACY}) AND status = 'completed') AS completed,
        (SELECT count(*)::int FROM offers WHERE quiz_id IN (${LEGACY})) AS offers,
        (SELECT count(DISTINCT user_id)::int FROM offers
@@ -22,7 +22,7 @@ async function summary(q: typeof query) {
   const list = await q(
     `SELECT q.id, q.title, q.created_at,
             (SELECT count(*)::int FROM offers o WHERE o.quiz_id = q.id AND o.status = 'completed') AS completed
-     FROM quizzes q WHERE q.search_phrase IS NULL ORDER BY q.created_at DESC LIMIT 200`
+     FROM quizzes q WHERE q.search_phrase IS NULL AND q.kind IS NULL ORDER BY q.created_at DESC LIMIT 200`
   );
   return { ...counts, list };
 }
@@ -36,7 +36,7 @@ export const POST = route(async (req) => {
   return tx(async (q) => {
     const { list: _list, ...before } = await summary(q);
     // questions and offers are removed by ON DELETE CASCADE
-    await q("DELETE FROM quizzes WHERE search_phrase IS NULL");
+    await q("DELETE FROM quizzes WHERE search_phrase IS NULL AND kind IS NULL");
     return { erased: before };
   });
 }, { admin: true });

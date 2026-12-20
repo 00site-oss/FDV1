@@ -5,15 +5,18 @@ import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
 import { fmtPts } from "@/lib/format";
 import { money } from "@/lib/score";
+import { TEXT_LIMIT, type Drawing } from "@/lib/drawing";
+import DrawPad from "@/components/DrawPad";
 
 type ATask = {
   id: number; title: string; time_limit_seconds: number; archived: boolean;
-  search_phrase: string; start_url: string; target_url: string; find_prompt: string; find_answer: string;
+  instructions: string; answer_text: string | null; answer_drawing: Drawing | null;
   pending: number; in_progress: number; completed: number;
 };
 type AOffer = {
-  id: number; status: string; on_time: boolean | null; flagged: boolean; email: string; title: string;
-  attempts: number; submitted_url: string | null; submitted_answer: string | null; score_pct: number | null;
+  id: number; quiz_id: number; status: string; on_time: boolean | null; flagged: boolean; email: string; title: string;
+  submitted_text: string | null; submitted_drawing: Drawing | null;
+  text_pct: number | null; draw_pct: number | null; score_pct: number | null;
 };
 type AUser = { id: number; email: string; name: string | null; points: number; correct: number; errors: number; cashCents: number };
 type ASavings = {
@@ -37,6 +40,7 @@ export default function AdminPage() {
   const [giveaways, setGiveaways] = useState<AGiveaway[]>([]);
   const [gifts, setGifts] = useState<AGift[]>([]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [viewing, setViewing] = useState<AOffer | null>(null);
   const [creating, setCreating] = useState(false);
 
   const flash = (ok: boolean, text: string) => {
@@ -87,7 +91,7 @@ export default function AdminPage() {
     });
 
   return (
-    <AppShell admin title="Admin" subtitle="Create tasks and start them for your users" right={<span className="rounded-full bg-gold/15 px-3 py-1.5 text-xs font-semibold text-gold">Admin</span>}>
+    <AppShell admin title="Admin" subtitle="Create write & draw tasks and start them for your users" right={<span className="rounded-full bg-gold/15 px-3 py-1.5 text-xs font-semibold text-gold">Admin</span>}>
       {msg && (
         <div className={`fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${msg.ok ? "bg-emerald-600 text-white" : "bg-red-600 text-white"}`}>
           {msg.text}
@@ -127,10 +131,12 @@ export default function AdminPage() {
                   <h3 className="text-base font-semibold text-ink">{q.title}</h3>
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  Search “{q.search_phrase}” · {Math.round(q.time_limit_seconds / 60 * 10) / 10} min
+                  {Math.round(q.time_limit_seconds / 60 * 10) / 10} min ·{" "}
+                  {[q.answer_text && "text", q.answer_drawing && "drawing"].filter(Boolean).join(" + ")}
                 </p>
-                <p className="mt-1 truncate text-xs text-gray-400" title={q.target_url}>Copy: {q.target_url}</p>
-                <p className="truncate text-xs text-gray-400">Answer: {q.find_answer}</p>
+                <p className="mt-1 line-clamp-2 text-xs text-gray-400">{q.instructions}</p>
+                {q.answer_text && <p className="mt-1 line-clamp-2 text-xs text-gray-500">Answer: {q.answer_text}</p>}
+                {q.answer_drawing && <DrawPad value={q.answer_drawing} className="mt-2 w-40" />}
                 <p className="mt-3 text-xs text-gray-500">
                   {q.pending} waiting for reply · {q.in_progress} taking it · {q.completed} completed
                 </p>
@@ -157,10 +163,12 @@ export default function AdminPage() {
       )}
 
       {tab === "activity" && (
+        <>
+          {viewing && <Submission o={viewing} task={tasks.find((t) => t.id === viewing.quiz_id)} />}
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
-              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Task</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Submitted</th><th className="px-4 py-3">Tries</th><th className="px-4 py-3">Score</th><th className="px-4 py-3" /></tr>
+              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Task</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Text / drawing match</th><th className="px-4 py-3">Score</th><th className="px-4 py-3" /></tr>
             </thead>
             <tbody className="divide-y divide-white/5">
               {offers.map((o) => (
@@ -168,12 +176,19 @@ export default function AdminPage() {
                   <td className="px-4 py-3 text-ink">{o.email}</td>
                   <td className="px-4 py-3 text-gray-600">{o.title}</td>
                   <td className="px-4 py-3 text-gray-600">{o.status.replace("_", " ")}{o.status === "completed" && !o.on_time ? " (late)" : ""}</td>
-                  <td className="max-w-[240px] truncate px-4 py-3 text-gray-600" title={o.submitted_url ? `${o.submitted_url} · ${o.submitted_answer}` : ""}>
-                    {o.submitted_answer ?? "—"}
+                  <td className="px-4 py-3 text-gray-600">
+                    {o.text_pct === null && o.draw_pct === null ? "—" : [o.text_pct, o.draw_pct].map((v) => (v === null ? "—" : `${Math.round(v * 100)}%`)).join(" / ")}
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{o.attempts}</td>
                   <td className="px-4 py-3 text-gray-600">{o.score_pct === null ? "—" : `${Math.round(o.score_pct * 100)}%`}</td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="space-x-2 whitespace-nowrap px-4 py-3 text-right">
+                    {o.status === "completed" && (
+                      <button
+                        onClick={() => setViewing(viewing?.id === o.id ? null : o)}
+                        className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-500 hover:border-gold/40"
+                      >
+                        {viewing?.id === o.id ? "Hide" : "View"}
+                      </button>
+                    )}
                     {o.status === "completed" && (
                       <button
                         onClick={() => act(async () => { await api(`/api/admin/offers/${o.id}/flag`, { body: { flagged: !o.flagged } }); return o.flagged ? "Flag removed." : "Flagged as issue."; })}
@@ -185,10 +200,11 @@ export default function AdminPage() {
                   </td>
                 </tr>
               ))}
-              {offers.length === 0 && <tr><td colSpan={7} className="px-4 py-6 text-center text-gray-500">Nothing yet.</td></tr>}
+              {offers.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-gray-500">Nothing yet.</td></tr>}
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {tab === "savings" && sv && <SavingsTab sv={sv} giveaways={giveaways} act={act} />}
@@ -222,10 +238,8 @@ export default function AdminPage() {
 }
 
 function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () => void }) {
-  const [f, setF] = useState({
-    title: "", description: "", instructions: "", searchPhrase: "", startUrl: "", targetUrl: "",
-    findPrompt: "", findAnswer: "",
-  });
+  const [f, setF] = useState({ title: "", description: "", instructions: "", answerText: "" });
+  const [drawing, setDrawing] = useState<Drawing>([]);
   const [minutes, setMinutes] = useState(10);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -236,7 +250,7 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
     setErr("");
     setBusy(true);
     try {
-      await api("/api/admin/tasks", { body: { ...f, timeLimitSeconds: Math.round(minutes * 60) } });
+      await api("/api/admin/tasks", { body: { ...f, answerDrawing: drawing, timeLimitSeconds: Math.round(minutes * 60) } });
       onCreated();
     } catch (e) {
       setErr((e as Error).message);
@@ -247,50 +261,78 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
   const lbl = "block text-xs text-gray-500";
   return (
     <div className="mb-6 space-y-4 rounded-2xl border border-gold/30 bg-surface p-5">
-      <h2 className="text-lg font-bold text-ink">New task</h2>
+      <h2 className="text-lg font-bold text-ink">New write &amp; draw task</h2>
       <input className={input} placeholder="Title" value={f.title} onChange={set("title")} />
       <input className={input} placeholder="Short description (shown on the task card)" value={f.description} onChange={set("description")} />
-      <label className={lbl}>Instructions the user will read (optional)
-        <textarea className={`${input} mt-1 min-h-[88px]`} placeholder="e.g. Search for the phrase below, open the site, find the pricing page…" value={f.instructions} onChange={set("instructions")} />
+      <label className={lbl}>Instructions the user will see — say what to write and what to draw
+        <textarea className={`${input} mt-1 min-h-[88px]`} placeholder="e.g. Write the welcome message from our homepage, then draw our logo." value={f.instructions} onChange={set("instructions")} />
       </label>
 
       <div className="space-y-3 rounded-xl border border-white/10 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">The checkpoints</p>
-        <label className={lbl}>1 · Search phrase the user must type into the search box
-          <input className={`${input} mt-1`} placeholder="e.g. acme pricing" value={f.searchPhrase} onChange={set("searchPhrase")} />
+        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Hidden answer (never shown to users)</p>
+        <label className={lbl}>Answer text — leave empty if the task is drawing only
+          <textarea className={`${input} mt-1 min-h-[140px]`} maxLength={TEXT_LIMIT} value={f.answerText} onChange={set("answerText")} placeholder="The paragraphs the user's text is compared with" />
+          <span className="mt-1 block text-right text-gray-400">{f.answerText.length}/{TEXT_LIMIT}</span>
         </label>
-        <label className={lbl}>2 · Website to open (the search result links here)
-          <input className={`${input} mt-1`} placeholder="https://www.example.com" value={f.startUrl} onChange={set("startUrl")} />
-          <span className="mt-1 block text-gray-400">Leave blank to use the URL below.</span>
-        </label>
-        <label className={lbl}>3 · Exact page URL the user must copy (max 100 characters, same website)
-          <input className={`${input} mt-1`} maxLength={100} placeholder="https://www.example.com/pricing" value={f.targetUrl} onChange={set("targetUrl")} />
-        </label>
+        <div className={lbl}>Answer drawing — leave empty if the task is text only
+          <DrawPad value={drawing} onChange={setDrawing} className="mt-1" />
+        </div>
+        <p className="text-xs text-gray-500">
+          Users see a text box and/or a drawing box for the parts you fill in. Their score is how closely they match
+          (both parts count equally), −10% if late. 80%+ counts as correct. Drawings are compared by shape, not position or size.
+        </p>
       </div>
 
-      <div className="space-y-3 rounded-xl border border-white/10 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">What they must find</p>
-        <label className={lbl}>Label shown above the answer box
-          <input className={`${input} mt-1`} placeholder="e.g. What is the price of the Pro plan?" value={f.findPrompt} onChange={set("findPrompt")} />
-        </label>
-        <label className={lbl}>Correct answer (max 100 characters, not case sensitive)
-          <input className={`${input} mt-1`} maxLength={100} placeholder="e.g. $29/month" value={f.findAnswer} onChange={set("findAnswer")} />
-        </label>
-      </div>
-
-      <p className="text-xs text-gray-500">
-        Scoring: 100% − 10% per wrong try − 10% if late. 80%+ counts as correct; leaving or timing out is 0%.
-      </p>
-      <div className="grid grid-cols-2 gap-3">
-        <label className={lbl}>Time limit (minutes)
-          <input type="number" min={1} step={0.5} className={`${input} mt-1`} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
-        </label>
-      </div>
+      <label className={lbl}>Time limit (minutes)
+        <input type="number" min={1} step={0.5} className={`${input} mt-1 max-w-[160px]`} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
+      </label>
 
       {err && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">{err}</p>}
       <div className="flex gap-3">
         <button disabled={busy} onClick={save} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-60">Save task</button>
         <button onClick={onCancel} className="rounded-xl border border-gray-200 px-5 py-3 text-sm text-gray-600">Cancel</button>
+      </div>
+    </div>
+  );
+}
+
+function Submission({ o, task }: { o: AOffer; task?: ATask }) {
+  const pct = (v: number | null) => (v === null ? "" : ` · ${Math.round(v * 100)}% match`);
+  return (
+    <div className="mb-4 rounded-2xl border border-gold/30 bg-surface p-5">
+      <h3 className="text-base font-bold text-ink">{o.email} · {o.title}</h3>
+      <div className="mt-4 grid gap-5 md:grid-cols-2">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">User&apos;s answer</p>
+          {o.submitted_text !== null && (
+            <>
+              <p className="mt-2 text-xs text-gray-500">Text{pct(o.text_pct)}</p>
+              <p className="mt-1 whitespace-pre-wrap rounded-xl bg-white/[0.04] p-3 text-sm text-ink">{o.submitted_text}</p>
+            </>
+          )}
+          {o.submitted_drawing && (
+            <>
+              <p className="mt-3 text-xs text-gray-500">Drawing{pct(o.draw_pct)}</p>
+              <DrawPad value={o.submitted_drawing} className="mt-1" />
+            </>
+          )}
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Correct answer</p>
+          {task?.answer_text && (
+            <>
+              <p className="mt-2 text-xs text-gray-500">Text</p>
+              <p className="mt-1 whitespace-pre-wrap rounded-xl bg-white/[0.04] p-3 text-sm text-ink">{task.answer_text}</p>
+            </>
+          )}
+          {task?.answer_drawing && (
+            <>
+              <p className="mt-3 text-xs text-gray-500">Drawing</p>
+              <DrawPad value={task.answer_drawing} className="mt-1" />
+            </>
+          )}
+          {!task && <p className="mt-2 text-sm text-gray-500">This task is no longer listed.</p>}
+        </div>
       </div>
     </div>
   );
