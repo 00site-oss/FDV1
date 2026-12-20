@@ -242,22 +242,31 @@ export default function Landing() {
 
       {/* header */}
       <header className="relative z-20 border-b border-white/[0.06] bg-[#0b0d14]/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:py-3">
           <div className="flex items-center gap-4">
             <Link href="/" aria-label="FlyDollar home">
-              <Logo size="md" className="drop-shadow-[0_0_10px_rgba(232,51,74,.35)]" />
+              <Logo size="sm" className="drop-shadow-[0_0_10px_rgba(232,51,74,.35)] sm:hidden" />
+              <Logo size="md" className="hidden drop-shadow-[0_0_10px_rgba(232,51,74,.35)] sm:block" />
             </Link>
-            <p className="hidden text-xs text-white/45 md:block">Earn Rewards for Everyday Tasks</p>
+            <p className="hidden text-xs text-white/45 lg:block">Earn Rewards for Everyday Tasks</p>
           </div>
-          {!loading && !user && <LoginBox />}
+          {!loading && !user && (
+            <>
+              <div className="hidden md:block"><LoginBox /></div>
+              <div className="flex gap-2 md:hidden">
+                <Link href="/login" className="rounded-md border border-white/10 bg-white/[0.08] px-3 py-1.5 text-[13px] font-semibold">Login</Link>
+                <Link href="/signup" className="rounded-md bg-[#e8334a] px-3 py-1.5 text-[13px] font-semibold shadow-[0_0_14px_rgba(232,51,74,.45)]">Register</Link>
+              </div>
+            </>
+          )}
         </div>
         <nav className="border-t border-white/[0.06]">
-          <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2">
+          <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] sm:py-2 [&::-webkit-scrollbar]:hidden">
             {NAV.map((n) => (
               <Link
                 key={n.label}
                 href={n.href}
-                className={`whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium transition ${
+                className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-[12.5px] font-medium transition sm:px-3 sm:text-[13px] ${
                   n.label === "Home" ? "bg-white/[0.09] text-white" : "text-white/60 hover:bg-white/[0.06] hover:text-white"
                 }`}
               >
@@ -268,32 +277,32 @@ export default function Landing() {
         </nav>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-20">
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-14 sm:pb-20">
         {/* hero */}
-        <section className="grid items-center gap-10 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20">
+        <section className="grid items-center gap-6 py-8 sm:gap-10 sm:py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/[0.08] px-3 py-1 text-xs font-medium text-emerald-300">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               100% Free to Join · Fresh Tasks Every Day
             </span>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[56px]">
+            <h1 className="mt-4 text-[34px] font-extrabold leading-[1.08] tracking-tight sm:mt-5 sm:text-5xl lg:text-[56px]">
               Earn <span className="text-[#ff3d57]">Cash &amp; Rewards</span>
               <br />
               Online
             </h1>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/60">
+            <p className="mt-4 max-w-md text-[14px] leading-relaxed text-white/60 sm:mt-5 sm:text-[15px]">
               Complete quick write-and-draw tasks, build your Overall Score, and redeem $1 gift cards. Always 100% free to join.
             </p>
             <Link
               href="/signup"
-              className="mt-7 inline-flex items-center gap-2 rounded-lg bg-[#e8334a] px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_0_30px_rgba(232,51,74,.45)] transition hover:bg-[#f0445a]"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-[#e8334a] sm:mt-7 sm:inline-flex sm:w-auto px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_0_30px_rgba(232,51,74,.45)] transition hover:bg-[#f0445a]"
             >
               Join Free Now
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
             </Link>
-            <p className="mt-3 flex items-center gap-1.5 text-xs text-white/45">
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-white/45 sm:justify-start">
               <svg className="h-3.5 w-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
@@ -302,22 +311,22 @@ export default function Landing() {
           </div>
 
           {/* rewards card with floating art */}
-          <div className="relative mx-auto w-full max-w-[420px] py-10">
-            <Bill className="absolute -left-6 top-0 w-24 -rotate-12 drop-shadow-xl" />
-            <Coin className="absolute right-24 -top-2 w-9" />
-            <GiftCard className="absolute -right-6 top-2 w-24 rotate-12 drop-shadow-xl" />
-            <Coin className="absolute -right-4 top-1/2 w-7" />
-            <Coin className="absolute -left-8 top-1/2 w-6 opacity-80" />
-            <BankCard className="absolute -left-4 bottom-0 w-24 -rotate-[14deg] drop-shadow-xl" tone="gold" />
-            <BankCard className="absolute -right-6 bottom-4 w-24 rotate-[10deg] drop-shadow-xl" tone="violet" />
-            <Coin className="absolute bottom-[-14px] left-1/2 w-8" />
+          <div className="relative mx-auto w-full max-w-[420px] px-3 py-8 sm:px-0 sm:py-10">
+            <Bill className="absolute -left-1 top-0 w-16 -rotate-12 sm:-left-6 sm:w-24 drop-shadow-xl" />
+            <Coin className="absolute right-20 -top-1 w-7 sm:right-24 sm:-top-2 sm:w-9" />
+            <GiftCard className="absolute -right-1 top-1 w-16 rotate-12 sm:-right-6 sm:w-24 drop-shadow-xl" />
+            <Coin className="absolute -right-1 top-1/2 hidden w-7 sm:block sm:-right-4" />
+            <Coin className="absolute -left-8 top-1/2 hidden w-6 opacity-80 sm:block" />
+            <BankCard className="absolute -left-1 bottom-0 w-16 -rotate-[14deg] sm:-left-4 sm:w-24 drop-shadow-xl" tone="gold" />
+            <BankCard className="absolute -right-1 bottom-2 w-16 rotate-[10deg] sm:-right-6 sm:w-24 drop-shadow-xl" tone="violet" />
+            <Coin className="absolute bottom-[-10px] left-1/2 w-6 sm:bottom-[-14px] sm:w-8" />
 
-            <div className="relative rounded-2xl border border-white/10 bg-[#161a26]/90 p-5 shadow-[0_0_60px_rgba(232,51,74,.18)] backdrop-blur">
+            <div className="relative rounded-2xl border border-white/10 bg-[#161a26]/90 p-4 sm:p-5 shadow-[0_0_60px_rgba(232,51,74,.18)] backdrop-blur">
               <div className="mb-4 flex items-center justify-between">
                 <span className="text-sm font-semibold text-white/85">How Rewards Work</span>
                 <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">Free</span>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3">
                 <Tile big="10 pts = $0.07" small="Convert anytime" />
                 <Tile big="$1 Gift Cards" small="Every $1.00 earned" />
                 <Tile big={stats ? money(stats.paidCents) : "—"} small="Paid out in gift cards" />
@@ -328,13 +337,13 @@ export default function Landing() {
         </section>
 
         {/* live bar — real data only */}
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-[13px]">
-          <div className="flex flex-wrap items-center gap-3">
+        <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-[12.5px] sm:gap-3 sm:px-4 sm:py-3 sm:text-[13px]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8334a]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#ff6b7e]">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff3d57]" />
               LIVE
             </span>
-            <span className="text-white/45">Recent rewards:</span>
+            <span className="hidden text-white/45 sm:inline">Recent rewards:</span>
             {stats && stats.recent.length > 0 ? (
               stats.recent.map((r, i) => (
                 <span key={i} className={`text-white/80 ${i > 0 ? "hidden sm:inline" : ""}`}>
@@ -347,28 +356,30 @@ export default function Landing() {
             )}
           </div>
           {stats && (
-            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-white/55">
+            <span className="hidden rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-white/55 sm:inline">
               {stats.members.toLocaleString()} members · {stats.tasksDone.toLocaleString()} tasks completed
             </span>
           )}
         </section>
 
         {/* features */}
-        <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {FEATURES.map((f) => (
             <div
               key={f.title}
               id={f.icon === "daily" ? "daily" : undefined}
-              className="flex scroll-mt-28 flex-col rounded-xl border border-white/[0.08] bg-[#121621] p-5 transition hover:border-white/15"
+              className={`flex scroll-mt-28 flex-col rounded-xl border bg-[#121621] p-4 transition hover:border-white/15 sm:p-5 ${f.primary ? "border-[#e8334a]/40" : "border-white/[0.08]"}`}
             >
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-[#e8334a]/15 text-[#ff5c71]">
-                <Icon name={f.icon} />
+              <div className="flex items-center gap-3 sm:block">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#e8334a]/15 text-[#ff5c71] sm:mb-4">
+                  <Icon name={f.icon} />
+                </div>
+                <h2 className="text-[15px] font-bold">{f.title}</h2>
               </div>
-              <h2 className="text-[15px] font-bold">{f.title}</h2>
               <p className="mt-2 flex-1 text-[13px] leading-relaxed text-white/50">{f.text}</p>
               <Link
                 href={f.href}
-                className={`mt-5 block rounded-md py-2 text-center text-[13px] font-semibold transition ${
+                className={`mt-3 block rounded-md py-2 text-center text-[13px] font-semibold transition sm:mt-5 ${
                   f.primary
                     ? "bg-[#e8334a] text-white shadow-[0_0_20px_rgba(232,51,74,.35)] hover:bg-[#f0445a]"
                     : "border border-white/10 bg-white/[0.06] text-white/90 hover:bg-white/10"
@@ -381,17 +392,22 @@ export default function Landing() {
         </section>
 
         {/* how it works */}
-        <section id="how" className="mt-20 scroll-mt-28 text-center">
+        <section id="how" className="mt-14 scroll-mt-28 text-center sm:mt-20">
           <h2 className="text-2xl font-bold">How It Works</h2>
           <p className="mt-1 text-[13px] text-white/45">Start earning in three simple steps</p>
-          <div className="mt-8 grid grid-cols-1 items-stretch gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
+          <div className="mt-6 grid grid-cols-1 items-stretch gap-0 sm:mt-8 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:gap-4">
             {STEPS.map((s, i) => (
               <React.Fragment key={s.n}>
-                <div className="rounded-xl border border-white/[0.08] bg-[#121621] p-5 text-left">
-                  <span className="rounded-full bg-[#e8334a]/15 px-2.5 py-1 text-[11px] font-bold tracking-wide text-[#ff6b7e]">STEP {s.n}</span>
-                  <h3 className="mt-4 text-[15px] font-bold">{s.title}</h3>
+                <div className="rounded-xl border border-white/[0.08] bg-[#121621] p-4 text-left sm:p-5">
+                  <div className="flex items-center gap-3 md:block">
+                    <span className="shrink-0 rounded-full bg-[#e8334a]/15 px-2.5 py-1 text-[11px] font-bold tracking-wide text-[#ff6b7e]">STEP {s.n}</span>
+                    <h3 className="text-[15px] font-bold md:mt-4">{s.title}</h3>
+                  </div>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-white/50">{s.text}</p>
                 </div>
+                {i < STEPS.length - 1 && (
+                  <div className="mx-auto h-4 w-px border-l border-dashed border-[#ff5c71]/60 md:hidden" aria-hidden />
+                )}
                 {i < STEPS.length - 1 && (
                   <div className="hidden items-center text-[#ff5c71] md:flex" aria-hidden>
                     <svg className="h-4 w-10" viewBox="0 0 40 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="3 3">
@@ -406,20 +422,20 @@ export default function Landing() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="mx-auto mt-20 max-w-3xl scroll-mt-28">
+        <section id="faq" className="mx-auto mt-14 max-w-3xl scroll-mt-28 sm:mt-20">
           <h2 className="text-center text-2xl font-bold">FAQ</h2>
           <div className="mt-6 divide-y divide-white/[0.06] rounded-xl border border-white/[0.08] bg-[#121621]">
             {FAQ.map((f, i) => (
               <div key={f.q}>
                 <button
                   onClick={() => setOpen(open === i ? null : i)}
-                  className="flex w-full items-center justify-between px-5 py-4 text-left text-[14px] font-semibold"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-[14px] font-semibold sm:px-5 sm:py-4"
                   aria-expanded={open === i}
                 >
                   {f.q}
                   <span className={`text-[#ff5c71] transition ${open === i ? "rotate-45" : ""}`}>+</span>
                 </button>
-                {open === i && <p className="px-5 pb-4 text-[13px] leading-relaxed text-white/55">{f.a}</p>}
+                {open === i && <p className="px-4 pb-4 sm:px-5 text-[13px] leading-relaxed text-white/55">{f.a}</p>}
               </div>
             ))}
           </div>
@@ -442,8 +458,8 @@ export default function Landing() {
 
 function Tile({ big, small }: { big: string; small: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-4 text-center">
-      <span className="text-[15px] font-bold text-white">{big}</span>
+    <div className="flex flex-col items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] px-2 py-3 text-center sm:px-3 sm:py-4">
+      <span className="text-[14px] font-bold text-white sm:text-[15px]">{big}</span>
       <span className="mt-1 text-[11px] text-white/45">{small}</span>
     </div>
   );
