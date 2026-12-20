@@ -19,16 +19,16 @@ export const ADMIN_CENTS_PER_BLOCK = 3; // 30% to Admin Savings
 export const GIFT_CARD_TARGET = 150; // recommended score target for the $1 gift card
 export const GIFT_CARD_CENTS = 100;
 
-// How a browse-and-find task becomes a percentage:
-// 100%, minus 10% for every wrong submission, minus 10% if submitted after the deadline.
-// Leaving, running out of time or using up all tries = 0%.
-export const WRONG_TRY_PENALTY = 0.1;
+// How a write & draw task becomes a percentage:
+// how closely the text and drawing match the admin's hidden answer (see lib/drawing.ts),
+// minus 10% if submitted after the deadline. Leaving or running out of time = 0%.
 export const LATE_PENALTY = 0.1;
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
-export function taskPct(wrongTries: number, onTime: boolean): number {
-  return round2(Math.max(0, 1 - WRONG_TRY_PENALTY * wrongTries - (onTime ? 0 : LATE_PENALTY)));
+/** similarity: 0–1 match with the admin's answer. */
+export function taskPct(similarity: number, onTime: boolean): number {
+  return round2(Math.max(0, Math.min(1, similarity) - (onTime ? 0 : LATE_PENALTY)));
 }
 
 export const isCorrect = (pct: number) => pct >= PASS_MARK;

@@ -14,7 +14,7 @@ export const GET = route(async (_req, ctx, user) => {
   await expireStale();
   const task = await one(
     `SELECT id, title, description, time_limit_seconds
-     FROM quizzes WHERE id = $1 AND NOT archived AND search_phrase IS NOT NULL`,
+     FROM quizzes WHERE id = $1 AND NOT archived AND kind = 'write_draw'`,
     [taskId]
   );
   if (!task) throw new HttpError(404, "Task not found.");

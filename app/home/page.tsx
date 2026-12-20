@@ -38,8 +38,8 @@ export default function HomePage() {
   return (
     <AppShell title="Tasks" subtitle="Pick a task and wait for it to start">
       <div className="mb-5 rounded-2xl border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-gray-600">
-        Each task is scored as a percentage: <b className="text-ink">80% or more counts as correct</b>.
-        Wrong tries and late answers lower the percentage. Your results build your{" "}
+        Each task asks you to write and/or draw. Your answer is compared with the admin&apos;s and scored as a
+        match percentage: <b className="text-ink">80% or more counts as correct</b>. Late answers lose 10%. Your results build your{" "}
         <Link href="/wallet" className="font-semibold text-gold hover:underline">Overall Score</Link>.
       </div>
       {cards === null ? (

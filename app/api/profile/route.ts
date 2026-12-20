@@ -10,7 +10,7 @@ export const GET = route(async (_req, _ctx, user) => {
   const [breakdown, history] = await Promise.all([
     scoreBreakdown(user.id),
     query(
-      `SELECT o.id, q.title, o.status, o.on_time, o.flagged, o.attempts,
+      `SELECT o.id, q.title, o.status, o.on_time, o.flagged,
               COALESCE(o.submitted_at, o.responded_at) AS at,
               CASE WHEN o.status = 'completed' THEN COALESCE(o.score_pct, 1) ELSE 0 END::float8 AS pct
        FROM offers o JOIN quizzes q ON q.id = o.quiz_id

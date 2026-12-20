@@ -157,6 +157,19 @@ UPDATE users u SET acceptance_at = sub.t FROM (
   WHERE status IN ('in_progress','completed','abandoned') AND responded_at IS NOT NULL GROUP BY user_id
 ) sub WHERE sub.user_id = u.id AND u.acceptance_at IS NULL;
 
+-- ===== Write & draw tasks (replace browse-and-find) =====
+ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS kind           TEXT;
+ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS answer_text    TEXT;
+ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS answer_drawing JSONB;
+ALTER TABLE offers  ADD COLUMN IF NOT EXISTS submitted_text    TEXT;
+ALTER TABLE offers  ADD COLUMN IF NOT EXISTS submitted_drawing JSONB;
+ALTER TABLE offers  ADD COLUMN IF NOT EXISTS text_pct NUMERIC(4,2);
+ALTER TABLE offers  ADD COLUMN IF NOT EXISTS draw_pct NUMERIC(4,2);
+-- Browse-and-find tasks are retired: open offers on them are closed without counting against anyone.
+UPDATE offers SET status = 'declined', responded_at = COALESCE(responded_at, now())
+WHERE status IN ('pending','in_progress')
+  AND quiz_id IN (SELECT id FROM quizzes WHERE search_phrase IS NOT NULL AND kind IS NULL);
+
 -- Each conversion of Overall Score into money: user gets 70%, Admin Savings 30%.
 CREATE TABLE IF NOT EXISTS conversions (
   id          SERIAL PRIMARY KEY,

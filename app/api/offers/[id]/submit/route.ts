@@ -1,72 +1,53 @@
 import { route, body, toId, HttpError } from "@/lib/api";
 import { tx } from "@/lib/db";
-import { taskPct, isCorrect } from "@/lib/score";
+import { taskPct, isCorrect, round2 } from "@/lib/score";
+import { TEXT_LIMIT, matchScore, parseDrawing } from "@/lib/drawing";
 import { overallScore } from "@/lib/economy";
 import { expireStale } from "@/lib/stats";
 import { checkAndMaybeSuspend } from "@/lib/suspension";
-import { FIELD_LIMIT, normalizeText, normalizeUrl } from "@/lib/url";
 
-const MAX_ATTEMPTS = 5;
-
-type Outcome =
-  | { ok: true; pct: number; correct: boolean }
-  | { ok: false; message: string; attemptsLeft: number };
-
+/**
+ * One submission per task. The text and drawing are compared with the admin's hidden answer;
+ * the task % is the average similarity of the parts the admin set (−10% if late).
+ */
 export const POST = route(async (req, ctx, user) => {
   const id = toId(ctx.params.id);
-  const b = await body<{ url?: string; answer?: string }>(req);
-  const url = String(b.url ?? "").trim();
-  const answer = String(b.answer ?? "").trim();
-  if (!url || !answer) throw new HttpError(400, "Fill in both fields.");
-  if (url.length > FIELD_LIMIT || answer.length > FIELD_LIMIT)
-    throw new HttpError(400, `Each field is limited to ${FIELD_LIMIT} characters.`);
+  const b = await body<{ text?: string; drawing?: unknown }>(req);
+  const text = String(b.text ?? "").trim();
+  if (text.length > TEXT_LIMIT) throw new HttpError(400, `The text is limited to ${TEXT_LIMIT} characters.`);
+  let drawing;
+  try {
+    drawing = parseDrawing(b.drawing);
+  } catch (e) {
+    throw new HttpError(400, (e as Error).message);
+  }
   await expireStale();
 
-  // A wrong answer must be *returned* (not thrown) so the attempt counter commits.
-  const out: Outcome = await tx(async (q) => {
+  const out = await tx(async (q) => {
     const [o] = await q(
-      `SELECT o.id, o.status, o.attempts, o.searched_at, o.opened_at, o.copied_at,
-              (now() <= o.deadline_at) AS on_time,
-              qz.title, qz.target_url, qz.find_answer
+      `SELECT o.id, o.status, (now() <= o.deadline_at) AS on_time, qz.answer_text, qz.answer_drawing
        FROM offers o JOIN quizzes qz ON qz.id = o.quiz_id
-       WHERE o.id = $1 AND o.user_id = $2 FOR UPDATE OF o`,
+       WHERE o.id = $1 AND o.user_id = $2 AND qz.kind = 'write_draw' FOR UPDATE OF o`,
       [id, user.id]
     );
     if (!o) throw new HttpError(404, "Offer not found.");
     if (o.status !== "in_progress") throw new HttpError(409, "This task can no longer be submitted.");
-    if (!o.searched_at || !o.opened_at || !o.copied_at)
-      throw new HttpError(409, "Finish all three checkpoints first.");
+    if (o.answer_text && !text) throw new HttpError(400, "Write your text first.");
+    if (o.answer_drawing && drawing.length === 0) throw new HttpError(400, "Draw in the box first.");
 
-    const urlOk = normalizeUrl(url) === normalizeUrl(o.target_url);
-    const answerOk = normalizeText(answer) === normalizeText(o.find_answer);
-    if (!urlOk || !answerOk) {
-      const attempts = o.attempts + 1;
-      const done = attempts >= MAX_ATTEMPTS;
-      await q("UPDATE offers SET attempts = $2, status = $3, score_pct = $4 WHERE id = $1", [
-        id, attempts, done ? "abandoned" : "in_progress", done ? 0 : null,
-      ]);
-      const what =
-        !urlOk && !answerOk ? "Neither the URL nor the answer is correct."
-        : !urlOk ? "The URL is not the right page."
-        : "The answer is not correct.";
-      return {
-        ok: false,
-        message: done ? `${what} No attempts left, so this task has ended.` : what,
-        attemptsLeft: MAX_ATTEMPTS - attempts,
-      };
-    }
-
-    // Score for this task: 100% − 10% per wrong try − 10% if late (see lib/score.ts).
-    const pct = taskPct(o.attempts, !!o.on_time);
+    const m = matchScore({ text: o.answer_text, drawing: o.answer_drawing }, { text, drawing });
+    const pct = taskPct(m.similarity, !!o.on_time);
+    const textPct = m.textPct === null ? null : round2(m.textPct);
+    const drawPct = m.drawPct === null ? null : round2(m.drawPct);
     await q(
       `UPDATE offers SET status = 'completed', submitted_at = now(), on_time = $2,
-         submitted_url = $3, submitted_answer = $4, score_pct = $5 WHERE id = $1`,
-      [id, o.on_time, url, answer, pct]
+         submitted_text = $3, submitted_drawing = $4, text_pct = $5, draw_pct = $6, score_pct = $7
+       WHERE id = $1`,
+      [id, o.on_time, text || null, drawing.length ? JSON.stringify(drawing) : null, textPct, drawPct, pct]
     );
-    return { ok: true, pct, correct: isCorrect(pct) };
+    return { pct, correct: isCorrect(pct), textPct, drawPct, onTime: !!o.on_time };
   });
 
   await checkAndMaybeSuspend(user.id);
-  if (!out.ok) throw new HttpError(422, out.message);
-  return { pct: out.pct, correct: out.correct, score: await overallScore(user.id) };
+  return { ...out, score: await overallScore(user.id) };
 });

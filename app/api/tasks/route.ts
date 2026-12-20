@@ -17,7 +17,7 @@ export const GET = route(async (_req, _ctx, user) => {
          WHERE quiz_id = q.id AND user_id = $1
          ORDER BY (status IN ('pending','in_progress')) DESC, created_at DESC LIMIT 1
        ) o ON true
-       WHERE NOT q.archived AND q.search_phrase IS NOT NULL
+       WHERE NOT q.archived AND q.kind = 'write_draw'
        ORDER BY q.created_at DESC`,
       [user.id]
     ),

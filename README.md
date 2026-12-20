@@ -1,7 +1,7 @@
 # FlyDollar
 
 Task platform: users sign up, see task cards, wait for the admin to start a task,
-**Accept / Decline** the offer, then follow a guided browse-and-find flow. Each task is scored as a
+**Accept / Decline** the offer, then write text and/or draw an answer. Each task is scored as a
 percentage that builds the user's **Overall Score**, which can be cashed out (see below).
 
 ## Setup (Neon + Vercel)
@@ -18,48 +18,35 @@ Local dev: copy `.env.example` to `.env.local`, then `npm install && npm run dev
 
 - **Admin → Tasks → New task** defines the steps (below). **Initiate task** sends an
   Accept/Decline offer to every user. Until then users only see "Waiting for the task to start".
-- Leaving a task, running out of time or using up 5 wrong submissions counts as not completed.
+- Leaving a task or running out of time counts as not completed (0%).
   Completion below 90% (with at least 5 accepted tasks) suspends the account until an admin approves an appeal.
 
-### What the user does after accepting
+### Write & draw tasks
 
-Three checkpoints tick off automatically (the server verifies each one, in order):
+The admin creates a task with **instructions** (shown to users) and a **hidden answer**: answer text
+(up to 2000 characters), an answer drawing, or both. After accepting, the user sees a text box for
+paragraphs and/or a drawing box (mouse, pen or finger, with Undo and Clear) for the parts the admin set,
+and submits **once**. The answer is never sent to the browser.
 
-1. **Search** – the user types the required phrase into the in-app search box.
-2. **Open** – they click the result and the website opens *inside the app*.
-3. **Copy** – they browse to the right page and copy its address (address bar or **Copy URL** button).
-   It only ticks if it is the page the admin set.
+Scoring (`lib/drawing.ts`):
 
-Then two text boxes, **each limited to 100 characters**: the copied URL, and the thing they were asked to find.
-Submit is checked on the server (URL and answer are never sent to the browser; comparison ignores
-`http`/`https`, `www`, `#hash`, trailing slash, capitalisation and extra spaces).
+- **Text match** = 1 − edit distance ÷ length of the longer text, ignoring capital letters and extra spaces.
+- **Drawing match** = how much of the user's lines lie near the answer's lines and how much of the answer
+  is covered, after fitting both drawings to their own size — so position and size in the box don't matter,
+  only the shape. Averaged over three tolerance levels.
+- **Task %** = average of the parts the admin set, −10% if late. 80% or more = Correct.
 
-### Admin task fields
+Admin → Activity → **View** shows the user's text and drawing next to the correct answer.
 
-| Field | Meaning |
-|---|---|
-| Search phrase | Words the user must type into the search box |
-| Website to open | The search result opens this (defaults to the URL below) |
-| URL to copy | Exact page the user must copy (max 100 chars, same website) |
-| What to find / answer | Label above the answer box and the correct answer (max 100 chars) |
-
-### The in-app browser
-
-Real google.com and most websites refuse to be embedded in other sites, so the search step is a
-search box built into the app, and websites are loaded through `/api/browse`, a locked-down proxy:
-only the website the task is about, public internet addresses only (checked on every redirect),
-HTML pages only, and pages are served in a sandbox so they cannot read this site's cookies.
-Pages that rely heavily on their own JavaScript/API calls may not work inside the sandbox.
-
-Local dev: copy `.env.example` to `.env.local`, then `npm install && npm run dev`.
-API test: `BASE=http://localhost:3000 node scripts/e2e.mjs` (needs a running server and database).
+Browse-and-find tasks were retired: they no longer appear, open offers on them were closed without
+counting, and their completed results still count toward Overall Score.
 
 ## Overall Score & Cashout system
 
 All rules live in `lib/score.ts` (pure, shared by server and UI) and `lib/economy.ts` (database).
 
-**Task percentage:** 100% − 10% per wrong submission − 10% if submitted late. Leaving, timing out or
-using all 5 tries = 0%. **Correct** = 80% or more, **Error** = below 80%.
+**Task percentage:** match with the admin's answer (see above), −10% if submitted late. Leaving or
+timing out = 0%. **Correct** = 80% or more, **Error** = below 80%.
 
 **Overall Score** (the user's main balance, no fixed points):
 

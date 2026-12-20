@@ -33,30 +33,34 @@ assert.equal((await a("/api/auth/login", { email: `a${run}@t.co`, password: "wro
 assert.equal((await a("/api/admin/tasks")).status, 403);
 assert.equal((await a("/api/admin/tasks", { title: "x" })).status, 403);
 
-// ---- admin creates a browse-and-find task ----
+// ---- admin creates a write & draw task ----
+const ANSWER_TEXT = "The quick brown fox jumps over the lazy dog.\nIt was a sunny day.";
+const square = (x, y, s) => [[[x, y], [x + s, y], [x + s, y + s], [x, y + s], [x, y]]];
+const circle = (cx, cy, r) => [Array.from({ length: 60 }, (_, i) => [Math.round(cx + r * Math.cos((i / 59) * 2 * Math.PI)), Math.round(cy + r * Math.sin((i / 59) * 2 * Math.PI))])];
 const good = {
-  title: `Task ${run}`, description: "d", instructions: "Do the steps.",
-  searchPhrase: "example domain", startUrl: "https://www.example.com", targetUrl: "https://example.com/",
-  findPrompt: "What is the page heading?", findAnswer: "Example Domain",
-  timeLimitSeconds: 600,
+  title: `Task ${run}`, description: "d", instructions: "Write the fox sentence and draw a square.",
+  answerText: ANSWER_TEXT, answerDrawing: square(300, 200, 300), timeLimitSeconds: 600,
 };
 const created = await admin("/api/admin/tasks", good);
 ok(created, "create task");
 const tid = created.id;
 for (const [bad, why] of [
-  [{ title: "" }, "title"], [{ searchPhrase: "" }, "phrase"], [{ targetUrl: "" }, "target"],
-  [{ targetUrl: "ftp://x.com/a" }, "scheme"], [{ targetUrl: "https://other.org/a" }, "different site"],
-  [{ targetUrl: "https://example.com/" + "a".repeat(100) }, "url > 100"],
-  [{ findAnswer: "x".repeat(101) }, "answer > 100"], [{ findPrompt: "" }, "prompt"], [{ findAnswer: "" }, "answer"],
+  [{ title: "" }, "title"], [{ instructions: "" }, "instructions"],
+  [{ answerText: "", answerDrawing: [] }, "no answer"], [{ answerText: "x".repeat(2001) }, "text > 2000"],
+  [{ answerDrawing: "nope" }, "bad drawing"], [{ answerDrawing: [[[1, 2, 3]]] }, "bad point"],
+  [{ timeLimitSeconds: 10 }, "time limit"],
 ]) assert.equal((await admin("/api/admin/tasks", { ...good, ...bad })).status, 400, `rejects ${why}`);
+ok(await admin("/api/admin/tasks", { ...good, title: "text only", answerDrawing: [] }), "text-only task");
+ok(await admin("/api/admin/tasks", { ...good, title: "draw only", answerText: "" }), "drawing-only task");
 assert.equal((await a("/api/admin/tasks", good)).status, 403, "users cannot create tasks");
 
 // user sees the card; nothing is offered until admin initiates
 let list = await a("/api/tasks");
 const card = list.tasks.find((t) => t.id === tid);
 assert.ok(card && card.offer_id === null, "card visible, no offer yet");
-assert.ok(!JSON.stringify(list).includes("Example Domain"), "answer never in task list");
+assert.ok(!JSON.stringify(list).includes("quick brown"), "answer never in task list");
 assert.equal((await a(`/api/tasks/${tid}`)).state, "waiting");
+assert.ok(!JSON.stringify(await a(`/api/tasks/${tid}`)).includes("quick brown"));
 
 // admin initiates -> both users get an offer
 const init = await admin(`/api/admin/tasks/${tid}/initiate`, {});
@@ -67,11 +71,10 @@ const sa = await a(`/api/tasks/${tid}`);
 assert.equal(sa.state, "offered");
 const offerA = sa.offer.id;
 const offerB = (await b(`/api/tasks/${tid}`)).offer.id;
-assert.equal(sa.pay, undefined, "no fixed pay info");
 
 // can't work the task before accepting; can't touch someone else's offer
 assert.equal((await a(`/api/offers/${offerA}`)).status, 409);
-assert.equal((await a(`/api/offers/${offerA}/checkpoint`, { step: "search", value: "example domain" })).status, 409);
+assert.equal((await a(`/api/offers/${offerA}/submit`, { text: "x", drawing: square(0, 0, 5) })).status, 409);
 assert.equal((await b(`/api/offers/${offerA}/respond`, { action: "accept" })).status, 409);
 
 // A accepts
@@ -79,135 +82,95 @@ ok(await a(`/api/offers/${offerA}/respond`, { action: "accept" }), "accept");
 assert.equal((await a(`/api/offers/${offerA}/respond`, { action: "accept" })).status, 409, "cannot respond twice");
 const w = await a(`/api/offers/${offerA}`);
 ok(w, "get task");
-assert.equal(w.task.fieldLimit, 100);
-assert.deepEqual(w.checkpoints, { searched: false, opened: false, copied: false });
-const wire = JSON.stringify(w);
-assert.ok(!wire.includes("Example Domain") && !wire.includes("example.com/\""), "target url / answer never sent to client");
+assert.deepEqual([w.task.hasText, w.task.hasDrawing, w.task.textLimit], [true, true, 2000]);
+assert.ok(!JSON.stringify(w).includes("quick brown") && !JSON.stringify(w).includes("[300,200]"), "answer never sent to the user");
 assert.equal((await b(`/api/offers/${offerA}`)).status, 404, "other users cannot read my offer");
 
-// checkpoints must happen in order and be correct
-assert.equal((await a(`/api/offers/${offerA}/checkpoint`, { step: "open", value: "https://example.com" })).status, 409, "open before search");
-assert.equal((await a(`/api/offers/${offerA}/checkpoint`, { step: "copy", value: "https://example.com/" })).status, 409, "copy before open");
-assert.equal((await a(`/api/offers/${offerA}/checkpoint`, { step: "search", value: "cats" })).status, 422, "wrong search");
-ok(await a(`/api/offers/${offerA}/checkpoint`, { step: "search", value: "  Best EXAMPLE   domain please " }), "search checkpoint");
-assert.equal((await a(`/api/offers/${offerA}/checkpoint`, { step: "open", value: "https://evil.com" })).status, 422, "open wrong site");
-ok(await a(`/api/offers/${offerA}/checkpoint`, { step: "open", value: "https://example.com/" }), "open checkpoint");
-assert.equal((await a(`/api/offers/${offerA}/checkpoint`, { step: "copy", value: "https://example.com/other" })).status, 422, "copy wrong page");
-ok(await a(`/api/offers/${offerA}/checkpoint`, { step: "copy", value: "http://www.example.com" }), "copy checkpoint (http/www/slash tolerant)");
-assert.deepEqual((await a(`/api/offers/${offerA}`)).checkpoints, { searched: true, opened: true, copied: true });
-
-// submit: B can't, limits, wrong answers (counted), then right
-assert.equal((await b(`/api/offers/${offerA}/submit`, { url: "https://example.com", answer: "Example Domain" })).status, 404);
-assert.equal((await a(`/api/offers/${offerA}/submit`, { url: "", answer: "x" })).status, 400);
-assert.equal((await a(`/api/offers/${offerA}/submit`, { url: "https://example.com/" + "a".repeat(100), answer: "x" })).status, 400, "url limit 100");
-assert.equal((await a(`/api/offers/${offerA}/submit`, { url: "https://example.com", answer: "x".repeat(101) })).status, 400, "answer limit 100");
-const wrong1 = await a(`/api/offers/${offerA}/submit`, { url: "https://example.com", answer: "nope" });
-assert.equal(wrong1.status, 422); assert.match(wrong1.error, /answer/i);
-const wrong2 = await a(`/api/offers/${offerA}/submit`, { url: "https://example.com/zzz", answer: "Example Domain" });
-assert.equal(wrong2.status, 422); assert.match(wrong2.error, /URL/);
-assert.equal((await a(`/api/offers/${offerA}`)).offer.attempts, 2, "wrong attempts are counted");
-const sub = await a(`/api/offers/${offerA}/submit`, { url: "https://example.com/", answer: "  example   domain " });
+// submit: validation, then a perfect match (same shape, other place and size; text case/spaces differ)
+assert.equal((await b(`/api/offers/${offerA}/submit`, { text: ANSWER_TEXT, drawing: square(0, 0, 9) })).status, 404);
+assert.equal((await a(`/api/offers/${offerA}/submit`, { text: "", drawing: square(0, 0, 9) })).status, 400, "text required");
+assert.equal((await a(`/api/offers/${offerA}/submit`, { text: "hi", drawing: [] })).status, 400, "drawing required");
+assert.equal((await a(`/api/offers/${offerA}/submit`, { text: "x".repeat(2001), drawing: square(0, 0, 9) })).status, 400, "text limit");
+const sub = await a(`/api/offers/${offerA}/submit`, { text: "the QUICK brown fox jumps over the  lazy dog. it was a sunny day.", drawing: square(600, 400, 120) });
 ok(sub, "submit");
-// 2 wrong tries → 100% − 20% = 80% → Correct (pass mark is 80%)
-assert.deepEqual([sub.pct, sub.correct], [0.8, true], "80% counts as correct");
-// (1 − 0) + (5 × 0.80) + 0 = 5
-assert.equal(sub.score, 5);
-assert.equal((await a(`/api/offers/${offerA}/submit`, { url: "https://example.com", answer: "Example Domain" })).status, 409, "cannot submit twice");
-assert.equal((await a("/api/me")).points, 5, "Overall Score formula");
+assert.deepEqual([sub.textPct, sub.drawPct, sub.pct, sub.correct], [1, 1, 1, true], "perfect match");
+// (1 − 0) + (5 × 1.0) + 0 = 6
+assert.equal(sub.score, 6);
+assert.equal((await a(`/api/offers/${offerA}/submit`, { text: ANSWER_TEXT, drawing: square(0, 0, 9) })).status, 409, "one submission only");
+assert.equal((await a("/api/me")).points, 6, "Overall Score formula");
 
 // B declines
 ok(await b(`/api/offers/${offerB}/respond`, { action: "decline" }), "decline");
 
-// profile has no rating / rank any more
 const pa = await a("/api/profile");
 ok(pa, "profile");
-assert.equal(pa.rating, undefined); assert.equal(pa.ranks, undefined); assert.equal(pa.pay, undefined);
-assert.equal(pa.points, 5);
+assert.equal(pa.points, 6);
 assert.equal(pa.breakdown.acceptance, 5, "acceptance awarded on first accept");
 assert.equal(pa.history.length, 1);
 
-// 5 wrong tries end the task
+// a poor match is an Error
 ok(await admin(`/api/admin/tasks/${tid}/initiate`, {}), "initiate 2");
 const o2 = (await a(`/api/tasks/${tid}`)).offer.id;
 ok(await a(`/api/offers/${o2}/respond`, { action: "accept" }), "accept 2");
-ok(await a(`/api/offers/${o2}/checkpoint`, { step: "search", value: "example domain" }), "s2");
-ok(await a(`/api/offers/${o2}/checkpoint`, { step: "open", value: "https://example.com" }), "o2");
-ok(await a(`/api/offers/${o2}/checkpoint`, { step: "copy", value: "https://example.com" }), "c2");
-for (let i = 0; i < 5; i++) assert.equal((await a(`/api/offers/${o2}/submit`, { url: "https://example.com", answer: "bad" })).status, 422);
-assert.equal((await a(`/api/offers/${o2}/submit`, { url: "https://example.com", answer: "Example Domain" })).status, 409, "ended after 5 wrong tries");
-// abandoned = Error at 0%: (1 − 1) + 5 × 0.8 + 0 = 4
-assert.equal((await a("/api/me")).points, 4);
+const s2 = await a(`/api/offers/${o2}/submit`, { text: "I like pizza and the beach.", drawing: circle(500, 375, 200) });
+ok(s2, "submit 2");
+assert.ok(s2.pct < 0.8 && s2.correct === false && s2.textPct < 0.5 && s2.drawPct < 0.8, `poor match is an error (${JSON.stringify(s2)})`);
+const p2 = s2.pct;
+const r2 = (n) => Math.round(n * 100) / 100;
+// (1 − 1) + 5 × 1 + p2
+assert.equal(s2.score, r2(5 + p2));
 
-// submit is refused until all checkpoints are done
+// leaving = Error at 0%
 ok(await admin(`/api/admin/tasks/${tid}/initiate`, {}), "initiate 3");
 const o3 = (await a(`/api/tasks/${tid}`)).offer.id;
 ok(await a(`/api/offers/${o3}/respond`, { action: "accept" }), "accept 3");
-assert.equal((await a(`/api/offers/${o3}/submit`, { url: "https://example.com", answer: "Example Domain" })).status, 409, "checkpoints required");
+ok(await a(`/api/offers/${o3}/quit`, {}), "quit");
+assert.equal((await a(`/api/offers/${o3}/submit`, { text: ANSWER_TEXT, drawing: square(0, 0, 9) })).status, 409, "can't submit after leaving");
+// (1 − 2) + 5 + p2
+assert.equal((await a("/api/me")).points, r2(4 + p2));
 
-// perfect task → 100%
-assert.equal((await a("/api/admin/bonuses", { label: "x", amount: 5 })).status, 404, "bonus events removed");
-ok(await a(`/api/offers/${o3}/checkpoint`, { step: "search", value: "example domain" }), "s3");
-ok(await a(`/api/offers/${o3}/checkpoint`, { step: "open", value: "https://example.com" }), "o3");
-ok(await a(`/api/offers/${o3}/checkpoint`, { step: "copy", value: "https://example.com" }), "c3");
-const s3 = await a(`/api/offers/${o3}/submit`, { url: "https://example.com", answer: "Example Domain" });
-ok(s3, "submit 3");
-assert.deepEqual([s3.pct, s3.correct], [1, true]);
-// (2 − 1) + 5 × 1.8 + 0 = 10
-assert.equal((await a("/api/me")).points, 10);
-
-// browse proxy: needs an active, searched offer and stays on the task's site
-assert.equal((await anon(`/api/browse?offer=${offerA}&url=https://example.com`)).status, 401);
-assert.equal((await b(`/api/browse?offer=${offerA}&url=https://example.com`)).status, 403, "not my offer");
-assert.equal((await a(`/api/browse?offer=${offerA}&url=https://example.com`)).status, 403, "offer finished");
-ok(await admin(`/api/admin/tasks/${tid}/initiate`, {}), "initiate 4");
-const o4 = (await a(`/api/tasks/${tid}`)).offer.id;
-ok(await a(`/api/offers/${o4}/respond`, { action: "accept" }), "accept 4");
-assert.equal((await a(`/api/browse?offer=${o4}&url=https://example.com`)).status, 403, "must search first");
-ok(await a(`/api/offers/${o4}/checkpoint`, { step: "search", value: "example domain" }), "s4");
-assert.equal((await a(`/api/browse?offer=${o4}&url=https://google.com`)).status, 403, "other site blocked");
-assert.equal((await a(`/api/browse?offer=${o4}&url=file:///etc/passwd`)).status, 400, "file scheme blocked");
-await admin("/api/admin/tasks", { ...good, title: "local", startUrl: "http://localhost:9/", targetUrl: "http://localhost:9/x" });
-assert.equal((await a(`/api/browse?offer=${o4}&url=http://example.com.evil.com/`)).status, 403, "lookalike host blocked");
-ok(await a(`/api/offers/${o4}/quit`, {}), "quit");
-// quit = Error at 0%: (2 − 2) + 9 = 9
-assert.equal((await a("/api/me")).points, 9);
+// old routes are gone
+assert.equal((await a(`/api/browse?offer=${o3}&url=https://example.com`)).status, 404);
 
 // admin views
 const act = await admin("/api/admin/offers");
-assert.ok(act.offers.some((o) => o.submitted_answer === "example   domain" || o.submitted_answer?.toLowerCase().includes("example")));
+const mine = act.offers.find((o) => o.id === offerA);
+assert.equal(mine.submitted_text.startsWith("the QUICK"), true);
+assert.equal(mine.submitted_drawing.length, 1);
+assert.deepEqual([mine.text_pct, mine.draw_pct, mine.score_pct], [1, 1, 1]);
+const tl = (await admin("/api/admin/tasks")).tasks.find((t) => t.id === tid);
+assert.equal(tl.answer_text, ANSWER_TEXT);
 const us = await admin("/api/admin/users");
-assert.ok(us.users.some((u) => u.email === `a${run}@t.co` && u.points === 9 && u.correct === 2 && u.errors === 2));
+assert.ok(us.users.some((u) => u.email === `a${run}@t.co` && u.points === r2(4 + p2) && u.correct === 1 && u.errors === 2));
 
 // ================= Cashout system =================
 async function perfectTask(c) {
   const t = await admin("/api/admin/tasks", { ...good, title: `P ${Math.random()}` });
-  const r = await admin(`/api/admin/tasks/${t.id}/initiate`, {});
-  ok(r, "initiate");
+  ok(await admin(`/api/admin/tasks/${t.id}/initiate`, {}), "initiate");
   const off = (await c(`/api/tasks/${t.id}`)).offer.id;
   ok(await c(`/api/offers/${off}/respond`, { action: "accept" }), "accept");
-  for (const [step, value] of [["search", "example domain"], ["open", "https://example.com"], ["copy", "https://example.com"]])
-    ok(await c(`/api/offers/${off}/checkpoint`, { step, value }), step);
-  const s = await c(`/api/offers/${off}/submit`, { url: "https://example.com", answer: "Example Domain" });
+  const s = await c(`/api/offers/${off}/submit`, { text: ANSWER_TEXT, drawing: good.answerDrawing });
   ok(s, "submit");
+  assert.equal(s.pct, 1);
   await admin(`/api/admin/tasks/${t.id}/archive`, { archived: true });
   return s.score;
 }
 const savingsNow = async () => (await admin("/api/admin/savings")).savings.balanceCents;
 const sv0 = await savingsNow();
 
-assert.equal((await a("/api/wallet/convert", { blocks: 1 })).status, 409, "score 9 < 10: cannot convert");
+assert.equal((await a("/api/wallet/convert", { blocks: 1 })).status, 409, "score < 10: cannot convert");
 assert.equal((await a("/api/wallet")).maxBlocks, 0);
-assert.equal(await perfectTask(a), 15, "(3 − 2) + 5 × 2.8 = 15");
+assert.equal(await perfectTask(a), r2(10 + p2), "(2 − 2) + 5 × 2 + p2");
+assert.equal(await perfectTask(a), r2(16 + p2), "(3 − 2) + 5 × 3 + p2");
 let wa = await a("/api/wallet");
 assert.equal(wa.maxBlocks, 1);
-assert.equal(wa.giftCard.needed, 135);
-assert.equal(wa.giftCard.fundsStatus.startsWith("Keep going") || wa.giftCard.fundsStatus === "Available", true);
-assert.equal((await a("/api/wallet/convert", { blocks: 2 })).status, 409, "can't convert 20 of 15");
+assert.equal(wa.giftCard.needed, r2(150 - 16 - p2));
+assert.equal((await a("/api/wallet/convert", { blocks: 2 })).status, 409, "can't convert 20 of 16");
 assert.equal((await a("/api/wallet/convert", { blocks: 0 })).status, 400);
 const cv = await a("/api/wallet/convert", { blocks: 1 });
 ok(cv, "convert 10");
-assert.deepEqual([cv.converted, cv.receivedCents, cv.adminCents, cv.score], [10, 7, 3, 5]);
-assert.equal((await a("/api/me")).points, 5);
+assert.deepEqual([cv.converted, cv.receivedCents, cv.adminCents, cv.score], [10, 7, 3, r2(6 + p2)]);
+assert.equal((await a("/api/me")).points, r2(6 + p2));
 assert.equal(await savingsNow(), sv0 + 3, "admin gets 30%");
 assert.equal((await a("/api/wallet")).cashCents, 7, "user gets 70%");
 assert.equal((await a("/api/admin/savings")).status, 403);

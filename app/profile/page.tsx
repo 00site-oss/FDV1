@@ -11,7 +11,7 @@ type Profile = {
   user: { email: string; name: string | null };
   points: number;
   breakdown: { correctCount: number; errorCount: number };
-  history: { id: number; title: string; status: string; on_time: boolean | null; flagged: boolean; attempts: number; at: string | null; pct: number }[];
+  history: { id: number; title: string; status: string; on_time: boolean | null; flagged: boolean; at: string | null; pct: number }[];
 };
 
 export default function ProfilePage() {
@@ -51,7 +51,7 @@ export default function ProfilePage() {
                     <p className="truncate text-sm font-semibold text-ink">{h.title}</p>
                     <p className="text-xs text-gray-500">
                       {h.at ? new Date(h.at).toLocaleDateString() : ""}
-                      {h.status === "completed" ? ` · ${h.on_time ? "on time" : "late"} · ${h.attempts} wrong ${h.attempts === 1 ? "try" : "tries"}` : " · not completed"}
+                      {h.status === "completed" ? ` · ${h.on_time ? "on time" : "late"}` : " · not completed"}
                       {h.flagged && " · flagged"}
                     </p>
                   </div>
