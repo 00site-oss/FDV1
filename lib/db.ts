@@ -146,6 +146,72 @@ CREATE TABLE IF NOT EXISTS appeals (
 );
 CREATE INDEX IF NOT EXISTS appeals_user_idx ON appeals(user_id);
 CREATE INDEX IF NOT EXISTS appeals_status_idx ON appeals(status) WHERE status = 'pending';
+
+-- ===== Overall Score & Cashout system =====
+-- Per-task percentage (decimal, 0.85 = 85%). Abandoned tasks count as 0.
+ALTER TABLE offers ADD COLUMN IF NOT EXISTS score_pct NUMERIC(4,2);
+-- Acceptance (+5 multiplier) is awarded once, the first time the user accepts a task.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS acceptance_at TIMESTAMPTZ;
+UPDATE users u SET acceptance_at = sub.t FROM (
+  SELECT user_id, min(responded_at) AS t FROM offers
+  WHERE status IN ('in_progress','completed','abandoned') AND responded_at IS NOT NULL GROUP BY user_id
+) sub WHERE sub.user_id = u.id AND u.acceptance_at IS NULL;
+
+-- Each conversion of Overall Score into money: user gets 70%, Admin Savings 30%.
+CREATE TABLE IF NOT EXISTS conversions (
+  id          SERIAL PRIMARY KEY,
+  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  points      INT NOT NULL CHECK (points > 0 AND points % 10 = 0),
+  user_cents  INT NOT NULL CHECK (user_cents >= 0),
+  admin_cents INT NOT NULL CHECK (admin_cents >= 0),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS conversions_user_idx ON conversions(user_id);
+
+-- $1 gift cards: cost the user GIFT_CARD_TARGET score and are paid from Admin Savings.
+CREATE TABLE IF NOT EXISTS gift_cards (
+  id           SERIAL PRIMARY KEY,
+  user_id      INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  points       NUMERIC(10,2) NOT NULL,
+  amount_cents INT NOT NULL,
+  status       TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sent','rejected')),
+  code         TEXT,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  handled_at   TIMESTAMPTZ
+);
+
+-- One-time promocode: can be created only once (singleton row), funded from savings.
+CREATE TABLE IF NOT EXISTS promocode (
+  id           INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  code         TEXT NOT NULL,
+  amount_cents INT NOT NULL CHECK (amount_cents > 0),
+  max_uses     INT NOT NULL CHECK (max_uses > 0),
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS promo_redemptions (
+  user_id      INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  amount_cents INT NOT NULL,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Giveaways: time-limited challenges funded from savings.
+CREATE TABLE IF NOT EXISTS giveaways (
+  id           SERIAL PRIMARY KEY,
+  title        TEXT NOT NULL,
+  target_score NUMERIC(10,2) NOT NULL CHECK (target_score > 0),
+  reward_cents INT NOT NULL CHECK (reward_cents > 0),
+  max_winners  INT NOT NULL CHECK (max_winners > 0),
+  starts_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ends_at      TIMESTAMPTZ NOT NULL,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS giveaway_claims (
+  giveaway_id  INT NOT NULL REFERENCES giveaways(id) ON DELETE CASCADE,
+  user_id      INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reward_cents INT NOT NULL,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (giveaway_id, user_id)
+);
 `;
 
 async function migrate() {

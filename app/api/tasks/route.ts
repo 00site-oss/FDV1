@@ -1,7 +1,6 @@
 import { route } from "@/lib/api";
 import { query } from "@/lib/db";
 import { expireStale } from "@/lib/stats";
-import { payContext } from "@/lib/pay";
 
 export const dynamic = "force-dynamic";
 
@@ -9,9 +8,8 @@ export const dynamic = "force-dynamic";
 export const GET = route(async (_req, _ctx, user) => {
   await expireStale();
   return {
-    pay: await payContext(),
     tasks: await query(
-      `SELECT q.id, q.title, q.description, q.reward_points, q.time_limit_seconds,
+      `SELECT q.id, q.title, q.description, q.time_limit_seconds,
               o.id AS offer_id, o.status AS offer_status
        FROM quizzes q
        LEFT JOIN LATERAL (

@@ -1,5 +1,5 @@
 import { route } from "@/lib/api";
-import { balance } from "@/lib/stats";
+import { overallScore } from "@/lib/economy";
 import { one } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +11,7 @@ export const GET = route(async (_req, _ctx, user) => {
   );
   return {
     user: { ...user, suspended: !!extra?.suspended },
-    points: await balance(user.id),
+    // "points" = the user's Overall Score (main balance)
+    points: user.role === "user" ? await overallScore(user.id) : 0,
   };
 });

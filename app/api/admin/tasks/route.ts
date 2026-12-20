@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = route(async () => ({
   tasks: await query(
-    `SELECT q.id, q.title, q.description, q.reward_points, q.time_limit_seconds, q.archived,
+    `SELECT q.id, q.title, q.description, q.time_limit_seconds, q.archived,
             q.search_phrase, q.start_url, q.target_url, q.find_prompt, q.find_answer,
             (SELECT count(*)::int FROM offers WHERE quiz_id = q.id AND status = 'pending') AS pending,
             (SELECT count(*)::int FROM offers WHERE quiz_id = q.id AND status = 'in_progress') AS in_progress,
@@ -19,7 +19,6 @@ type NewTask = {
   title?: string;
   description?: string;
   instructions?: string;
-  rewardPoints?: number;
   timeLimitSeconds?: number;
   searchPhrase?: string;
   startUrl?: string;
@@ -41,7 +40,6 @@ export const POST = route(async (req) => {
   const startUrl = (b.startUrl ?? "").trim() || targetUrl;
   const findPrompt = (b.findPrompt ?? "").trim();
   const findAnswer = (b.findAnswer ?? "").trim();
-  const reward = Math.round(Number(b.rewardPoints ?? 2.5) * 100) / 100;
   const limit = Math.floor(Number(b.timeLimitSeconds ?? 600));
 
   if (!title) throw new HttpError(400, "Title is required.");
@@ -57,14 +55,13 @@ export const POST = route(async (req) => {
   if (!findPrompt) throw new HttpError(400, "Say what the user must find on the website.");
   if (!findAnswer) throw new HttpError(400, "The expected answer is required.");
   if (findAnswer.length > FIELD_LIMIT) throw new HttpError(400, `The answer must be ${FIELD_LIMIT} characters or fewer.`);
-  if (!(reward >= 0 && reward <= 1000)) throw new HttpError(400, "Base pay must be 0–1000 points.");
   if (!(limit >= 60 && limit <= 7200)) throw new HttpError(400, "Time limit must be 60–7200 seconds.");
 
   const row = await one(
     `INSERT INTO quizzes (title, description, instructions, reward_points, time_limit_seconds,
                           search_phrase, start_url, target_url, find_prompt, find_answer)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
-    [title, (b.description ?? "").trim(), (b.instructions ?? "").trim(), reward, limit,
+    [title, (b.description ?? "").trim(), (b.instructions ?? "").trim(), 0, limit,
      searchPhrase, startUrl, targetUrl, findPrompt, findAnswer]
   );
   return { id: row!.id };

@@ -6,14 +6,12 @@ import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import { fmtPts } from "@/lib/format";
-import { payoutFor } from "@/lib/payout";
+import { PASS_MARK } from "@/lib/score";
 
-type Pay = { bonus: number; events: { id: number; label: string; amount: number }[] };
 type State = {
-  task: { id: number; title: string; description: string; reward_points: string; time_limit_seconds: number };
+  task: { id: number; title: string; description: string; time_limit_seconds: number };
   state: "waiting" | "offered" | "in_progress";
   offer: { id: number; status: string; deadline_at: string | null } | null;
-  pay: Pay;
   last: { status: string } | null;
 };
 type Work = {
@@ -21,7 +19,7 @@ type Work = {
   task: { title: string; instructions: string; searchPhrase: string; startUrl: string; findPrompt: string; fieldLimit: number };
   checkpoints: { searched: boolean; opened: boolean; copied: boolean };
 };
-type Done = { reward: number; base: number; bonus: number };
+type Done = { pct: number; correct: boolean; score: number };
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
 const field =
@@ -88,7 +86,7 @@ export default function TaskPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">New task offer</p>
           <h1 className="mt-2 text-2xl font-bold text-ink">{data.task.title}</h1>
           {data.task.description && <p className="mt-2 text-sm text-gray-500">{data.task.description}</p>}
-          <Facts t={data.task} pay={data.pay} />
+          <Facts t={data.task} />
           <p className="mt-5 text-sm text-gray-500">
             Accepting starts the timer right away. Leaving after you accept lowers your completion rate.
           </p>
@@ -120,7 +118,7 @@ export default function TaskPage() {
             <p className="mt-2 max-w-xs text-sm text-gray-500">
               “{data.task.title}” will appear here as an offer as soon as the admin starts it. Keep this page open.
             </p>
-            <Facts t={data.task} pay={data.pay} />
+            <Facts t={data.task} />
           </div>
           {data.last && (
             <p className="border-t border-white/10 pt-4 text-center text-xs text-gray-500">
@@ -145,10 +143,10 @@ function Card({ children, wide }: { children: React.ReactNode; wide?: boolean })
   );
 }
 
-function Facts({ t, pay }: { t: State["task"]; pay: Pay }) {
+function Facts({ t }: { t: State["task"] }) {
   const items = [
     [fmt(t.time_limit_seconds), "time limit"],
-    [`+${fmtPts(payoutFor(Number(t.reward_points), pay.bonus))}`, "points"],
+    [`${Math.round(PASS_MARK * 100)}%+`, "to count as correct"],
   ];
   return (
     <div className="mt-6 grid w-full grid-cols-2 divide-x divide-white/10 rounded-xl bg-white/[0.04] py-3 text-center">
@@ -169,10 +167,10 @@ function DoneCard({ done, title, onDone }: { done: Done; title: string; onDone: 
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 text-2xl text-emerald-400">✓</div>
         <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-gold">Task complete</p>
         <h1 className="mt-2 text-xl font-bold text-ink">{title}</h1>
-        <p className="mt-4 text-sm font-semibold text-gold">+{fmtPts(done.reward)} points earned</p>
-        {done.bonus > 0 && (
-          <p className="mt-1 text-xs text-gray-500">{fmtPts(done.base)} base + {fmtPts(done.bonus)} bonus</p>
-        )}
+        <p className={`mt-4 text-2xl font-bold ${done.correct ? "text-emerald-400" : "text-red-300"}`}>
+          {Math.round(done.pct * 100)}% · {done.correct ? "Correct" : "Error"}
+        </p>
+        <p className="mt-1 text-sm text-gray-500">Your Overall Score is now {fmtPts(done.score)}</p>
         <button
           onClick={onDone}
           className="mt-6 w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-bg transition hover:bg-brand-700"

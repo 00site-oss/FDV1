@@ -4,30 +4,38 @@ import React, { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
 import { fmtPts } from "@/lib/format";
+import { money } from "@/lib/score";
 
 type ATask = {
-  id: number; title: string; reward_points: string; time_limit_seconds: number; archived: boolean;
+  id: number; title: string; time_limit_seconds: number; archived: boolean;
   search_phrase: string; start_url: string; target_url: string; find_prompt: string; find_answer: string;
   pending: number; in_progress: number; completed: number;
 };
 type AOffer = {
   id: number; status: string; on_time: boolean | null; flagged: boolean; email: string; title: string;
-  attempts: number; submitted_url: string | null; submitted_answer: string | null;
+  attempts: number; submitted_url: string | null; submitted_answer: string | null; score_pct: number | null;
 };
-type AUser = { id: number; email: string; name: string | null; points: number };
-type ABonus = { id: number; label: string; amount: string; active: boolean };
+type AUser = { id: number; email: string; name: string | null; points: number; correct: number; errors: number; cashCents: number };
+type ASavings = {
+  savings: { feesCents: number; promoCents: number; giveawaysCents: number; giftCardsCents: number; balanceCents: number };
+  totals: { conversions: number; points: number; user_cents: number };
+  promocode: { code: string; amount_cents: number; max_uses: number; used: number; created_at: string } | null;
+};
+type AGiveaway = { id: number; title: string; target_score: number; reward_cents: number; max_winners: number; winners: number; ends_at: string; live: boolean };
+type AGift = { id: number; email: string; amount_cents: number; points: number; status: string; code: string | null; created_at: string };
+type Tab = "tasks" | "activity" | "users" | "savings" | "gift cards";
 
 const input =
   "w-full rounded-xl border border-transparent bg-white/[0.06] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
 
 export default function AdminPage() {
-  const [tab, setTab] = useState<"tasks" | "activity" | "users" | "bonuses">("tasks");
+  const [tab, setTab] = useState<Tab>("tasks");
   const [tasks, setTasks] = useState<ATask[]>([]);
   const [offers, setOffers] = useState<AOffer[]>([]);
   const [users, setUsers] = useState<AUser[]>([]);
-  const [bonuses, setBonuses] = useState<ABonus[]>([]);
-  const [bLabel, setBLabel] = useState("");
-  const [bAmount, setBAmount] = useState(5);
+  const [sv, setSv] = useState<ASavings | null>(null);
+  const [giveaways, setGiveaways] = useState<AGiveaway[]>([]);
+  const [gifts, setGifts] = useState<AGift[]>([]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -38,13 +46,17 @@ export default function AdminPage() {
 
   const load = useCallback(async () => {
     try {
-      const [q, o, u, bo] = await Promise.all([
+      const [q, o, u, s, gv, gc] = await Promise.all([
         api<{ tasks: ATask[] }>("/api/admin/tasks"),
         api<{ offers: AOffer[] }>("/api/admin/offers"),
         api<{ users: AUser[] }>("/api/admin/users"),
-        api<{ bonuses: ABonus[] }>("/api/admin/bonuses"),
+        api<ASavings>("/api/admin/savings"),
+        api<{ giveaways: AGiveaway[] }>("/api/admin/giveaways"),
+        api<{ giftCards: AGift[] }>("/api/admin/giftcards"),
       ]);
-      setBonuses(bo.bonuses);
+      setSv(s);
+      setGiveaways(gv.giveaways);
+      setGifts(gc.giftCards);
       setTasks(q.tasks);
       setOffers(o.offers);
       setUsers(u.users);
@@ -82,8 +94,8 @@ export default function AdminPage() {
         </div>
       )}
 
-      <div className="mb-5 flex gap-2">
-        {(["tasks", "activity", "users", "bonuses"] as const).map((t) => (
+      <div className="mb-5 flex flex-wrap gap-2">
+        {(["tasks", "activity", "users", "savings", "gift cards"] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -113,7 +125,6 @@ export default function AdminPage() {
               <div key={q.id} className={`rounded-2xl border border-gray-100 bg-surface p-4 shadow-card ${q.archived ? "opacity-50" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="text-base font-semibold text-ink">{q.title}</h3>
-                  <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">{fmtPts(q.reward_points)} base pts</span>
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
                   Search “{q.search_phrase}” · {Math.round(q.time_limit_seconds / 60 * 10) / 10} min
@@ -149,7 +160,7 @@ export default function AdminPage() {
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
-              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Task</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Submitted</th><th className="px-4 py-3">Tries</th><th className="px-4 py-3" /></tr>
+              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Task</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Submitted</th><th className="px-4 py-3">Tries</th><th className="px-4 py-3">Score</th><th className="px-4 py-3" /></tr>
             </thead>
             <tbody className="divide-y divide-white/5">
               {offers.map((o) => (
@@ -161,6 +172,7 @@ export default function AdminPage() {
                     {o.submitted_answer ?? "—"}
                   </td>
                   <td className="px-4 py-3 text-gray-600">{o.attempts}</td>
+                  <td className="px-4 py-3 text-gray-600">{o.score_pct === null ? "—" : `${Math.round(o.score_pct * 100)}%`}</td>
                   <td className="px-4 py-3 text-right">
                     {o.status === "completed" && (
                       <button
@@ -173,70 +185,32 @@ export default function AdminPage() {
                   </td>
                 </tr>
               ))}
-              {offers.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-gray-500">Nothing yet.</td></tr>}
+              {offers.length === 0 && <tr><td colSpan={7} className="px-4 py-6 text-center text-gray-500">Nothing yet.</td></tr>}
             </tbody>
           </table>
         </div>
       )}
 
-      {tab === "bonuses" && (
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-gold/30 bg-surface p-5">
-            <h2 className="text-lg font-bold text-ink">New bonus event</h2>
-            <p className="mt-1 text-xs text-gray-500">
-              A fixed amount added to every task paid out while the event is on.
-            </p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_140px_auto]">
-              <input className={input} placeholder="Name, e.g. Weekend boost" value={bLabel} onChange={(e) => setBLabel(e.target.value)} />
-              <input type="number" min={0.01} step={0.01} className={input} value={bAmount} onChange={(e) => setBAmount(Number(e.target.value))} />
-              <button
-                onClick={() => act(async () => { await api("/api/admin/bonuses", { body: { label: bLabel, amount: bAmount } }); setBLabel(""); return "Bonus event is live."; })}
-                className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700"
-              >
-                Start
-              </button>
-            </div>
-          </div>
-          {bonuses.map((b) => (
-            <div key={b.id} className="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-surface p-4">
-              <div>
-                <p className="text-sm font-semibold text-ink">{b.label}</p>
-                <p className="text-xs text-gray-500">+{fmtPts(b.amount)} pts per task · {b.active ? "live now" : "off"}</p>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => act(async () => { await api(`/api/admin/bonuses/${b.id}`, { method: "PATCH", body: { active: !b.active } }); return b.active ? "Bonus turned off." : "Bonus is live."; })}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${b.active ? "bg-gold text-bg" : "border border-gray-200 text-gray-500"}`}
-                >
-                  {b.active ? "Turn off" : "Turn on"}
-                </button>
-                <button
-                  onClick={() => act(async () => { await api(`/api/admin/bonuses/${b.id}`, { method: "DELETE" }); return "Deleted."; })}
-                  className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-red-300"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
-          {bonuses.length === 0 && <p className="text-sm text-gray-500">No bonus events yet.</p>}
-        </div>
-      )}
+      {tab === "savings" && sv && <SavingsTab sv={sv} giveaways={giveaways} act={act} />}
+
+      {tab === "gift cards" && <GiftCardsTab gifts={gifts} act={act} />}
 
       {tab === "users" && (
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[480px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
-              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Points</th></tr>
+              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Overall Score</th><th className="px-4 py-3">Correct / Errors</th><th className="px-4 py-3">Cash earned</th></tr>
             </thead>
             <tbody className="divide-y divide-white/5">
               {users.map((u) => (
                 <tr key={u.id}>
                   <td className="px-4 py-3 text-ink">{u.name ? `${u.name} · ` : ""}{u.email}</td>
                   <td className="px-4 py-3 text-gray-600">{fmtPts(u.points)}</td>
+                  <td className="px-4 py-3 text-gray-600">{u.correct} / {u.errors}</td>
+                  <td className="px-4 py-3 text-gray-600">{money(u.cashCents)}</td>
                 </tr>
               ))}
-              {users.length === 0 && <tr><td colSpan={2} className="px-4 py-6 text-center text-gray-500">No users yet.</td></tr>}
+              {users.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-gray-500">No users yet.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -250,7 +224,6 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
     title: "", description: "", instructions: "", searchPhrase: "", startUrl: "", targetUrl: "",
     findPrompt: "", findAnswer: "",
   });
-  const [reward, setReward] = useState(2.5);
   const [minutes, setMinutes] = useState(10);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -261,7 +234,7 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
     setErr("");
     setBusy(true);
     try {
-      await api("/api/admin/tasks", { body: { ...f, rewardPoints: reward, timeLimitSeconds: Math.round(minutes * 60) } });
+      await api("/api/admin/tasks", { body: { ...f, timeLimitSeconds: Math.round(minutes * 60) } });
       onCreated();
     } catch (e) {
       setErr((e as Error).message);
@@ -303,10 +276,10 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
         </label>
       </div>
 
+      <p className="text-xs text-gray-500">
+        Scoring: 100% − 10% per wrong try − 10% if late. 80%+ counts as correct; leaving or timing out is 0%.
+      </p>
       <div className="grid grid-cols-2 gap-3">
-        <label className={lbl}>Base pay (points)
-          <input type="number" min={0} step={0.01} className={`${input} mt-1`} value={reward} onChange={(e) => setReward(Number(e.target.value))} />
-        </label>
         <label className={lbl}>Time limit (minutes)
           <input type="number" min={1} step={0.5} className={`${input} mt-1`} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
         </label>
@@ -317,6 +290,165 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
         <button disabled={busy} onClick={save} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-60">Save task</button>
         <button onClick={onCancel} className="rounded-xl border border-gray-200 px-5 py-3 text-sm text-gray-600">Cancel</button>
       </div>
+    </div>
+  );
+}
+
+type Act = (fn: () => Promise<string>) => Promise<void>;
+const cents = (dollars: number) => Math.round(dollars * 100);
+
+function SavingsTab({ sv, giveaways, act }: { sv: ASavings; giveaways: AGiveaway[]; act: Act }) {
+  const [code, setCode] = useState("");
+  const [promoAmt, setPromoAmt] = useState(0.01);
+  const [promoUses, setPromoUses] = useState(10);
+  const [g, setG] = useState({ title: "Reach Overall Score 30 within 7 days", target: 30, reward: 0.02, winners: 10, days: 7 });
+  const s = sv.savings;
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-gold/30 bg-surface p-5">
+        <p className="text-xs font-medium uppercase tracking-[0.14em] text-gray-500">Admin Savings balance</p>
+        <p className="mt-1 text-4xl font-bold text-gold">{money(s.balanceCents)}</p>
+        <p className="mt-2 text-xs text-gray-500">
+          Funded only by the 30% fee on user conversions — it can&apos;t be topped up manually.
+        </p>
+        <dl className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+          <div><dt className="text-xs text-gray-500">Fees collected</dt><dd className="font-semibold text-ink">+{money(s.feesCents)}</dd></div>
+          <div><dt className="text-xs text-gray-500">Promocode</dt><dd className="font-semibold text-ink">−{money(s.promoCents)}</dd></div>
+          <div><dt className="text-xs text-gray-500">Giveaways</dt><dd className="font-semibold text-ink">−{money(s.giveawaysCents)}</dd></div>
+          <div><dt className="text-xs text-gray-500">Gift cards</dt><dd className="font-semibold text-ink">−{money(s.giftCardsCents)}</dd></div>
+        </dl>
+        <p className="mt-3 text-xs text-gray-500">
+          {sv.totals.conversions} conversions · {sv.totals.points} points converted · {money(sv.totals.user_cents)} paid to users
+        </p>
+      </div>
+
+      <div className="rounded-2xl border border-gray-100 bg-surface p-5">
+        <h2 className="text-lg font-bold text-ink">One-time promocode</h2>
+        {sv.promocode ? (
+          <p className="mt-2 text-sm text-gray-600">
+            Code <span className="font-mono text-ink">{sv.promocode.code}</span> · {money(sv.promocode.amount_cents)} per use ·{" "}
+            {sv.promocode.used}/{sv.promocode.max_uses} used. The promocode can only be created once.
+          </p>
+        ) : (
+          <>
+            <p className="mt-1 text-xs text-gray-500">Can be created only once. Amount × uses is taken from savings.</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_140px_120px_auto]">
+              <input className={input} placeholder="CODE" value={code} onChange={(e) => setCode(e.target.value)} maxLength={32} />
+              <label className="text-xs text-gray-500">$ per use
+                <input type="number" min={0.01} step={0.01} className={`${input} mt-1`} value={promoAmt} onChange={(e) => setPromoAmt(Number(e.target.value))} />
+              </label>
+              <label className="text-xs text-gray-500">Uses
+                <input type="number" min={1} step={1} className={`${input} mt-1`} value={promoUses} onChange={(e) => setPromoUses(Number(e.target.value))} />
+              </label>
+              <button
+                onClick={() => act(async () => {
+                  const r = await api<{ cost: string }>("/api/admin/promocode", { body: { code, amountCents: cents(promoAmt), maxUses: promoUses } });
+                  return `Promocode created (${r.cost} from savings).`;
+                })}
+                className="self-end rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700"
+              >
+                Create
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-gray-500">Cost: {money(cents(promoAmt) * (promoUses || 0))}</p>
+          </>
+        )}
+      </div>
+
+      <div className="rounded-2xl border border-gray-100 bg-surface p-5">
+        <h2 className="text-lg font-bold text-ink">New giveaway</h2>
+        <p className="mt-1 text-xs text-gray-500">Time-limited challenge. Reward × winners is reserved from savings; unclaimed money returns when it ends.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className={`${input} sm:col-span-2`} placeholder="Title" value={g.title} onChange={(e) => setG({ ...g, title: e.target.value })} />
+          <label className="text-xs text-gray-500">Target Overall Score
+            <input type="number" min={1} className={`${input} mt-1`} value={g.target} onChange={(e) => setG({ ...g, target: Number(e.target.value) })} />
+          </label>
+          <label className="text-xs text-gray-500">Reward per winner ($)
+            <input type="number" min={0.01} step={0.01} className={`${input} mt-1`} value={g.reward} onChange={(e) => setG({ ...g, reward: Number(e.target.value) })} />
+          </label>
+          <label className="text-xs text-gray-500">Max winners
+            <input type="number" min={1} className={`${input} mt-1`} value={g.winners} onChange={(e) => setG({ ...g, winners: Number(e.target.value) })} />
+          </label>
+          <label className="text-xs text-gray-500">Duration (days)
+            <input type="number" min={1} className={`${input} mt-1`} value={g.days} onChange={(e) => setG({ ...g, days: Number(e.target.value) })} />
+          </label>
+        </div>
+        <div className="mt-3 flex items-center gap-3">
+          <button
+            onClick={() => act(async () => {
+              const r = await api<{ reserved: string }>("/api/admin/giveaways", {
+                body: { title: g.title, targetScore: g.target, rewardCents: cents(g.reward), maxWinners: g.winners, days: g.days },
+              });
+              return `Giveaway started (${r.reserved} reserved).`;
+            })}
+            className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700"
+          >
+            Start giveaway
+          </button>
+          <span className="text-xs text-gray-500">Reserves {money(cents(g.reward) * (g.winners || 0))}</span>
+        </div>
+      </div>
+
+      {giveaways.map((gv) => (
+        <div key={gv.id} className="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-surface p-4">
+          <div>
+            <p className="text-sm font-semibold text-ink">{gv.title}</p>
+            <p className="text-xs text-gray-500">
+              Score {fmtPts(gv.target_score)} → {money(gv.reward_cents)} · {gv.winners}/{gv.max_winners} claimed ·{" "}
+              {gv.live ? `ends ${new Date(gv.ends_at).toLocaleString()}` : "ended"}
+            </p>
+          </div>
+          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${gv.live ? "bg-gold text-bg" : "border border-gray-200 text-gray-500"}`}>
+            {gv.live ? "Live" : "Ended"}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function GiftCardsTab({ gifts, act }: { gifts: AGift[]; act: Act }) {
+  const [codes, setCodes] = useState<Record<number, string>>({});
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-gray-500">
+        Users claim a $1 gift card when their Overall Score passes the target and savings has at least $1.
+        Send the card, then enter its code here. Rejecting refunds the user&apos;s points and the savings.
+      </p>
+      {gifts.map((g) => (
+        <div key={g.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-surface p-4">
+          <div>
+            <p className="text-sm font-semibold text-ink">{g.email} · {money(g.amount_cents)}</p>
+            <p className="text-xs text-gray-500">
+              {new Date(g.created_at).toLocaleString()} · {fmtPts(g.points)} points · {g.status}
+              {g.code && <> · code {g.code}</>}
+            </p>
+          </div>
+          {g.status === "pending" && (
+            <div className="flex gap-2">
+              <input
+                className="rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs text-ink outline-none"
+                placeholder="Gift card code"
+                value={codes[g.id] ?? ""}
+                onChange={(e) => setCodes({ ...codes, [g.id]: e.target.value })}
+              />
+              <button
+                onClick={() => act(async () => { await api(`/api/admin/giftcards/${g.id}`, { method: "PATCH", body: { status: "sent", code: codes[g.id] } }); return "Marked as sent."; })}
+                className="rounded-lg bg-gold px-3 py-1.5 text-xs font-semibold text-bg"
+              >
+                Mark sent
+              </button>
+              <button
+                onClick={() => act(async () => { await api(`/api/admin/giftcards/${g.id}`, { method: "PATCH", body: { status: "rejected" } }); return "Rejected and refunded."; })}
+                className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-red-300"
+              >
+                Reject
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+      {gifts.length === 0 && <p className="text-sm text-gray-500">No gift card requests yet.</p>}
     </div>
   );
 }
