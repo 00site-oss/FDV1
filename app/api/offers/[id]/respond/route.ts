@@ -1,5 +1,5 @@
 import { route, body, toId, HttpError } from "@/lib/api";
-import { one } from "@/lib/db";
+import { one, query } from "@/lib/db";
 import { isSuspended } from "@/lib/suspension";
 
 export const POST = route(async (req, ctx, user) => {
@@ -26,5 +26,8 @@ export const POST = route(async (req, ctx, user) => {
           [id, user.id]
         );
   if (!row) throw new HttpError(409, "This offer is no longer available.");
+  // Acceptance bonus (×5 on correct percentages) is awarded only once per user.
+  if (action === "accept")
+    await query("UPDATE users SET acceptance_at = now() WHERE id = $1 AND acceptance_at IS NULL", [user.id]);
   return { offer: row };
 });

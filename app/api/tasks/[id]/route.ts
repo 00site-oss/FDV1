@@ -1,7 +1,6 @@
 import { route, toId, HttpError } from "@/lib/api";
 import { one } from "@/lib/db";
 import { expireStale } from "@/lib/stats";
-import { payContext } from "@/lib/pay";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +13,7 @@ export const GET = route(async (_req, ctx, user) => {
   const taskId = toId(ctx.params.id);
   await expireStale();
   const task = await one(
-    `SELECT id, title, description, reward_points, time_limit_seconds
+    `SELECT id, title, description, time_limit_seconds
      FROM quizzes WHERE id = $1 AND NOT archived AND search_phrase IS NOT NULL`,
     [taskId]
   );
@@ -32,5 +31,5 @@ export const GET = route(async (_req, ctx, user) => {
     [taskId, user.id]
   );
   const state = !active ? "waiting" : active.status === "pending" ? "offered" : "in_progress";
-  return { task, state, offer: active, last, pay: await payContext() };
+  return { task, state, offer: active, last };
 });

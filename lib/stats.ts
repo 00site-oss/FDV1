@@ -5,18 +5,10 @@ export const GRACE_SECONDS = 120;
 /** In-progress quizzes past their deadline (+grace) count as abandoned. */
 export async function expireStale() {
   await query(
-    `UPDATE offers SET status = 'abandoned'
+    `UPDATE offers SET status = 'abandoned', score_pct = 0
      WHERE status = 'in_progress' AND deadline_at + ($1 || ' seconds')::interval < now()`,
     [GRACE_SECONDS]
   );
-}
-
-export async function balance(userId: number): Promise<number> {
-  const r = await one<{ b: string }>(
-    "SELECT COALESCE(SUM(delta),0) AS b FROM points_ledger WHERE user_id = $1",
-    [userId]
-  );
-  return Number(r?.b ?? 0);
 }
 
 /** Share (0-100) of accepted tasks the user finished, or null with no data. Last 100 accepted. */

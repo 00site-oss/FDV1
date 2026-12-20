@@ -19,7 +19,6 @@ export const POST = route(async (req) => {
       "INSERT INTO users (email, name, password_hash) VALUES ($1,$2,$3) RETURNING id, role",
       [email, name, hash]
     );
-    await q("INSERT INTO points_ledger (user_id, delta, reason) VALUES ($1, 1, 'Signup bonus')", [u.id]);
     return u;
   });
   await createSession(user.id);
