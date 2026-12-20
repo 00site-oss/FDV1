@@ -8,42 +8,44 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Dark navy + red theme (matches the landing page)
         brand: {
-          50: "#fbe9eb",
-          100: "#f4cfd3",
-          200: "#e8a3aa",
-          300: "#d6707a",
-          400: "#c04450",
-          500: "#a8192a",
-          600: "#a3121f", // primary (crimson)
-          700: "#8a0e1a",
-          800: "#6e0b15",
-          900: "#520810",
+          50: "#2a1520", // subtle red tint on dark
+          100: "#3a1a26",
+          200: "#5a2030",
+          300: "#ff8b9a",
+          400: "#ff6b7e",
+          500: "#ff5c71",
+          600: "#e8334a", // primary red
+          700: "#f0445a", // hover / headings
+          800: "#c42a3e",
+          900: "#a3243a",
         },
-        gold: "#a3121f", // legacy token name: now the crimson accent
-        crimson: { dark: "#6f0a15", DEFAULT: "#8c0f1d", light: "#b3172a" },
-        ink: "#2b2b2b",
-        bg: "#f3f3f3",
-        surface: "#ffffff",
+        gold: "#e8334a", // legacy token name: the red accent
+        crimson: { dark: "#c42a3e", DEFAULT: "#e8334a", light: "#ff5c71" },
+        ink: "#f2f3f7", // main text
+        bg: "#0b0d14", // page background
+        surface: "#121621", // cards
+        // inverted grays for the dark theme: low numbers = subtle dark, high numbers = light text
         gray: {
-          50: "#f7f7f7",
-          100: "#e4e4e4",
-          200: "#d3d3d3",
-          300: "#bdbdbd",
-          400: "#8c8c8c",
-          500: "#666666",
-          600: "#4a4a4a",
-          700: "#363636",
-          800: "#262626",
-          900: "#171717",
+          50: "#171b26",
+          100: "#232837",
+          200: "#2d3344",
+          300: "#3b4255",
+          400: "#6b7285",
+          500: "#8b91a3",
+          600: "#b4b9c6",
+          700: "#d3d6de",
+          800: "#e6e8ee",
+          900: "#f5f6f9",
         },
       },
       fontFamily: {
-        sans: ["Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
+        sans: ["Inter", "Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
       },
       boxShadow: {
-        card: "0 1px 3px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.08)",
-        soft: "0 8px 30px rgba(140,15,29,.18)",
+        card: "0 1px 2px rgba(0,0,0,.4)",
+        soft: "0 0 40px rgba(232,51,74,.18)",
       },
       keyframes: {
         fadeUp: {

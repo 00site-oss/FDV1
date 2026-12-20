@@ -10,7 +10,7 @@ import { ADMIN_NAV, GUEST_NAV, USER_NAV } from "./nav";
 import { api } from "@/lib/client";
 
 const loginInput =
-  "h-[30px] w-full rounded-[3px] border border-white/40 bg-[#f1d9dc] px-2.5 text-[13px] text-gray-800 outline-none placeholder:text-gray-500 focus:bg-white sm:w-[134px]";
+  "h-8 w-full rounded-md border border-white/10 bg-white/[0.06] px-2.5 text-[13px] text-white outline-none placeholder:text-white/35 focus:border-rose-400/60 sm:w-[136px]";
 
 function LoginBox() {
   const router = useRouter();
@@ -37,7 +37,7 @@ function LoginBox() {
 
   return (
     <form onSubmit={submit} className="w-full sm:w-auto">
-      <p className="text-[13px] font-bold text-white">Member Login</p>
+      <p className="text-xs text-white/55">Member Login</p>
       <div className="mt-1.5 flex flex-wrap items-center gap-2 sm:flex-nowrap">
         <input
           type="email"
@@ -60,15 +60,15 @@ function LoginBox() {
         <button
           type="submit"
           disabled={busy}
-          className="h-[30px] rounded-[3px] border border-gray-300 fd-btn-white px-3 text-[13px] font-bold text-gray-800 shadow-sm hover:from-gray-50 disabled:opacity-60"
+          className="h-8 rounded-md border border-white/10 bg-white/[0.08] px-3.5 text-[13px] font-semibold text-white transition hover:bg-white/15 disabled:opacity-60"
         >
           {busy ? "…" : "Login"}
         </button>
-        <Link href="/signup" className="text-[13px] text-white/90 hover:underline">
+        <Link href="/signup" className="h-8 rounded-md bg-[#e8334a] px-3.5 text-[13px] font-semibold leading-8 text-white shadow-[0_0_18px_rgba(232,51,74,.45)] transition hover:bg-[#f0445a]">
           Register
         </Link>
       </div>
-      {error && <p className="mt-1.5 text-[12px] font-medium text-[#ffd2d6]">{error}</p>}
+      {error && <p className="mt-1.5 text-[12px] font-medium text-rose-300">{error}</p>}
     </form>
   );
 }
@@ -80,64 +80,65 @@ export default function SiteHeader() {
   const items = !user ? GUEST_NAV : user.role === "admin" ? ADMIN_NAV : USER_NAV;
 
   return (
-    <header className="relative z-10 fd-header pb-0 shadow-[0_2px_0_rgba(0,0,0,.18)]">
-      <div className="mx-auto max-w-[920px] px-4 pt-6">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-start">
-          <div className="flex items-center gap-4">
-            <Link href={user ? (user.role === "admin" ? "/admin" : "/home") : "/"} aria-label="FlyDollar home">
-              <Logo size="header" className="drop-shadow-[0_0_1.5px_rgba(255,255,255,.55)] brightness-125" />
-            </Link>
-            <p className="hidden max-w-[150px] text-[13px] leading-snug text-white/85 md:block">
-              Earn Rewards for Everyday Tasks
-            </p>
-          </div>
-
-          <div className="min-h-[52px]">
-            {loading ? null : user ? (
-              <div className="flex items-center gap-3 text-white">
-                <span className="hidden max-w-[180px] truncate text-[13px] text-white/90 sm:inline">
-                  {user.name || user.email}
-                </span>
-                {user.role === "user" && <PointsBadge points={points} />}
-                <button
-                  onClick={async () => {
-                    await logout();
-                    router.push("/");
-                  }}
-                  className="text-[13px] font-medium text-white/90 hover:underline"
-                >
-                  Log Out
-                </button>
-              </div>
-            ) : (
-              <LoginBox />
-            )}
-          </div>
+    <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0b0d14]/85 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:py-3">
+        <div className="flex items-center gap-4">
+          <Link href={user ? (user.role === "admin" ? "/admin" : "/home") : "/"} aria-label="FlyDollar home">
+            <Logo size="sm" className="drop-shadow-[0_0_10px_rgba(232,51,74,.35)] sm:hidden" />
+            <Logo size="md" className="hidden drop-shadow-[0_0_10px_rgba(232,51,74,.35)] sm:block" />
+          </Link>
+          <p className="hidden text-xs text-white/45 lg:block">
+            {user?.role === "admin" ? "Admin panel" : "Earn Rewards for Everyday Tasks"}
+          </p>
         </div>
 
-        {/* Tab bar straddles the header's bottom edge, like the reference design */}
-        <nav
-          aria-label="Main"
-          className="no-scrollbar relative mt-6 -mb-[22px] translate-y-0 flex overflow-x-auto rounded-[6px] border border-gray-300 fd-tabbar shadow-[0_2px_5px_rgba(0,0,0,.25)]"
-        >
+        <div>
+          {loading ? null : user ? (
+            <div className="flex items-center gap-2 sm:gap-3">
+              <span className="hidden max-w-[180px] truncate text-[13px] text-white/60 md:inline">
+                {user.name || user.email}
+              </span>
+              {user.role === "user" && <PointsBadge points={points} />}
+              <button
+                onClick={async () => {
+                  await logout();
+                  router.push("/");
+                }}
+                className="whitespace-nowrap rounded-md border border-white/10 bg-white/[0.06] px-2.5 py-1.5 text-[13px] font-semibold text-white/85 transition hover:bg-white/10 sm:px-3"
+              >
+                Log Out
+              </button>
+            </div>
+          ) : pathname === "/login" || pathname === "/signup" ? null : (
+            <>
+              <div className="hidden md:block"><LoginBox /></div>
+              <div className="flex gap-2 md:hidden">
+                <Link href="/login" className="rounded-md border border-white/10 bg-white/[0.08] px-3 py-1.5 text-[13px] font-semibold text-white">Login</Link>
+                <Link href="/signup" className="rounded-md bg-[#e8334a] px-3 py-1.5 text-[13px] font-semibold text-white shadow-[0_0_14px_rgba(232,51,74,.45)]">Register</Link>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      <nav aria-label="Main" className="border-t border-white/[0.06]">
+        <div className="no-scrollbar mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-1.5 sm:py-2">
           {items.map(({ href, label }) => {
             const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
             return (
               <Link
                 key={href}
                 href={href}
-                className={`whitespace-nowrap border-r border-gray-300 px-[18px] py-[10px] text-[15px] transition first:rounded-l-[5px] ${
-                  active
-                    ? "fd-tab-on font-medium"
-                    : "text-gray-700 hover:bg-white hover:text-brand-600"
+                className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-[12.5px] font-medium transition sm:px-3 sm:text-[13px] ${
+                  active ? "bg-white/[0.09] text-white" : "text-white/60 hover:bg-white/[0.06] hover:text-white"
                 }`}
               >
                 {label}
               </Link>
             );
           })}
-        </nav>
-      </div>
+        </div>
+      </nav>
     </header>
   );
 }

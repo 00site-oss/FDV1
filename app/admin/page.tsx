@@ -109,7 +109,7 @@ export default function AdminPage() {
             key={t}
             onClick={() => setTab(t)}
             className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize transition ${
-              tab === t ? "bg-gold text-bg" : "border border-gray-200 text-gray-600 hover:border-gold/40"
+              tab === t ? "bg-gold text-white" : "border border-gray-200 text-gray-600 hover:border-gold/40"
             }`}
           >
             {t}
@@ -125,7 +125,7 @@ export default function AdminPage() {
               onCreated={() => { setCreating(false); flash(true, "Task is open to all users for 1 hour."); load(); }}
             />
           ) : (
-            <button onClick={() => setCreating(true)} className="mb-4 rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700">
+            <button onClick={() => setCreating(true)} className="mb-4 rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700">
               + New task
             </button>
           )}
@@ -169,7 +169,7 @@ export default function AdminPage() {
           {viewing && <Submission o={viewing} task={tasks.find((t) => t.id === viewing.quiz_id)} />}
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-black/10 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
               <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Task</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Text / drawing match</th><th className="px-4 py-3">Score</th><th className="px-4 py-3" /></tr>
             </thead>
             <tbody className="divide-y divide-black/5">
@@ -235,7 +235,7 @@ export default function AdminPage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => act(async () => { await api(`/api/admin/appeals/${ap.id}/review`, { body: { action: "approve" } }); return "Appeal approved — account restored."; })}
-                      className="rounded-lg bg-gold px-3 py-1.5 text-xs font-semibold text-bg"
+                      className="rounded-lg bg-gold px-3 py-1.5 text-xs font-semibold text-white"
                     >
                       Approve
                     </button>
@@ -257,7 +257,7 @@ export default function AdminPage() {
       {tab === "users" && (
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[480px] text-left text-sm">
-            <thead className="border-b border-black/10 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
               <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Overall Score</th><th className="px-4 py-3">Correct / Errors</th><th className="px-4 py-3">Lifetime earnings</th><th className="px-4 py-3">Account Score</th></tr>
             </thead>
             <tbody className="divide-y divide-black/5">
@@ -314,7 +314,7 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
         <textarea className={`${input} mt-1 min-h-[88px]`} placeholder="e.g. Write the welcome message from our homepage, then draw our logo." value={f.instructions} onChange={set("instructions")} />
       </label>
 
-      <div className="space-y-3 rounded-xl border border-black/10 p-4">
+      <div className="space-y-3 rounded-xl border border-white/10 p-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Hidden answer (never shown to users)</p>
         <label className={lbl}>Answer text — leave empty if the task is drawing only
           <textarea className={`${input} mt-1 min-h-[140px]`} maxLength={TEXT_LIMIT} value={f.answerText} onChange={set("answerText")} placeholder="The paragraphs the user's text is compared with" />
@@ -339,7 +339,7 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
 
       {err && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-700">{err}</p>}
       <div className="flex gap-3">
-        <button disabled={busy} onClick={save} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-60">Save and open task</button>
+        <button disabled={busy} onClick={save} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60">Save and open task</button>
         <button onClick={onCancel} className="rounded-xl border border-gray-200 px-5 py-3 text-sm text-gray-600">Cancel</button>
       </div>
     </div>
@@ -439,7 +439,7 @@ function SavingsTab({ sv, giveaways, act }: { sv: ASavings; giveaways: AGiveaway
                   const r = await api<{ cost: string }>("/api/admin/promocode", { body: { code, amountCents: cents(promoAmt), maxUses: promoUses } });
                   return `Promocode created (${r.cost} from savings).`;
                 })}
-                className="self-end rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700"
+                className="self-end rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700"
               >
                 Create
               </button>
@@ -475,7 +475,7 @@ function SavingsTab({ sv, giveaways, act }: { sv: ASavings; giveaways: AGiveaway
               });
               return `Giveaway started (${r.reserved} reserved).`;
             })}
-            className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700"
+            className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700"
           >
             Start giveaway
           </button>
@@ -492,7 +492,7 @@ function SavingsTab({ sv, giveaways, act }: { sv: ASavings; giveaways: AGiveaway
               {gv.live ? `ends ${new Date(gv.ends_at).toLocaleString()}` : "ended"}
             </p>
           </div>
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${gv.live ? "bg-gold text-bg" : "border border-gray-200 text-gray-500"}`}>
+          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${gv.live ? "bg-gold text-white" : "border border-gray-200 text-gray-500"}`}>
             {gv.live ? "Live" : "Ended"}
           </span>
         </div>
@@ -528,7 +528,7 @@ function GiftCardsTab({ gifts, act }: { gifts: AGift[]; act: Act }) {
               />
               <button
                 onClick={() => act(async () => { await api(`/api/admin/giftcards/${g.id}`, { method: "PATCH", body: { status: "sent", code: codes[g.id] } }); return "Marked as sent."; })}
-                className="rounded-lg bg-gold px-3 py-1.5 text-xs font-semibold text-bg"
+                className="rounded-lg bg-gold px-3 py-1.5 text-xs font-semibold text-white"
               >
                 Mark sent
               </button>

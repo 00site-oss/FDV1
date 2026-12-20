@@ -31,7 +31,7 @@ type Wallet = {
 };
 
 const card = "rounded-2xl border border-gray-100 bg-surface p-5 shadow-card";
-const btn = "rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-40";
+const btn = "rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-40";
 const input =
   "w-full rounded-xl border border-transparent bg-black/[0.05] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
 
@@ -199,7 +199,7 @@ export default function WalletPage() {
                   <button
                     disabled={busy || gv.claimed || full || !reached}
                     onClick={() => act(async () => `You received ${(await api<{ received: string }>(`/api/giveaways/${gv.id}/claim`, { body: {} })).received}.`)}
-                    className="rounded-lg bg-gold px-4 py-2 text-xs font-semibold text-bg disabled:opacity-40"
+                    className="rounded-lg bg-gold px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
                   >
                     {gv.claimed ? "Claimed" : full ? "All claimed" : reached ? "Claim" : `${fmtPts(gv.target_score - w.score)} to go`}
                   </button>

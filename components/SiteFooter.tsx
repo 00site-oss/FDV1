@@ -3,12 +3,10 @@ import Logo from "./Logo";
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-10 border-t border-black/30 fd-footer text-white/90">
-      <div className="mx-auto flex max-w-[920px] flex-col items-center justify-between gap-4 px-4 py-6 text-center sm:flex-row sm:text-left">
-        <Logo size="sm" className="drop-shadow-[0_0_2px_rgba(255,255,255,.5)]" />
-        <p className="text-[13px] text-white/80">
-          &copy; {new Date().getFullYear()} FlyDollar. All rights reserved.
-        </p>
+    <footer className="relative z-10 mt-14 border-t border-white/[0.06] bg-black/30">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-center sm:flex-row sm:text-left">
+        <Logo size="sm" className="opacity-90" />
+        <p className="text-xs text-white/40">&copy; {new Date().getFullYear()} FlyDollar. All rights reserved.</p>
       </div>
     </footer>
   );

@@ -45,7 +45,7 @@ export default function AppShell({
       {backLabel && (
         <button
           onClick={() => backHref && router.push(backHref)}
-          className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline"
+          className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-500 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" /> {backLabel}
         </button>
@@ -57,14 +57,14 @@ export default function AppShell({
             {backHref && !backLabel && (
               <button
                 onClick={() => router.push(backHref)}
-                className="rounded-full p-1.5 text-ink hover:bg-black/5"
+                className="rounded-full p-1.5 text-ink hover:bg-white/10"
                 aria-label="Back"
               >
                 <ArrowLeft className="h-5 w-5" />
               </button>
             )}
             <div>
-              {title && <h1 className="text-2xl font-bold tracking-tight text-brand-700">{title}</h1>}
+              {title && <h1 className="text-2xl font-bold tracking-tight text-ink">{title}</h1>}
               {subtitle && <p className="mt-1 text-sm text-gray-500">{subtitle}</p>}
             </div>
           </div>
@@ -74,7 +74,7 @@ export default function AppShell({
       {!title && !subtitle && backHref && !backLabel && (
         <button
           onClick={() => router.push(backHref)}
-          className="mb-3 rounded-full p-1.5 text-ink hover:bg-black/5"
+          className="mb-3 rounded-full p-1.5 text-ink hover:bg-white/10"
           aria-label="Back"
         >
           <ArrowLeft className="h-5 w-5" />

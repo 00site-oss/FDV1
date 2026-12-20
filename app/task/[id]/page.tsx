@@ -98,7 +98,7 @@ export default function TaskPage() {
               <button
                 disabled={busy || closing === "Closed"}
                 onClick={start}
-                className="mt-6 w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-bg shadow-[0_8px_24px_rgba(140,15,29,.25)] transition hover:bg-brand-700 disabled:opacity-60"
+                className="mt-6 w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-white shadow-[0_8px_24px_rgba(140,15,29,.25)] transition hover:bg-brand-700 disabled:opacity-60"
               >
                 Start task
               </button>
@@ -166,7 +166,7 @@ function DoneCard({ done, title, onDone }: { done: Done; title: string; onDone: 
         <p className="mt-2 text-sm text-gray-500">Your Overall Score is now {fmtPts(done.score)}</p>
         <button
           onClick={onDone}
-          className="mt-6 w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-bg transition hover:bg-brand-700"
+          className="mt-6 w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-white transition hover:bg-brand-700"
         >
           Back to my profile
         </button>
@@ -284,7 +284,7 @@ function Working({ offerId, onDone, onEnded }: { offerId: number; onDone: (r: Do
           {submitErr && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-700">{submitErr}</p>}
           <button
             disabled={!ready || busy}
-            className="w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-40"
+            className="w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-white transition hover:bg-brand-700 disabled:opacity-40"
           >
             Submit
           </button>

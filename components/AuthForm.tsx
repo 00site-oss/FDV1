@@ -40,12 +40,12 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   };
 
   const field =
-    "w-full rounded-[4px] border border-gray-300 bg-white py-3 pl-11 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15";
+    "w-full rounded-[4px] border border-gray-200 bg-white/[0.05] py-3 pl-11 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15";
 
   return (
     <SiteShell>
       <div className="mx-auto max-w-[420px] rounded-lg border border-gray-300 bg-surface p-6 shadow-card sm:p-8">
-        <h1 className="text-center text-[24px] font-bold text-brand-700">
+        <h1 className="text-center text-[24px] font-bold text-ink">
           {mode === "login" ? "Welcome back" : "Join Free Now"}
         </h1>
         <p className="mt-1.5 text-center text-sm text-gray-500">
@@ -105,7 +105,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-[5px] border border-brand-800 fd-btn py-3 text-[16px] font-bold text-white shadow-[0_2px_6px_rgba(0,0,0,.25)] transition hover:brightness-110 active:scale-[.99] disabled:opacity-60"
+            className="w-full rounded-[5px] fd-btn py-3 text-[16px] font-bold text-white shadow-[0_2px_6px_rgba(0,0,0,.25)] transition hover:brightness-110 active:scale-[.99] disabled:opacity-60"
           >
             {busy ? "Please wait..." : mode === "login" ? "Sign In" : "Sign Up"}
           </button>
