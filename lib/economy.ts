@@ -1,7 +1,7 @@
 import { query as defaultQuery } from "./db";
 import { expireStale } from "./stats";
 import {
-  ACCEPTANCE_BONUS, PASS_MARK, formulaScore, giftCardProgress, maxBlocks, round2, type ScoreParts,
+  ACCEPTANCE_BONUS, GIFT_CARD_CENTS, PASS_MARK, formulaScore, giftCardProgress, maxBlocks, round2, type ScoreParts,
 } from "./score";
 
 type Q = typeof defaultQuery;
@@ -82,12 +82,21 @@ export async function savings(q: Q = defaultQuery) {
            balanceCents: fees - promo - giveaways - giftCards };
 }
 
+/** Cash counting toward the next $1 gift card: cash earned − $1 per gift card already claimed. */
+export async function giftCardTowardCents(userId: number, q: Q = defaultQuery): Promise<number> {
+  const [r] = await q(
+    "SELECT count(*)::int AS n FROM gift_cards WHERE user_id = $1 AND status <> 'rejected'", [userId]
+  );
+  return (await cashCents(userId, q)) - GIFT_CARD_CENTS * r.n;
+}
+
 /** Everything the Wallet page needs. */
 export async function walletFor(userId: number) {
   await expireStale();
-  const [b, cash, sv, giveaways, promo, redeemed, conversions, cards] = await Promise.all([
+  const [b, cash, toward, sv, giveaways, promo, redeemed, conversions, cards] = await Promise.all([
     scoreBreakdown(userId),
     cashCents(userId),
+    giftCardTowardCents(userId),
     savings(),
     defaultQuery(
       `SELECT g.id, g.title, g.target_score::float8 AS target_score, g.reward_cents, g.max_winners, g.starts_at, g.ends_at,
@@ -106,7 +115,7 @@ export async function walletFor(userId: number) {
     breakdown: b,
     cashCents: cash,
     maxBlocks: maxBlocks(b.score),
-    giftCard: giftCardProgress(b.score, sv.balanceCents),
+    giftCard: giftCardProgress(toward, sv.balanceCents),
     giveaways,
     promo: { exists: promo.length > 0, redeemed: redeemed.length > 0 },
     conversions,

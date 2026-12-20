@@ -162,7 +162,7 @@ assert.equal(await perfectTask(a), r2(10 + p2), "(2 − 2) + 5 × 2 + p2");
 assert.equal(await perfectTask(a), r2(16 + p2), "(3 − 2) + 5 × 3 + p2");
 let wa = await a("/api/wallet");
 assert.equal(wa.maxBlocks, 1);
-assert.equal(wa.giftCard.needed, r2(150 - 16 - p2));
+assert.deepEqual([wa.giftCard.haveCents, wa.giftCard.neededCents, wa.giftCard.pointsToConvert], [0, 100, 150], "gift card progress in USD");
 assert.equal((await a("/api/wallet/convert", { blocks: 2 })).status, 409, "can't convert 20 of 16");
 assert.equal((await a("/api/wallet/convert", { blocks: 0 })).status, 400);
 const cv = await a("/api/wallet/convert", { blocks: 1 });
@@ -200,26 +200,54 @@ ok(await a(`/api/giveaways/${gv.id}/claim`, {}), "a claims giveaway");
 assert.equal((await a(`/api/giveaways/${gv.id}/claim`, {})).status, 409, "only once");
 assert.equal(await savingsNow(), svB - 1, "claim uses the reservation");
 
-// $1 gift card: needs score > 150 AND savings ≥ $1
+// $1 gift card: user needs $1.00 of earned cash AND Admin Savings ≥ $1; paid from savings
 // a fresh user does the grind
 const c = client();
 ok(await c("/api/auth/signup", { email: `c${run}@t.co`, password: "secret1" }), "signup c");
 assert.equal((await c("/api/wallet/giftcard", {})).status, 409);
 let score = (await c("/api/me")).points;
-while ((await savingsNow()) < 100) {           // grind tasks and convert to fund savings
+let cashC = 0;
+while (cashC < 100) {                            // grind tasks and convert until c has $1.00
   while (score <= 10) score = await perfectTask(c);
-  const blocks = (await c("/api/wallet")).maxBlocks;
-  const r = await c("/api/wallet/convert", { blocks });
+  const r = await c("/api/wallet/convert", { blocks: (await c("/api/wallet")).maxBlocks });
   ok(r, "convert");
   score = r.score;
+  cashC = (await c("/api/wallet")).cashCents;
+  if (cashC < 100) {
+    const g = (await c("/api/wallet")).giftCard;
+    assert.equal(g.neededCents, 100 - cashC);
+    assert.equal(g.canClaim, false);
+  }
+}
+const wc = await c("/api/wallet");
+assert.equal(wc.giftCard.neededCents, 0);
+const sv1 = await savingsNow();
+if (sv1 < 100) {
+  assert.equal(wc.giftCard.fundsStatus, "Keep going – funds are being collected");
+  assert.equal((await c("/api/wallet/giftcard", {})).status, 409, "needs savings ≥ $1");
+  // other users' conversions fill the fund
+  const d = client();
+  ok(await d("/api/auth/signup", { email: `d${run}@t.co`, password: "secret1" }), "signup d");
+  let sd = 0;
+  while ((await savingsNow()) < 100) {
+    while (sd <= 10) sd = await perfectTask(d);
+    const r = await d("/api/wallet/convert", { blocks: (await d("/api/wallet")).maxBlocks });
+    ok(r, "convert d");
+    sd = r.score;
+  }
 }
 assert.equal((await c("/api/wallet")).giftCard.fundsStatus, "Available");
-while (score <= 150) score = await perfectTask(c);
 const before = await savingsNow();
+const scoreBefore = (await c("/api/me")).points;
+const cashBefore = (await c("/api/wallet")).cashCents;
 const gc = await c("/api/wallet/giftcard", {});
 ok(gc, "claim gift card");
-assert.equal((await c("/api/me")).points, Math.round((score - 150) * 100) / 100, "gift card uses 150 points");
-assert.equal(await savingsNow(), before - 100, "gift card paid from savings");
+assert.equal(await savingsNow(), before - 100, "gift card paid from Admin Savings");
+assert.equal((await c("/api/me")).points, scoreBefore, "score unchanged");
+const wAfter = await c("/api/wallet");
+assert.equal(wAfter.cashCents, cashBefore, "cash unchanged");
+assert.equal(wAfter.giftCard.neededCents, Math.max(0, 200 - cashBefore), "next card needs the next $1.00");
+if (cashBefore < 200) assert.equal((await c("/api/wallet/giftcard", {})).status, 409, "one card per $1.00 earned");
 const cards = (await admin("/api/admin/giftcards")).giftCards;
 assert.equal(cards[0].status, "pending");
 assert.equal((await admin(`/api/admin/giftcards/${cards[0].id}`, { status: "sent" }, "PATCH")).status, 400, "code required");

@@ -69,14 +69,14 @@ Acceptance = 5, awarded once, the first time the user accepts a task (0 before t
 | Conversion block | 10 Overall Score |
 | User receives per block | $0.07 |
 | Admin Savings per block | $0.03 |
-| $1 Gift Card | score above 150 **and** Admin Savings ≥ $1 (uses 150 points, paid from savings) |
+| $1 Gift Card | user has earned $1.00 of cash toward it (≈150 points converted) **and** Admin Savings ≥ $1; paid from savings, the user keeps their score and cash; each $1.00 earned unlocks one card |
 | Admin can fund savings manually | No (there is no endpoint for it) |
 | One-time promocode | Yes, created once; amount × uses is reserved from savings |
 | Giveaways | Admin creates time-limited "reach score X" challenges; reward × winners reserved from savings, unclaimed money returns when it ends |
 
-- **Wallet** page (`/wallet`): score, cash earned, $1 gift-card progress bar with "You need X more
-  points" and funds status ("Available" / "Keep going – funds are being collected"), conversion,
+- **Wallet** page (`/wallet`): score, cash earned, $1 gift-card progress bar in USD ("You need $X more cash —
+  convert about N more points") and funds status ("Available" / "Keep going – funds are being collected"), conversion,
   giveaways, promocode and the score breakdown.
 - **Admin → Savings**: balance and where it went, the one-time promocode, giveaways.
-- **Admin → Gift cards**: mark a request as sent (with the card code) or reject it (refunds the
-  user's points and the savings).
+- **Admin → Gift cards**: mark a request as sent (with the card code) or reject it (returns the $1 to
+  savings and gives the user the claim back).

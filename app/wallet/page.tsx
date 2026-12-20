@@ -18,7 +18,7 @@ type Wallet = {
   cashCents: number;
   maxBlocks: number;
   giftCard: {
-    target: number; score: number; needed: number; pct: number;
+    targetCents: number; haveCents: number; neededCents: number; pointsToConvert: number; pct: number;
     fundsAvailable: boolean; fundsStatus: string; canClaim: boolean;
   };
   giveaways: {
@@ -98,25 +98,35 @@ export default function WalletPage() {
       <section className={`${card} mb-5`}>
         <div className="flex items-baseline justify-between">
           <h2 className="text-lg font-bold text-ink">$1 Gift Card</h2>
-          <span className="text-sm font-semibold text-ink">{fmtPts(g.score)} / {g.target}</span>
+          <span className="text-sm font-semibold text-ink">{money(g.haveCents)} / {money(g.targetCents)}</span>
         </div>
         <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-white/[0.08]" role="progressbar"
-             aria-valuemin={0} aria-valuemax={g.target} aria-valuenow={Math.max(0, g.score)}>
+             aria-valuemin={0} aria-valuemax={g.targetCents} aria-valuenow={g.haveCents}>
           <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${g.pct}%` }} />
         </div>
         <p className="mt-3 text-sm text-gray-600">
-          {g.needed > 0 ? <>You need <b className="text-ink">{fmtPts(g.needed)}</b> more Overall Score points</> : "Score target reached!"}
+          {g.neededCents > 0 ? (
+            <>
+              You need <b className="text-ink">{money(g.neededCents)}</b> more cash — convert about{" "}
+              <b className="text-ink">{g.pointsToConvert}</b> more Overall Score points
+            </>
+          ) : (
+            "You have $1.00 toward your gift card!"
+          )}
         </p>
         <p className="mt-1 text-sm">
           Reward funds:{" "}
           <span className={g.fundsAvailable ? "font-semibold text-emerald-400" : "font-semibold text-gold"}>{g.fundsStatus}</span>
+        </p>
+        <p className="mt-1 text-xs text-gray-500">
+          Every $1.00 you earn unlocks a $1 gift card, paid from the reward fund. Your score and cash stay as they are.
         </p>
         <button
           disabled={busy || !g.canClaim}
           onClick={() => act(async () => (await api<{ message: string }>("/api/wallet/giftcard", { body: {} })).message)}
           className={`${btn} mt-4`}
         >
-          Claim $1 gift card (uses {g.target} points)
+          Claim $1 gift card
         </button>
         {w.giftCards.length > 0 && (
           <ul className="mt-4 space-y-1 text-xs text-gray-500">
