@@ -1,7 +1,7 @@
 import { route } from "@/lib/api";
 import { query } from "@/lib/db";
 import { expireStale } from "@/lib/stats";
-import { enforceSkips } from "@/lib/suspension";
+import { enforceStanding } from "@/lib/suspension";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  */
 export const GET = route(async (_req, _ctx, user) => {
   await expireStale();
-  const standing = await enforceSkips(user.id);
+  const standing = await enforceStanding(user.id);
   const tasks = await query(
     `SELECT q.id, q.title, q.description, q.time_limit_seconds, q.expires_at,
             o.id AS offer_id, o.status AS offer_status, o.score_pct::float8 AS score_pct

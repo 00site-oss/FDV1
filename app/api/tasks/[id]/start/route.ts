@@ -1,12 +1,12 @@
 import { route, toId, HttpError } from "@/lib/api";
 import { tx } from "@/lib/db";
-import { enforceSkips } from "@/lib/suspension";
+import { enforceStanding } from "@/lib/suspension";
 
 /** Start a task: open to every user from the moment the admin adds it until it closes (1 hour). */
 export const POST = route(async (_req, ctx, user) => {
   if (user.role !== "user") throw new HttpError(403, "Only users can take tasks.");
   const id = toId(ctx.params.id);
-  const s = await enforceSkips(user.id);
+  const s = await enforceStanding(user.id);
   if (s.suspended) throw new HttpError(403, "Your account is suspended. Send an appeal from your profile.");
 
   return tx(async (q) => {

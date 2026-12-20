@@ -180,6 +180,18 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS skips_reset_at TIMESTAMPTZ;
 -- There is no admin "initiate" any more: old unanswered offers are closed.
 UPDATE offers SET status = 'declined', responded_at = COALESCE(responded_at, now()) WHERE status = 'pending';
 
+-- ===== Daily rule for the Account Score =====
+-- Days the user opened the app (Pacific time).
+CREATE TABLE IF NOT EXISTS user_activity (
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day     DATE NOT NULL,
+  PRIMARY KEY (user_id, day)
+);
+-- Days after this one are checked. Existing users start on the day this rule went live; new users
+-- on their signup day; an approved appeal moves it to that day (restarting the score at 100).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS rule_start_day DATE
+  DEFAULT ((now() AT TIME ZONE 'America/Los_Angeles')::date);
+
 -- Each conversion of Overall Score into money: user gets 70%, Admin Savings 30%.
 CREATE TABLE IF NOT EXISTS conversions (
   id          SERIAL PRIMARY KEY,

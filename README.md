@@ -19,14 +19,16 @@ Local dev: copy `.env.example` to `.env.local`, then `npm install && npm run dev
 - **Admin → Tasks → New task** opens the task to every user right away for 1 hour (no "initiate" step).
   Each user can take a task once. After starting they have the task's own time limit to finish.
 - Leaving a started task or running out of time counts as an Error at 0%.
-- **Account Score** starts at 100. Every task a user doesn't start before it closes is a **missed task**: −10.
-  10 missed tasks (Account Score 0) suspends the account. The user sends an appeal from Home/Profile;
-  **Admin → Appeals → Approve** lifts the suspension and restarts the Account Score at 100.
-  Only tasks added after the user signed up count, and archiving a task before it closes means nobody missed it.
-  Tasks made before this rule existed never close.
+- **Account Score** starts at 100 and follows a daily rule (Pacific time). Every finished day on which at
+  least one task was posted is checked: a user who didn't open the app that day, or who opened it but got
+  fewer than 2 tasks Correct (80%+), loses 10. Other tasks that day may be skipped. Today is only checked
+  once it ends. 10 bad days (Account Score 0) suspend the account; the user sends an appeal from Home/Profile
+  and **Admin → Appeals → Approve** lifts the suspension and restarts the score at 100.
+  A user's signup day, and days before this rule went live, are not checked. Archiving a task before it
+  closes removes it from that day's check. Post at least 2 tasks on any day you post.
 
 Tests: `BASE=http://localhost:3000 node scripts/e2e.mjs` and, for missed tasks (needs database access),
-`BASE=… DATABASE_URL=… node scripts/skips-test.mjs`.
+`BASE=… DATABASE_URL=… node scripts/daily-test.mjs`.
 
 ### Write & draw tasks
 

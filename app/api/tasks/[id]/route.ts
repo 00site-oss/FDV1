@@ -1,7 +1,7 @@
 import { route, toId, HttpError } from "@/lib/api";
 import { one } from "@/lib/db";
 import { expireStale } from "@/lib/stats";
-import { enforceSkips } from "@/lib/suspension";
+import { enforceStanding } from "@/lib/suspension";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export const GET = route(async (_req, ctx, user) => {
      WHERE quiz_id = $1 AND user_id = $2 AND status <> 'declined' ORDER BY created_at DESC LIMIT 1`,
     [taskId, user.id]
   );
-  const standing = await enforceSkips(user.id);
+  const standing = await enforceStanding(user.id);
   const state = offer?.status === "in_progress" ? "in_progress" : offer ? "done" : task.open ? "open" : "closed";
   const { open: _o, ...t } = task;
   return { task: t, state, offer, suspended: standing.suspended };

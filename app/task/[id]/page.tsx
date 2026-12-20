@@ -92,8 +92,8 @@ export default function TaskPage() {
           ) : (
             <>
               <p className="mt-5 text-sm text-gray-500">
-                Starting begins the timer right away and you get one submission. If you don&apos;t start before the task
-                closes, it counts as missed (−10 Account Score).
+                Starting begins the timer right away and you get one submission. Each day with tasks you need at least
+                2 correct (80%+) to keep your Account Score.
               </p>
               <button
                 disabled={busy || closing === "Closed"}

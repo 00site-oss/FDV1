@@ -17,8 +17,9 @@ export const POST = route(async (req, ctx, user) => {
 
   if (action === "approve") {
     await query(
-      // approval restarts the Account Score at 100
-      "UPDATE users SET suspended = false, suspended_at = NULL, skips_reset_at = now() WHERE id = $1",
+      // approval restarts the Account Score at 100 (only days after today are checked)
+      `UPDATE users SET suspended = false, suspended_at = NULL,
+         rule_start_day = (now() AT TIME ZONE 'America/Los_Angeles')::date WHERE id = $1`,
       [appeal.user_id]
     );
   }
