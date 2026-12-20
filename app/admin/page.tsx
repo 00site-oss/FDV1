@@ -11,7 +11,7 @@ import DrawPad from "@/components/DrawPad";
 type ATask = {
   id: number; title: string; time_limit_seconds: number; archived: boolean;
   instructions: string; answer_text: string | null; answer_drawing: Drawing | null;
-  expires_at: string | null; expired: boolean; in_progress: number; completed: number; abandoned: number; missed: number;
+  expires_at: string | null; expired: boolean; in_progress: number; completed: number; abandoned: number;
 };
 type AOffer = {
   id: number; quiz_id: number; status: string; on_time: boolean | null; flagged: boolean; email: string; title: string;
@@ -20,7 +20,7 @@ type AOffer = {
 };
 type AUser = {
   id: number; email: string; name: string | null; points: number; correct: number; errors: number; cashCents: number;
-  accountScore: number; skips: number; suspended: boolean;
+  accountScore: number; badDays: number; suspended: boolean;
 };
 type AAppeal = { id: number; message: string; status: string; created_at: string; user_id: number; email: string; name: string | null; suspended: boolean };
 type ASavings = {
@@ -143,14 +143,14 @@ export default function AdminPage() {
                 {q.answer_text && <p className="mt-1 line-clamp-2 text-xs text-gray-500">Answer: {q.answer_text}</p>}
                 {q.answer_drawing && <DrawPad value={q.answer_drawing} className="mt-2 w-40" />}
                 <p className="mt-3 text-xs text-gray-500">
-                  {q.in_progress} working · {q.completed} completed · {q.abandoned} left · {q.missed} missed
+                  {q.in_progress} working · {q.completed} completed · {q.abandoned} left
                 </p>
                 <div className="mt-4 flex items-center gap-2">
                   <span className={`flex-1 rounded-xl py-2.5 text-center text-sm font-semibold ${!q.archived && !q.expired ? "bg-gold/15 text-gold" : "bg-white/[0.04] text-gray-500"}`}>
                     {q.archived ? "Archived" : q.expired ? "Closed" : closesIn(q.expires_at, now) ?? "Open (no time limit)"}
                   </span>
                   <button
-                    title="Archiving an open task closes it early without counting anyone as missed"
+                    title="Archiving an open task closes it early; it then doesn't count toward that day's rule"
                     onClick={() => act(async () => { await api(`/api/admin/tasks/${q.id}/archive`, { body: { archived: !q.archived } }); return q.archived ? "Restored." : "Archived."; })}
                     className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-600 transition hover:border-gold/40"
                   >
@@ -218,8 +218,8 @@ export default function AdminPage() {
       {tab === "appeals" && (
         <div className="space-y-3">
           <p className="text-xs text-gray-500">
-            Accounts are suspended after 10 missed tasks. Approving an appeal lifts the suspension and restarts the
-            user&apos;s Account Score at 100.
+            Accounts are suspended after 10 bad days (didn&apos;t open the app, or fewer than 2 correct tasks on a day with
+            tasks). Approving an appeal lifts the suspension and restarts the user&apos;s Account Score at 100.
           </p>
           {appeals.map((ap) => (
             <div key={ap.id} className="rounded-2xl border border-gray-100 bg-surface p-4">
@@ -269,7 +269,7 @@ export default function AdminPage() {
                   <td className="px-4 py-3 text-gray-600">{money(u.cashCents)}</td>
                   <td className="px-4 py-3">
                     <span className={u.accountScore <= 30 ? "text-red-300" : "text-gray-600"}>{u.accountScore}/100</span>
-                    <span className="text-xs text-gray-500"> · {u.skips} missed</span>
+                    <span className="text-xs text-gray-500"> · {u.badDays} bad {u.badDays === 1 ? "day" : "days"}</span>
                     {u.suspended && <span className="ml-2 rounded-full bg-red-500/20 px-2 py-0.5 text-xs font-semibold text-red-300">Suspended</span>}
                   </td>
                 </tr>
@@ -330,7 +330,8 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
       </div>
 
       <p className="text-xs text-gray-500">
-        Saving opens the task to every user right away for 1 hour. Users who don&apos;t start it in time lose 10 Account Score.
+        Saving opens the task to every user right away for 1 hour. Each day you post tasks, users must open the app and
+        get at least 2 correct (80%+) or lose 10 Account Score — so post at least 2 tasks on any day you post.
       </p>
       <label className={lbl}>Time to finish once started (minutes)
         <input type="number" min={1} step={0.5} className={`${input} mt-1 max-w-[160px]`} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />

@@ -1,7 +1,7 @@
 import { route, body, HttpError } from "@/lib/api";
 import { query, one } from "@/lib/db";
 import { TEXT_LIMIT, isBlank, parseDrawing } from "@/lib/drawing";
-import { MISSED_SQL, TASK_OPEN_MINUTES } from "@/lib/suspension";
+import { TASK_OPEN_MINUTES } from "@/lib/suspension";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +11,7 @@ export const GET = route(async () => ({
             q.answer_text, q.answer_drawing, q.expires_at, (q.expires_at IS NOT NULL AND q.expires_at <= now()) AS expired,
             (SELECT count(*)::int FROM offers WHERE quiz_id = q.id AND status = 'in_progress') AS in_progress,
             (SELECT count(*)::int FROM offers WHERE quiz_id = q.id AND status = 'completed') AS completed,
-            (SELECT count(*)::int FROM offers WHERE quiz_id = q.id AND status = 'abandoned') AS abandoned,
-            (SELECT count(*)::int FROM users u, quizzes t WHERE t.id = q.id AND u.role = 'user' AND ${MISSED_SQL}) AS missed
+            (SELECT count(*)::int FROM offers WHERE quiz_id = q.id AND status = 'abandoned') AS abandoned
      FROM quizzes q WHERE q.kind = 'write_draw' ORDER BY q.created_at DESC`
   ),
 }), { admin: true });

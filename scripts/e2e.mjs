@@ -59,7 +59,7 @@ assert.ok(new Date(created.expires_at) - Date.now() > 59 * 60 * 1000, "open for 
 let list = await a("/api/tasks");
 const card = list.tasks.find((t) => t.id === tid);
 assert.ok(card && card.offer_id === null && card.expires_at, "card visible and startable");
-assert.deepEqual([list.standing.accountScore, list.standing.skips, list.standing.suspended], [100, 0, false], "Account Score starts at 100");
+assert.deepEqual([list.standing.accountScore, list.standing.badDays, list.standing.suspended], [100, 0, false], "Account Score starts at 100");
 assert.ok(!JSON.stringify(list).includes("quick brown"), "answer never in task list");
 const sa = await a(`/api/tasks/${tid}`);
 assert.equal(sa.state, "open");

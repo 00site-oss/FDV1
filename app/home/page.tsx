@@ -18,7 +18,11 @@ type Card = {
   offer_status: "in_progress" | "completed" | "abandoned" | null;
   score_pct: number | null;
 };
-type Standing = { skips: number; accountScore: number; suspended: boolean; maxSkips: number };
+type Standing = {
+  badDays: number; accountScore: number; suspended: boolean; maxBadDays: number; required: number;
+  today: { tasksPosted: number; correct: number; loggedIn: boolean };
+  recent: { day: string; loggedIn: boolean; correct: number; ok: boolean }[];
+};
 
 const mins = (s: number) => (s < 120 ? `${s} sec` : `${Math.round(s / 60)} min`);
 
@@ -49,12 +53,20 @@ export default function HomePage() {
       {standing && <SuspensionBanner suspended={standing.suspended} />}
 
       {standing && !standing.suspended && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-gray-100 bg-surface px-4 py-3 text-sm">
-          <span className="text-gray-600">
-            Account Score <b className={standing.accountScore <= 30 ? "text-red-300" : "text-ink"}>{standing.accountScore}/100</b>
-            {" · "}{standing.skips} missed {standing.skips === 1 ? "task" : "tasks"}
-          </span>
-          <span className="text-xs text-gray-500">Each missed task −10 · {standing.maxSkips} missed = suspended</span>
+        <div className="mb-4 rounded-2xl border border-gray-100 bg-surface px-4 py-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-gray-600">
+              Account Score <b className={standing.accountScore <= 30 ? "text-red-300" : "text-ink"}>{standing.accountScore}/100</b>
+            </span>
+            <span className={`font-semibold ${standing.today.correct >= standing.required ? "text-emerald-400" : "text-gold"}`}>
+              Today: {Math.min(standing.today.correct, standing.required)}/{standing.required} correct tasks
+              {standing.today.correct >= standing.required ? " ✓" : ""}
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-gray-500">
+            Each day with tasks, open the app and finish at least {standing.required} tasks at 80%+ (you can skip the rest).
+            Missing a day costs 10 · Account Score 0 = suspended.
+          </p>
         </div>
       )}
 
