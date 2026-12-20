@@ -5,16 +5,16 @@ import { useParams, useRouter } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
-import { fmtPts } from "@/lib/format";
+import { closesIn, fmtPts } from "@/lib/format";
 import { PASS_MARK } from "@/lib/score";
 import type { Drawing } from "@/lib/drawing";
 import DrawPad from "@/components/DrawPad";
 
 type State = {
-  task: { id: number; title: string; description: string; time_limit_seconds: number };
-  state: "waiting" | "offered" | "in_progress";
-  offer: { id: number; status: string; deadline_at: string | null } | null;
-  last: { status: string } | null;
+  task: { id: number; title: string; description: string; time_limit_seconds: number; expires_at: string | null };
+  state: "open" | "in_progress" | "done" | "closed";
+  offer: { id: number; status: string; deadline_at: string | null; score_pct: number | null } | null;
+  suspended: boolean;
 };
 type Work = {
   offer: { id: number; deadline_at: string };
@@ -34,6 +34,7 @@ export default function TaskPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
+  const [now, setNow] = useState(Date.now());
 
   const load = useCallback(async () => {
     try {
@@ -43,24 +44,18 @@ export default function TaskPage() {
     }
   }, [id]);
 
-  // Poll while waiting for the admin to start the task.
   useEffect(() => {
-    if (done) return;
     load();
-    const t = setInterval(() => {
-      if (!document.hidden) load();
-    }, 4000);
-    return () => clearInterval(t);
-  }, [load, done]);
+    const c = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(c);
+  }, [load]);
 
-  const respond = async (action: "accept" | "decline") => {
-    if (!data?.offer) return;
+  const start = async () => {
     setBusy(true);
     setError("");
     try {
-      await api(`/api/offers/${data.offer.id}/respond`, { body: { action } });
-      if (action === "decline") return router.push("/home");
-      await load();
+      await api(`/api/tasks/${id}/start`, { body: {} });
+      await Promise.all([load(), refresh()]);
     } catch (e) {
       setError((e as Error).message);
       await load();
@@ -68,6 +63,8 @@ export default function TaskPage() {
       setBusy(false);
     }
   };
+
+  const closing = data ? closesIn(data.task.expires_at, now) : null;
 
   return (
     <AppShell backHref="/home" backLabel="Back to tasks">
@@ -82,54 +79,44 @@ export default function TaskPage() {
           onDone={async (r) => { setDone(r); await refresh(); }}
           onEnded={() => { refresh(); router.push("/home"); }}
         />
-      ) : data.state === "offered" ? (
+      ) : data.state === "open" ? (
         <Card>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">New task offer</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Open task{closing ? ` · ${closing}` : ""}</p>
           <h1 className="mt-2 text-2xl font-bold text-ink">{data.task.title}</h1>
           {data.task.description && <p className="mt-2 text-sm text-gray-500">{data.task.description}</p>}
           <Facts t={data.task} />
-          <p className="mt-5 text-sm text-gray-500">
-            Accepting starts the timer right away. Leaving after you accept lowers your completion rate.
-          </p>
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <button
-              disabled={busy}
-              onClick={() => respond("decline")}
-              className="rounded-xl border border-gray-300 py-3.5 text-[15px] font-semibold text-ink transition hover:bg-white/5 disabled:opacity-60"
-            >
-              Decline
-            </button>
-            <button
-              disabled={busy}
-              onClick={() => respond("accept")}
-              className="rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-bg shadow-[0_8px_24px_rgba(212,175,97,.22)] transition hover:bg-brand-700 disabled:opacity-60"
-            >
-              Accept
-            </button>
-          </div>
+          {data.suspended ? (
+            <p className="mt-5 rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">
+              Your account is suspended. Send an appeal from your profile.
+            </p>
+          ) : (
+            <>
+              <p className="mt-5 text-sm text-gray-500">
+                Starting begins the timer right away and you get one submission. If you don&apos;t start before the task
+                closes, it counts as missed (−10 Account Score).
+              </p>
+              <button
+                disabled={busy || closing === "Closed"}
+                onClick={start}
+                className="mt-6 w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-bg shadow-[0_8px_24px_rgba(212,175,97,.22)] transition hover:bg-brand-700 disabled:opacity-60"
+              >
+                Start task
+              </button>
+            </>
+          )}
         </Card>
       ) : (
         <Card>
           <div className="flex flex-col items-center py-6 text-center">
-            <div className="relative mb-6 flex h-16 w-16 items-center justify-center">
-              <span className="absolute inset-0 animate-ping rounded-full bg-gold/20" />
-              <span className="h-4 w-4 rounded-full bg-gold" />
-            </div>
-            <h1 className="text-xl font-bold text-ink">Waiting for the task to start</h1>
+            <h1 className="text-xl font-bold text-ink">{data.task.title}</h1>
             <p className="mt-2 max-w-xs text-sm text-gray-500">
-              “{data.task.title}” will appear here as an offer as soon as the admin starts it. Keep this page open.
+              {data.state === "done"
+                ? data.offer?.status === "completed"
+                  ? `You already did this task${data.offer.score_pct !== null ? ` — ${Math.round(data.offer.score_pct * 100)}%` : ""}.`
+                  : "You started this task but didn't finish it."
+                : "This task has closed."}
             </p>
-            <Facts t={data.task} />
           </div>
-          {data.last && (
-            <p className="border-t border-white/10 pt-4 text-center text-xs text-gray-500">
-              {data.last.status === "completed"
-                ? "You completed the last attempt."
-                : data.last.status === "declined"
-                ? "You declined the last offer."
-                : "You didn't finish the last attempt."}
-            </p>
-          )}
         </Card>
       )}
     </AppShell>

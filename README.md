@@ -1,7 +1,7 @@
 # FlyDollar
 
-Task platform: users sign up, see task cards, wait for the admin to start a task,
-**Accept / Decline** the offer, then write text and/or draw an answer. Each task is scored as a
+Task platform: users sign up and see task cards. A task is open to every user as soon as the admin adds
+it and closes after **1 hour**; users press **Start** and write text and/or draw an answer. Each task is scored as a
 percentage that builds the user's **Overall Score**, which can be cashed out (see below).
 
 ## Setup (Neon + Vercel)
@@ -16,10 +16,17 @@ Local dev: copy `.env.example` to `.env.local`, then `npm install && npm run dev
 
 ## How it works
 
-- **Admin → Tasks → New task** defines the steps (below). **Initiate task** sends an
-  Accept/Decline offer to every user. Until then users only see "Waiting for the task to start".
-- Leaving a task or running out of time counts as not completed (0%).
-  Completion below 90% (with at least 5 accepted tasks) suspends the account until an admin approves an appeal.
+- **Admin → Tasks → New task** opens the task to every user right away for 1 hour (no "initiate" step).
+  Each user can take a task once. After starting they have the task's own time limit to finish.
+- Leaving a started task or running out of time counts as an Error at 0%.
+- **Account Score** starts at 100. Every task a user doesn't start before it closes is a **missed task**: −10.
+  10 missed tasks (Account Score 0) suspends the account. The user sends an appeal from Home/Profile;
+  **Admin → Appeals → Approve** lifts the suspension and restarts the Account Score at 100.
+  Only tasks added after the user signed up count, and archiving a task before it closes means nobody missed it.
+  Tasks made before this rule existed never close.
+
+Tests: `BASE=http://localhost:3000 node scripts/e2e.mjs` and, for missed tasks (needs database access),
+`BASE=… DATABASE_URL=… node scripts/skips-test.mjs`.
 
 ### Write & draw tasks
 

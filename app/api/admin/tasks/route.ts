@@ -1,16 +1,18 @@
 import { route, body, HttpError } from "@/lib/api";
 import { query, one } from "@/lib/db";
 import { TEXT_LIMIT, isBlank, parseDrawing } from "@/lib/drawing";
+import { MISSED_SQL, TASK_OPEN_MINUTES } from "@/lib/suspension";
 
 export const dynamic = "force-dynamic";
 
 export const GET = route(async () => ({
   tasks: await query(
     `SELECT q.id, q.title, q.description, q.instructions, q.time_limit_seconds, q.archived,
-            q.answer_text, q.answer_drawing,
-            (SELECT count(*)::int FROM offers WHERE quiz_id = q.id AND status = 'pending') AS pending,
+            q.answer_text, q.answer_drawing, q.expires_at, (q.expires_at IS NOT NULL AND q.expires_at <= now()) AS expired,
             (SELECT count(*)::int FROM offers WHERE quiz_id = q.id AND status = 'in_progress') AS in_progress,
-            (SELECT count(*)::int FROM offers WHERE quiz_id = q.id AND status = 'completed') AS completed
+            (SELECT count(*)::int FROM offers WHERE quiz_id = q.id AND status = 'completed') AS completed,
+            (SELECT count(*)::int FROM offers WHERE quiz_id = q.id AND status = 'abandoned') AS abandoned,
+            (SELECT count(*)::int FROM users u, quizzes t WHERE t.id = q.id AND u.role = 'user' AND ${MISSED_SQL}) AS missed
      FROM quizzes q WHERE q.kind = 'write_draw' ORDER BY q.created_at DESC`
   ),
 }), { admin: true });
@@ -46,10 +48,10 @@ export const POST = route(async (req) => {
 
   const row = await one(
     `INSERT INTO quizzes (kind, title, description, instructions, reward_points, time_limit_seconds,
-                          answer_text, answer_drawing)
-     VALUES ('write_draw',$1,$2,$3,0,$4,$5,$6) RETURNING id`,
+                          answer_text, answer_drawing, expires_at)
+     VALUES ('write_draw',$1,$2,$3,0,$4,$5,$6, now() + ($7 || ' minutes')::interval) RETURNING id, expires_at`,
     [title, (b.description ?? "").trim(), instructions, limit,
-     answerText || null, isBlank(drawing) ? null : JSON.stringify(drawing)]
+     answerText || null, isBlank(drawing) ? null : JSON.stringify(drawing), String(TASK_OPEN_MINUTES)]
   );
-  return { id: row!.id };
+  return { id: row!.id, expires_at: row!.expires_at };
 }, { admin: true });
