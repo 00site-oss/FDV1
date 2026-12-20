@@ -170,6 +170,16 @@ UPDATE offers SET status = 'declined', responded_at = COALESCE(responded_at, now
 WHERE status IN ('pending','in_progress')
   AND quiz_id IN (SELECT id FROM quizzes WHERE search_phrase IS NOT NULL AND kind IS NULL);
 
+-- ===== Open tasks, 1-hour expiry, missed tasks and Account Score =====
+-- Tasks open to every user as soon as they are added and close after 1 hour.
+-- Tasks made before this change have no expiry and never count as missed.
+ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS expires_at  TIMESTAMPTZ;
+ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ;
+-- An approved appeal restarts the user's Account Score at 100 (missed tasks before this time don't count).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS skips_reset_at TIMESTAMPTZ;
+-- There is no admin "initiate" any more: old unanswered offers are closed.
+UPDATE offers SET status = 'declined', responded_at = COALESCE(responded_at, now()) WHERE status = 'pending';
+
 -- Each conversion of Overall Score into money: user gets 70%, Admin Savings 30%.
 CREATE TABLE IF NOT EXISTS conversions (
   id          SERIAL PRIMARY KEY,

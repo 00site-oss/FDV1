@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
-import { fmtPts } from "@/lib/format";
+import { closesIn, fmtPts } from "@/lib/format";
 import { money } from "@/lib/score";
 import { TEXT_LIMIT, type Drawing } from "@/lib/drawing";
 import DrawPad from "@/components/DrawPad";
@@ -11,14 +11,18 @@ import DrawPad from "@/components/DrawPad";
 type ATask = {
   id: number; title: string; time_limit_seconds: number; archived: boolean;
   instructions: string; answer_text: string | null; answer_drawing: Drawing | null;
-  pending: number; in_progress: number; completed: number;
+  expires_at: string | null; expired: boolean; in_progress: number; completed: number; abandoned: number; missed: number;
 };
 type AOffer = {
   id: number; quiz_id: number; status: string; on_time: boolean | null; flagged: boolean; email: string; title: string;
   submitted_text: string | null; submitted_drawing: Drawing | null;
   text_pct: number | null; draw_pct: number | null; score_pct: number | null;
 };
-type AUser = { id: number; email: string; name: string | null; points: number; correct: number; errors: number; cashCents: number };
+type AUser = {
+  id: number; email: string; name: string | null; points: number; correct: number; errors: number; cashCents: number;
+  accountScore: number; skips: number; suspended: boolean;
+};
+type AAppeal = { id: number; message: string; status: string; created_at: string; user_id: number; email: string; name: string | null; suspended: boolean };
 type ASavings = {
   savings: { feesCents: number; promoCents: number; giveawaysCents: number; giftCardsCents: number; balanceCents: number };
   totals: { conversions: number; points: number; user_cents: number };
@@ -26,7 +30,7 @@ type ASavings = {
 };
 type AGiveaway = { id: number; title: string; target_score: number; reward_cents: number; max_winners: number; winners: number; ends_at: string; live: boolean };
 type AGift = { id: number; email: string; amount_cents: number; points: number; status: string; code: string | null; created_at: string };
-type Tab = "tasks" | "activity" | "users" | "savings" | "gift cards" | "cleanup";
+type Tab = "tasks" | "activity" | "users" | "appeals" | "savings" | "gift cards" | "cleanup";
 
 const input =
   "w-full rounded-xl border border-transparent bg-white/[0.06] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
@@ -41,6 +45,12 @@ export default function AdminPage() {
   const [gifts, setGifts] = useState<AGift[]>([]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [viewing, setViewing] = useState<AOffer | null>(null);
+  const [appeals, setAppeals] = useState<AAppeal[]>([]);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const c = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(c);
+  }, []);
   const [creating, setCreating] = useState(false);
 
   const flash = (ok: boolean, text: string) => {
@@ -58,6 +68,7 @@ export default function AdminPage() {
         api<{ giveaways: AGiveaway[] }>("/api/admin/giveaways"),
         api<{ giftCards: AGift[] }>("/api/admin/giftcards"),
       ]);
+      api<{ appeals: AAppeal[] }>("/api/admin/appeals").then((r) => setAppeals(r.appeals)).catch(() => {});
       setSv(s);
       setGiveaways(gv.giveaways);
       setGifts(gc.giftCards);
@@ -84,14 +95,8 @@ export default function AdminPage() {
     }
   };
 
-  const initiate = (q: ATask) =>
-    act(async () => {
-      const r = await api<{ offered: number }>(`/api/admin/tasks/${q.id}/initiate`, { body: {} });
-      return r.offered ? `Offer sent to ${r.offered} user${r.offered === 1 ? "" : "s"}.` : "Everyone already has an open offer for this task.";
-    });
-
   return (
-    <AppShell admin title="Admin" subtitle="Create write & draw tasks and start them for your users" right={<span className="rounded-full bg-gold/15 px-3 py-1.5 text-xs font-semibold text-gold">Admin</span>}>
+    <AppShell admin title="Admin" subtitle="New tasks open to every user right away and close after 1 hour" right={<span className="rounded-full bg-gold/15 px-3 py-1.5 text-xs font-semibold text-gold">Admin</span>}>
       {msg && (
         <div className={`fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${msg.ok ? "bg-emerald-600 text-white" : "bg-red-600 text-white"}`}>
           {msg.text}
@@ -99,7 +104,7 @@ export default function AdminPage() {
       )}
 
       <div className="mb-5 flex flex-wrap gap-2">
-        {(["tasks", "activity", "users", "savings", "gift cards", "cleanup"] as Tab[]).map((t) => (
+        {(["tasks", "activity", "users", "appeals", "savings", "gift cards", "cleanup"] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -117,7 +122,7 @@ export default function AdminPage() {
           {creating ? (
             <Creator
               onCancel={() => setCreating(false)}
-              onCreated={() => { setCreating(false); flash(true, "Task created."); load(); }}
+              onCreated={() => { setCreating(false); flash(true, "Task is open to all users for 1 hour."); load(); }}
             />
           ) : (
             <button onClick={() => setCreating(true)} className="mb-4 rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700">
@@ -138,17 +143,14 @@ export default function AdminPage() {
                 {q.answer_text && <p className="mt-1 line-clamp-2 text-xs text-gray-500">Answer: {q.answer_text}</p>}
                 {q.answer_drawing && <DrawPad value={q.answer_drawing} className="mt-2 w-40" />}
                 <p className="mt-3 text-xs text-gray-500">
-                  {q.pending} waiting for reply · {q.in_progress} taking it · {q.completed} completed
+                  {q.in_progress} working · {q.completed} completed · {q.abandoned} left · {q.missed} missed
                 </p>
-                <div className="mt-4 flex gap-2">
+                <div className="mt-4 flex items-center gap-2">
+                  <span className={`flex-1 rounded-xl py-2.5 text-center text-sm font-semibold ${!q.archived && !q.expired ? "bg-gold/15 text-gold" : "bg-white/[0.04] text-gray-500"}`}>
+                    {q.archived ? "Archived" : q.expired ? "Closed" : closesIn(q.expires_at, now) ?? "Open (no time limit)"}
+                  </span>
                   <button
-                    disabled={q.archived}
-                    onClick={() => initiate(q)}
-                    className="flex-1 rounded-xl bg-gold py-2.5 text-sm font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-40"
-                  >
-                    Initiate task
-                  </button>
-                  <button
+                    title="Archiving an open task closes it early without counting anyone as missed"
                     onClick={() => act(async () => { await api(`/api/admin/tasks/${q.id}/archive`, { body: { archived: !q.archived } }); return q.archived ? "Restored." : "Archived."; })}
                     className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-600 transition hover:border-gold/40"
                   >
@@ -213,11 +215,50 @@ export default function AdminPage() {
 
       {tab === "cleanup" && <CleanupTab act={act} />}
 
+      {tab === "appeals" && (
+        <div className="space-y-3">
+          <p className="text-xs text-gray-500">
+            Accounts are suspended after 10 missed tasks. Approving an appeal lifts the suspension and restarts the
+            user&apos;s Account Score at 100.
+          </p>
+          {appeals.map((ap) => (
+            <div key={ap.id} className="rounded-2xl border border-gray-100 bg-surface p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink">{ap.name ? `${ap.name} · ` : ""}{ap.email}</p>
+                  <p className="text-xs text-gray-500">
+                    {new Date(ap.created_at).toLocaleString()} · {ap.status}{ap.suspended ? " · suspended" : ""}
+                  </p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm text-gray-600">{ap.message}</p>
+                </div>
+                {ap.status === "pending" && (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => act(async () => { await api(`/api/admin/appeals/${ap.id}/review`, { body: { action: "approve" } }); return "Appeal approved — account restored."; })}
+                      className="rounded-lg bg-gold px-3 py-1.5 text-xs font-semibold text-bg"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      onClick={() => act(async () => { await api(`/api/admin/appeals/${ap.id}/review`, { body: { action: "reject" } }); return "Appeal rejected."; })}
+                      className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-red-300"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+          {appeals.length === 0 && <p className="text-sm text-gray-500">No appeals yet.</p>}
+        </div>
+      )}
+
       {tab === "users" && (
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[480px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
-              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Overall Score</th><th className="px-4 py-3">Correct / Errors</th><th className="px-4 py-3">Cash earned</th></tr>
+              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Overall Score</th><th className="px-4 py-3">Correct / Errors</th><th className="px-4 py-3">Cash earned</th><th className="px-4 py-3">Account Score</th></tr>
             </thead>
             <tbody className="divide-y divide-white/5">
               {users.map((u) => (
@@ -226,9 +267,14 @@ export default function AdminPage() {
                   <td className="px-4 py-3 text-gray-600">{fmtPts(u.points)}</td>
                   <td className="px-4 py-3 text-gray-600">{u.correct} / {u.errors}</td>
                   <td className="px-4 py-3 text-gray-600">{money(u.cashCents)}</td>
+                  <td className="px-4 py-3">
+                    <span className={u.accountScore <= 30 ? "text-red-300" : "text-gray-600"}>{u.accountScore}/100</span>
+                    <span className="text-xs text-gray-500"> · {u.skips} missed</span>
+                    {u.suspended && <span className="ml-2 rounded-full bg-red-500/20 px-2 py-0.5 text-xs font-semibold text-red-300">Suspended</span>}
+                  </td>
                 </tr>
               ))}
-              {users.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-gray-500">No users yet.</td></tr>}
+              {users.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-center text-gray-500">No users yet.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -283,13 +329,16 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
         </p>
       </div>
 
-      <label className={lbl}>Time limit (minutes)
+      <p className="text-xs text-gray-500">
+        Saving opens the task to every user right away for 1 hour. Users who don&apos;t start it in time lose 10 Account Score.
+      </p>
+      <label className={lbl}>Time to finish once started (minutes)
         <input type="number" min={1} step={0.5} className={`${input} mt-1 max-w-[160px]`} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
       </label>
 
       {err && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">{err}</p>}
       <div className="flex gap-3">
-        <button disabled={busy} onClick={save} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-60">Save task</button>
+        <button disabled={busy} onClick={save} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-bg transition hover:bg-brand-700 disabled:opacity-60">Save and open task</button>
         <button onClick={onCancel} className="rounded-xl border border-gray-200 px-5 py-3 text-sm text-gray-600">Cancel</button>
       </div>
     </div>

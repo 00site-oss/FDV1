@@ -4,7 +4,6 @@ import { taskPct, isCorrect, round2 } from "@/lib/score";
 import { TEXT_LIMIT, matchScore, parseDrawing } from "@/lib/drawing";
 import { overallScore } from "@/lib/economy";
 import { expireStale } from "@/lib/stats";
-import { checkAndMaybeSuspend } from "@/lib/suspension";
 
 /**
  * One submission per task. The text and drawing are compared with the admin's hidden answer;
@@ -48,6 +47,5 @@ export const POST = route(async (req, ctx, user) => {
     return { pct, correct: isCorrect(pct), textPct, drawPct, onTime: !!o.on_time };
   });
 
-  await checkAndMaybeSuspend(user.id);
   return { ...out, score: await overallScore(user.id) };
 });

@@ -54,32 +54,28 @@ ok(await admin("/api/admin/tasks", { ...good, title: "text only", answerDrawing:
 ok(await admin("/api/admin/tasks", { ...good, title: "draw only", answerText: "" }), "drawing-only task");
 assert.equal((await a("/api/admin/tasks", good)).status, 403, "users cannot create tasks");
 
-// user sees the card; nothing is offered until admin initiates
+// task is open to every user right away (no admin "initiate"), for 1 hour
+assert.ok(new Date(created.expires_at) - Date.now() > 59 * 60 * 1000, "open for 1 hour");
 let list = await a("/api/tasks");
 const card = list.tasks.find((t) => t.id === tid);
-assert.ok(card && card.offer_id === null, "card visible, no offer yet");
+assert.ok(card && card.offer_id === null && card.expires_at, "card visible and startable");
+assert.deepEqual([list.standing.accountScore, list.standing.skips, list.standing.suspended], [100, 0, false], "Account Score starts at 100");
 assert.ok(!JSON.stringify(list).includes("quick brown"), "answer never in task list");
-assert.equal((await a(`/api/tasks/${tid}`)).state, "waiting");
-assert.ok(!JSON.stringify(await a(`/api/tasks/${tid}`)).includes("quick brown"));
-
-// admin initiates -> both users get an offer
-const init = await admin(`/api/admin/tasks/${tid}/initiate`, {});
-ok(init, "initiate");
-assert.ok(init.offered >= 2);
-assert.equal((await admin(`/api/admin/tasks/${tid}/initiate`, {})).offered, 0, "no duplicate offers");
 const sa = await a(`/api/tasks/${tid}`);
-assert.equal(sa.state, "offered");
-const offerA = sa.offer.id;
-const offerB = (await b(`/api/tasks/${tid}`)).offer.id;
+assert.equal(sa.state, "open");
+assert.ok(!JSON.stringify(sa).includes("quick brown"));
+assert.equal((await admin(`/api/admin/tasks/${tid}/initiate`, {})).status, 404, "initiate removed");
 
-// can't work the task before accepting; can't touch someone else's offer
-assert.equal((await a(`/api/offers/${offerA}`)).status, 409);
-assert.equal((await a(`/api/offers/${offerA}/submit`, { text: "x", drawing: square(0, 0, 5) })).status, 409);
-assert.equal((await b(`/api/offers/${offerA}/respond`, { action: "accept" })).status, 409);
+// can't submit before starting
+assert.equal((await a(`/api/offers/999999/submit`, { text: "x", drawing: square(0, 0, 5) })).status, 404);
+assert.equal((await admin(`/api/tasks/${tid}/start`, {})).status, 403, "admins don't take tasks");
 
-// A accepts
-ok(await a(`/api/offers/${offerA}/respond`, { action: "accept" }), "accept");
-assert.equal((await a(`/api/offers/${offerA}/respond`, { action: "accept" })).status, 409, "cannot respond twice");
+// A starts
+const st = await a(`/api/tasks/${tid}/start`, {});
+ok(st, "start");
+const offerA = st.offer.id;
+assert.equal((await a(`/api/tasks/${tid}/start`, {})).status, 409, "one attempt per task");
+assert.equal((await a(`/api/tasks/${tid}`)).state, "in_progress");
 const w = await a(`/api/offers/${offerA}`);
 ok(w, "get task");
 assert.deepEqual([w.task.hasText, w.task.hasDrawing, w.task.textLimit], [true, true, 2000]);
@@ -98,20 +94,24 @@ assert.deepEqual([sub.textPct, sub.drawPct, sub.pct, sub.correct], [1, 1, 1, tru
 assert.equal(sub.score, 6);
 assert.equal((await a(`/api/offers/${offerA}/submit`, { text: ANSWER_TEXT, drawing: square(0, 0, 9) })).status, 409, "one submission only");
 assert.equal((await a("/api/me")).points, 6, "Overall Score formula");
-
-// B declines
-ok(await b(`/api/offers/${offerB}/respond`, { action: "decline" }), "decline");
+assert.equal((await a(`/api/tasks/${tid}`)).state, "done");
+assert.equal((await a(`/api/tasks/${tid}/start`, {})).status, 409, "can't redo a task");
 
 const pa = await a("/api/profile");
 ok(pa, "profile");
 assert.equal(pa.points, 6);
-assert.equal(pa.breakdown.acceptance, 5, "acceptance awarded on first accept");
+assert.equal(pa.breakdown.acceptance, 5, "acceptance awarded on first start");
+assert.equal(pa.standing.accountScore, 100);
 assert.equal(pa.history.length, 1);
 
+const newTask = async (extra = {}) => {
+  const t = await admin("/api/admin/tasks", { ...good, title: `T ${Math.random()}`, ...extra });
+  ok(t, "create");
+  return t.id;
+};
+
 // a poor match is an Error
-ok(await admin(`/api/admin/tasks/${tid}/initiate`, {}), "initiate 2");
-const o2 = (await a(`/api/tasks/${tid}`)).offer.id;
-ok(await a(`/api/offers/${o2}/respond`, { action: "accept" }), "accept 2");
+const o2 = (await a(`/api/tasks/${await newTask()}/start`, {})).offer.id;
 const s2 = await a(`/api/offers/${o2}/submit`, { text: "I like pizza and the beach.", drawing: circle(500, 375, 200) });
 ok(s2, "submit 2");
 assert.ok(s2.pct < 0.8 && s2.correct === false && s2.textPct < 0.5 && s2.drawPct < 0.8, `poor match is an error (${JSON.stringify(s2)})`);
@@ -121,9 +121,7 @@ const r2 = (n) => Math.round(n * 100) / 100;
 assert.equal(s2.score, r2(5 + p2));
 
 // leaving = Error at 0%
-ok(await admin(`/api/admin/tasks/${tid}/initiate`, {}), "initiate 3");
-const o3 = (await a(`/api/tasks/${tid}`)).offer.id;
-ok(await a(`/api/offers/${o3}/respond`, { action: "accept" }), "accept 3");
+const o3 = (await a(`/api/tasks/${await newTask()}/start`, {})).offer.id;
 ok(await a(`/api/offers/${o3}/quit`, {}), "quit");
 assert.equal((await a(`/api/offers/${o3}/submit`, { text: ANSWER_TEXT, drawing: square(0, 0, 9) })).status, 409, "can't submit after leaving");
 // (1 − 2) + 5 + p2
@@ -146,9 +144,9 @@ assert.ok(us.users.some((u) => u.email === `a${run}@t.co` && u.points === r2(4 +
 // ================= Cashout system =================
 async function perfectTask(c) {
   const t = await admin("/api/admin/tasks", { ...good, title: `P ${Math.random()}` });
-  ok(await admin(`/api/admin/tasks/${t.id}/initiate`, {}), "initiate");
-  const off = (await c(`/api/tasks/${t.id}`)).offer.id;
-  ok(await c(`/api/offers/${off}/respond`, { action: "accept" }), "accept");
+  const started = await c(`/api/tasks/${t.id}/start`, {});
+  ok(started, "start");
+  const off = started.offer.id;
   const s = await c(`/api/offers/${off}/submit`, { text: ANSWER_TEXT, drawing: good.answerDrawing });
   ok(s, "submit");
   assert.equal(s.pct, 1);
@@ -203,7 +201,7 @@ assert.equal((await a(`/api/giveaways/${gv.id}/claim`, {})).status, 409, "only o
 assert.equal(await savingsNow(), svB - 1, "claim uses the reservation");
 
 // $1 gift card: needs score > 150 AND savings ≥ $1
-// (user a is suspended by the 90% completion rule by now, so a fresh user does the grind)
+// a fresh user does the grind
 const c = client();
 ok(await c("/api/auth/signup", { email: `c${run}@t.co`, password: "secret1" }), "signup c");
 assert.equal((await c("/api/wallet/giftcard", {})).status, 409);

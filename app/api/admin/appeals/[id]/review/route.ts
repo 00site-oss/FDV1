@@ -17,7 +17,8 @@ export const POST = route(async (req, ctx, user) => {
 
   if (action === "approve") {
     await query(
-      "UPDATE users SET suspended = false, suspended_at = NULL WHERE id = $1",
+      // approval restarts the Account Score at 100
+      "UPDATE users SET suspended = false, suspended_at = NULL, skips_reset_at = now() WHERE id = $1",
       [appeal.user_id]
     );
   }

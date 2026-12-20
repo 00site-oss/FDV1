@@ -2,13 +2,15 @@ import { route } from "@/lib/api";
 import { query } from "@/lib/db";
 import { scoreBreakdown } from "@/lib/economy";
 import { expireStale } from "@/lib/stats";
+import { enforceSkips } from "@/lib/suspension";
 
 export const dynamic = "force-dynamic";
 
 export const GET = route(async (_req, _ctx, user) => {
   await expireStale();
-  const [breakdown, history] = await Promise.all([
+  const [breakdown, standing, history] = await Promise.all([
     scoreBreakdown(user.id),
+    enforceSkips(user.id),
     query(
       `SELECT o.id, q.title, o.status, o.on_time, o.flagged,
               COALESCE(o.submitted_at, o.responded_at) AS at,
@@ -19,5 +21,8 @@ export const GET = route(async (_req, _ctx, user) => {
       [user.id]
     ),
   ]);
-  return { user, points: breakdown.score, breakdown, history };
+  const appeal = await query(
+    "SELECT status, created_at FROM appeals WHERE user_id = $1 ORDER BY id DESC LIMIT 1", [user.id]
+  );
+  return { user, points: breakdown.score, breakdown, standing, appeal: appeal[0] ?? null, history };
 });
