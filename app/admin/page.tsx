@@ -258,7 +258,7 @@ export default function AdminPage() {
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[480px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
-              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Overall Score</th><th className="px-4 py-3">Correct / Errors</th><th className="px-4 py-3">Cash earned</th><th className="px-4 py-3">Account Score</th></tr>
+              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Overall Score</th><th className="px-4 py-3">Correct / Errors</th><th className="px-4 py-3">Lifetime earnings</th><th className="px-4 py-3">Account Score</th></tr>
             </thead>
             <tbody className="divide-y divide-white/5">
               {users.map((u) => (

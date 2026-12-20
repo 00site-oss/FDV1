@@ -74,7 +74,7 @@ Acceptance = 5, awarded once, the first time the user accepts a task (0 before t
 | One-time promocode | Yes, created once; amount × uses is reserved from savings |
 | Giveaways | Admin creates time-limited "reach score X" challenges; reward × winners reserved from savings, unclaimed money returns when it ends |
 
-- **Wallet** page (`/wallet`): score, cash earned, $1 gift-card progress bar in USD ("You need $X more cash —
+- **Wallet** page (`/wallet`): Overall Score (main balance), lifetime earnings (never goes down), $1 gift-card progress bar in USD ("You need $X more cash —
   convert about N more points") and funds status ("Available" / "Keep going – funds are being collected"), conversion,
   giveaways, promocode and the score breakdown.
 - **Admin → Savings**: balance and where it went, the one-time promocode, giveaways.

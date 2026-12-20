@@ -87,12 +87,19 @@ export default function WalletPage() {
         <div className="rounded-3xl border border-gold/25 bg-gradient-to-b from-[#34141f] to-surface p-6 text-center shadow-soft">
           <p className="text-xs font-medium uppercase tracking-[0.14em] text-gray-500">Overall Score</p>
           <p className="mt-1 text-4xl font-bold text-ink">{fmtPts(w.score)}</p>
+          <p className="mt-1 text-xs text-gray-500">Your main balance</p>
         </div>
         <div className="rounded-3xl border border-gray-100 bg-surface p-6 text-center shadow-card">
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-gray-500">Cash earned</p>
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-gray-500">Lifetime earnings</p>
           <p className="mt-1 text-4xl font-bold text-gold">{money(w.cashCents)}</p>
+          <p className="mt-1 text-xs text-gray-500">Total earned since you joined</p>
         </div>
       </section>
+      <p className="-mt-2 mb-5 rounded-xl bg-white/[0.04] px-4 py-3 text-xs leading-relaxed text-gray-500">
+        ℹ️ Lifetime earnings is a running total of everything you&apos;ve earned, not your main balance, and it never
+        goes down. Every $1.00 of it unlocks one $1 gift card. After you claim one, the progress bar below starts again
+        toward your next $1.00.
+      </p>
 
       {/* $1 Gift Card progress */}
       <section className={`${card} mb-5`}>
