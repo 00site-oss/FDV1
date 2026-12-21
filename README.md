@@ -82,3 +82,8 @@ Acceptance = 5, awarded once, the first time the user accepts a task (0 before t
 - **Admin → Savings**: balance and where it went, the one-time promocode, giveaways.
 - **Admin → Gift cards**: mark a request as sent (with the card code) or reject it (returns the $1 to
   savings and gives the user the claim back).
+
+## Homepage picture
+
+The homepage shows a drawn illustration. To use a photo instead, add one you have the rights to use as
+`public/hero.jpg` (about 880×600); it replaces the illustration automatically.

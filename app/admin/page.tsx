@@ -169,7 +169,7 @@ export default function AdminPage() {
           {viewing && <Submission o={viewing} task={tasks.find((t) => t.id === viewing.quiz_id)} />}
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="border-b border-gray-200 text-xs uppercase tracking-wider text-gray-500">
               <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Task</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Text / drawing match</th><th className="px-4 py-3">Score</th><th className="px-4 py-3" /></tr>
             </thead>
             <tbody className="divide-y divide-black/5">
@@ -257,7 +257,7 @@ export default function AdminPage() {
       {tab === "users" && (
         <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
           <table className="w-full min-w-[480px] text-left text-sm">
-            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="border-b border-gray-200 text-xs uppercase tracking-wider text-gray-500">
               <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Overall Score</th><th className="px-4 py-3">Correct / Errors</th><th className="px-4 py-3">Lifetime earnings</th><th className="px-4 py-3">Account Score</th></tr>
             </thead>
             <tbody className="divide-y divide-black/5">
@@ -314,7 +314,7 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
         <textarea className={`${input} mt-1 min-h-[88px]`} placeholder="e.g. Write the welcome message from our homepage, then draw our logo." value={f.instructions} onChange={set("instructions")} />
       </label>
 
-      <div className="space-y-3 rounded-xl border border-white/10 p-4">
+      <div className="space-y-3 rounded-xl border border-gray-200 p-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Hidden answer (never shown to users)</p>
         <label className={lbl}>Answer text — leave empty if the task is drawing only
           <textarea className={`${input} mt-1 min-h-[140px]`} maxLength={TEXT_LIMIT} value={f.answerText} onChange={set("answerText")} placeholder="The paragraphs the user's text is compared with" />
@@ -337,7 +337,7 @@ function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () 
         <input type="number" min={1} step={0.5} className={`${input} mt-1 max-w-[160px]`} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
       </label>
 
-      {err && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-700">{err}</p>}
+      {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
       <div className="flex gap-3">
         <button disabled={busy} onClick={save} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60">Save and open task</button>
         <button onClick={onCancel} className="rounded-xl border border-gray-200 px-5 py-3 text-sm text-gray-600">Cancel</button>

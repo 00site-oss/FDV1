@@ -78,7 +78,7 @@ export default function WalletPage() {
   return (
     <AppShell title="Wallet" subtitle="Your Overall Score, cashout and rewards">
       {msg && (
-        <p className={`mb-4 rounded-xl px-4 py-3 text-sm ${msg.ok ? "bg-emerald-500/15 text-emerald-700" : "bg-red-500/15 text-red-700"}`}>
+        <p className={`mb-4 rounded-xl px-4 py-3 text-sm ${msg.ok ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>
           {msg.text}
         </p>
       )}

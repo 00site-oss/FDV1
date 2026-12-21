@@ -57,7 +57,7 @@ export default function AppShell({
             {backHref && !backLabel && (
               <button
                 onClick={() => router.push(backHref)}
-                className="rounded-full p-1.5 text-ink hover:bg-white/10"
+                className="rounded-full p-1.5 text-ink hover:bg-gray-100"
                 aria-label="Back"
               >
                 <ArrowLeft className="h-5 w-5" />
@@ -74,7 +74,7 @@ export default function AppShell({
       {!title && !subtitle && backHref && !backLabel && (
         <button
           onClick={() => router.push(backHref)}
-          className="mb-3 rounded-full p-1.5 text-ink hover:bg-white/10"
+          className="mb-3 rounded-full p-1.5 text-ink hover:bg-gray-100"
           aria-label="Back"
         >
           <ArrowLeft className="h-5 w-5" />

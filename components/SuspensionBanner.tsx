@@ -35,7 +35,7 @@ export default function SuspensionBanner({ suspended, appealPending = false }: {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Explain why you missed those days and why your account should be restored…"
-            className="w-full rounded-xl border border-red-500/30 bg-black/20 p-3 text-sm text-ink outline-none focus:border-red-400"
+            className="w-full rounded-xl border border-red-500/30 bg-gray-100 p-3 text-sm text-ink outline-none focus:border-red-400"
             rows={4}
           />
           {err && <p className="mt-1 text-xs text-red-700">{err}</p>}

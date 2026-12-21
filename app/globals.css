@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --bg-soft: #0b0d14;
+  --bg-soft: #e4ebf4;
 }
 
 html, body {
@@ -18,14 +18,19 @@ body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-html { color-scheme: dark; }
-input[type="checkbox"] { accent-color: #e8334a; }
-::placeholder { color: #6b7285; }
+html { color-scheme: light; }
+input[type="checkbox"] { accent-color: #2f6bc4; }
+::placeholder { color: #9aa5b4; }
 
-/* Dark navy + red theme helpers (shared by the app pages and the admin panel) */
-.fd-glow { background:
-  radial-gradient(520px 520px at -8% 10%, rgba(232,51,74,.13), transparent 70%),
-  radial-gradient(460px 460px at 108% 20%, rgba(109,61,245,.10), transparent 70%); }
-.fd-btn      { background: #e8334a; color: #fff; box-shadow: 0 0 20px rgba(232,51,74,.35); }
-.fd-btn:hover { background: #f0445a; }
-.fd-score    { background: #161a26; background-image: linear-gradient(to bottom, rgba(232,51,74,.12) 0%, rgba(22,26,38,1) 100%); }
+/* Classic light theme helpers */
+.fd-page     { background: #e4ebf4; background-image: linear-gradient(to bottom, #d5e1ef 0%, #e9eff6 320px, #e4ebf4 100%); }
+.fd-navbar   { background: #2f6bc4; background-image: linear-gradient(to bottom, #5a98e6 0%, #3576cc 50%, #2a63b6 51%, #2f6bc4 100%); }
+.fd-tab-on   { background: #f0952a; background-image: linear-gradient(to bottom, #ffb24d 0%, #f0952a 55%, #e3820f 100%); color: #fff; }
+.fd-orange   { background: #f0952a; background-image: linear-gradient(to bottom, #ffb24d 0%, #ef8f1f 100%); color: #fff; border: 1px solid #d97b12; }
+.fd-orange:hover { filter: brightness(1.06); }
+.fd-btn      { background: #4caf50; background-image: linear-gradient(to bottom, #6cc46f 0%, #43a047 55%, #388e3c 100%); color: #fff; border: 1px solid #2e7d32; box-shadow: 0 2px 4px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.3); }
+.fd-btn:hover { filter: brightness(1.06); }
+.fd-cream    { background: #fbf4e6; background-image: linear-gradient(to bottom, #fdf8ee 0%, #f8efdc 100%); }
+.fd-cardhead { background: #fbe9c9; background-image: linear-gradient(to bottom, #fdf1da 0%, #f6deb1 100%); }
+.fd-box      { background: #f7faff; background-image: linear-gradient(to bottom, #ffffff 0%, #eef4fb 100%); }
+.fd-score    { background: #eef4fc; background-image: linear-gradient(to bottom, #e3eefb 0%, #ffffff 100%); }

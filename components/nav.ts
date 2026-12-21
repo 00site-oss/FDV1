@@ -3,8 +3,10 @@ export type NavItem = { href: string; label: string };
 /** Tabs shown under the header. Signed-out visitors see the public set. */
 export const GUEST_NAV: NavItem[] = [
   { href: "/", label: "Home" },
-  { href: "/home", label: "Tasks" },
-  { href: "/wallet", label: "Cash Out" },
+  { href: "/#how", label: "How It Works" },
+  { href: "/signup", label: "Earn Cash" },
+  { href: "/#rewards", label: "Rewards" },
+  { href: "/#faq", label: "FAQ" },
 ];
 export const USER_NAV: NavItem[] = [
   { href: "/home", label: "Home" },

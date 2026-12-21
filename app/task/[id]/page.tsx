@@ -68,7 +68,7 @@ export default function TaskPage() {
 
   return (
     <AppShell backHref="/home" backLabel="Back to tasks">
-      {error && <p className="mb-4 rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       {!data ? (
         <p className="text-sm text-gray-500">Loading…</p>
       ) : done ? (
@@ -86,7 +86,7 @@ export default function TaskPage() {
           {data.task.description && <p className="mt-2 text-sm text-gray-500">{data.task.description}</p>}
           <Facts t={data.task} />
           {data.suspended ? (
-            <p className="mt-5 rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-700">
+            <p className="mt-5 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
               Your account is suspended. Send an appeal from your profile.
             </p>
           ) : (
@@ -245,7 +245,7 @@ function Working({ offerId, onDone, onEnded }: { offerId: number; onDone: (r: Do
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex items-center justify-between text-sm">
         <span className="font-medium text-gray-500">{t.title}</span>
-        <span className={`rounded-full px-3 py-1 font-semibold tabular-nums ${left <= 30 ? "bg-red-500/15 text-red-700" : "bg-black/[0.05] text-ink"}`}>
+        <span className={`rounded-full px-3 py-1 font-semibold tabular-nums ${left <= 30 ? "bg-red-50 text-red-700" : "bg-black/[0.05] text-ink"}`}>
           {fmt(left)}
         </span>
       </div>
@@ -281,7 +281,7 @@ function Working({ offerId, onDone, onEnded }: { offerId: number; onDone: (r: Do
               <DrawPad value={drawing} onChange={setDrawing} className="mt-1.5" />
             </div>
           )}
-          {submitErr && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-700">{submitErr}</p>}
+          {submitErr && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{submitErr}</p>}
           <button
             disabled={!ready || busy}
             className="w-full rounded-xl bg-gold py-3.5 text-[15px] font-semibold text-white transition hover:bg-brand-700 disabled:opacity-40"
