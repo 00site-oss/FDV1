@@ -65,3 +65,24 @@ select option { background: #1a2228; color: #e4eff0; }
 .fd-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.14) transparent; }
 .fd-scroll::-webkit-scrollbar { width: 8px; }
 .fd-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* 2011-style shoutbox: glossy bar and buttons */
+.fd-shout-bar {
+  background: linear-gradient(#3a8f96 0%, #23727a 49%, #1a5f66 50%, #1d6a71 100%);
+  border-bottom: 1px solid #0b2a2e;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+}
+.fd-shout-pill {
+  border-radius: 999px; background: linear-gradient(#0f3e43, #0b3035);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.18);
+}
+.fd-shout-btn, .fd-shout-btn-s {
+  border-radius: 3px; border: 1px solid #0b3a3f; cursor: pointer;
+  text-shadow: 0 -1px 0 rgba(0,0,0,.4);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 1px 2px rgba(0,0,0,.4);
+}
+.fd-shout-btn { background: linear-gradient(#5fd0d6 0%, #2bb3ba 50%, #1f9aa1 51%, #24a7ae 100%); }
+.fd-shout-btn:hover:not(:disabled) { background: linear-gradient(#77dbe0 0%, #3cc0c7 50%, #27a8af 51%, #2fb4bb 100%); }
+.fd-shout-btn:active:not(:disabled) { box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
+.fd-shout-btn-s { background: linear-gradient(#4a5761 0%, #36424b 50%, #2b353d 51%, #313c44 100%); border-color: #11181d; color: #fff; }
+.fd-shout-btn-s:hover { background: linear-gradient(#56646e 0%, #404d57 50%, #333f48 51%, #3a4650 100%); }

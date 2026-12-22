@@ -15,9 +15,7 @@ type ChatRes = {
 };
 type ChatState = Omit<ChatRes, "messages" | "removed">;
 
-const GROUP_GAP_MS = 5 * 60 * 1000;
 const EMOJI = ["😀", "😂", "🥲", "😍", "😎", "🤔", "😅", "😭", "😡", "🥳", "👍", "👎", "👏", "🙏", "💪", "🔥", "💯", "🎉", "💰", "💸", "🪙", "🤑", "✅", "❌", "⏳", "👀", "❤️", "💙", "🚀", "⭐"];
-const AVATAR_BG = ["#b8323f", "#2a8f96", "#7a4fd1", "#c27a1a", "#2f7d4f", "#3566c4", "#a2407f", "#5b6b78"];
 
 /**
  * The FlyDollar chat room. `dock` = slim panel on the right of every page (computers);
@@ -113,45 +111,36 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
   const frame =
     variant === "dock"
       ? "h-full rounded-none border-0 border-l"
-      : "h-[calc(100dvh-230px)] min-h-[440px] rounded-2xl border sm:h-[70vh]";
+      : "h-[calc(100dvh-230px)] min-h-[440px] rounded-[6px] border sm:h-[70vh]";
 
   return (
-    <div className={`relative flex flex-col overflow-hidden border-white/10 bg-[#0f151a]/85 shadow-[0_10px_40px_rgba(0,0,0,.35)] backdrop-blur-md ${frame}`}>
-      {/* header */}
-      <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#e5384a]/80 to-[#2bb3ba]/80 shadow-[0_2px_10px_rgba(0,0,0,.35)]">
-          <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 5h16v11H9l-5 4z" /><path d="M8 9.5h8M8 12.5h5" />
-          </svg>
+    <div className={`fd-shout relative flex flex-col overflow-hidden border-[#3a4650] bg-[#10161b] shadow-[0_4px_18px_rgba(0,0,0,.5)] ${frame}`}>
+      {/* glossy title bar, 2011 style */}
+      <div className="fd-shout-bar relative flex items-center gap-2 px-3 py-2">
+        <span className="text-[15px] leading-none drop-shadow-[0_1px_0_rgba(0,0,0,.6)]">💬</span>
+        <p className="min-w-0 flex-1 truncate text-[13px] font-bold tracking-wide text-white [text-shadow:0_1px_0_rgba(0,0,0,.55)]">
+          FlyDollar Shoutbox
+        </p>
+        <span className="fd-shout-pill flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-bold text-white">
+          <span className="h-[7px] w-[7px] rounded-full bg-[#5be35b] shadow-[0_0_4px_#5be35b,inset_0_-1px_1px_rgba(0,0,0,.4)]" />
+          {state ? `${state.online.toLocaleString()} online` : "…"}
         </span>
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate font-extrabold text-ink">Community chat</p>
-          <p className="flex items-center gap-1.5 text-xs text-gray-400">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" />
-            {state ? `${state.online.toLocaleString()} online` : "Connecting…"}
-          </p>
-        </div>
         <div className="relative">
-          <button
-            type="button"
-            onClick={() => setMenu((v) => !v)}
-            aria-label="Chat menu"
-            className="rounded-lg p-2 text-gray-400 hover:bg-white/10 hover:text-ink"
-          >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+          <button type="button" onClick={() => setMenu((v) => !v)} aria-label="Chat menu" className="fd-shout-btn-s px-1.5 py-0.5 text-[11px] font-bold text-white">
+            ▾
           </button>
           {menu && (
-            <div className="absolute right-0 top-11 z-20 w-64 rounded-xl border border-white/10 bg-[#141b21] p-3 text-sm shadow-2xl" onMouseLeave={() => setMenu(false)}>
-              <p className="font-bold text-ink">Chat rules</p>
-              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-gray-400">
-                <li>Be friendly and respectful.</li>
+            <div className="absolute right-0 top-7 z-20 w-60 rounded-[4px] border border-[#3a4650] bg-[#161e24] p-2.5 text-[12px] shadow-[0_6px_20px_rgba(0,0,0,.6)]" onMouseLeave={() => setMenu(false)}>
+              <p className="font-bold text-ink">Shoutbox rules</p>
+              <ol className="mt-1 list-decimal space-y-0.5 pl-4 text-gray-500">
+                <li>Be nice to each other.</li>
                 <li>No spam, referral links or begging.</li>
-                <li>Never share passwords or personal details.</li>
+                <li>Never share passwords or personal info.</li>
                 <li>Staff will never ask for your password.</li>
-              </ul>
+              </ol>
               {onClose && (
-                <button type="button" onClick={onClose} className="mt-3 w-full rounded-lg border border-white/10 py-1.5 text-xs font-semibold text-gray-600 hover:bg-white/10">
-                  Hide chat panel
+                <button type="button" onClick={onClose} className="fd-shout-btn-s mt-2.5 w-full py-1 text-[11px] font-bold text-white">
+                  Hide shoutbox
                 </button>
               )}
             </div>
@@ -160,19 +149,12 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
       </div>
 
       {!state ? (
-        <div className="flex-1 space-y-4 p-4">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="flex animate-pulse gap-3">
-              <div className="h-9 w-9 rounded-lg bg-white/10" />
-              <div className="flex-1 space-y-2"><div className="h-3 w-24 rounded bg-white/10" /><div className="h-3 w-40 rounded bg-white/[0.06]" /></div>
-            </div>
-          ))}
-        </div>
+        <div className="flex-1 p-3 text-[12px] text-gray-500" style={{ fontFamily: "Verdana, Tahoma, sans-serif" }}>Loading shoutbox…</div>
       ) : !state.unlocked ? (
         <Locked earned={state.earned} unlockAt={state.unlockAt} compact={variant === "dock"} />
       ) : (
         <>
-          {/* messages */}
+          {/* messages: one line each, striped rows */}
           <div
             ref={box}
             onScroll={(e) => {
@@ -180,76 +162,55 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
               stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
               if (stick.current) setUnseen(0);
             }}
-            className="fd-scroll flex-1 overflow-y-auto px-3 py-3"
+            className="fd-scroll flex-1 overflow-y-auto border-y border-black/60 bg-[#0c1115] shadow-[inset_0_2px_6px_rgba(0,0,0,.6)]"
+            style={{ fontFamily: "Verdana, Tahoma, Geneva, sans-serif" }}
           >
-            {msgs.length === 0 && (
-              <div className="flex h-full flex-col items-center justify-center text-center text-sm text-gray-500">
-                <span className="text-3xl">👋</span>
-                <p className="mt-2">No messages yet. Say hi!</p>
-              </div>
-            )}
-            {msgs.map((m, i) => {
-              const prev = msgs[i - 1];
-              const grouped = !!prev && prev.user_id === m.user_id && +new Date(m.created_at) - +new Date(prev.created_at) < GROUP_GAP_MS;
-              return (
-                <Row
-                  key={m.id}
-                  m={m}
-                  grouped={grouped}
-                  mine={m.user_id === state.me}
-                  canDelete={state.isAdmin}
-                  onDelete={() => remove(m.id)}
-                  onName={() => mention(m.name)}
-                  meName={meName}
-                />
-              );
-            })}
+            {msgs.length === 0 && <p className="p-4 text-center text-[12px] text-gray-500">Nobody has shouted yet. Be the first!</p>}
+            {msgs.map((m, i) => (
+              <Row
+                key={m.id}
+                m={m}
+                odd={i % 2 === 1}
+                mine={m.user_id === state.me}
+                canDelete={state.isAdmin}
+                onDelete={() => remove(m.id)}
+                onName={() => mention(m.name)}
+                meName={meName}
+              />
+            ))}
           </div>
 
           {unseen > 0 && (
-            <button
-              type="button"
-              onClick={toBottom}
-              className="absolute bottom-[78px] left-1/2 -translate-x-1/2 rounded-full bg-brand-600 px-3 py-1 text-xs font-bold text-white shadow-lg hover:bg-brand-500"
-            >
-              {unseen} new message{unseen === 1 ? "" : "s"} ↓
+            <button type="button" onClick={toBottom} className="fd-shout-btn absolute bottom-[64px] left-1/2 -translate-x-1/2 px-3 py-1 text-[11px] font-bold text-white">
+              ▼ {unseen} new
             </button>
           )}
 
-          {/* composer */}
-          <div className="border-t border-white/10 p-3">
-            {err && <p className="mb-2 text-xs text-red-400">{err}</p>}
+          {/* sunken input + glossy Send button */}
+          <div className="bg-gradient-to-b from-[#1a2329] to-[#141b20] p-2.5" style={{ fontFamily: "Verdana, Tahoma, sans-serif" }}>
+            {err && <p className="mb-1.5 text-[11px] font-bold text-[#ff7a6e]">⚠ {err}</p>}
             {!state.canPost ? (
-              <p className="rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-center text-sm text-gray-400">{state.reason || "You can't post right now."}</p>
+              <p className="rounded-[3px] border border-[#3a4650] bg-black/30 px-2.5 py-2 text-center text-[12px] text-gray-500">{state.reason || "You can't shout right now."}</p>
             ) : (
-              <form onSubmit={send} className="relative flex items-center gap-2 rounded-xl border border-white/10 bg-black/25 py-1.5 pl-3.5 pr-1.5 focus-within:border-brand-500/70">
+              <form onSubmit={send} className="relative flex items-stretch gap-1.5">
                 <input
                   ref={input}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   maxLength={300}
-                  placeholder="Write a message…"
-                  className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-ink outline-none placeholder:text-gray-500"
+                  placeholder="Type your shout here…"
+                  className="min-w-0 flex-1 rounded-[3px] border border-[#05080a] bg-[#e9eef0] px-2 py-1.5 text-[12px] text-[#1b2328] shadow-[inset_0_2px_3px_rgba(0,0,0,.35)] outline-none placeholder:text-[#7c8a91] focus:border-[#2bb3ba] focus:shadow-[inset_0_2px_3px_rgba(0,0,0,.35),0_0_0_2px_rgba(43,179,186,.35)]"
                 />
-                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" className="rounded-lg p-1.5 text-gray-400 hover:bg-white/10 hover:text-ink">
-                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0" /><circle cx="9" cy="10" r=".6" fill="currentColor" /><circle cx="15" cy="10" r=".6" fill="currentColor" /></svg>
+                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Smileys" className="fd-shout-btn-s px-2 text-[15px] leading-none">
+                  ☺
                 </button>
-                <button
-                  disabled={busy || !text.trim()}
-                  aria-label="Send"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-[0_2px_10px_rgba(43,179,186,.35)] transition hover:bg-brand-500 disabled:opacity-40"
-                >
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z" /></svg>
+                <button disabled={busy || !text.trim()} className="fd-shout-btn px-3.5 text-[12px] font-bold text-white disabled:opacity-50">
+                  Send
                 </button>
                 {emoji && (
-                  <div className="absolute bottom-[52px] right-0 z-20 grid w-[264px] grid-cols-8 gap-0.5 rounded-xl border border-white/10 bg-[#141b21] p-2 shadow-2xl">
+                  <div className="absolute bottom-[38px] right-0 z-20 grid w-[248px] grid-cols-8 gap-px rounded-[4px] border border-[#3a4650] bg-[#161e24] p-1.5 shadow-[0_6px_20px_rgba(0,0,0,.6)]">
                     {EMOJI.map((e) => (
-                      <button
-                        key={e}
-                        type="button"
-                        onClick={() => { setText((t) => t + e); input.current?.focus(); }}
-                        className="rounded-md p-1 text-xl hover:bg-white/10"
-                      >
+                      <button key={e} type="button" onClick={() => { setText((t) => t + e); input.current?.focus(); }} className="rounded-[3px] p-1 text-lg hover:bg-[#2bb3ba]/25">
                         {e}
                       </button>
                     ))}
@@ -257,7 +218,10 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
                 )}
               </form>
             )}
-            <p className="mt-1.5 px-1 text-right text-[10px] text-gray-400">{text.length}/300</p>
+            <p className="mt-1 flex justify-between text-[10px] text-gray-500">
+              <span>Click a name to reply</span>
+              <span>{300 - text.length} chars left</span>
+            </p>
           </div>
         </>
       )}
@@ -266,56 +230,40 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
 }
 
 function Row({
-  m, grouped, mine, canDelete, onDelete, onName, meName,
-}: { m: ChatMsg; grouped: boolean; mine: boolean; canDelete: boolean; onDelete: () => void; onName: () => void; meName?: string }) {
-  const time = new Date(m.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  m, odd, mine, canDelete, onDelete, onName, meName,
+}: { m: ChatMsg; odd: boolean; mine: boolean; canDelete: boolean; onDelete: () => void; onName: () => void; meName?: string }) {
+  const time = new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
   const pingsMe = !!meName && !mine && m.body.toLowerCase().includes(`@${meName.toLowerCase()}`);
+  const admin = m.role === "admin";
   return (
-    <div className={`group relative flex gap-3 rounded-lg px-1.5 ${grouped ? "py-0.5" : "mt-2.5 pt-1.5 pb-0.5 first:mt-0"} ${pingsMe ? "bg-brand-500/10" : "hover:bg-white/[0.03]"}`}>
-      <div className="w-9 shrink-0">{!grouped && <Avatar m={m} />}</div>
-      <div className="min-w-0 flex-1">
-        {!grouped && (
-          <div className="flex min-w-0 items-center gap-1.5">
-            <button type="button" onClick={onName} className={`truncate text-sm font-bold hover:underline ${m.role === "admin" ? "text-[#ff6b5e]" : "text-ink"}`} title="Mention">
-              {m.name}
-            </button>
-            <Flag code={m.country} />
-            {m.role === "admin" ? (
-              <span className="rounded-[5px] border border-[#ff6b5e]/50 bg-[#ff6b5e]/10 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-[#ff8a7f]">Admin</span>
-            ) : (
-              <span title={`Level ${m.level}`} className="rounded-[5px] border border-white/10 bg-white/[0.06] px-1.5 py-px text-[10px] font-bold text-gray-600">
-                {m.level}
-              </span>
-            )}
-            <span className="ml-auto shrink-0 text-[10px] text-gray-400 opacity-0 transition group-hover:opacity-100">{time}</span>
-          </div>
-        )}
-        <p className="whitespace-pre-wrap break-words text-[14px] leading-snug text-gray-800" title={grouped ? time : undefined}>
-          {highlight(m.body)}
-        </p>
-      </div>
+    <div
+      className={`group relative border-b border-black/40 px-2.5 py-[5px] text-[12px] leading-[1.45] ${
+        pingsMe ? "bg-[#3b3313]" : odd ? "bg-white/[0.035]" : "bg-transparent"
+      } hover:bg-[#2bb3ba]/[0.08]`}
+    >
+      <span className="mr-1.5 text-[10px] text-gray-400" title={new Date(m.created_at).toLocaleString()}>[{time}]</span>
+      <Flag code={m.country} className="mr-1 h-[11px] w-4 align-[-1px]" />
+      <button type="button" onClick={onName} title="Reply" className={`font-bold hover:underline ${admin ? "text-[#ff6b5e]" : mine ? "text-[#ffd36b]" : nameColor(m.user_id)}`}>
+        {m.name}
+      </button>
+      {admin ? (
+        <span className="ml-1 rounded-[2px] bg-gradient-to-b from-[#ff6b5e] to-[#c8322a] px-1 py-px text-[9px] font-bold uppercase text-white shadow-[inset_0_1px_0_rgba(255,255,255,.35)]">Admin</span>
+      ) : (
+        <span className="ml-1 text-[10px] font-bold text-gray-500" title={`Level ${m.level}`}>Lv.{m.level}</span>
+      )}
+      <span className="text-gray-400">: </span>
+      <span className="break-words text-gray-800">{highlight(m.body)}</span>
       {canDelete && (
-        <button
-          type="button"
-          onClick={onDelete}
-          aria-label="Delete message"
-          className="absolute right-1 top-1 rounded-md bg-[#141b21] p-1 text-red-400 opacity-0 shadow transition hover:bg-red-500/15 group-hover:opacity-100"
-        >
-          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+        <button type="button" onClick={onDelete} className="ml-1.5 text-[10px] font-bold text-[#ff6b5e] opacity-0 hover:underline group-hover:opacity-100">
+          [x]
         </button>
       )}
     </div>
   );
 }
 
-function Avatar({ m }: { m: ChatMsg }) {
-  const bg = m.role === "admin" ? "linear-gradient(135deg,#e5384a,#ff8a5c)" : AVATAR_BG[m.user_id % AVATAR_BG.length];
-  return (
-    <span className="flex h-9 w-9 items-center justify-center rounded-lg text-sm font-extrabold text-white shadow-[inset_0_-2px_0_rgba(0,0,0,.2)]" style={{ background: bg }}>
-      {m.name.trim().charAt(0).toUpperCase() || "?"}
-    </span>
-  );
-}
+const NAME_COLORS = ["text-[#6fc3ff]", "text-[#8ee07a]", "text-[#d59bff]", "text-[#ffb36b]", "text-[#5fe0d2]", "text-[#ff9ec4]", "text-[#c6d36b]"];
+const nameColor = (id: number) => NAME_COLORS[id % NAME_COLORS.length];
 
 /** Makes @mentions stand out. */
 function highlight(body: string) {
