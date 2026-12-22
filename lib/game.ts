@@ -74,9 +74,9 @@ export async function access(userId: number, q: Q = query) {
   const active = !!r?.active_id;
   let reason = "";
   if (!active) {
-    if (!r?.redeemed) reason = "Redeem a FlyDollar Credits code to unlock the game.";
+    if (!r?.redeemed) reason = "Get FlyDollar Credits on the Cash Out page (swap your points), then redeem your code to unlock the game.";
     else if (waitingForCashout) reason = "You've played. The game opens again after your next cash-out.";
-    else if (credits < 1) reason = "You have no FlyDollar Credits left. Redeem a credits code to play.";
+    else if (credits < 1) reason = "You have no FlyDollar Credits left. Get more on the Cash Out page.";
   }
   return { credits, open: active || !reason, active, reason, waitingForCashout };
 }

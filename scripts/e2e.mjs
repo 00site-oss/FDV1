@@ -307,7 +307,7 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
 {
   const gp = client(); ok(await gp("/api/auth/signup", { email: `gp${run}@t.co`, password: "secret1" }), "signup gamer");
   let g = await gp("/api/game");
-  assert.equal(g.open, false, "locked before redeeming credits"); assert.match(g.reason, /Redeem/);
+  assert.equal(g.open, false, "locked before redeeming credits"); assert.match(g.reason, /redeem/);
   assert.equal((await gp("/api/me")).gameOpen, false, "no game button yet");
   assert.equal((await gp("/api/game", { action: "start" })).status, 403, "can't start without credits");
   assert.equal((await admin("/api/admin/bonus-codes", { code: `CR${run}`.slice(0, 20), points: 5000, reward: "credits" })).status, 400, "credits capped");
@@ -347,6 +347,37 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   assert.equal((await admin("/api/game", { action: "start" })).status, 403, "admins don't play");
   const gs = await admin("/api/admin/game"); assert.ok(gs.stats.plays >= 2 && gs.stats.wins >= 1);
   ok(await admin("/api/admin/game", { win_pct: 20, prizes: [{ symbol: "fly", points: 1000, weight: 1 }, { symbol: "gem", points: 500, weight: 2 }, { symbol: "gold", points: 250, weight: 5 }, { symbol: "cash", points: 100, weight: 12 }] }, "PUT"), "restore defaults");
+}
+
+// --- FlyDollar Credits as a cash-out option (points → personal code → credits) ---
+{
+  const fc = await admin("/api/admin/payout-methods", { name: "FlyDollar Credits", kind: "credits", points_per_credit: 200, min_points: 1 });
+  ok(fc, "credits option");
+  const opt = (await admin("/api/admin/payout-methods")).methods.find((m) => m.id === fc.id);
+  assert.equal(opt.kind, "credits"); assert.equal(opt.points_per_credit, 200); assert.equal(opt.logo, "flycredits");
+  const cx = client(), other = client();
+  ok(await cx("/api/auth/signup", { email: `cx${run}@t.co`, password: "secret1" }), "signup cx");
+  ok(await other("/api/auth/signup", { email: `ot${run}@t.co`, password: "secret1" }), "signup other");
+  const CX = (await cx("/api/me")).user.id;
+  ok(await admin(`/api/admin/users/${CX}`, { adjust: 700, reason: "test" }, "PATCH"), "give 700");
+  assert.equal((await cx("/api/wallet/withdraw", { methodId: fc.id, points: 150 })).status, 400, "less than 1 credit");
+  const wd = await cx("/api/wallet/withdraw", { methodId: fc.id, points: 650 }); ok(wd, "swap points for credits");
+  assert.equal(wd.credits, 3); assert.equal(wd.points, 600, "charged whole credits only");
+  assert.equal((await cx("/api/me")).points, 100);
+  assert.equal((await cx("/api/me")).credits, 0, "credits come after approval");
+  const ap = await admin(`/api/admin/withdrawals/${wd.id}`, { status: "paid" }, "PATCH"); ok(ap, "approve");
+  assert.match(ap.code, /^FLYC[A-Z0-9]{10}$/);
+  const mine = (await cx("/api/wallet")).withdrawals.find((x) => x.id === wd.id);
+  assert.equal(mine.code, ap.code); assert.equal(mine.credits, 3); assert.equal(mine.code_used, false); assert.equal(mine.usd_cents, 0);
+  assert.equal((await other("/api/bonus", { code: ap.code })).status, 404, "personal code: nobody else can use it");
+  const rr = await cx("/api/bonus", { code: ap.code }); ok(rr, "redeem own code"); assert.equal(rr.credits, 3);
+  const me2 = await cx("/api/me"); assert.equal(me2.credits, 3); assert.equal(me2.gameOpen, true, "game unlocked");
+  assert.equal((await cx("/api/wallet")).withdrawals.find((x) => x.id === wd.id).code_used, true);
+  assert.equal((await cx("/api/bonus", { code: ap.code })).status, 409, "once");
+  // amounts below the price of one credit are refused
+  const wd2 = await cx("/api/wallet/withdraw", { methodId: fc.id, points: 100 });
+  assert.equal(wd2.status, 400, "100 < 200 per credit");
+  ok(await admin(`/api/admin/payout-methods/${fc.id}`, { enabled: false }, "PATCH"), "credits option off");
 }
 
 console.log("E2E OK — all assertions passed");

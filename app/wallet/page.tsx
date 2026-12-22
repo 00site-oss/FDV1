@@ -7,14 +7,14 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import PayoutBadge from "@/components/PayoutBadge";
 
-type Method = { id: number; name: string; description: string; field_label: string; min_points: number; logo: string };
+type Method = { id: number; name: string; description: string; field_label: string; min_points: number; logo: string; kind: "payout" | "credits"; points_per_credit: number };
 type Wallet = {
   balance: number;
   earned: number;
   minCashout: number;
   pointsPerUsd: number;
   methods: Method[];
-  withdrawals: { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string }[];
+  withdrawals: { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; credits: number; code: string | null; code_used: boolean }[];
   history: { id: number; delta: number; reason: string; kind: string; created_at: string }[];
 };
 
@@ -45,21 +45,46 @@ export default function WalletPage() {
   const min = m?.min_points ?? w.minCashout;
   const can = w.balance >= w.minCashout;
   const pct = Math.min(100, (w.balance / w.minCashout) * 100);
-  const n = Number(amount);
+  const isCredits = m?.kind === "credits";
+  // for credits the box holds a number of credits; everything else is points
+  const n = isCredits ? Number(amount) * (m?.points_per_credit ?? 0) : Number(amount);
+  const ready = !!m && n >= min && n <= w.balance && (isCredits ? Number(amount) >= 1 : !!account.trim());
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!m) return;
-    if (!confirm(`Cash out ${n.toLocaleString()} points (${usd(Math.round(n / 10))}) via ${m.name} to ${account}?`)) return;
+    const ask = isCredits
+      ? `Swap ${n.toLocaleString()} points for ${Number(amount).toLocaleString()} FlyDollar Credit${Number(amount) === 1 ? "" : "s"}?`
+      : `Cash out ${n.toLocaleString()} points (${usd(Math.round(n / 10))}) via ${m.name} to ${account}?`;
+    if (!confirm(ask)) return;
     setBusy(true);
     setMsg(null);
     try {
       const r = await api<{ id: number }>("/api/wallet/withdraw", { body: { methodId: m.id, points: n, account } });
-      setMsg({ ok: true, text: `Request #${r.id} sent. The admin will process it and you'll see the status below.` });
+      setMsg({
+        ok: true,
+        text: isCredits
+          ? `Request #${r.id} sent. Once the admin approves it, your FlyDollar Credits code shows below. Press Redeem to add the credits.`
+          : `Request #${r.id} sent. The admin will process it and you'll see the status below.`,
+      });
       setAmount("");
       await Promise.all([load(), refresh()]);
     } catch (e2) {
       setMsg({ ok: false, text: (e2 as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const redeem = async (code: string) => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await api<{ credits: number }>("/api/bonus", { body: { code } });
+      setMsg({ ok: true, text: `+${r.credits.toLocaleString()} FlyDollar Credits added. The game is ready.` });
+      await Promise.all([load(), refresh()]);
+    } catch (e) {
+      setMsg({ ok: false, text: (e as Error).message });
     } finally {
       setBusy(false);
     }
@@ -109,11 +134,30 @@ export default function WalletPage() {
                   className={`flex flex-col items-center gap-1.5 rounded-lg border p-2 transition ${x.id === methodId ? "border-brand-400 bg-brand-100 ring-2 ring-brand-400/60" : "border-gray-200 hover:border-brand-300"}`}
                 >
                   <PayoutBadge name={x.name} logo={x.logo} />
-                  <span className="text-xs text-gray-600">{x.description || `From ${x.min_points.toLocaleString()} pts`}</span>
+                  <span className="text-xs text-gray-600">
+                    {x.description || (x.kind === "credits" ? `1 credit = ${x.points_per_credit.toLocaleString()} pts` : `From ${x.min_points.toLocaleString()} pts`)}
+                  </span>
                 </button>
               ))}
             </div>
-            {m && (
+            {m && isCredits && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  How many FlyDollar Credits
+                  <input className={`${input} mt-1`} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="1" />
+                  <span className="mt-1 block text-xs text-gray-500">
+                    {Number(amount) > 0 ? `Costs ${n.toLocaleString()} points` : `1 credit = ${m.points_per_credit.toLocaleString()} points`}
+                    <button type="button" className="ml-2 text-brand-400 hover:underline" onClick={() => setAmount(String(Math.min(1000, Math.floor(w.balance / m.points_per_credit))))}>Max</button>
+                  </span>
+                </label>
+                <div className="rounded-md border border-white/10 bg-black/20 p-3 text-xs text-gray-500">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/credits-logo.png" alt="FlyDollar Credits" className="mb-2 h-7 w-auto" />
+                  Use credits to play the FlyDollar game. After the admin approves, a code appears in your requests below. Press <b className="text-ink">Redeem</b> to add the credits.
+                </div>
+              </div>
+            )}
+            {m && !isCredits && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-medium text-gray-700">
                   Points to cash out (min {min.toLocaleString()})
@@ -129,8 +173,8 @@ export default function WalletPage() {
                 </label>
               </div>
             )}
-            <button disabled={busy || !can || !m || n < min || n > w.balance || !account.trim()} className="fd-btn rounded-md px-6 py-2.5 font-bold disabled:opacity-50">
-              Request cash out
+            <button disabled={busy || !can || !ready} className="fd-btn rounded-md px-6 py-2.5 font-bold disabled:opacity-50">
+              {isCredits ? "Get FlyDollar Credits" : "Request cash out"}
             </button>
           </form>
         )}
@@ -151,10 +195,22 @@ export default function WalletPage() {
                     <td className="pr-3">{new Date(x.created_at).toLocaleDateString()}</td>
                     <td className="pr-3">{x.method_name}</td>
                     <td className="pr-3">{x.points.toLocaleString()}</td>
-                    <td className="pr-3">{usd(x.usd_cents)}</td>
+                    <td className="pr-3">{x.credits > 0 ? `${x.credits.toLocaleString()} credit${x.credits === 1 ? "" : "s"}` : usd(x.usd_cents)}</td>
                     <td>
                       <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${x.status === "paid" ? "bg-emerald-500/10 text-emerald-400" : x.status === "rejected" ? "bg-red-500/10 text-red-400" : "bg-amber-500/10 text-amber-300"}`}>{x.status}</span>
                       {x.note && <span className="ml-2 text-xs text-gray-500">{x.note}</span>}
+                      {x.code && (
+                        <span className="mt-1.5 flex flex-wrap items-center gap-2">
+                          <code className="rounded bg-black/30 px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-amber-200">{x.code}</code>
+                          {x.code_used ? (
+                            <Link href="/game" className="text-xs font-bold text-emerald-400 hover:underline">Redeemed ✓ Play →</Link>
+                          ) : (
+                            <button type="button" disabled={busy} onClick={() => redeem(x.code!)} className="fd-btn rounded px-2.5 py-0.5 text-xs font-bold">
+                              Redeem
+                            </button>
+                          )}
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}
