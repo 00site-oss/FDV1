@@ -84,5 +84,4 @@ Conversions · Postback log. Admins can also delete chat messages from the Chat 
 
 ## Homepage picture
 
-The homepage shows the logo (`public/logo.png`) on a darker copy of the background image (`public/bg.jpg`).
-Replace either file to change it.
+The homepage panel shows `public/hero-cards.jpg`. Replace that file to change it.
