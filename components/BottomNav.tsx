@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "./providers/AuthProvider";
 import NavIcon from "./NavIcon";
-import { ADMIN_NAV, GUEST_NAV, USER_NAV } from "./nav";
+import { ADMIN_NAV, GUEST_NAV, userNav } from "./nav";
 
 // Phones show at most 5 items, so the public "Rewards" tab is left out here.
 const GUEST = GUEST_NAV.filter((i) => i.icon !== "rewards");
@@ -13,9 +13,9 @@ const GUEST = GUEST_NAV.filter((i) => i.icon !== "rewards");
 /** Phone-only menu fixed to the bottom of the screen (the top menu bar is hidden on phones). */
 export default function BottomNav() {
   const pathname = usePathname();
-  const { user, loading } = useAuth();
+  const { user, loading, gameOpen } = useAuth();
   if (loading) return null;
-  const items = !user ? GUEST : user.role === "admin" ? ADMIN_NAV : USER_NAV;
+  const items = !user ? GUEST : user.role === "admin" ? ADMIN_NAV : userNav(gameOpen);
 
   return (
     <nav

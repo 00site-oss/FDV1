@@ -51,10 +51,14 @@ export const POST = route(async (req, _ctx, user) => {
         if (n.n >= c.max_uses) throw new HttpError(410, "This code has been fully used.");
       }
       await q("INSERT INTO bonus_redemptions (code_id, user_id, points) VALUES ($1,$2,$3)", [c.id, user.id, c.points]);
+      if (c.reward === "credits") {
+        await q("INSERT INTO credit_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'code')", [user.id, c.points, `Code ${c.code}`]);
+        return { ok: true, points: 0, credits: c.points, reward: "credits" };
+      }
       await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'bonus')", [
         user.id, c.points, `Bonus code ${c.code}`,
       ]);
-      return { ok: true, points: c.points };
+      return { ok: true, points: c.points, credits: 0, reward: "points" };
     });
   } catch (e) {
     if (e instanceof HttpError && e.status === 404) return fail(404, e.message);

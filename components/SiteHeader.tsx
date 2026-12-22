@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Logo from "./Logo";
 import PointsBadge from "./PointsBadge";
 import { useAuth } from "./providers/AuthProvider";
-import { ADMIN_NAV, GUEST_NAV, USER_NAV } from "./nav";
+import { ADMIN_NAV, GUEST_NAV, userNav } from "./nav";
 import NavIcon from "./NavIcon";
 import { useStats, usd } from "./useStats";
 
@@ -14,9 +14,9 @@ import { useStats, usd } from "./useStats";
 export default function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, points, loading, logout } = useAuth();
+  const { user, points, loading, logout, gameOpen } = useAuth();
   const stats = useStats();
-  const items = !user ? GUEST_NAV : user.role === "admin" ? ADMIN_NAV : USER_NAV;
+  const items = !user ? GUEST_NAV : user.role === "admin" ? ADMIN_NAV : userNav(gameOpen);
 
   return (
     <header className="pt-3">

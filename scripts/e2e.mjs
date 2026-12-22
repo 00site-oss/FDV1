@@ -303,4 +303,50 @@ ok(await admin(`/api/chat/${modMsg.id}`, undefined, "DELETE"), "owner deletes an
 ok(await admin("/api/chat/moderate", { userId: MO, action: "unmod" }), "owner removes MOD");
 assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).status, 403, "ex-mod can't mute");
 
+// --- FlyDollar Credits + game ---
+{
+  const gp = client(); ok(await gp("/api/auth/signup", { email: `gp${run}@t.co`, password: "secret1" }), "signup gamer");
+  let g = await gp("/api/game");
+  assert.equal(g.open, false, "locked before redeeming credits"); assert.match(g.reason, /Redeem/);
+  assert.equal((await gp("/api/me")).gameOpen, false, "no game button yet");
+  assert.equal((await gp("/api/game", { action: "start" })).status, 403, "can't start without credits");
+  assert.equal((await admin("/api/admin/bonus-codes", { code: `CR${run}`.slice(0, 20), points: 5000, reward: "credits" })).status, 400, "credits capped");
+  const crCode = `CR${run}`.slice(0, 20);
+  ok(await admin("/api/admin/bonus-codes", { code: crCode, points: 2, reward: "credits" }), "credits code");
+  const p0 = (await gp("/api/me")).points;
+  const red2 = await gp("/api/bonus", { code: crCode }); ok(red2, "redeem credits");
+  assert.equal(red2.reward, "credits"); assert.equal(red2.credits, 2);
+  let me = await gp("/api/me"); assert.equal(me.credits, 2); assert.equal(me.points, p0, "credits don't add points"); assert.equal(me.gameOpen, true);
+  assert.equal((await admin("/api/admin/game", { win_pct: 150, prizes: [] }, "PUT")).status, 400, "bad settings");
+  const prizes = [{ symbol: "fly", points: 0, weight: 0 }, { symbol: "gem", points: 0, weight: 0 }, { symbol: "gold", points: 250, weight: 1 }, { symbol: "cash", points: 0, weight: 0 }];
+  ok(await admin("/api/admin/game", { win_pct: 100, prizes }, "PUT"), "always win");
+  assert.equal((await gp("/api/game", { action: "pick", tile: 1 })).status, 409, "start first");
+  g = await gp("/api/game", { action: "start" }); ok(g, "start");
+  assert.equal(g.credits, 1, "1 credit spent"); assert.equal(g.play.status, "active");
+  assert.ok(!JSON.stringify(g).includes("sequence"), "result not sent to the browser");
+  assert.equal((await gp("/api/game", { action: "start" })).status, 409, "one game at a time");
+  ok(await gp("/api/game", { action: "pick", tile: 4 }), "pick 1");
+  assert.equal((await gp("/api/game", { action: "pick", tile: 4 })).status, 409, "same square twice");
+  assert.equal((await gp("/api/game", { action: "pick", tile: 27 })).status, 400, "off the grid");
+  ok(await gp("/api/game", { action: "pick", tile: 13 }), "pick 2");
+  g = await gp("/api/game", { action: "pick", tile: 26 }); ok(g, "pick 3");
+  assert.equal(g.play.status, "won"); assert.equal(g.play.prize, 250);
+  assert.ok(g.play.picks.every((x) => x.symbol === "gold"), "three golds");
+  me = await gp("/api/me"); assert.equal(me.points, p0 + 250, "prize paid");
+  assert.equal(me.gameOpen, false, "hidden after a game"); assert.equal(me.credits, 1);
+  assert.equal((await gp("/api/game", { action: "start" })).status, 403, "locked until next cash-out");
+  assert.match((await gp("/api/game")).reason, /cash-out/);
+  ok(await gp("/api/wallet/withdraw", { methodId: cheap.id, points: 5, account: "g@x.y" }), "cash out");
+  me = await gp("/api/me"); assert.equal(me.gameOpen, true, "open again after cash-out");
+  ok(await admin("/api/admin/game", { win_pct: 0, prizes }, "PUT"), "never win");
+  ok(await gp("/api/game", { action: "start" }), "start 2");
+  for (const t of [0, 1, 2]) g = await gp("/api/game", { action: "pick", tile: t });
+  assert.equal(g.play.status, "lost");
+  const sy = g.play.picks.map((x) => x.symbol); assert.ok(!(sy[0] === sy[1] && sy[1] === sy[2]), "no three of a kind on a loss");
+  me = await gp("/api/me"); assert.equal(me.credits, 0); assert.equal(me.points, p0 + 250 - 5, "no prize on a loss");
+  assert.equal((await admin("/api/game", { action: "start" })).status, 403, "admins don't play");
+  const gs = await admin("/api/admin/game"); assert.ok(gs.stats.plays >= 2 && gs.stats.wins >= 1);
+  ok(await admin("/api/admin/game", { win_pct: 20, prizes: [{ symbol: "fly", points: 1000, weight: 1 }, { symbol: "gem", points: 500, weight: 2 }, { symbol: "gold", points: 250, weight: 5 }, { symbol: "cash", points: 100, weight: 12 }] }, "PUT"), "restore defaults");
+}
+
 console.log("E2E OK — all assertions passed");

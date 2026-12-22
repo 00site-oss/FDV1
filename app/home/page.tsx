@@ -14,7 +14,7 @@ type Wall = WallCardData & { description: string };
 const CHAT_UNLOCK = 500;
 
 export default function EarnPage() {
-  const { points, earned, banned, refresh } = useAuth();
+  const { points, earned, banned, refresh, gameOpen, credits } = useAuth();
   const minCashout = useStats()?.minCashout ?? 1000;
   const [walls, setWalls] = useState<Wall[] | null>(null);
 
@@ -57,6 +57,13 @@ export default function EarnPage() {
         <h2 className="mb-3 text-lg font-bold text-ink">Bonus</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <BonusCode disabled={banned} />
+          {gameOpen && !banned && (
+            <OfferwallCard
+              w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", logo: "/credits-logo.png", is_new: credits > 0 }}
+              href="/game"
+              action="Play"
+            />
+          )}
         </div>
       </section>
 
