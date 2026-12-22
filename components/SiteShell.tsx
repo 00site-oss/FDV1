@@ -2,10 +2,7 @@ import React from "react";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
 
-/**
- * Classic boxed layout shared by every screen: a white page with a soft border and shadow,
- * header + blue menu bar on top and the stats footer at the bottom.
- */
+/** Page frame shared by every screen: header + purple menu bar, content, footer, on the dark wave background. */
 export default function SiteShell({
   children,
   wide,
@@ -13,15 +10,13 @@ export default function SiteShell({
 }: {
   children: React.ReactNode;
   wide?: boolean;
-  flush?: boolean; // content handles its own padding (landing page)
+  flush?: boolean; // content handles its own spacing (homepage)
 }) {
   return (
-    <div className="fd-page min-h-screen overflow-x-hidden py-0 sm:py-6">
-      <div className="fd-panel mx-auto flex min-h-screen max-w-[1060px] flex-col overflow-hidden border-white/10 text-ink shadow-[0_10px_50px_rgba(0,0,0,.55)] sm:min-h-0 sm:rounded-lg sm:border">
+    <div className="fd-page min-h-screen overflow-x-hidden text-ink">
+      <div className="mx-auto flex min-h-screen max-w-[1000px] flex-col px-3 sm:px-5">
         <SiteHeader />
-        <main className={`w-full flex-1 ${flush ? "" : `mx-auto px-4 pt-6 sm:px-7 sm:pt-8 ${wide ? "" : "max-w-[920px]"}`}`}>
-          {children}
-        </main>
+        <main className={`w-full flex-1 ${flush ? "pt-4" : `mx-auto pt-6 sm:pt-7 ${wide ? "" : "max-w-[920px]"}`}`}>{children}</main>
         <SiteFooter />
       </div>
     </div>

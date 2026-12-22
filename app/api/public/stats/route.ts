@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 /** Real numbers for the public pages. Names are masked to their first letter. */
 export const GET = route(async () => {
-  const [[t], recent] = await Promise.all([
+  const [[t], recent, methods] = await Promise.all([
     query(
       `SELECT
          (SELECT count(*)::int FROM users WHERE role = 'user') AS members,
@@ -17,11 +17,13 @@ export const GET = route(async () => {
        FROM withdrawals w JOIN users u ON u.id = w.user_id
        WHERE w.status = 'paid' ORDER BY w.handled_at DESC LIMIT 3`
     ),
+    query("SELECT name FROM payout_methods WHERE enabled ORDER BY sort, id"),
   ]);
   return {
     members: t.members,
     paidCents: t.paid_cents,
     offersDone: t.offers_done,
+    payoutMethods: methods.map((m) => m.name as string), // cash-out options the admin has switched on
     recent: recent.map((r) => ({ who: `${r.initial}***`, amountCents: r.usd_cents, method: r.method_name, at: r.handled_at })),
   };
 }, { public: true });
