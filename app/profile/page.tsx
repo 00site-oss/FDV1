@@ -163,6 +163,7 @@ const KIND: Record<string, { label: string; icon: string; tone: string }> = {
   withdrawal: { label: "Cash out", icon: "M3 7h18v12H3zM16 13h2M3 7l3-3h12l3 3", tone: "bg-brand-500/15 text-brand-400" },
   refund: { label: "Refund", icon: "M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3", tone: "bg-sky-500/15 text-sky-400" },
   bonus: { label: "Bonus code", icon: "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1", tone: "bg-amber-500/15 text-amber-400" },
+  game: { label: "Game win", icon: "M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v14M15 5v14", tone: "bg-amber-500/15 text-amber-400" },
   admin: { label: "Adjustment", icon: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", tone: "bg-white/10 text-gray-600" },
 };
 

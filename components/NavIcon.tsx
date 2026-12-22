@@ -13,6 +13,7 @@ const PATHS: Record<string, React.ReactNode> = {
   chat: <path d="M4 5h16v11H9l-5 4z" />,
   profile: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>,
   admin: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />,
+  game: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 9.7h18M3 14.3h18M9 5v14M15 5v14" /></>,
 };
 
 export default function NavIcon({ name, className = "h-[18px] w-[18px]" }: { name: string; className?: string }) {

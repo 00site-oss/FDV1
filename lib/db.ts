@@ -69,6 +69,42 @@ CREATE TABLE IF NOT EXISTS bonus_redemptions (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (code_id, user_id)
 );
+-- What a code gives: 'points' (balance) or 'credits' (FlyDollar Credits for the in-site game).
+ALTER TABLE bonus_codes ADD COLUMN IF NOT EXISTS reward TEXT NOT NULL DEFAULT 'points';
+
+-- FlyDollar Credits: a separate balance, only from credit codes, spent 1 per game.
+CREATE TABLE IF NOT EXISTS credit_ledger (
+  id          SERIAL PRIMARY KEY,
+  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  delta       INT NOT NULL,
+  reason      TEXT NOT NULL DEFAULT '',
+  kind        TEXT NOT NULL DEFAULT 'admin',  -- code (redeemed), game (spent), admin
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS credit_ledger_user_idx ON credit_ledger(user_id);
+
+-- In-site game settings (one row) and plays. The result of each play is decided on the server when it starts.
+CREATE TABLE IF NOT EXISTS game_settings (
+  id          INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  win_pct     INT NOT NULL DEFAULT 20 CHECK (win_pct BETWEEN 0 AND 100),
+  prizes      JSONB NOT NULL DEFAULT '[]'
+);
+INSERT INTO game_settings (id, win_pct, prizes) VALUES (1, 20,
+  '[{"symbol":"fly","points":1000,"weight":1},{"symbol":"gem","points":500,"weight":2},{"symbol":"gold","points":250,"weight":5},{"symbol":"cash","points":100,"weight":12}]')
+ON CONFLICT (id) DO NOTHING;
+CREATE TABLE IF NOT EXISTS game_plays (
+  id           SERIAL PRIMARY KEY,
+  user_id      INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  sequence     JSONB NOT NULL,                  -- the 3 symbols the 3 picks will show, decided at start
+  picks        JSONB NOT NULL DEFAULT '[]',     -- [{tile, symbol}]
+  status       TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','won','lost')),
+  prize_points INT NOT NULL DEFAULT 0,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  finished_at  TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS game_plays_user_idx ON game_plays(user_id, id);
+CREATE UNIQUE INDEX IF NOT EXISTS game_plays_one_active ON game_plays(user_id) WHERE status = 'active';
+
 -- Wrong-code attempts, to stop users guessing codes.
 CREATE TABLE IF NOT EXISTS bonus_attempts (
   id          SERIAL PRIMARY KEY,

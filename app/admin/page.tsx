@@ -19,13 +19,13 @@ type Wall = {
   stats: { credits: number; reversals: number; net_points: number; revenue_usd: number } | null;
 };
 type Withdrawal = { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; email: string; name: string | null };
-type BCode = { id: number; code: string; points: number; max_uses: number; expires_at: string | null; enabled: boolean; created_at: string; uses: number; points_given: number };
+type BCode = { id: number; code: string; points: number; reward: "points" | "credits"; max_uses: number; expires_at: string | null; enabled: boolean; created_at: string; uses: number; points_given: number };
 type Method = { id: number; name: string; description: string; field_label: string; min_points: number; enabled: boolean; logo: string };
 type AUser = { id: number; email: string; name: string | null; created_at: string; banned: boolean; chat_muted: boolean; country: string; chat_role: string; chat_can_delete: boolean; balance: number; earned: number; offers: number; paid_points: number };
 type Conv = { id: number; wall: string; txn_id: string; kind: string; points: number; usd: number | null; offer_name: string | null; reversed: boolean; ip: string | null; created_at: string; email: string };
 type Log = { id: number; slug: string; ip: string | null; query: string; ok: boolean; result: string; created_at: string; retried_at: string | null };
 
-const TABS = ["offerwalls", "cash-outs", "payout options", "bonus codes", "users", "conversions", "postback log"] as const;
+const TABS = ["offerwalls", "cash-outs", "payout options", "bonus codes", "game", "users", "conversions", "postback log"] as const;
 type Tab = (typeof TABS)[number];
 type Act = (fn: () => Promise<string | void>) => Promise<void>;
 
@@ -79,6 +79,7 @@ export default function AdminPage() {
       {tab === "cash-outs" && <CashOuts act={act} tick={tick} />}
       {tab === "payout options" && <Methods act={act} tick={tick} />}
       {tab === "bonus codes" && <BonusCodes act={act} tick={tick} />}
+      {tab === "game" && <GameAdmin act={act} tick={tick} />}
       {tab === "users" && <Users act={act} tick={tick} />}
       {tab === "conversions" && <Conversions tick={tick} />}
       {tab === "postback log" && <PostbackLog act={act} tick={tick} />}
@@ -322,7 +323,7 @@ function CashOuts({ act, tick }: { act: Act; tick: number }) {
 
 function BonusCodes({ act, tick }: { act: Act; tick: number }) {
   const [rows, setRows] = useState<BCode[] | null>(null);
-  const blank = { code: "", points: 100, max_uses: 0, expires_at: "" };
+  const blank = { code: "", points: 100, max_uses: 0, expires_at: "", reward: "points" as "points" | "credits" };
   const [f, setF] = useState(blank);
   useEffect(() => { api<{ codes: BCode[] }>("/api/admin/bonus-codes").then((d) => setRows(d.codes)).catch(() => {}); }, [tick]);
   if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
@@ -354,7 +355,14 @@ function BonusCodes({ act, tick }: { act: Act; tick: number }) {
             </div>
           </label>
           <label className="block text-xs font-semibold text-gray-700">
-            Points
+            Gives
+            <select className={`${input} mt-1`} value={f.reward} onChange={(e) => setF({ ...f, reward: e.target.value as "points" | "credits", points: e.target.value === "credits" ? 1 : 100 })}>
+              <option value="points">Points</option>
+              <option value="credits">FlyDollar Credits (game)</option>
+            </select>
+          </label>
+          <label className="block text-xs font-semibold text-gray-700">
+            {f.reward === "credits" ? "Credits" : "Points"}
             <input className={`${input} mt-1`} type="number" min={1} value={f.points} onChange={(e) => setF({ ...f, points: Number(e.target.value) })} />
           </label>
           <label className="block text-xs font-semibold text-gray-700">
@@ -381,9 +389,13 @@ function BonusCodes({ act, tick }: { act: Act; tick: number }) {
             <code className="rounded-md bg-black/30 px-3 py-1.5 font-mono text-sm font-bold tracking-wider text-ink">{c.code}</code>
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone}`}>{label}</span>
             <div className="min-w-0 flex-1 text-sm text-gray-500">
-              <b className="text-brand-300">{c.points.toLocaleString()} pts</b>
+              {c.reward === "credits" ? (
+                <b className="text-amber-300">{c.points.toLocaleString()} credit{c.points === 1 ? "" : "s"}</b>
+              ) : (
+                <b className="text-brand-300">{c.points.toLocaleString()} pts</b>
+              )}
               {" · "}used {c.uses.toLocaleString()}{c.max_uses > 0 ? ` / ${c.max_uses.toLocaleString()}` : ""} times
-              {" · "}{c.points_given.toLocaleString()} pts given
+              {" · "}{c.points_given.toLocaleString()} {c.reward === "credits" ? "credits" : "pts"} given
               {c.expires_at && <> · expires {new Date(c.expires_at).toLocaleString()}</>}
             </div>
             <button className={btn2} onClick={() => navigator.clipboard?.writeText(c.code)}>Copy</button>
@@ -616,5 +628,73 @@ function CountrySelect({ value, onChange }: { value: string; onChange: (c: strin
       <option value="">No country</option>
       {list.map((x) => <option key={x.c} value={x.c}>{x.n}</option>)}
     </select>
+  );
+}
+
+/* ---------- game ---------- */
+
+type Prize = { symbol: string; points: number; weight: number };
+const SYMBOL_NAMES: Record<string, string> = { fly: "FlyDollar @ (jackpot)", gem: "Diamond", gold: "Gold coin", cash: "Cash" };
+
+function GameAdmin({ act, tick }: { act: Act; tick: number }) {
+  const [d, setD] = useState<{ settings: { win_pct: number; prizes: Prize[] }; stats: { plays: number; wins: number; points_paid: number; credits_given: number } } | null>(null);
+  const [f, setF] = useState<{ win_pct: number; prizes: Prize[] } | null>(null);
+  useEffect(() => {
+    api<NonNullable<typeof d>>("/api/admin/game").then((x) => { setD(x); setF(x.settings); }).catch(() => {});
+  }, [tick]);
+  if (!d || !f) return <p className="text-sm text-gray-500">Loading…</p>;
+  const total = f.prizes.reduce((t, p) => t + (p.points > 0 ? p.weight : 0), 0);
+  const avg = total ? f.prizes.reduce((t, p) => t + (p.points > 0 ? (p.weight / total) * p.points : 0), 0) * (f.win_pct / 100) : 0;
+  const setPrize = (i: number, k: "points" | "weight", v: number) => setF({ ...f, prizes: f.prizes.map((p, j) => (j === i ? { ...p, [k]: v } : p)) });
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-gray-500">
+        Users get FlyDollar Credits only from credits codes (Bonus Codes tab → Gives: FlyDollar Credits). Each game costs 1 credit: the user flips
+        3 of 27 squares and wins if all 3 match. After a game it&apos;s hidden until their next cash-out request.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-4">
+        <Stat k="Games played" v={d.stats.plays.toLocaleString()} />
+        <Stat k="Wins" v={`${d.stats.wins.toLocaleString()}${d.stats.plays ? ` (${Math.round((d.stats.wins / d.stats.plays) * 100)}%)` : ""}`} />
+        <Stat k="Points won" v={d.stats.points_paid.toLocaleString()} />
+        <Stat k="Credits given" v={d.stats.credits_given.toLocaleString()} />
+      </div>
+      <div className={card}>
+        <p className="font-bold text-brand-300">Odds and prizes</p>
+        <label className="mt-3 block max-w-xs text-xs font-semibold text-gray-700">
+          Win chance per game (%)
+          <input className={`${input} mt-1`} type="number" min={0} max={100} value={f.win_pct} onChange={(e) => setF({ ...f, win_pct: Number(e.target.value) })} />
+        </label>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead><tr className="text-left text-xs text-gray-500"><th className="py-1">Three of a kind</th><th>Prize (points)</th><th>How often (weight)</th><th>Share of wins</th></tr></thead>
+            <tbody>
+              {f.prizes.map((p, i) => (
+                <tr key={p.symbol} className="border-t border-white/10">
+                  <td className="py-2 pr-3 font-semibold">{SYMBOL_NAMES[p.symbol] ?? p.symbol}</td>
+                  <td className="pr-3"><input className={`${input} w-28`} type="number" min={0} value={p.points} onChange={(e) => setPrize(i, "points", Number(e.target.value))} /></td>
+                  <td className="pr-3"><input className={`${input} w-24`} type="number" min={0} value={p.weight} onChange={(e) => setPrize(i, "weight", Number(e.target.value))} /></td>
+                  <td className="text-gray-500">{total && p.points > 0 ? `${Math.round((p.weight / total) * 100)}%` : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2 text-xs text-gray-500">
+          On average each credit pays out about <b className="text-ink">{Math.round(avg).toLocaleString()} points</b> (${(avg / 1000).toFixed(3)}). Set a prize to 0 to turn it off.
+        </p>
+        <button className={`${btn} mt-3`} onClick={() => act(async () => { await api("/api/admin/game", { method: "PUT", body: f }); return "Game settings saved."; })}>
+          Save
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Stat({ k, v }: { k: string; v: string }) {
+  return (
+    <div className={card}>
+      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{k}</p>
+      <p className="mt-1 text-xl font-extrabold text-ink">{v}</p>
+    </div>
   );
 }

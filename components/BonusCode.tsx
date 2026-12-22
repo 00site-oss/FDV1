@@ -13,7 +13,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [won, setWon] = useState<number | null>(null);
+  const [won, setWon] = useState<{ n: number; credits: boolean } | null>(null);
   const field = useRef<HTMLInputElement>(null);
 
   const check = () => api<{ available: boolean }>("/api/bonus").then((d) => setAvailable(d.available)).catch(() => {});
@@ -32,8 +32,8 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
     if (!code.trim()) return;
     setBusy(true); setErr("");
     try {
-      const r = await api<{ points: number }>("/api/bonus", { body: { code } });
-      setWon(r.points);
+      const r = await api<{ points: number; credits: number; reward: "points" | "credits" }>("/api/bonus", { body: { code } });
+      setWon(r.reward === "credits" ? { n: r.credits, credits: true } : { n: r.points, credits: false });
       refresh();
       check();
     } catch (e2) {
@@ -70,14 +70,25 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
                   <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                 </div>
-                <p className="mt-3 text-3xl font-extrabold text-emerald-400">+{won.toLocaleString()}</p>
-                <p className="text-sm text-gray-400">points added to your balance</p>
-                <button type="button" onClick={() => setOpen(false)} className="fd-btn mt-5 w-full rounded-lg py-2.5 font-bold">Done</button>
+                <p className="mt-3 text-3xl font-extrabold text-emerald-400">+{won.n.toLocaleString()}</p>
+                {won.credits ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/credits-word.png" alt="FlyDollar Credits" className="mx-auto mt-1 h-4 w-auto" />
+                    <p className="mt-1 text-sm text-gray-400">added. Use them to play the FlyDollar game.</p>
+                    <a href="/game" className="fd-btn mt-5 block w-full rounded-lg py-2.5 font-bold">Play now →</a>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm text-gray-400">points added to your balance</p>
+                    <button type="button" onClick={() => setOpen(false)} className="fd-btn mt-5 w-full rounded-lg py-2.5 font-bold">Done</button>
+                  </>
+                )}
               </div>
             ) : (
               <form onSubmit={redeem} className="relative mt-4">
                 <h2 className="text-xl font-extrabold text-ink">Redeem bonus code</h2>
-                <p className="mt-1 text-sm text-gray-400">Enter a code from FlyDollar to get free points.</p>
+                <p className="mt-1 text-sm text-gray-400">Enter a code from FlyDollar to get free points or FlyDollar Credits.</p>
                 <input
                   ref={field}
                   value={code}
