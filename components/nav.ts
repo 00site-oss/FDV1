@@ -1,21 +1,21 @@
-export type NavItem = { href: string; label: string };
+export type NavItem = { href: string; label: string; icon: string };
 
-/** Tabs shown under the header. Signed-out visitors see the public set. */
+/** Menu items (top bar on larger screens, bottom bar on phones). `icon` names come from NavIcon. */
 export const GUEST_NAV: NavItem[] = [
-  { href: "/", label: "Home" },
-  { href: "/#how", label: "How It Works" },
-  { href: "/signup?to=surveys", label: "Surveys" },
-  { href: "/signup?to=offers", label: "Offers" },
-  { href: "/#rewards", label: "Rewards" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/#how", label: "How It Works", icon: "how" },
+  { href: "/signup?to=surveys", label: "Surveys", icon: "surveys" },
+  { href: "/signup?to=offers", label: "Offers", icon: "offers" },
+  { href: "/#rewards", label: "Rewards", icon: "rewards" },
+  { href: "/#faq", label: "FAQ", icon: "faq" },
 ];
 export const USER_NAV: NavItem[] = [
-  { href: "/home", label: "Earn" },
-  { href: "/wallet", label: "Cash Out" },
-  { href: "/chat", label: "Chat" },
-  { href: "/profile", label: "Profile" },
+  { href: "/home", label: "Earn", icon: "earn" },
+  { href: "/wallet", label: "Cash Out", icon: "cash" },
+  { href: "/chat", label: "Chat", icon: "chat" },
+  { href: "/profile", label: "Profile", icon: "profile" },
 ];
 export const ADMIN_NAV: NavItem[] = [
-  { href: "/admin", label: "Admin" },
-  { href: "/chat", label: "Chat" },
+  { href: "/admin", label: "Admin", icon: "admin" },
+  { href: "/chat", label: "Chat", icon: "chat" },
 ];
