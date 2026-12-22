@@ -6,6 +6,7 @@ import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import OfferwallCard, { type WallCardData } from "@/components/OfferwallCard";
+import BonusCode from "@/components/BonusCode";
 
 type Wall = WallCardData & { description: string };
 
@@ -50,6 +51,13 @@ export default function EarnPage() {
           href="/chat"
         />
       </div>
+
+      <section className="mb-6">
+        <h2 className="mb-3 text-lg font-bold text-ink">Bonus</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <BonusCode disabled={banned} />
+        </div>
+      </section>
 
       {walls === null ? (
         <p className="text-sm text-gray-500">Loading…</p>

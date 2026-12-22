@@ -46,6 +46,33 @@ CREATE TABLE IF NOT EXISTS points_ledger (
 ALTER TABLE points_ledger ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'admin';
 CREATE INDEX IF NOT EXISTS points_ledger_user_idx ON points_ledger(user_id);
 
+-- Bonus codes the admin hands out (Earn page → Redeem bonus code). Points go to the balance as
+-- kind 'bonus'; they don't count as "earned" for the chat unlock.
+CREATE TABLE IF NOT EXISTS bonus_codes (
+  id          SERIAL PRIMARY KEY,
+  code        TEXT NOT NULL UNIQUE,          -- stored in capitals
+  points      INT NOT NULL CHECK (points > 0),
+  max_uses    INT NOT NULL DEFAULT 0,        -- 0 = no limit
+  expires_at  TIMESTAMPTZ,
+  enabled     BOOLEAN NOT NULL DEFAULT true,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS bonus_redemptions (
+  id          SERIAL PRIMARY KEY,
+  code_id     INT NOT NULL REFERENCES bonus_codes(id) ON DELETE CASCADE,
+  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  points      INT NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (code_id, user_id)
+);
+-- Wrong-code attempts, to stop users guessing codes.
+CREATE TABLE IF NOT EXISTS bonus_attempts (
+  id          SERIAL PRIMARY KEY,
+  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS bonus_attempts_user_idx ON bonus_attempts(user_id, created_at);
+
 -- Offerwalls / survey walls. Every network is described by settings, so the admin can add more
 -- without code: how to build the wall link, which postback parameters mean what, and how the
 -- postback is signed.

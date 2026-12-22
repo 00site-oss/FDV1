@@ -193,4 +193,30 @@ assert.ok((await admin("/api/admin/conversions")).conversions.length >= 5);
 const prof = await a("/api/profile");
 assert.ok(prof.conversions.some((c) => c.kind === "reversal"));
 
+// --- bonus codes ---
+const bc = client();
+ok(await bc("/api/auth/signup", { email: `bc${run}@t.co`, password: "secret1" }), "signup bc");
+assert.equal((await admin("/api/admin/bonus-codes", { code: "bad code!", points: 10 })).status, 400, "bad code rejected");
+const code = `FLY${run}`.slice(0, 20);
+ok(await admin("/api/admin/bonus-codes", { code: code.toLowerCase(), points: 250, max_uses: 1 }), "create bonus code");
+assert.equal((await admin("/api/admin/bonus-codes", { code, points: 5 })).status, 409, "duplicate code");
+assert.equal((await bc("/api/bonus")).available, true, "NEW tag shows");
+const meBefore = await bc("/api/me");
+const red = await bc("/api/bonus", { code: ` ${code.toLowerCase()} ` });
+ok(red, "redeem"); assert.equal(red.points, 250);
+const meAfter = await bc("/api/me");
+assert.equal(meAfter.points - meBefore.points, 250, "bonus added to balance");
+assert.equal(meAfter.earned, meBefore.earned, "bonus does not count toward chat unlock");
+assert.equal((await bc("/api/bonus", { code })).status, 409, "same user can't redeem twice");
+const bc2 = client(); ok(await bc2("/api/auth/signup", { email: `bc2${run}@t.co`, password: "secret1" }), "signup bc2");
+assert.equal((await bc2("/api/bonus", { code })).status, 410, "max uses reached");
+assert.equal((await bc("/api/bonus")).available, false, "NEW tag gone");
+assert.equal((await admin("/api/bonus", { code })).status, 403, "admin can't redeem");
+const g = client(); ok(await g("/api/auth/signup", { email: `g${run}@t.co`, password: "secret1" }), "signup g");
+for (let i = 0; i < 10; i++) assert.equal((await g("/api/bonus", { code: `NOPE${i}X` })).status, 404, "wrong code");
+assert.equal((await g("/api/bonus", { code })).status, 429, "guessing is rate limited");
+const row = (await admin("/api/admin/bonus-codes")).codes.find((c) => c.code === code);
+assert.equal(row.uses, 1); assert.equal(row.points_given, 250);
+assert.equal((await admin(`/api/admin/bonus-codes/${row.id}`, undefined, "DELETE")).status, 409, "used code can't be deleted");
+
 console.log("E2E OK — all assertions passed");
