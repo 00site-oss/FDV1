@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import SiteShell from "./SiteShell";
-import HeroArt from "./HeroArt";
 import { useAuth } from "./providers/AuthProvider";
 
 /* Content kept true to how FlyDollar actually works. */
@@ -131,11 +130,19 @@ export default function Landing() {
             </Link>
           </div>
 
-          <div className="rounded-lg bg-white/10 p-[7px] shadow-[0_8px_30px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.15)]">
-            <div className="overflow-hidden rounded border border-black/60" style={{ aspectRatio: "16 / 10" }}>
-              <HeroArt />
-            </div>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/hero-cards.jpg"
+            alt="FlyDollar cards"
+            width={1109}
+            height={896}
+            className="mx-auto w-full max-w-[440px] select-none md:max-w-none"
+            style={{
+              WebkitMaskImage: "radial-gradient(ellipse 64% 62% at 50% 52%, #000 55%, transparent 100%)",
+              maskImage: "radial-gradient(ellipse 64% 62% at 50% 52%, #000 55%, transparent 100%)",
+            }}
+            draggable={false}
+          />
         </div>
       </section>
 
