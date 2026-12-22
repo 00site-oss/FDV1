@@ -85,6 +85,15 @@ const Check = () => (
   </svg>
 );
 
+const Tick = () => (
+  <svg viewBox="0 0 20 20" className="mt-[2px] h-[17px] w-[17px] shrink-0" aria-hidden>
+    <circle cx="10" cy="10" r="10" fill="#3fae49" />
+    <circle cx="10" cy="10" r="9" fill="url(#tk)" />
+    <defs><linearGradient id="tk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6fd36f" /><stop offset="1" stopColor="#2f9a3a" /></linearGradient></defs>
+    <path d="M5.6 10.3l2.9 2.9 5.9-6.1" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 export default function Landing() {
   const router = useRouter();
   const { user, loading } = useAuth();
@@ -97,83 +106,84 @@ export default function Landing() {
   return (
     <SiteShell flush>
       {/* hero */}
-      <section className="fd-cream border-b border-white/10 px-4 py-6 sm:px-7 sm:py-7">
-        <div className="grid items-center gap-6 md:grid-cols-[1fr_1fr]">
-          <div className="overflow-hidden rounded-md border-[3px] border-white/15 bg-surface shadow-[0_0_30px_rgba(139,92,246,.25)]" style={{ aspectRatio: "440 / 300" }}>
-            <HeroArt />
+      <section className="fd-hero relative mt-3 overflow-visible rounded-xl border border-[#8a55d0]/40 px-4 pb-6 pt-14 sm:pt-16 shadow-[0_10px_40px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.12)] sm:px-6 sm:pb-7">
+        <span className="fd-ribbon absolute -left-2 top-3 py-1.5 pl-4 pr-8 text-[13px] font-extrabold uppercase tracking-wide shadow-[0_2px_4px_rgba(0,0,0,.35)] sm:text-[15px]">
+          Get Paid Today!
+        </span>
+        <div className="grid items-center gap-6 md:grid-cols-[1.05fr_1fr]">
+          <div>
+            <h1 className="text-[28px] font-extrabold leading-[1.12] text-white sm:text-[34px]" style={{ textShadow: "0 2px 3px rgba(0,0,0,.45)" }}>
+              Get Paid to Take Surveys &amp; Complete Easy Offers!
+            </h1>
+            <ul className="mt-4 space-y-1.5">
+              {POINTS.map((p) => (
+                <li key={p} className="flex gap-2 text-[14.5px] text-white/90">
+                  <Tick />
+                  {p}
+                </li>
+              ))}
+            </ul>
+            <Link href="/signup" className="fd-cta mt-6 inline-flex w-full flex-col items-center rounded-md px-6 py-2.5 text-center sm:w-auto">
+              <span className="text-[15px] font-extrabold uppercase tracking-wide sm:text-[18px]" style={{ textShadow: "0 1px 1px rgba(0,0,0,.35)" }}>
+                Create Your Free Account →
+              </span>
+              <span className="text-[12px] text-white/80">Takes under 60 seconds • Join 100% Free</span>
+            </Link>
           </div>
 
-          <div className="overflow-hidden rounded-md border border-white/10 bg-surface shadow-[0_2px_8px_rgba(0,0,0,.08)]">
-            <div className="fd-cardhead border-b border-white/10 px-4 py-2.5">
-              <h2 className="text-[18px] font-bold text-amber-300">Get Paid Today</h2>
-            </div>
-            <div className="px-5 pb-5 pt-4">
-              <h1 className="text-[24px] font-bold leading-tight text-ink sm:text-[27px]">
-                Get Paid to Take Surveys &amp; Complete Easy Offers
-              </h1>
-              <ul className="mt-3 space-y-1.5">
-                {POINTS.map((p) => (
-                  <li key={p} className="flex gap-2 text-[15px] text-gray-800">
-                    <Check />
-                    {p}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/signup"
-                className="fd-btn mt-5 flex w-full items-center justify-center gap-2 rounded-md px-5 py-3 text-[18px] font-bold sm:inline-flex sm:w-auto"
-                style={{ textShadow: "0 1px 1px rgba(0,0,0,.25)" }}
-              >
-                Create Your Free Account <span aria-hidden>→</span>
-              </Link>
-              <p className="mt-2 text-center text-[13px] text-gray-600 sm:pl-4 sm:text-left">Takes under 60 seconds · Join 100% Free</p>
+          <div className="rounded-lg bg-gradient-to-b from-[#4a4950] to-[#1d1c21] p-[7px] shadow-[0_8px_30px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.15)]">
+            <div className="overflow-hidden rounded border border-black/60" style={{ aspectRatio: "16 / 10" }}>
+              <HeroArt />
             </div>
           </div>
         </div>
       </section>
 
       {/* feature boxes */}
-      <section id="rewards" className="scroll-mt-4 border-b border-white/10 bg-white/[0.03] px-4 py-6 sm:px-7">
-        <div className="grid gap-4 md:grid-cols-3">
-          <Feature icon={<Clipboard />} title="Take Surveys" text="Share your opinion and earn points for every completed survey." href="/signup" />
-          <Feature icon={<Gift />} title="Complete Offers" text="Earn points trying new apps and games and finishing quick tasks." href="/signup" />
-          <Feature icon={<Wallet />} title="Cash Out" text="1,000 points = $1. Cash out as soon as you reach 1,000 points." href="/signup" />
-        </div>
+      <section id="rewards" className="mt-5 grid scroll-mt-4 gap-4 md:grid-cols-3">
+        <Feature icon={<Clipboard />} title="Take Surveys" text="Share your opinion and earn points for every completed survey." />
+        <Feature icon={<Gift />} title="Complete Offers" text="Earn points trying new apps and games and finishing quick tasks." />
+        <Feature icon={<Wallet />} title="Cash Out" text="1,000 points = $1. Cash out as soon as you reach 1,000 points." />
       </section>
 
       {/* how it works */}
-      <section id="how" className="scroll-mt-4 px-4 py-8 sm:px-7">
-        <h2 className="text-[22px] font-bold text-ink">How It Works</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {STEPS.map((s) => (
-            <div key={s.n} className="flex gap-3 rounded-md border border-white/10 bg-surface p-4 shadow-sm">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-brand-400 to-brand-600 text-[16px] font-bold text-white shadow">
-                {s.n}
-              </span>
-              <div>
-                <h3 className="text-[16px] font-bold text-brand-700">{s.title}</h3>
-                <p className="mt-1 text-[14px] leading-snug text-gray-600">{s.text}</p>
+      <section id="how" className="mt-8 scroll-mt-4">
+        <h2 className="border-b border-white/10 pb-2 text-[20px] font-bold text-white">How It Works</h2>
+        <div className="mt-4 grid items-center gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
+          {STEPS.map((s, i) => (
+            <React.Fragment key={s.n}>
+              <div className="flex items-center gap-3">
+                <span className="fd-step flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[20px] font-bold text-white">{s.n}</span>
+                <div>
+                  <h3 className="text-[15px] font-bold text-white">{s.n}. {s.title}</h3>
+                  <p className="text-[13px] leading-snug text-gray-600">{s.text}</p>
+                </div>
               </div>
-            </div>
+              {i < STEPS.length - 1 && (
+                <svg viewBox="0 0 24 48" className="hidden h-12 w-6 text-white/20 md:block" aria-hidden>
+                  <path d="M2 2l18 22L2 46" stroke="currentColor" strokeWidth="6" fill="none" strokeLinejoin="round" />
+                </svg>
+              )}
+            </React.Fragment>
           ))}
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="scroll-mt-4 px-4 pb-4 sm:px-7">
-        <h2 className="text-[22px] font-bold text-ink">Frequently Asked Questions</h2>
-        <div className="mt-4 divide-y divide-white/10 rounded-md border border-white/10 bg-surface">
+      <section id="faq" className="mt-9 scroll-mt-4">
+        <h2 className="border-b border-white/10 pb-2 text-[20px] font-bold text-white">Frequently Asked Questions</h2>
+        <div className="mt-4 divide-y divide-white/10 overflow-hidden rounded-lg border border-white/10 fd-cardbody">
           {FAQ.map((f, i) => (
             <div key={f.q}>
               <button
                 onClick={() => setOpen(open === i ? null : i)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[15px] font-semibold text-brand-700 hover:bg-white/5"
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[14.5px] font-semibold text-white hover:bg-white/5"
                 aria-expanded={open === i}
               >
                 {f.q}
-                <span className="text-[18px] leading-none text-orange">{open === i ? "−" : "+"}</span>
+                <span className="text-[18px] leading-none text-[#f5b82e]">{open === i ? "−" : "+"}</span>
               </button>
-              {open === i && <p className="px-4 pb-3 text-[14px] leading-relaxed text-gray-700">{f.a}</p>}
+              {open === i && <p className="px-4 pb-3 text-[13.5px] leading-relaxed text-gray-600">{f.a}</p>}
             </div>
           ))}
         </div>
@@ -182,13 +192,13 @@ export default function Landing() {
   );
 }
 
-function Feature({ icon, title, text, href }: { icon: React.ReactNode; title: string; text: string; href: string }) {
+function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
-    <Link href={href} className="fd-box flex items-start gap-3 rounded-md border border-white/10 p-4 shadow-[0_1px_3px_rgba(31,52,94,.1)] transition hover:border-brand-400/60">
-      {icon}
-      <div>
-        <h3 className="text-[18px] font-bold text-brand-300">{title}</h3>
-        <p className="mt-0.5 text-[14px] leading-snug text-gray-700">{text}</p>
+    <Link href="/signup" className="block overflow-hidden rounded-lg border border-white/10 shadow-[0_4px_14px_rgba(0,0,0,.4)] transition hover:border-white/25">
+      <div className="fd-cardtop border-b border-black/40 px-3 py-2 text-[15px] font-bold text-white">{title}</div>
+      <div className="fd-cardbody flex items-center gap-3 px-3 py-3">
+        {icon}
+        <p className="text-[13px] leading-snug text-gray-700">{text}</p>
       </div>
     </Link>
   );

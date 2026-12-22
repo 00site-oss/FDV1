@@ -7,6 +7,7 @@ export type PublicStats = {
   members: number;
   paidCents: number;
   offersDone: number;
+  payoutMethods: string[];
   recent: { who: string; amountCents: number; method: string; at: string }[];
 };
 
