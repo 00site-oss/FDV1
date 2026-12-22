@@ -12,9 +12,9 @@ export default function HeroArt() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0)_0%,rgba(0,0,0,.55)_100%)]" aria-hidden />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/logo.png"
+        src="/logo-mark.png"
         alt="FlyDollar"
-        className="relative w-[78%] max-w-[420px] drop-shadow-[0_0_24px_rgba(232,51,74,.45)]"
+        className="relative w-[52%] max-w-[260px] drop-shadow-[0_0_24px_rgba(232,51,74,.45)]"
         draggable={false}
       />
     </div>
