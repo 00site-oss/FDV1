@@ -106,18 +106,18 @@ export default function Landing() {
   return (
     <SiteShell flush>
       {/* hero */}
-      <section className="fd-hero relative mt-3 overflow-visible rounded-xl border border-[#8a55d0]/40 px-4 pb-6 pt-14 sm:pt-16 shadow-[0_10px_40px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.12)] sm:px-6 sm:pb-7">
+      <section className="fd-hero relative mt-3 overflow-visible rounded-xl border border-white/15 px-4 pb-6 pt-14 sm:pt-16 shadow-[0_10px_40px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.12)] sm:px-6 sm:pb-7">
         <span className="fd-ribbon absolute -left-2 top-3 py-1.5 pl-4 pr-8 text-[13px] font-extrabold uppercase tracking-wide shadow-[0_2px_4px_rgba(0,0,0,.35)] sm:text-[15px]">
           Get Paid Today!
         </span>
         <div className="grid items-center gap-6 md:grid-cols-[1.05fr_1fr]">
           <div>
-            <h1 className="text-[28px] font-extrabold leading-[1.12] text-white sm:text-[34px]" style={{ textShadow: "0 2px 3px rgba(0,0,0,.45)" }}>
+            <h1 className="text-[28px] font-extrabold leading-[1.12] text-ink sm:text-[34px]" style={{ textShadow: "0 2px 3px rgba(0,0,0,.45)" }}>
               Get Paid to Take Surveys &amp; Complete Easy Offers!
             </h1>
             <ul className="mt-4 space-y-1.5">
               {POINTS.map((p) => (
-                <li key={p} className="flex gap-2 text-[14.5px] text-white/90">
+                <li key={p} className="flex gap-2 text-[14.5px] text-ink/90">
                   <Tick />
                   {p}
                 </li>
@@ -127,11 +127,11 @@ export default function Landing() {
               <span className="text-[15px] font-extrabold uppercase tracking-wide sm:text-[18px]" style={{ textShadow: "0 1px 1px rgba(0,0,0,.35)" }}>
                 Create Your Free Account →
               </span>
-              <span className="text-[12px] text-white/80">Takes under 60 seconds • Join 100% Free</span>
+              <span className="text-[12px] text-ink/80">Takes under 60 seconds • Join 100% Free</span>
             </Link>
           </div>
 
-          <div className="rounded-lg bg-gradient-to-b from-[#4a4950] to-[#1d1c21] p-[7px] shadow-[0_8px_30px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.15)]">
+          <div className="rounded-lg bg-white/10 p-[7px] shadow-[0_8px_30px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.15)]">
             <div className="overflow-hidden rounded border border-black/60" style={{ aspectRatio: "16 / 10" }}>
               <HeroArt />
             </div>
@@ -148,19 +148,19 @@ export default function Landing() {
 
       {/* how it works */}
       <section id="how" className="mt-8 scroll-mt-4">
-        <h2 className="border-b border-white/10 pb-2 text-[20px] font-bold text-white">How It Works</h2>
+        <h2 className="border-b border-white/10 pb-2 text-[20px] font-bold text-ink">How It Works</h2>
         <div className="mt-4 grid items-center gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
           {STEPS.map((s, i) => (
             <React.Fragment key={s.n}>
               <div className="flex items-center gap-3">
-                <span className="fd-step flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[20px] font-bold text-white">{s.n}</span>
+                <span className="fd-step flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[20px] font-bold text-ink">{s.n}</span>
                 <div>
-                  <h3 className="text-[15px] font-bold text-white">{s.n}. {s.title}</h3>
+                  <h3 className="text-[15px] font-bold text-ink">{s.n}. {s.title}</h3>
                   <p className="text-[13px] leading-snug text-gray-600">{s.text}</p>
                 </div>
               </div>
               {i < STEPS.length - 1 && (
-                <svg viewBox="0 0 24 48" className="hidden h-12 w-6 text-white/20 md:block" aria-hidden>
+                <svg viewBox="0 0 24 48" className="hidden h-12 w-6 text-ink/20 md:block" aria-hidden>
                   <path d="M2 2l18 22L2 46" stroke="currentColor" strokeWidth="6" fill="none" strokeLinejoin="round" />
                 </svg>
               )}
@@ -171,13 +171,13 @@ export default function Landing() {
 
       {/* FAQ */}
       <section id="faq" className="mt-9 scroll-mt-4">
-        <h2 className="border-b border-white/10 pb-2 text-[20px] font-bold text-white">Frequently Asked Questions</h2>
+        <h2 className="border-b border-white/10 pb-2 text-[20px] font-bold text-ink">Frequently Asked Questions</h2>
         <div className="mt-4 divide-y divide-white/10 overflow-hidden rounded-lg border border-white/10 fd-cardbody">
           {FAQ.map((f, i) => (
             <div key={f.q}>
               <button
                 onClick={() => setOpen(open === i ? null : i)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[14.5px] font-semibold text-white hover:bg-white/5"
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[14.5px] font-semibold text-ink hover:bg-white/5"
                 aria-expanded={open === i}
               >
                 {f.q}
@@ -195,7 +195,7 @@ export default function Landing() {
 function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
     <Link href="/signup" className="block overflow-hidden rounded-lg border border-white/10 shadow-[0_4px_14px_rgba(0,0,0,.4)] transition hover:border-white/25">
-      <div className="fd-cardtop border-b border-black/40 px-3 py-2 text-[15px] font-bold text-white">{title}</div>
+      <div className="fd-cardtop border-b border-black/40 px-3 py-2 text-[15px] font-bold text-ink">{title}</div>
       <div className="fd-cardbody flex items-center gap-3 px-3 py-3">
         {icon}
         <p className="text-[13px] leading-snug text-gray-700">{text}</p>

@@ -8,36 +8,37 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Dark purple theme (matches the wave background in public/bg.jpg)
+        // Red/teal smoke theme (matches public/bg.jpg). Surfaces are see-through so the
+        // background shows behind every box.
         brand: {
-          50: "#1b1428",
-          100: "#251a3a",
-          200: "#3a2861",
-          300: "#cbb6ff", // light purple text
-          400: "#a98bff", // links
-          500: "#8b5cf6",
-          600: "#7c3aed", // primary buttons
-          700: "#9b6dff", // hover (lighter on dark) / headings
-          800: "#5b21b6",
-          900: "#4c1d95",
+          50: "rgba(43,179,186,.10)",
+          100: "rgba(43,179,186,.16)",
+          200: "rgba(43,179,186,.28)",
+          300: "#a6e6e9", // light teal text
+          400: "#66d2d8", // links
+          500: "#2bb3ba",
+          600: "#1a9aa1", // primary buttons
+          700: "#3cc8cf", // hover / headings
+          800: "#13737a",
+          900: "#0e5459",
         },
-        gold: "#8b5cf6", // legacy token name: the accent
+        gold: "#2bb3ba", // legacy token name: the accent
         orange: { DEFAULT: "#f0952a", dark: "#d97b12", light: "#ffb24d" },
-        ink: "#f1edf9", // main text
-        bg: "#0a0710", // page background behind the image
-        surface: "#17121f", // cards
-        // inverted grays for the dark theme: low numbers = subtle dark, high numbers = light text
+        ink: "#e4eff0", // main text (soft, slightly teal)
+        bg: "#0f1216", // shown only before the image loads
+        surface: "rgba(18, 26, 32, 0.55)", // see-through cards
+        // grays for the dark theme, tinted to match: low = subtle tints, high = light text
         gray: {
-          50: "#1d1727",
-          100: "#262033",
-          200: "#322a42",
-          300: "#433958",
-          400: "#7a7090",
-          500: "#9a91ad",
-          600: "#bdb5cc",
-          700: "#d6d0e1",
-          800: "#e8e4ef",
-          900: "#f6f4fa",
+          50: "rgba(255,255,255,.04)",
+          100: "rgba(255,255,255,.08)",
+          200: "rgba(255,255,255,.13)",
+          300: "rgba(255,255,255,.2)",
+          400: "#7f9aa1",
+          500: "#9bb4ba",
+          600: "#bcd0d4",
+          700: "#d3e2e5",
+          800: "#e6f0f2",
+          900: "#f2f8f9",
         },
       },
       fontFamily: {
@@ -45,7 +46,7 @@ const config: Config = {
       },
       boxShadow: {
         card: "0 1px 2px rgba(0,0,0,.4)",
-        soft: "0 0 40px rgba(139,92,246,.2)",
+        soft: "0 0 40px rgba(43,179,186,.2)",
       },
       keyframes: {
         fadeUp: {
