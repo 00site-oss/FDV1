@@ -3,15 +3,16 @@ import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.fdollar.site";
-const DESCRIPTION = "Earn points with surveys and offers, then cash out.";
+const TITLE = "FlyDollar – Get Paid for Surveys & Offers";
+const DESCRIPTION = "Take surveys and complete offers to earn points. 1,000 points = $1. Free to join, no credit card needed.";
 
 export const metadata: Metadata = {
   // Link previews (iMessage, WhatsApp, Facebook, X, Discord…) use app/opengraph-image.jpg and app/twitter-image.jpg.
   metadataBase: new URL(SITE_URL),
-  title: "FlyDollar",
+  title: TITLE,
   description: DESCRIPTION,
-  openGraph: { type: "website", siteName: "FlyDollar", title: "FlyDollar", description: DESCRIPTION, url: "/" },
-  twitter: { card: "summary_large_image", title: "FlyDollar", description: DESCRIPTION },
+  openGraph: { type: "website", siteName: "FlyDollar", title: TITLE, description: DESCRIPTION, url: "/" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
   // Keep the site out of search results: renders <meta name="robots" content="noindex"> in <head> on every page.
   robots: { index: false },
 };
