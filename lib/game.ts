@@ -5,7 +5,8 @@ import { query } from "@/lib/db";
  * FlyDollar Credits game: a 3×9 grid of 27 hidden squares. Each play costs 1 credit.
  * The player flips 3 squares; 3 matching prize symbols win that symbol's points, anything else loses.
  * The result is decided on the server when the play starts (like a scratch card), so it can't be cheated
- * from the browser. After a game, it's hidden until the user's next cash-out request.
+ * from the browser. The user can keep playing until their credits are used up; then it's hidden until they get more
+ * (a FlyDollar Credits cash-out or a credits code).
  */
 
 type Q = typeof query;
@@ -70,13 +71,11 @@ export async function access(userId: number, q: Q = query) {
     [userId]
   );
   const credits = r?.credits ?? 0;
-  const waitingForCashout = !!r?.last_game && !(r.last_cashout && new Date(r.last_cashout) > new Date(r.last_game));
   const active = !!r?.active_id;
   let reason = "";
   if (!active) {
     if (!r?.redeemed) reason = "Get FlyDollar Credits on the Cash Out page (swap your points), then redeem your code to unlock the game.";
-    else if (waitingForCashout) reason = "You've played. The game opens again after your next cash-out.";
-    else if (credits < 1) reason = "You have no FlyDollar Credits left. Get more on the Cash Out page.";
+    else if (credits < 1) reason = "You've used all your FlyDollar Credits. Get more on the Cash Out page to play again.";
   }
-  return { credits, open: active || !reason, active, reason, waitingForCashout };
+  return { credits, open: active || !reason, active, reason };
 }

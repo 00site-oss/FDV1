@@ -135,10 +135,19 @@ export default function GamePage() {
                   <p className="mt-1 text-sm text-gray-400">The credit was used.</p>
                 </>
               )}
-              <p className="mt-4 rounded-lg border border-white/10 bg-black/25 px-3 py-2 text-xs text-gray-400">
-                The game is hidden now and opens again after your next cash-out request.
-              </p>
-              <Link href="/wallet" className="fd-btn mt-4 inline-block rounded-lg px-6 py-2.5 text-sm font-bold">Go to Cash Out</Link>
+              {g.credits > 0 ? (
+                <button disabled={busy} onClick={() => send({ action: "start" })} className="fd-cta mt-5 inline-flex flex-col items-center rounded-xl px-8 py-3 disabled:opacity-60">
+                  <span className="text-lg font-extrabold uppercase tracking-wide">Play again</span>
+                  <span className="text-xs text-white/85">{g.credits.toLocaleString()} credit{g.credits === 1 ? "" : "s"} left · uses 1</span>
+                </button>
+              ) : (
+                <>
+                  <p className="mt-4 rounded-lg border border-white/10 bg-black/25 px-3 py-2 text-xs text-gray-400">
+                    That was your last credit. The game is hidden until you get more FlyDollar Credits.
+                  </p>
+                  <Link href="/wallet" className="fd-btn mt-4 inline-block rounded-lg px-6 py-2.5 text-sm font-bold">Get more credits</Link>
+                </>
+              )}
             </div>
           ) : g.open ? (
             <button disabled={busy} onClick={() => send({ action: "start" })} className="fd-cta inline-flex flex-col items-center rounded-xl px-8 py-3 disabled:opacity-60">
