@@ -194,6 +194,8 @@ const prof = await a("/api/profile");
 assert.ok(prof.conversions.some((c) => c.kind === "reversal"));
 
 // --- bonus codes ---
+for (const c of (await admin("/api/admin/bonus-codes")).codes)
+  if (c.enabled) ok(await admin(`/api/admin/bonus-codes/${c.id}`, { enabled: false }, "PATCH"), "switch off old code");
 const bc = client();
 ok(await bc("/api/auth/signup", { email: `bc${run}@t.co`, password: "secret1" }), "signup bc");
 assert.equal((await admin("/api/admin/bonus-codes", { code: "bad code!", points: 10 })).status, 400, "bad code rejected");
