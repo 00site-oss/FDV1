@@ -10,10 +10,10 @@ import { useStats, usd } from "./useStats";
 /* Content kept true to how FlyDollar actually works. */
 
 const POINTS = [
-  "Take paid surveys from trusted survey partners",
-  "Complete offers — try apps, games and quick tasks",
-  "Points are added automatically: 1,000 points = $1",
-  "100% Free — No credit card required",
+  "Trusted survey partners",
+  "Apps, games & quick tasks",
+  "Points added automatically",
+  "No credit card needed",
 ];
 
 const STEPS = [
@@ -105,63 +105,60 @@ export default function Landing() {
 
   return (
     <SiteShell flush>
-      {/* hero */}
-      <section className="fd-hero relative mt-3 overflow-hidden rounded-2xl border border-white/15 px-5 pb-7 pt-14 shadow-[0_10px_40px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.12)] sm:px-8 sm:pb-8 sm:pt-16">
-        {/* soft light streak across the panel */}
-        <div className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-[#2bb3ba]/20 blur-[90px]" aria-hidden />
-        <div className="pointer-events-none absolute -bottom-32 -left-24 h-[380px] w-[380px] rounded-full bg-[#c0283a]/25 blur-[90px]" aria-hidden />
-        <span className="fd-ribbon absolute left-0 top-4 py-1.5 pl-5 pr-8 text-[13px] font-extrabold uppercase tracking-wide shadow-[0_2px_4px_rgba(0,0,0,.35)] sm:text-[14px]">
-          Get Paid Today!
-        </span>
+      {/* hero: your logo up front, headline, call to action, live numbers */}
+      <section className="fd-hero relative mt-3 overflow-hidden rounded-2xl border border-white/15 px-5 pb-8 pt-10 text-center shadow-[0_10px_40px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.12)] sm:px-10 sm:pb-10 sm:pt-14">
+        <div className="pointer-events-none absolute -left-24 -top-28 h-[420px] w-[420px] rounded-full bg-[#c0283a]/30 blur-[100px]" aria-hidden />
+        <div className="pointer-events-none absolute -right-24 -top-28 h-[420px] w-[420px] rounded-full bg-[#2bb3ba]/25 blur-[100px]" aria-hidden />
+        <div className="fd-grid pointer-events-none absolute inset-0" aria-hidden />
 
-        <div className="relative grid items-center gap-4 md:grid-cols-[1.3fr_1fr] md:gap-2">
-          <div>
-            <h1 className="text-[30px] font-extrabold leading-[1.08] tracking-tight text-ink sm:text-[40px]" style={{ textShadow: "0 2px 4px rgba(0,0,0,.45)" }}>
-              Get Paid to Take{" "}
-              <span className="bg-gradient-to-r from-[#ff6b6b] to-[#ffb36b] bg-clip-text text-transparent" style={{ textShadow: "none" }}>Surveys</span>
-              {" "}&amp; Complete Easy{" "}
-              <span className="bg-gradient-to-r from-[#4fe0e6] to-[#b8f2f4] bg-clip-text text-transparent" style={{ textShadow: "none" }}>Offers!</span>
-            </h1>
-            <ul className="mt-5 space-y-2">
-              {POINTS.map((p) => (
-                <li key={p} className="flex gap-2.5 text-[15px] leading-snug text-ink/90">
-                  <Tick />
-                  {p}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-              <Link href="/signup" className="fd-cta inline-flex flex-col items-center whitespace-nowrap rounded-lg px-6 py-3 text-center">
-                <span className="text-[15px] font-extrabold uppercase tracking-wide sm:text-[17px]" style={{ textShadow: "0 1px 1px rgba(0,0,0,.35)" }}>
-                  Create Your Free Account →
-                </span>
-                <span className="text-[12px] text-white/85">Takes under 60 seconds • Join 100% Free</span>
-              </Link>
-              <Link href="/login" className="text-center text-[14px] font-semibold text-brand-300 hover:text-ink sm:text-left">
-                Already a member? Log in
-              </Link>
+        <div className="relative mx-auto max-w-3xl">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3.5 py-1 text-[12px] font-bold uppercase tracking-[0.14em] text-brand-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+            Free to join · 1,000 points = $1
+          </span>
+
+          {/* the logo, with a glow and a light that sweeps across it */}
+          <div className="relative mx-auto mt-7 w-full max-w-[560px]">
+            <div className="absolute -bottom-4 left-0 right-[45%] top-1/4 rounded-full bg-[radial-gradient(closest-side,rgba(230,40,55,.5),transparent)] blur-2xl" aria-hidden />
+            <div className="absolute -bottom-4 left-[45%] right-0 top-1/4 rounded-full bg-[radial-gradient(closest-side,rgba(60,200,207,.32),transparent)] blur-2xl" aria-hidden />
+            <div className="fd-logo-shine relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.png" alt="FlyDollar" width={1402} height={237} className="relative w-full select-none drop-shadow-[0_6px_18px_rgba(0,0,0,.55)]" draggable={false} />
             </div>
-            <HeroStats />
+            <div className="mx-auto mt-5 h-px w-4/5 bg-gradient-to-r from-transparent via-white/40 to-transparent" aria-hidden />
           </div>
 
-          <div className="relative mx-auto w-full max-w-[460px] md:max-w-none">
-            {/* glow behind the cards: red on the left, teal on the right */}
-            <div className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle_at_30%_50%,rgba(230,60,70,.45),transparent_60%),radial-gradient(circle_at_70%_45%,rgba(60,200,207,.45),transparent_60%)] blur-2xl" aria-hidden />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/hero-cards.jpg"
-              alt="FlyDollar cards"
-              width={1109}
-              height={896}
-              className="fd-float relative w-full select-none md:scale-[1.12]"
-              style={{
-                mixBlendMode: "lighten",
-                WebkitMaskImage: "radial-gradient(ellipse 66% 64% at 50% 52%, #000 58%, transparent 100%)",
-                maskImage: "radial-gradient(ellipse 66% 64% at 50% 52%, #000 58%, transparent 100%)",
-              }}
-              draggable={false}
-            />
+          <h1 className="mt-6 text-[30px] font-extrabold leading-[1.1] tracking-tight text-ink sm:text-[44px]" style={{ textShadow: "0 2px 6px rgba(0,0,0,.45)" }}>
+            Get Paid to Take <span className="text-[#ff5a63]">Surveys</span> &amp; Complete Easy{" "}
+            <span className="text-[#4fe0e6]">Offers!</span>
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-ink/80 sm:text-[17px]">
+            Share your opinion, try apps and games, and finish quick tasks. Points are added automatically, and you can cash out
+            from 1,000 points.
+          </p>
+
+          <ul className="mx-auto mt-5 flex max-w-3xl flex-wrap justify-center gap-2 md:-mx-20 md:max-w-none">
+            {POINTS.map((p) => (
+              <li key={p} className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-[13px] text-ink/90">
+                <Tick />
+                {p}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-7 flex flex-col items-center gap-3">
+            <Link href="/signup" className="fd-cta inline-flex w-full max-w-sm flex-col items-center whitespace-nowrap rounded-xl px-6 py-3.5 text-center sm:w-auto">
+              <span className="text-[16px] font-extrabold uppercase tracking-wide sm:text-[18px]" style={{ textShadow: "0 1px 1px rgba(0,0,0,.35)" }}>
+                Create Your Free Account →
+              </span>
+              <span className="text-[12px] text-white/85">Takes under 60 seconds</span>
+            </Link>
+            <Link href="/login" className="text-[14px] font-semibold text-brand-300 hover:text-ink">
+              Already a member? <span className="underline underline-offset-4">Log in</span>
+            </Link>
           </div>
+
+          <HeroStats />
         </div>
       </section>
 
@@ -240,7 +237,7 @@ function HeroStats() {
     { k: "Offers completed", v: s.offersDone.toLocaleString() },
   ];
   return (
-    <dl className="mt-6 grid max-w-[460px] grid-cols-3 divide-x divide-white/10 overflow-hidden rounded-lg border border-white/10 bg-white/[0.04]">
+    <dl className="mx-auto mt-8 grid max-w-[520px] grid-cols-3 divide-x divide-white/10 overflow-hidden rounded-lg border border-white/10 bg-white/[0.04]">
       {items.map((i) => (
         <div key={i.k} className="px-3 py-2 text-center">
           <dd className="text-[17px] font-extrabold text-ink">{i.v}</dd>

@@ -43,8 +43,20 @@ select option { background: #1a2228; color: #e4eff0; }
 .fd-cardbody { background: rgba(255,255,255,.035); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .fd-step     { background: radial-gradient(circle at 35% 30%, rgba(60,200,207,.55) 0%, rgba(20,90,100,.5) 70%); box-shadow: inset 0 0 0 2px rgba(166,230,233,.6), 0 2px 6px rgba(0,0,0,.35); }
 
-@keyframes fd-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-.fd-float { animation: fd-float 6s ease-in-out infinite; }
-@media (min-width: 768px) { .fd-float { animation-name: fd-float-md; } }
-@keyframes fd-float-md { 0%, 100% { transform: translateY(0) scale(1.12); } 50% { transform: translateY(-8px) scale(1.12); } }
-@media (prefers-reduced-motion: reduce) { .fd-float { animation: none; } }
+/* hero: faint dot grid that fades out toward the edges */
+.fd-grid {
+  background-image: radial-gradient(rgba(255,255,255,.09) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 35%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 35%, #000 20%, transparent 75%);
+}
+/* hero logo: a soft light sweeps across the letters now and then */
+.fd-logo-shine::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.75) 50%, transparent 60%) no-repeat;
+  background-size: 250% 100%; background-position: 160% 0;
+  -webkit-mask: url(/logo.png) center / 100% 100% no-repeat; mask: url(/logo.png) center / 100% 100% no-repeat;
+  mix-blend-mode: soft-light; animation: fd-shine 5.5s ease-in-out 1s infinite;
+}
+@keyframes fd-shine { 0% { background-position: 160% 0; } 45%, 100% { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .fd-logo-shine::after { animation: none; opacity: 0; } }
