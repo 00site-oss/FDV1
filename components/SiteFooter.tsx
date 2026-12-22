@@ -8,9 +8,9 @@ import { useStats, usd } from "./useStats";
 export default function SiteFooter() {
   const stats = useStats();
   return (
-    <footer className="mt-10 border-t border-[#d3deec] bg-gradient-to-b from-[#eef3f9] to-[#e3ebf5]">
+    <footer className="mt-10 border-t border-white/10 bg-black/30">
       {stats && (
-        <div className="mx-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-b border-[#d3deec] py-4 text-[14px] text-gray-700 sm:mx-7 sm:text-[15px]">
+        <div className="mx-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-b border-white/10 py-4 text-[14px] text-gray-700 sm:mx-7 sm:text-[15px]">
           <span>Total Paid: <b className="text-ink">{usd(stats.paidCents)}</b></span>
           <span className="hidden text-gray-300 sm:inline">|</span>
           <span>Offers Completed: <b className="text-ink">{stats.offersDone.toLocaleString()}</b></span>

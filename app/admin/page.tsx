@@ -24,10 +24,10 @@ type Tab = (typeof TABS)[number];
 type Act = (fn: () => Promise<string | void>) => Promise<void>;
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
-const input = "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
+const input = "w-full rounded-md border border-gray-300 bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 const btn = "rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50";
-const btn2 = "rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50";
-const card = "rounded-md border border-[#d3deec] bg-white p-4 shadow-sm";
+const btn2 = "rounded-md border border-gray-300 bg-surface px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50";
+const card = "rounded-md border border-white/10 bg-surface p-4 shadow-sm";
 
 export default function AdminPage() {
   const [tab, setTab] = useState<Tab>("offerwalls");
@@ -59,7 +59,7 @@ export default function AdminPage() {
           <button
             key={t}
             onClick={() => { setTab(t); setMsg(null); }}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition ${tab === t ? "bg-brand-600 text-white" : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition ${tab === t ? "bg-brand-600 text-white" : "border border-gray-300 bg-surface text-gray-700 hover:bg-gray-50"}`}
           >
             {t}
             {t === "cash-outs" && pending > 0 && <span className="ml-1.5 rounded-full bg-orange px-1.5 text-xs text-white">{pending}</span>}
@@ -67,7 +67,7 @@ export default function AdminPage() {
         ))}
       </div>
       {msg && (
-        <p className={`mb-4 rounded-md border px-4 py-3 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-700"}`}>{msg.text}</p>
+        <p className={`mb-4 rounded-md border px-4 py-3 text-sm ${msg.ok ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-red-500/30 bg-red-500/10 text-red-400"}`}>{msg.text}</p>
       )}
       {tab === "offerwalls" && <Offerwalls act={act} tick={tick} />}
       {tab === "cash-outs" && <CashOuts act={act} tick={tick} />}
@@ -94,7 +94,7 @@ function Offerwalls({ act, tick }: { act: Act; tick: number }) {
         <div key={w.id} className={card}>
           <div className="flex flex-wrap items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="font-bold text-[#1d3d6b]">
+              <p className="font-bold text-brand-300">
                 {w.name} <span className="text-xs font-normal text-gray-500">/{w.slug} · {w.category}</span>
               </p>
               <p className="text-xs text-gray-500">
@@ -111,7 +111,7 @@ function Offerwalls({ act, tick }: { act: Act; tick: number }) {
                   return r.warning ?? (e.target.checked ? `${w.name} is live.` : `${w.name} switched off.`);
                 })}
               />
-              {w.enabled ? <span className="text-emerald-700">Live</span> : <span className="text-gray-500">Off</span>}
+              {w.enabled ? <span className="text-emerald-400">Live</span> : <span className="text-gray-500">Off</span>}
             </label>
             <button className={btn2} onClick={() => setOpen(open === w.id ? null : w.id)}>{open === w.id ? "Close" : "Settings"}</button>
           </div>
@@ -120,7 +120,7 @@ function Offerwalls({ act, tick }: { act: Act; tick: number }) {
       ))}
 
       <div className={card}>
-        <p className="font-bold text-[#1d3d6b]">Add another offerwall</p>
+        <p className="font-bold text-brand-300">Add another offerwall</p>
         <p className="mt-1 text-xs text-gray-500">Creates a switched-off wall. Fill in its settings from the network&apos;s integration page, then switch it on.</p>
         <div className="mt-3 flex gap-2">
           <input className={input} placeholder="Name, e.g. BitLabs" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
@@ -171,10 +171,10 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
 
   return (
     <div className="mt-4 space-y-5 border-t border-gray-200 pt-4">
-      <div className="rounded-md border border-[#cfdcec] bg-[#f3f7fc] p-3 text-xs">
+      <div className="rounded-md border border-white/10 bg-white/[0.03] p-3 text-xs">
         <p className="font-semibold text-gray-700">Postback URL — paste this in the {w.name} dashboard:</p>
         <div className="mt-1 flex gap-2">
-          <code className="flex-1 break-all rounded bg-white p-2 text-[11px] text-ink">{postback}</code>
+          <code className="flex-1 break-all rounded bg-surface p-2 text-[11px] text-ink">{postback}</code>
           <button className={btn2} onClick={() => navigator.clipboard?.writeText(postback)}>Copy</button>
         </div>
         <p className="mt-2 text-gray-600">
@@ -234,7 +234,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
       <div className="flex flex-wrap gap-2">
         <button className={btn} onClick={save}>Save settings</button>
         <button
-          className="rounded-md border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
+          className="rounded-md border border-red-500/30 px-4 py-2 text-sm font-semibold text-red-400 hover:bg-red-500/10"
           onClick={() => confirm(`Delete ${w.name}? This can't be undone.`) && act(async () => { await api(`/api/admin/offerwalls/${w.id}`, { method: "DELETE" }); return "Deleted."; })}
         >
           Delete
@@ -247,7 +247,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-bold text-[#1d3d6b]">{title}</legend>
+      <legend className="mb-2 text-sm font-bold text-brand-300">{title}</legend>
       <div className="grid gap-3 sm:grid-cols-2">{children}</div>
     </fieldset>
   );
@@ -281,10 +281,10 @@ function CashOuts({ act, tick }: { act: Act; tick: number }) {
           {w.status === "pending" ? (
             <div className="flex gap-2">
               <button className="fd-btn rounded-md px-3 py-1.5 text-xs font-bold" onClick={() => handle(w, "paid")}>Mark paid</button>
-              <button className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50" onClick={() => handle(w, "rejected")}>Reject</button>
+              <button className="rounded-md border border-red-500/30 px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-500/10" onClick={() => handle(w, "rejected")}>Reject</button>
             </div>
           ) : (
-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${w.status === "paid" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{w.status}</span>
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${w.status === "paid" ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-400"}`}>{w.status}</span>
           )}
         </div>
       ))}
@@ -306,7 +306,7 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
       {rows.map((m) => (
         <div key={m.id} className={`${card} flex flex-wrap items-center gap-3`}>
           <div className="min-w-0 flex-1 text-sm">
-            <p className="font-bold text-[#1d3d6b]">{m.name} <span className="font-normal text-gray-500">· from {m.min_points.toLocaleString()} pts · asks for &quot;{m.field_label}&quot;</span></p>
+            <p className="font-bold text-brand-300">{m.name} <span className="font-normal text-gray-500">· from {m.min_points.toLocaleString()} pts · asks for &quot;{m.field_label}&quot;</span></p>
             {m.description && <p className="text-xs text-gray-500">{m.description}</p>}
           </div>
           <label className="flex items-center gap-2 text-sm">
@@ -321,7 +321,7 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
         </div>
       ))}
       <div className={card}>
-        <p className="font-bold text-[#1d3d6b]">Add a cash-out option</p>
+        <p className="font-bold text-brand-300">Add a cash-out option</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <input className={input} placeholder="Name, e.g. PayPal" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           <input className={input} placeholder='What users enter, e.g. "PayPal email"' value={f.field_label} onChange={(e) => setF({ ...f, field_label: e.target.value })} />
@@ -350,14 +350,14 @@ function Users({ act, tick }: { act: Act; tick: number }) {
   return (
     <div>
       <input className={`${input} mb-3 max-w-xs`} placeholder="Search users" value={q} onChange={(e) => setQ(e.target.value)} />
-      <div className="overflow-x-auto rounded-md border border-[#d3deec] bg-white">
+      <div className="overflow-x-auto rounded-md border border-white/10 bg-surface">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
             <tr><th className="px-3 py-2">User</th><th className="px-3">Balance</th><th className="px-3">Earned</th><th className="px-3">Offers</th><th className="px-3">Paid out</th><th className="px-3" /></tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {list.map((u) => (
-              <tr key={u.id} className={u.banned ? "bg-red-50/60" : ""}>
+              <tr key={u.id} className={u.banned ? "bg-red-500/10" : ""}>
                 <td className="px-3 py-2">
                   <span className="font-semibold">{u.name || "—"}</span> <span className="text-gray-500">{u.email}</span>
                   <span className="ml-1 text-xs text-gray-400">#{u.id}</span>
@@ -395,7 +395,7 @@ function Conversions({ tick }: { tick: number }) {
   useEffect(() => { api<{ conversions: Conv[] }>("/api/admin/conversions").then((d) => setRows(d.conversions)).catch(() => {}); }, [tick]);
   if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
   return (
-    <div className="overflow-x-auto rounded-md border border-[#d3deec] bg-white">
+    <div className="overflow-x-auto rounded-md border border-white/10 bg-surface">
       <table className="w-full text-sm">
         <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
           <tr><th className="px-3 py-2">When</th><th className="px-3">Wall</th><th className="px-3">User</th><th className="px-3">Transaction</th><th className="px-3">Points</th><th className="px-3">Revenue</th></tr>
@@ -407,7 +407,7 @@ function Conversions({ tick }: { tick: number }) {
               <td className="px-3">{c.wall}</td>
               <td className="px-3">{c.email}</td>
               <td className="px-3 font-mono text-xs">{c.txn_id}{c.offer_name ? <span className="ml-1 font-sans text-gray-500">{c.offer_name}</span> : null}</td>
-              <td className={`px-3 font-semibold ${c.points < 0 ? "text-red-600" : c.reversed ? "text-gray-400 line-through" : "text-emerald-700"}`}>{c.points > 0 ? "+" : ""}{c.points}</td>
+              <td className={`px-3 font-semibold ${c.points < 0 ? "text-red-400" : c.reversed ? "text-gray-400 line-through" : "text-emerald-400"}`}>{c.points > 0 ? "+" : ""}{c.points}</td>
               <td className="px-3">{c.usd !== null ? `$${c.usd.toFixed(2)}` : "—"}</td>
             </tr>
           ))}

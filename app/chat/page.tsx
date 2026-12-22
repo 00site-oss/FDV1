@@ -79,14 +79,14 @@ export default function ChatPage() {
     const pct = Math.min(100, (state.earned / state.unlockAt) * 100);
     return (
       <AppShell anyRole title="Chat">
-        <div className="mx-auto max-w-md rounded-md border border-[#d3deec] bg-white p-6 text-center shadow-sm">
+        <div className="mx-auto max-w-md rounded-md border border-white/10 bg-surface p-6 text-center shadow-sm">
           <div className="text-4xl">🔒</div>
-          <h2 className="mt-2 text-xl font-bold text-[#141c26]">Chat is locked</h2>
+          <h2 className="mt-2 text-xl font-bold text-ink">Chat is locked</h2>
           <p className="mt-1 text-sm text-gray-600">
             Earn {state.unlockAt.toLocaleString()} points from surveys and offers to join the chat.
           </p>
-          <div className="mt-4 h-3 overflow-hidden rounded-full bg-[#dfe7f2]">
-            <div className="h-full rounded-full bg-[#2f6bc4]" style={{ width: `${pct}%` }} />
+          <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-brand-500" style={{ width: `${pct}%` }} />
           </div>
           <p className="mt-2 text-sm font-semibold text-ink">
             {Math.floor(state.earned).toLocaleString()} / {state.unlockAt.toLocaleString()} points earned
@@ -99,28 +99,28 @@ export default function ChatPage() {
 
   return (
     <AppShell anyRole title="Chat" subtitle="Be friendly. No spam, referral links or personal details.">
-      <div className="flex h-[65vh] min-h-[420px] flex-col overflow-hidden rounded-md border border-[#d3deec] bg-white shadow-sm">
+      <div className="flex h-[65vh] min-h-[420px] flex-col overflow-hidden rounded-md border border-white/10 bg-surface shadow-sm">
         <div
           ref={box}
           onScroll={(e) => {
             const el = e.currentTarget;
             stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
           }}
-          className="flex-1 space-y-2 overflow-y-auto bg-[#f7f9fc] p-4"
+          className="flex-1 space-y-2 overflow-y-auto bg-white/[0.03] p-4"
         >
           {msgs.length === 0 && <p className="py-10 text-center text-sm text-gray-500">No messages yet. Say hi!</p>}
           {msgs.map((m) => (
             <div key={m.id} className="group flex items-start gap-2">
-              <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${m.role === "admin" ? "bg-[#e2453b]" : "bg-[#2f6bc4]"}`}>
+              <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${m.role === "admin" ? "bg-[#e2453b]" : "bg-brand-500"}`}>
                 {m.name.slice(0, 1).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2 text-xs">
-                  <span className="font-bold text-[#1d3d6b]">{m.name}</span>
+                  <span className="font-bold text-brand-300">{m.name}</span>
                   {m.role === "admin" && <span className="rounded bg-[#e2453b] px-1.5 text-[10px] font-bold uppercase text-white">Admin</span>}
                   <span className="text-gray-400">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                   {state.isAdmin && (
-                    <button onClick={() => remove(m.id)} className="ml-auto text-red-600 opacity-0 transition hover:underline group-hover:opacity-100">Delete</button>
+                    <button onClick={() => remove(m.id)} className="ml-auto text-red-400 opacity-0 transition hover:underline group-hover:opacity-100">Delete</button>
                   )}
                 </div>
                 <p className="break-words text-[15px] text-ink">{m.body}</p>
@@ -128,8 +128,8 @@ export default function ChatPage() {
             </div>
           ))}
         </div>
-        <form onSubmit={send} className="border-t border-gray-200 bg-white p-3">
-          {err && <p className="mb-2 text-sm text-red-600">{err}</p>}
+        <form onSubmit={send} className="border-t border-gray-200 bg-surface p-3">
+          {err && <p className="mb-2 text-sm text-red-400">{err}</p>}
           {state.canPost ? (
             <div className="flex gap-2">
               <input

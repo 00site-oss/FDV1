@@ -27,7 +27,7 @@ export default function SiteHeader() {
 
         <div className="flex flex-col items-end gap-2.5">
           {stats && (
-            <div className="hidden items-center gap-2 rounded-md border border-[#c9d7ea] bg-gradient-to-b from-white to-[#e9f0f9] px-3.5 py-1.5 text-[13px] font-semibold text-ink shadow-sm sm:flex">
+            <div className="hidden items-center gap-2 rounded-md border border-white/10 bg-white/[0.06] px-3.5 py-1.5 text-[13px] font-semibold text-ink shadow-sm sm:flex">
               <span className="text-orange">★</span>
               {stats.members.toLocaleString()} Members
               <span className="text-gray-300">|</span>
@@ -59,7 +59,7 @@ export default function SiteHeader() {
         </div>
       </div>
 
-      <nav aria-label="Main" className="fd-navbar flex items-stretch border-y border-[#1f5aa8] shadow-[inset_0_1px_0_rgba(255,255,255,.25)]">
+      <nav aria-label="Main" className="fd-navbar flex items-stretch border-y border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,.25)]">
         <div className="no-scrollbar flex flex-1 overflow-x-auto sm:pl-5">
           {items.map(({ href, label }) => {
             const path = href.split("?")[0];
@@ -68,7 +68,7 @@ export default function SiteHeader() {
               <Link
                 key={href}
                 href={href}
-                className={`whitespace-nowrap border-r border-[#1f5aa8]/60 px-3 py-3 text-[13.5px] font-semibold text-white shadow-[1px_0_0_rgba(255,255,255,.15)] transition sm:px-5 sm:text-[15px] ${
+                className={`whitespace-nowrap border-r border-white/10 px-3 py-3 text-[13.5px] font-semibold text-white shadow-[1px_0_0_rgba(255,255,255,.15)] transition sm:px-5 sm:text-[15px] ${
                   active ? "fd-tab-on" : "hover:bg-white/10"
                 }`}
                 style={{ textShadow: active ? "0 1px 0 rgba(0,0,0,.2)" : "0 1px 1px rgba(0,0,0,.35)" }}

@@ -13,7 +13,7 @@ export default function Logo({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/logo-light.png"
+      src="/logo.png"
       alt="FlyDollar"
       height={h}
       style={{ height: h, width: "auto" }}

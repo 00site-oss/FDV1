@@ -33,7 +33,7 @@ export default function EarnPage() {
   return (
     <AppShell title="Earn Points" subtitle="Take surveys and complete offers. Points are added automatically when the partner confirms.">
       {banned && (
-        <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="mb-4 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
           Your account is banned, so offerwalls are not available.
         </p>
       )}
@@ -82,17 +82,17 @@ function Goal({ label, have, need, done, todo, href }: { label: string; have: nu
   const pct = Math.max(0, Math.min(100, (have / need) * 100));
   const ok = have >= need;
   return (
-    <Link href={href} className="fd-box block rounded-md border border-[#cfdcec] p-4 transition hover:border-[#9fbbe0]">
+    <Link href={href} className="fd-box block rounded-md border border-white/10 p-4 transition hover:border-brand-400/60">
       <div className="flex items-baseline justify-between text-sm">
-        <span className="font-bold text-[#1d3d6b]">{label}</span>
+        <span className="font-bold text-brand-300">{label}</span>
         <span className="font-semibold text-ink">
           {Math.floor(Math.min(have, need)).toLocaleString()} / {need.toLocaleString()}
         </span>
       </div>
-      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#dfe7f2]">
-        <div className={`h-full rounded-full ${ok ? "bg-[#43a047]" : "bg-[#2f6bc4]"}`} style={{ width: `${pct}%` }} />
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10">
+        <div className={`h-full rounded-full ${ok ? "bg-emerald-500" : "bg-brand-500"}`} style={{ width: `${pct}%` }} />
       </div>
-      <p className={`mt-2 text-xs ${ok ? "font-semibold text-emerald-700" : "text-gray-600"}`}>
+      <p className={`mt-2 text-xs ${ok ? "font-semibold text-emerald-400" : "text-gray-600"}`}>
         {ok ? done : todo(Math.ceil(need - have))}
       </p>
     </Link>
@@ -102,13 +102,13 @@ function Goal({ label, have, need, done, todo, href }: { label: string; have: nu
 function Section({ title, walls }: { title: string; walls: Wall[] }) {
   return (
     <section className="mb-6">
-      <h2 className="mb-3 text-lg font-bold text-[#141c26]">{title}</h2>
+      <h2 className="mb-3 text-lg font-bold text-ink">{title}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {walls.map((w) => (
           <Link
             key={w.slug}
             href={`/earn/${w.slug}`}
-            className="flex items-center gap-3 rounded-md border border-[#cfdcec] bg-white p-4 shadow-[0_1px_3px_rgba(31,52,94,.1)] transition hover:border-[#9fbbe0] hover:shadow-md"
+            className="flex items-center gap-3 rounded-md border border-white/10 bg-surface p-4 shadow-[0_1px_3px_rgba(31,52,94,.1)] transition hover:border-brand-400/60 hover:shadow-md"
           >
             <span
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-lg font-bold text-white shadow-inner"
@@ -117,10 +117,10 @@ function Section({ title, walls }: { title: string; walls: Wall[] }) {
               {w.name.slice(0, 1).toUpperCase()}
             </span>
             <span className="min-w-0">
-              <span className="block font-bold text-[#1d3d6b]">{w.name}</span>
+              <span className="block font-bold text-brand-300">{w.name}</span>
               <span className="block truncate text-sm text-gray-600">{w.description || (w.category === "surveys" ? "Paid surveys" : "Offers and tasks")}</span>
             </span>
-            <span className="ml-auto whitespace-nowrap text-sm font-semibold text-brand-600">Open →</span>
+            <span className="ml-auto whitespace-nowrap text-sm font-semibold text-brand-400">Open →</span>
           </Link>
         ))}
       </div>

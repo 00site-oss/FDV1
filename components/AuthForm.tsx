@@ -100,7 +100,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
             </button>
           </div>
 
-          {error && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {error && <p className="rounded bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
 
           <button
             type="submit"
@@ -115,7 +115,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
           <Link
             href={mode === "login" ? "/signup" : "/login"}
-            className="font-semibold text-brand-600 hover:underline"
+            className="font-semibold text-brand-400 hover:underline"
           >
             {mode === "login" ? "Sign up" : "Sign in"}
           </Link>

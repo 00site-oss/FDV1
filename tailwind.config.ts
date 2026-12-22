@@ -8,31 +8,44 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Classic light theme: blue bar, orange highlights, green call-to-action
+        // Dark purple theme (matches the wave background in public/bg.jpg)
         brand: {
-          50: "#eef4fc",
-          100: "#d9e7f9",
-          200: "#b3cdf1",
-          300: "#7eaae6",
-          400: "#4f8ad9",
-          500: "#3a78cf",
-          600: "#2f6bc4", // primary blue
-          700: "#24579f", // hover / headings
-          800: "#1d477f",
-          900: "#173a66",
+          50: "#1b1428",
+          100: "#251a3a",
+          200: "#3a2861",
+          300: "#cbb6ff", // light purple text
+          400: "#a98bff", // links
+          500: "#8b5cf6",
+          600: "#7c3aed", // primary buttons
+          700: "#9b6dff", // hover (lighter on dark) / headings
+          800: "#5b21b6",
+          900: "#4c1d95",
         },
-        gold: "#2f6bc4", // legacy token name: the primary accent (blue)
+        gold: "#8b5cf6", // legacy token name: the accent
         orange: { DEFAULT: "#f0952a", dark: "#d97b12", light: "#ffb24d" },
-        ink: "#1f2a37", // main text
-        bg: "#b9c9dd", // page background (around the white page)
-        surface: "#ffffff", // cards
+        ink: "#f1edf9", // main text
+        bg: "#0a0710", // page background behind the image
+        surface: "#17121f", // cards
+        // inverted grays for the dark theme: low numbers = subtle dark, high numbers = light text
+        gray: {
+          50: "#1d1727",
+          100: "#262033",
+          200: "#322a42",
+          300: "#433958",
+          400: "#7a7090",
+          500: "#9a91ad",
+          600: "#bdb5cc",
+          700: "#d6d0e1",
+          800: "#e8e4ef",
+          900: "#f6f4fa",
+        },
       },
       fontFamily: {
         sans: ["Inter", "Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
       },
       boxShadow: {
-        card: "0 1px 2px rgba(31,52,94,.08), 0 2px 8px rgba(31,52,94,.06)",
-        soft: "0 6px 24px rgba(31,52,94,.12)",
+        card: "0 1px 2px rgba(0,0,0,.4)",
+        soft: "0 0 40px rgba(139,92,246,.2)",
       },
       keyframes: {
         fadeUp: {

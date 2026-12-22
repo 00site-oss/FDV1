@@ -80,7 +80,7 @@ const Wallet = () => (
   </svg>
 );
 const Check = () => (
-  <svg viewBox="0 0 20 20" className="mt-[3px] h-4 w-4 shrink-0 text-[#43a047]" fill="currentColor" aria-hidden>
+  <svg viewBox="0 0 20 20" className="mt-[3px] h-4 w-4 shrink-0 text-emerald-400" fill="currentColor" aria-hidden>
     <path d="M7.6 13.3L4.3 10l-1.4 1.4 4.7 4.7L17.4 6.3 16 4.9z" />
   </svg>
 );
@@ -97,18 +97,18 @@ export default function Landing() {
   return (
     <SiteShell flush>
       {/* hero */}
-      <section className="fd-cream border-b border-[#eadfc8] px-4 py-6 sm:px-7 sm:py-7">
+      <section className="fd-cream border-b border-white/10 px-4 py-6 sm:px-7 sm:py-7">
         <div className="grid items-center gap-6 md:grid-cols-[1fr_1fr]">
-          <div className="overflow-hidden border-[5px] border-white bg-white shadow-[0_2px_10px_rgba(0,0,0,.18)]" style={{ aspectRatio: "440 / 300" }}>
+          <div className="overflow-hidden rounded-md border-[3px] border-white/15 bg-surface shadow-[0_0_30px_rgba(139,92,246,.25)]" style={{ aspectRatio: "440 / 300" }}>
             <HeroArt />
           </div>
 
-          <div className="overflow-hidden rounded-md border border-[#e3c995] bg-white shadow-[0_2px_8px_rgba(0,0,0,.08)]">
-            <div className="fd-cardhead border-b border-[#e9d3a8] px-4 py-2.5">
-              <h2 className="text-[18px] font-bold text-[#8a5a14]">Get Paid Today</h2>
+          <div className="overflow-hidden rounded-md border border-white/10 bg-surface shadow-[0_2px_8px_rgba(0,0,0,.08)]">
+            <div className="fd-cardhead border-b border-white/10 px-4 py-2.5">
+              <h2 className="text-[18px] font-bold text-amber-300">Get Paid Today</h2>
             </div>
             <div className="px-5 pb-5 pt-4">
-              <h1 className="text-[24px] font-bold leading-tight text-[#141c26] sm:text-[27px]">
+              <h1 className="text-[24px] font-bold leading-tight text-ink sm:text-[27px]">
                 Get Paid to Take Surveys &amp; Complete Easy Offers
               </h1>
               <ul className="mt-3 space-y-1.5">
@@ -133,7 +133,7 @@ export default function Landing() {
       </section>
 
       {/* feature boxes */}
-      <section id="rewards" className="scroll-mt-4 border-b border-[#d8e2ee] bg-[#f1f5fa] px-4 py-6 sm:px-7">
+      <section id="rewards" className="scroll-mt-4 border-b border-white/10 bg-white/[0.03] px-4 py-6 sm:px-7">
         <div className="grid gap-4 md:grid-cols-3">
           <Feature icon={<Clipboard />} title="Take Surveys" text="Share your opinion and earn points for every completed survey." href="/signup" />
           <Feature icon={<Gift />} title="Complete Offers" text="Earn points trying new apps and games and finishing quick tasks." href="/signup" />
@@ -143,11 +143,11 @@ export default function Landing() {
 
       {/* how it works */}
       <section id="how" className="scroll-mt-4 px-4 py-8 sm:px-7">
-        <h2 className="text-[22px] font-bold text-[#141c26]">How It Works</h2>
+        <h2 className="text-[22px] font-bold text-ink">How It Works</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {STEPS.map((s) => (
-            <div key={s.n} className="flex gap-3 rounded-md border border-[#d3deec] bg-white p-4 shadow-sm">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#5a98e6] to-[#2a63b6] text-[16px] font-bold text-white shadow">
+            <div key={s.n} className="flex gap-3 rounded-md border border-white/10 bg-surface p-4 shadow-sm">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-brand-400 to-brand-600 text-[16px] font-bold text-white shadow">
                 {s.n}
               </span>
               <div>
@@ -161,13 +161,13 @@ export default function Landing() {
 
       {/* FAQ */}
       <section id="faq" className="scroll-mt-4 px-4 pb-4 sm:px-7">
-        <h2 className="text-[22px] font-bold text-[#141c26]">Frequently Asked Questions</h2>
-        <div className="mt-4 divide-y divide-[#e1e8f1] rounded-md border border-[#d3deec] bg-white">
+        <h2 className="text-[22px] font-bold text-ink">Frequently Asked Questions</h2>
+        <div className="mt-4 divide-y divide-white/10 rounded-md border border-white/10 bg-surface">
           {FAQ.map((f, i) => (
             <div key={f.q}>
               <button
                 onClick={() => setOpen(open === i ? null : i)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[15px] font-semibold text-brand-700 hover:bg-[#f5f8fc]"
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[15px] font-semibold text-brand-700 hover:bg-white/5"
                 aria-expanded={open === i}
               >
                 {f.q}
@@ -184,10 +184,10 @@ export default function Landing() {
 
 function Feature({ icon, title, text, href }: { icon: React.ReactNode; title: string; text: string; href: string }) {
   return (
-    <Link href={href} className="fd-box flex items-start gap-3 rounded-md border border-[#cfdcec] p-4 shadow-[0_1px_3px_rgba(31,52,94,.1)] transition hover:border-[#9fbbe0]">
+    <Link href={href} className="fd-box flex items-start gap-3 rounded-md border border-white/10 p-4 shadow-[0_1px_3px_rgba(31,52,94,.1)] transition hover:border-brand-400/60">
       {icon}
       <div>
-        <h3 className="text-[18px] font-bold text-[#1d3d6b]">{title}</h3>
+        <h3 className="text-[18px] font-bold text-brand-300">{title}</h3>
         <p className="mt-0.5 text-[14px] leading-snug text-gray-700">{text}</p>
       </div>
     </Link>
