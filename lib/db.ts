@@ -77,8 +77,12 @@ CREATE TABLE IF NOT EXISTS offerwalls (
   max_points_per_usd  NUMERIC(12,2) NOT NULL DEFAULT 0, -- safety cap vs. signed revenue (0 = off)
   ok_response         TEXT NOT NULL DEFAULT 'OK',
   postback_query      TEXT NOT NULL DEFAULT '',  -- what to paste after the URL in the network dashboard
+  logo                TEXT NOT NULL DEFAULT '',  -- https image link (or /path on this site) shown on the Earn card
+  is_new              BOOLEAN NOT NULL DEFAULT false, -- shows the NEW tag on the Earn card
   created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE offerwalls ADD COLUMN IF NOT EXISTS logo TEXT NOT NULL DEFAULT '';
+ALTER TABLE offerwalls ADD COLUMN IF NOT EXISTS is_new BOOLEAN NOT NULL DEFAULT false;
 
 -- One row per credited transaction and one per reversal (kind), so repeats are ignored.
 CREATE TABLE IF NOT EXISTS offer_conversions (

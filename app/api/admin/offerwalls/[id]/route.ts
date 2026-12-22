@@ -10,7 +10,12 @@ export const PATCH = route(async (req, ctx) => {
   for (const k of EDITABLE) {
     if (!(k in b)) continue;
     let v: unknown = b[k];
-    if (k === "enabled") v = !!v;
+    if (k === "enabled" || k === "is_new") v = !!v;
+    else if (k === "logo") {
+      v = String(v ?? "").trim();
+      if (v && !/^(https:\/\/[^\s"'<>]+|\/[\w\-./]+)$/.test(v as string) || (v as string).length > 1000)
+        throw new HttpError(400, "The logo must be an https:// image link.");
+    }
     else if (k === "sort") v = Math.trunc(Number(v) || 0);
     else if (k === "multiplier") {
       v = Number(v);

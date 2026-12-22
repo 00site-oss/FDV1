@@ -5,18 +5,12 @@ import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
+import OfferwallCard, { type WallCardData } from "@/components/OfferwallCard";
 
-type Wall = { slug: string; name: string; category: "offers" | "surveys"; description: string };
+type Wall = WallCardData & { description: string };
 
 const MIN_CASHOUT = 1000;
 const CHAT_UNLOCK = 500;
-
-const tint = (s: string) => {
-  const palette = ["#2f6bc4", "#43a047", "#f0952a", "#8e44ad", "#e2453b", "#16a2b8"];
-  let h = 0;
-  for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return palette[h % palette.length];
-};
 
 export default function EarnPage() {
   const { points, earned, banned, refresh } = useAuth();
@@ -103,26 +97,8 @@ function Section({ title, walls }: { title: string; walls: Wall[] }) {
   return (
     <section className="mb-6">
       <h2 className="mb-3 text-lg font-bold text-ink">{title}</h2>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {walls.map((w) => (
-          <Link
-            key={w.slug}
-            href={`/earn/${w.slug}`}
-            className="flex items-center gap-3 rounded-md border border-white/10 bg-surface p-4 shadow-[0_1px_3px_rgba(31,52,94,.1)] transition hover:border-brand-400/60 hover:shadow-md"
-          >
-            <span
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-lg font-bold text-white shadow-inner"
-              style={{ background: tint(w.slug) }}
-            >
-              {w.name.slice(0, 1).toUpperCase()}
-            </span>
-            <span className="min-w-0">
-              <span className="block font-bold text-brand-300">{w.name}</span>
-              <span className="block truncate text-sm text-gray-600">{w.description || (w.category === "surveys" ? "Paid surveys" : "Offers and tasks")}</span>
-            </span>
-            <span className="ml-auto whitespace-nowrap text-sm font-semibold text-brand-400">Open →</span>
-          </Link>
-        ))}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {walls.map((w) => <OfferwallCard key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
       </div>
     </section>
   );
