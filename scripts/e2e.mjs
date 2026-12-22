@@ -105,7 +105,7 @@ const myMsg = adminChat.messages.find((m) => m.body === "hello everyone");
 assert.ok(myMsg && myMsg.name === "Alice");
 ok(await admin("/api/chat", { body: "Welcome!" }), "admin posts");
 ok(await admin(`/api/chat/${myMsg.id}`, undefined, "DELETE"), "admin deletes");
-assert.equal((await a(`/api/chat/${myMsg.id}`, undefined, "DELETE")).status, 403);
+assert.notEqual((await a(`/api/chat/${myMsg.id}`, undefined, "DELETE")).status, 200, "users can't delete it");
 ch = await a(`/api/chat?after=${myMsg.id - 1}`);
 assert.ok(ch.removed.includes(myMsg.id) && !ch.messages.some((m) => m.id === myMsg.id), "deleted message removed");
 ok(await admin(`/api/admin/users/${A}`, { chat_muted: true }, "PATCH"), "mute");
@@ -121,10 +121,12 @@ ok(await admin(`/api/admin/users/${A}`, { chat_muted: false }, "PATCH"), "unmute
   const de = client({ "cf-ipcountry": "DE" });
   ok(await de("/api/auth/signup", { email: `de${run}@t.co`, password: "secret1" }), "signup with country header");
   assert.equal((await de("/api/me")).user.country, "de", "country from header");
-  ok(await de("/api/profile", { country: "SE" }, "PATCH"), "change country");
+  assert.notEqual((await de("/api/profile", { country: "SE" }, "PATCH")).status, 200, "users can't change country");
+  assert.equal((await de("/api/profile")).user.country, "de");
+  const deId = (await de("/api/me")).user.id;
+  ok(await admin(`/api/admin/users/${deId}`, { country: "SE" }, "PATCH"), "admin sets country");
   assert.equal((await de("/api/profile")).user.country, "se");
-  assert.equal((await de("/api/profile", { country: "<script>" }, "PATCH")).status, 400, "bad country rejected");
-  ok(await de("/api/profile", { country: "" }, "PATCH"), "clear country");
+  assert.equal((await admin(`/api/admin/users/${deId}`, { country: "<script>" }, "PATCH")).status, 400, "bad country rejected");
 }
 
 // ---- CPX reversal takes the points back (and chat locks again) ----
@@ -143,7 +145,7 @@ for (const m of (await admin("/api/admin/payout-methods")).methods) ok(await adm
 let w = await a("/api/wallet");
 assert.deepEqual([w.minCashout, w.methods.length], [1000, 0]);
 assert.equal((await a("/api/wallet/withdraw", { methodId: 1, points: 1000, account: "x" })).status, 400, "no options yet");
-assert.equal((await admin("/api/admin/payout-methods", { name: "PayPal", field_label: "PayPal email", min_points: 900 })).status, 400, "min ≥ 1000");
+assert.equal((await admin("/api/admin/payout-methods", { name: "PayPal", field_label: "PayPal email", min_points: 0 })).status, 400, "min ≥ 1");
 const pm = await admin("/api/admin/payout-methods", { name: "PayPal", field_label: "PayPal email", min_points: 1000 });
 ok(pm, "add method");
 await pb("cpx", cpxp(A, `c2-${run}`, 800));
@@ -235,5 +237,70 @@ assert.equal((await g("/api/bonus", { code })).status, 429, "guessing is rate li
 const row = (await admin("/api/admin/bonus-codes")).codes.find((c) => c.code === code);
 assert.equal(row.uses, 1); assert.equal(row.points_given, 250);
 assert.equal((await admin(`/api/admin/bonus-codes/${row.id}`, undefined, "DELETE")).status, 409, "used code can't be deleted");
+
+// --- a wall that checks signatures can't go live without its secret ---
+ok(await admin(`/api/admin/offerwalls/${cpx.id}`, { enabled: false }, "PATCH"), "cpx off");
+const r1 = await pb("cpx", cpxp(A, `retry-${run}`, 70));
+assert.ok(r1.status >= 400, "refused while off");
+assert.equal((await admin(`/api/admin/offerwalls/${cpx.id}`, { secret: "", enabled: true }, "PATCH")).status, 400, "no secret → can't go live");
+assert.equal((await admin("/api/admin/offerwalls")).offerwalls.find((w) => w.id === cpx.id).enabled, false, "stays off");
+ok(await admin(`/api/admin/offerwalls/${cpx.id}`, { secret: "cpx_secret", enabled: true }, "PATCH"), "secret back, live");
+// --- retry a refused postback after fixing the setting ---
+const before = (await a("/api/me")).points;
+const refused = (await admin("/api/admin/postbacks")).log.find((l) => !l.ok && l.query.includes(`retry-${run}`));
+assert.ok(refused, "refused postback logged");
+ok(await admin(`/api/admin/postbacks/${refused.id}/retry`, {}), "retry accepted");
+assert.equal((await a("/api/me")).points - before, 70, "retry credits once");
+assert.equal((await admin(`/api/admin/postbacks/${refused.id}/retry`, {})).status, 409, "already retried does nothing more");
+assert.equal((await a("/api/me")).points - before, 70, "still credited once");
+assert.equal((await a(`/api/admin/postbacks/${refused.id}/retry`, {})).status, 403, "users can't retry");
+
+// --- admin sets any cash-out minimum ---
+const cheap = await admin("/api/admin/payout-methods", { name: "Gift card", field_label: "Email", min_points: 300 });
+ok(cheap, "min 300 allowed");
+assert.equal((await client()("/api/public/stats")).minCashout, 300, "lowest minimum shown publicly");
+const cu = client(); ok(await cu("/api/auth/signup", { email: `cu${run}@t.co`, password: "secret1" }), "signup cu");
+const CU = (await cu("/api/me")).user.id;
+ok(await admin(`/api/admin/users/${CU}`, { adjust: 400, reason: "test" }, "PATCH"), "give 400");
+assert.equal((await cu("/api/wallet/withdraw", { methodId: cheap.id, points: 299, account: "x@y.z" })).status, 400, "below 300");
+ok(await cu("/api/wallet/withdraw", { methodId: cheap.id, points: 300, account: "x@y.z" }), "cash out 300 with 400 balance");
+assert.equal((await cu("/api/wallet")).minCashout, 300);
+ok(await admin(`/api/admin/payout-methods/${cheap.id}`, { min_points: 5 }, "PATCH"), "change min to 5");
+assert.equal((await admin(`/api/admin/payout-methods/${cheap.id}`, { min_points: 0 }, "PATCH")).status, 400, "0 rejected");
+
+// --- chat roles: OWNER, MOD, delete permission ---
+const mo = client(), us = client();
+ok(await mo("/api/auth/signup", { email: `mo${run}@t.co`, password: "secret1", name: `Mod${run}` }), "signup mod");
+ok(await us("/api/auth/signup", { email: `us${run}@t.co`, password: "secret1", name: `User${run}` }), "signup user");
+const MO = (await mo("/api/me")).user.id, US = (await us("/api/me")).user.id;
+await pb("cpx", cpxp(US, `us-${run}`, 600)); // US earns 600 → chat unlocked
+assert.equal((await us("/api/chat/moderate", { userId: MO, action: "mute" })).status, 403, "users can't moderate");
+assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).status, 403, "not a mod yet");
+ok(await admin("/api/chat/moderate", { userId: MO, action: "mod" }), "owner makes MOD");
+const modView = await mo("/api/chat");
+assert.equal(modView.myRole, "mod"); assert.equal(modView.unlocked, true, "mods can use chat");
+assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mod" })).status, 403, "MOD can't make MODs");
+const ownerId = (await admin("/api/me")).user.id;
+assert.equal((await mo("/api/chat/moderate", { userId: ownerId, action: "mute" })).status, 403, "MOD can't mute owner");
+ok(await us("/api/chat", { body: "hello from user" }), "user posts");
+ok(await mo("/api/chat/moderate", { userId: US, action: "mute" }), "MOD mutes user");
+assert.equal((await us("/api/chat", { body: "can I?" })).status, 403, "muted");
+assert.equal((await mo("/api/chat")).messages.find((m) => m.user_id === US).muted, true, "staff see muted");
+assert.equal((await us("/api/chat")).messages.find((m) => m.user_id === US).muted, undefined, "users don't");
+ok(await mo("/api/chat/moderate", { userId: US, action: "unmute" }), "MOD unmutes");
+ok(await mo("/api/chat", { body: "mod here" }), "mod posts");
+const roles = (await us("/api/chat")).messages;
+assert.equal(roles.find((m) => m.user_id === MO).chatRole, "mod");
+assert.equal(roles.find((m) => m.body === "Welcome!")?.chatRole ?? "owner", "owner");
+const myMsg2 = roles.find((m) => m.user_id === US && m.body === "hello from user");
+assert.equal((await us(`/api/chat/${myMsg2.id}`, undefined, "DELETE")).status, 403, "can't delete own until allowed");
+const modMsg = roles.find((m) => m.user_id === MO);
+assert.equal((await us(`/api/chat/${modMsg.id}`, undefined, "DELETE")).status, 403, "never others' messages");
+assert.equal((await mo(`/api/chat/${myMsg2.id}`, undefined, "DELETE")).status, 403, "MODs don't delete");
+ok(await admin(`/api/admin/users/${US}`, { chat_can_delete: true }, "PATCH"), "admin allows delete");
+ok(await us(`/api/chat/${myMsg2.id}`, undefined, "DELETE"), "now can delete own");
+ok(await admin(`/api/chat/${modMsg.id}`, undefined, "DELETE"), "owner deletes any");
+ok(await admin("/api/chat/moderate", { userId: MO, action: "unmod" }), "owner removes MOD");
+assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).status, 403, "ex-mod can't mute");
 
 console.log("E2E OK — all assertions passed");

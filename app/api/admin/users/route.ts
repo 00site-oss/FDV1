@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = route(async () => ({
   users: await query(
-    `SELECT u.id, u.email, u.name, u.created_at, u.banned, u.chat_muted, u.country,
+    `SELECT u.id, u.email, u.name, u.created_at, u.banned, u.chat_muted, u.country, u.chat_role, u.chat_can_delete,
             COALESCE((SELECT sum(delta) FROM points_ledger l WHERE l.user_id = u.id),0)::float8 AS balance,
             COALESCE((SELECT sum(delta) FROM points_ledger l WHERE l.user_id = u.id AND kind IN ('offer','reversal')),0)::float8 AS earned,
             (SELECT count(*)::int FROM offer_conversions c WHERE c.user_id = u.id AND c.kind = 'credit') AS offers,

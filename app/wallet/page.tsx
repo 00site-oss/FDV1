@@ -42,7 +42,7 @@ export default function WalletPage() {
   if (!w) return <AppShell title="Cash Out"><p className="text-sm text-gray-500">Loading…</p></AppShell>;
 
   const m = w.methods.find((x) => x.id === methodId) ?? null;
-  const min = Math.max(w.minCashout, m?.min_points ?? 0);
+  const min = m?.min_points ?? w.minCashout;
   const can = w.balance >= w.minCashout;
   const pct = Math.min(100, (w.balance / w.minCashout) * 100);
   const n = Number(amount);
@@ -109,7 +109,7 @@ export default function WalletPage() {
                   className={`flex flex-col items-center gap-1.5 rounded-lg border p-2 transition ${x.id === methodId ? "border-brand-400 bg-brand-100 ring-2 ring-brand-400/60" : "border-gray-200 hover:border-brand-300"}`}
                 >
                   <PayoutBadge name={x.name} logo={x.logo} />
-                  <span className="text-xs text-gray-600">{x.description || `From ${Math.max(w.minCashout, x.min_points).toLocaleString()} pts`}</span>
+                  <span className="text-xs text-gray-600">{x.description || `From ${x.min_points.toLocaleString()} pts`}</span>
                 </button>
               ))}
             </div>

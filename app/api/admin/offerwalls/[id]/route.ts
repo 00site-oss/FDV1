@@ -43,6 +43,10 @@ export const PATCH = route(async (req, ctx) => {
     await query("UPDATE offerwalls SET enabled = false WHERE id = $1", [id]);
     throw new HttpError(400, "Saved, but switched off: add the app/placement id and wall link before switching it on.");
   }
+  if (row.enabled && (row.hash_algo !== "none" || row.iframe_sig_algo !== "none") && !row.secret) {
+    await query("UPDATE offerwalls SET enabled = false WHERE id = $1", [id]);
+    throw new HttpError(400, "Saved, but switched off: this wall checks a signature, so paste the network's secret key (CPX: Security Hash) first.");
+  }
   if (row.enabled && row.hash_algo === "none" && !row.allowed_ips)
     return { ok: true, warning: "This wall has no signature check or IP list, so anyone who learns the postback link could add points. Set a hash or allowed IPs." };
   return { ok: true };

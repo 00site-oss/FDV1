@@ -19,7 +19,7 @@ const POINTS = [
 const STEPS = [
   { n: 1, title: "Join Free", text: "Create your free account in under a minute." },
   { n: 2, title: "Earn Points", text: "Take surveys and complete offers. Points arrive automatically when the partner confirms." },
-  { n: 3, title: "Cash Out", text: "Once you have 1,000 points ($1), request a cash out from your account." },
+  { n: 3, title: "Cash Out", text: "Once you reach the minimum for your chosen cash-out option, request a cash out from your account." },
 ];
 
 const FAQ = [
@@ -30,7 +30,7 @@ const FAQ = [
   },
   {
     q: "What are points worth?",
-    a: "1,000 points = $1.00. You can cash out once you have at least 1,000 points.",
+    a: "1,000 points = $1.00. Each cash-out option shows its own minimum on the Cash Out page.",
   },
   {
     q: "When do points arrive?",
@@ -98,6 +98,7 @@ export default function Landing() {
   const router = useRouter();
   const { user, loading } = useAuth();
   const [open, setOpen] = useState<number | null>(0);
+  const minPts = (useStats()?.minCashout ?? 1000).toLocaleString();
 
   useEffect(() => {
     if (!loading && user) router.replace(user.role === "admin" ? "/admin" : "/home");
@@ -134,7 +135,7 @@ export default function Landing() {
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-ink/80 sm:text-[17px]">
             Share your opinion, try apps and games, and finish quick tasks. Points are added automatically, and you can cash out
-            from 1,000 points.
+            from {minPts} points.
           </p>
 
           <ul className="mx-auto mt-5 flex max-w-3xl flex-wrap justify-center gap-2 md:-mx-20 md:max-w-none">
@@ -166,7 +167,7 @@ export default function Landing() {
       <section id="rewards" className="mt-5 grid scroll-mt-4 gap-4 md:grid-cols-3">
         <Feature icon={<Clipboard />} title="Take Surveys" text="Share your opinion and earn points for every completed survey." />
         <Feature icon={<Gift />} title="Complete Offers" text="Earn points trying new apps and games and finishing quick tasks." />
-        <Feature icon={<Wallet />} title="Cash Out" text="1,000 points = $1. Cash out as soon as you reach 1,000 points." />
+        <Feature icon={<Wallet />} title="Cash Out" text={`1,000 points = $1. Cash out from ${minPts} points.`} />
       </section>
 
       {/* how it works */}

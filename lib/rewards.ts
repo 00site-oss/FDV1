@@ -2,7 +2,7 @@ import { query as defaultQuery } from "./db";
 
 /** Points rules. 1,000 points = $1. */
 export const POINTS_PER_USD = 1000;
-export const MIN_CASHOUT = 1000; // points needed before a user can cash out
+export const MIN_CASHOUT = 1000; // fallback when no cash-out option is set up yet
 export const CHAT_UNLOCK = 500; // points earned from offers/surveys to unlock chat
 
 type Q = typeof defaultQuery;
@@ -19,4 +19,10 @@ export async function wallet(userId: number, q: Q = defaultQuery) {
     [userId]
   );
   return { balance: round2(r.balance), earned: round2(r.earned) };
+}
+
+/** Points needed to cash out = the lowest minimum among the admin's enabled options (1,000 if none yet). */
+export async function minCashout(q: Q = defaultQuery): Promise<number> {
+  const [r] = await q("SELECT min(min_points)::int AS m FROM payout_methods WHERE enabled");
+  return r?.m ?? MIN_CASHOUT;
 }

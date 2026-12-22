@@ -5,16 +5,17 @@ import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
+import { useStats } from "@/components/useStats";
 import OfferwallCard, { type WallCardData } from "@/components/OfferwallCard";
 import BonusCode from "@/components/BonusCode";
 
 type Wall = WallCardData & { description: string };
 
-const MIN_CASHOUT = 1000;
 const CHAT_UNLOCK = 500;
 
 export default function EarnPage() {
   const { points, earned, banned, refresh } = useAuth();
+  const minCashout = useStats()?.minCashout ?? 1000;
   const [walls, setWalls] = useState<Wall[] | null>(null);
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export default function EarnPage() {
         <Goal
           label="Cash out"
           have={points}
-          need={MIN_CASHOUT}
+          need={minCashout}
           done="You can cash out!"
           todo={(n) => `${n.toLocaleString()} more points to cash out`}
           href="/wallet"
