@@ -17,12 +17,13 @@ type Wall = {
   stats: { credits: number; reversals: number; net_points: number; revenue_usd: number } | null;
 };
 type Withdrawal = { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; email: string; name: string | null };
+type BCode = { id: number; code: string; points: number; max_uses: number; expires_at: string | null; enabled: boolean; created_at: string; uses: number; points_given: number };
 type Method = { id: number; name: string; description: string; field_label: string; min_points: number; enabled: boolean; logo: string };
 type AUser = { id: number; email: string; name: string | null; created_at: string; banned: boolean; chat_muted: boolean; balance: number; earned: number; offers: number; paid_points: number };
 type Conv = { id: number; wall: string; txn_id: string; kind: string; points: number; usd: number | null; offer_name: string | null; reversed: boolean; ip: string | null; created_at: string; email: string };
 type Log = { id: number; slug: string; ip: string | null; query: string; ok: boolean; result: string; created_at: string };
 
-const TABS = ["offerwalls", "cash-outs", "payout options", "users", "conversions", "postback log"] as const;
+const TABS = ["offerwalls", "cash-outs", "payout options", "bonus codes", "users", "conversions", "postback log"] as const;
 type Tab = (typeof TABS)[number];
 type Act = (fn: () => Promise<string | void>) => Promise<void>;
 
@@ -75,6 +76,7 @@ export default function AdminPage() {
       {tab === "offerwalls" && <Offerwalls act={act} tick={tick} />}
       {tab === "cash-outs" && <CashOuts act={act} tick={tick} />}
       {tab === "payout options" && <Methods act={act} tick={tick} />}
+      {tab === "bonus codes" && <BonusCodes act={act} tick={tick} />}
       {tab === "users" && <Users act={act} tick={tick} />}
       {tab === "conversions" && <Conversions tick={tick} />}
       {tab === "postback log" && <PostbackLog tick={tick} />}
@@ -305,6 +307,89 @@ function CashOuts({ act, tick }: { act: Act; tick: number }) {
           )}
         </div>
       ))}
+    </div>
+  );
+}
+
+/* ---------- bonus codes ---------- */
+
+function BonusCodes({ act, tick }: { act: Act; tick: number }) {
+  const [rows, setRows] = useState<BCode[] | null>(null);
+  const blank = { code: "", points: 100, max_uses: 0, expires_at: "" };
+  const [f, setF] = useState(blank);
+  useEffect(() => { api<{ codes: BCode[] }>("/api/admin/bonus-codes").then((d) => setRows(d.codes)).catch(() => {}); }, [tick]);
+  if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
+  const random = () => {
+    const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const a = new Uint32Array(8);
+    crypto.getRandomValues(a);
+    setF((x) => ({ ...x, code: "FLY" + Array.from(a, (n) => abc[n % abc.length]).join("") }));
+  };
+  const status = (c: BCode) =>
+    !c.enabled ? ["Off", "bg-white/10 text-gray-400"]
+    : c.expires_at && new Date(c.expires_at) <= new Date() ? ["Expired", "bg-red-500/10 text-red-400"]
+    : c.max_uses > 0 && c.uses >= c.max_uses ? ["Used up", "bg-amber-500/10 text-amber-400"]
+    : ["Live", "bg-emerald-500/10 text-emerald-400"];
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-gray-500">
+        Users type these on the Earn page (Redeem bonus code). Each user can use a code once. Bonus points can be cashed out but
+        don&apos;t count toward the 500 points that unlock chat.
+      </p>
+      <div className={card}>
+        <p className="font-bold text-brand-300">Create a code</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-4">
+          <label className="block text-xs font-semibold text-gray-700 sm:col-span-2">
+            Code
+            <div className="mt-1 flex gap-2">
+              <input className={`${input} font-mono uppercase`} placeholder="e.g. WELCOME500" maxLength={32} value={f.code} onChange={(e) => setF({ ...f, code: e.target.value.toUpperCase() })} />
+              <button type="button" className={btn2} onClick={random}>Random</button>
+            </div>
+          </label>
+          <label className="block text-xs font-semibold text-gray-700">
+            Points
+            <input className={`${input} mt-1`} type="number" min={1} value={f.points} onChange={(e) => setF({ ...f, points: Number(e.target.value) })} />
+          </label>
+          <label className="block text-xs font-semibold text-gray-700">
+            Max uses (0 = no limit)
+            <input className={`${input} mt-1`} type="number" min={0} value={f.max_uses} onChange={(e) => setF({ ...f, max_uses: Number(e.target.value) })} />
+          </label>
+          <label className="block text-xs font-semibold text-gray-700 sm:col-span-2">
+            Expires (optional)
+            <input className={`${input} mt-1`} type="datetime-local" value={f.expires_at} onChange={(e) => setF({ ...f, expires_at: e.target.value })} />
+          </label>
+        </div>
+        <button className={`${btn} mt-3`} disabled={!f.code.trim()} onClick={() => act(async () => {
+          await api("/api/admin/bonus-codes", { body: { ...f, expires_at: f.expires_at ? new Date(f.expires_at).toISOString() : "" } });
+          setF(blank);
+          return "Code created.";
+        })}>Create code</button>
+      </div>
+
+      {rows.length === 0 && <p className="text-sm text-gray-600">No codes yet.</p>}
+      {rows.map((c) => {
+        const [label, tone] = status(c);
+        return (
+          <div key={c.id} className={`${card} flex flex-wrap items-center gap-3`}>
+            <code className="rounded-md bg-black/30 px-3 py-1.5 font-mono text-sm font-bold tracking-wider text-ink">{c.code}</code>
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone}`}>{label}</span>
+            <div className="min-w-0 flex-1 text-sm text-gray-500">
+              <b className="text-brand-300">{c.points.toLocaleString()} pts</b>
+              {" · "}used {c.uses.toLocaleString()}{c.max_uses > 0 ? ` / ${c.max_uses.toLocaleString()}` : ""} times
+              {" · "}{c.points_given.toLocaleString()} pts given
+              {c.expires_at && <> · expires {new Date(c.expires_at).toLocaleString()}</>}
+            </div>
+            <button className={btn2} onClick={() => navigator.clipboard?.writeText(c.code)}>Copy</button>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={c.enabled} onChange={(e) => act(async () => { await api(`/api/admin/bonus-codes/${c.id}`, { method: "PATCH", body: { enabled: e.target.checked } }); })} />
+              {c.enabled ? "On" : "Off"}
+            </label>
+            {c.uses === 0 && (
+              <button className={btn2} onClick={() => confirm(`Delete ${c.code}?`) && act(async () => { await api(`/api/admin/bonus-codes/${c.id}`, { method: "DELETE" }); return "Deleted."; })}>Delete</button>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
