@@ -701,7 +701,7 @@ function GameAdmin({ act, tick }: { act: Act; tick: number }) {
     <div className="space-y-3">
       <p className="text-xs text-gray-500">
         Users get FlyDollar Credits only from credits codes (Bonus Codes tab → Gives: FlyDollar Credits). Each game costs 1 credit: the user flips
-        3 of 27 squares and wins if all 3 match. After a game it&apos;s hidden until their next cash-out request.
+        3 of 27 squares and wins if all 3 match. Users can play until their credits are used up; then the game is hidden until they get more.
       </p>
       <div className="grid gap-3 sm:grid-cols-4">
         <Stat k="Games played" v={d.stats.plays.toLocaleString()} />
