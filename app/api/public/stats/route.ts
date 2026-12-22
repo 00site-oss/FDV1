@@ -17,13 +17,13 @@ export const GET = route(async () => {
        FROM withdrawals w JOIN users u ON u.id = w.user_id
        WHERE w.status = 'paid' ORDER BY w.handled_at DESC LIMIT 3`
     ),
-    query("SELECT name FROM payout_methods WHERE enabled ORDER BY sort, id"),
+    query("SELECT name, logo FROM payout_methods WHERE enabled ORDER BY sort, id"),
   ]);
   return {
     members: t.members,
     paidCents: t.paid_cents,
     offersDone: t.offers_done,
-    payoutMethods: methods.map((m) => m.name as string), // cash-out options the admin has switched on
+    payoutMethods: methods.map((m) => ({ name: m.name as string, logo: m.logo as string })), // cash-out options the admin has switched on
     recent: recent.map((r) => ({ who: `${r.initial}***`, amountCents: r.usd_cents, method: r.method_name, at: r.handled_at })),
   };
 }, { public: true });

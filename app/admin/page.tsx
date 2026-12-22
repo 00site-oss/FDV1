@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
+import PayoutBadge from "@/components/PayoutBadge";
+import { LOGOS } from "@/lib/payoutLogos";
 
 /* ---------- types ---------- */
 
@@ -14,7 +16,7 @@ type Wall = {
   stats: { credits: number; reversals: number; net_points: number; revenue_usd: number } | null;
 };
 type Withdrawal = { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; email: string; name: string | null };
-type Method = { id: number; name: string; description: string; field_label: string; min_points: number; enabled: boolean };
+type Method = { id: number; name: string; description: string; field_label: string; min_points: number; enabled: boolean; logo: string };
 type AUser = { id: number; email: string; name: string | null; created_at: string; banned: boolean; chat_muted: boolean; balance: number; earned: number; offers: number; paid_points: number };
 type Conv = { id: number; wall: string; txn_id: string; kind: string; points: number; usd: number | null; offer_name: string | null; reversed: boolean; ip: string | null; created_at: string; email: string };
 type Log = { id: number; slug: string; ip: string | null; query: string; ok: boolean; result: string; created_at: string };
@@ -296,7 +298,7 @@ function CashOuts({ act, tick }: { act: Act; tick: number }) {
 
 function Methods({ act, tick }: { act: Act; tick: number }) {
   const [rows, setRows] = useState<Method[] | null>(null);
-  const [f, setF] = useState({ name: "", description: "", field_label: "", min_points: 1000 });
+  const [f, setF] = useState({ name: "", description: "", field_label: "", min_points: 1000, logo: "" });
   useEffect(() => { api<{ methods: Method[] }>("/api/admin/payout-methods").then((d) => setRows(d.methods)).catch(() => {}); }, [tick]);
   if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
   return (
@@ -305,6 +307,7 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
       {rows.length === 0 && <p className="text-sm text-gray-600">No options yet — users see &quot;Cash-out options are coming soon&quot;.</p>}
       {rows.map((m) => (
         <div key={m.id} className={`${card} flex flex-wrap items-center gap-3`}>
+          <PayoutBadge name={m.name} logo={m.logo} />
           <div className="min-w-0 flex-1 text-sm">
             <p className="font-bold text-brand-300">{m.name} <span className="font-normal text-gray-500">· from {m.min_points.toLocaleString()} pts · asks for &quot;{m.field_label}&quot;</span></p>
             {m.description && <p className="text-xs text-gray-500">{m.description}</p>}
@@ -317,6 +320,7 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
             const v = prompt("Minimum points for this option:", String(m.min_points));
             if (v !== null) act(async () => { await api(`/api/admin/payout-methods/${m.id}`, { method: "PATCH", body: { min_points: Number(v) } }); return "Saved."; });
           }}>Edit minimum</button>
+          <LogoSelect value={m.logo} onChange={(logo) => act(async () => { await api(`/api/admin/payout-methods/${m.id}`, { method: "PATCH", body: { logo } }); return "Logo updated."; })} />
           <button className={btn2} onClick={() => confirm(`Delete ${m.name}?`) && act(async () => { await api(`/api/admin/payout-methods/${m.id}`, { method: "DELETE" }); return "Deleted."; })}>Delete</button>
         </div>
       ))}
@@ -327,10 +331,15 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
           <input className={input} placeholder='What users enter, e.g. "PayPal email"' value={f.field_label} onChange={(e) => setF({ ...f, field_label: e.target.value })} />
           <input className={input} placeholder="Short description (optional)" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
           <input className={input} type="number" min={1000} step={100} value={f.min_points} onChange={(e) => setF({ ...f, min_points: Number(e.target.value) })} />
+          <div className="flex items-center gap-3 sm:col-span-2">
+            <LogoSelect value={f.logo} onChange={(logo) => setF({ ...f, logo })} />
+            {f.name.trim() && <PayoutBadge name={f.name} logo={f.logo} />}
+            <span className="text-xs text-gray-500">Preview of the badge users see</span>
+          </div>
         </div>
         <button className={`${btn} mt-3`} disabled={!f.name.trim()} onClick={() => act(async () => {
           await api("/api/admin/payout-methods", { body: f });
-          setF({ name: "", description: "", field_label: "", min_points: 1000 });
+          setF({ name: "", description: "", field_label: "", min_points: 1000, logo: "" });
           return "Cash-out option added.";
         })}>Add option</button>
       </div>
@@ -438,5 +447,26 @@ function PostbackLog({ tick }: { tick: number }) {
       ))}
       {rows.length === 0 && <p className="text-sm text-gray-500">No postbacks received yet.</p>}
     </div>
+  );
+}
+
+/** Logo picker: automatic (from the name), a built-in logo, or an image link. */
+function LogoSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const custom = value.startsWith("https://");
+  return (
+    <select
+      className="rounded-md border border-gray-300 bg-surface px-2 py-1.5 text-xs text-ink"
+      value={custom ? "__url" : value}
+      onChange={(e) => {
+        if (e.target.value === "__url") {
+          const url = prompt("Image link (https://…) for this logo:", custom ? value : "");
+          if (url) onChange(url.trim());
+        } else onChange(e.target.value);
+      }}
+    >
+      <option value="">Logo: automatic</option>
+      {LOGOS.map((l) => <option key={l.key} value={l.key}>Logo: {l.label === "ethereum" ? "Ethereum" : l.label}</option>)}
+      <option value="__url">Logo: image link…</option>
+    </select>
   );
 }

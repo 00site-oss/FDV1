@@ -115,11 +115,14 @@ CREATE TABLE IF NOT EXISTS payout_methods (
   name        TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
   field_label TEXT NOT NULL DEFAULT 'Account',  -- what the user must enter, e.g. "PayPal email"
+  logo        TEXT NOT NULL DEFAULT '',         -- '' = match from the name, a logo key, or an https image link
   min_points  INT NOT NULL DEFAULT 1000 CHECK (min_points >= 1000),
   enabled     BOOLEAN NOT NULL DEFAULT true,
   sort        INT NOT NULL DEFAULT 0,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+ALTER TABLE payout_methods ADD COLUMN IF NOT EXISTS logo TEXT NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS withdrawals (
   id          SERIAL PRIMARY KEY,
