@@ -191,7 +191,8 @@ const log = (await admin("/api/admin/postbacks")).log;
 assert.ok(log.some((l) => !l.ok && l.result.includes("signature")) && log.some((l) => l.ok));
 assert.ok((await admin("/api/admin/conversions")).conversions.length >= 5);
 const prof = await a("/api/profile");
-assert.ok(prof.conversions.some((c) => c.kind === "reversal"));
+assert.ok(prof.activity.some((e) => e.kind === "reversal") && prof.activity.some((e) => e.kind === "offer"));
+assert.ok(prof.stats.completed >= 1 && prof.user.created_at, "profile stats");
 
 // --- bonus codes ---
 for (const c of (await admin("/api/admin/bonus-codes")).codes)

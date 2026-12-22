@@ -1,18 +1,32 @@
 import { route } from "@/lib/api";
-import { query } from "@/lib/db";
+import { one, query } from "@/lib/db";
 import { CHAT_UNLOCK, MIN_CASHOUT, wallet } from "@/lib/rewards";
 
 export const dynamic = "force-dynamic";
 
 export const GET = route(async (_req, _ctx, user) => {
-  const [w, conversions] = await Promise.all([
+  const [w, since, stats, activity] = await Promise.all([
     wallet(user.id),
+    one("SELECT created_at FROM users WHERE id = $1", [user.id]),
+    one(
+      `SELECT
+         (SELECT count(*)::int FROM offer_conversions WHERE user_id = $1 AND kind = 'credit' AND NOT reversed) AS completed,
+         (SELECT COALESCE(sum(delta),0)::float8 FROM points_ledger WHERE user_id = $1 AND kind = 'bonus') AS bonus,
+         (SELECT COALESCE(sum(points),0)::float8 FROM withdrawals WHERE user_id = $1 AND status = 'paid') AS cashed_out`,
+      [user.id]
+    ),
     query(
-      `SELECT c.id, o.name AS wall, c.kind, c.points::float8 AS points, c.offer_name, c.reversed, c.created_at
-       FROM offer_conversions c JOIN offerwalls o ON o.id = c.offerwall_id
-       WHERE c.user_id = $1 ORDER BY c.id DESC LIMIT 30`,
+      `SELECT id, kind, reason, delta::float8 AS delta, created_at
+       FROM points_ledger WHERE user_id = $1 ORDER BY id DESC LIMIT 30`,
       [user.id]
     ),
   ]);
-  return { user, ...w, chatUnlock: CHAT_UNLOCK, minCashout: MIN_CASHOUT, conversions };
+  return {
+    user: { ...user, created_at: since?.created_at ?? null },
+    ...w,
+    chatUnlock: CHAT_UNLOCK,
+    minCashout: MIN_CASHOUT,
+    stats: { completed: stats?.completed ?? 0, bonus: stats?.bonus ?? 0, cashedOut: stats?.cashed_out ?? 0 },
+    activity,
+  };
 });
