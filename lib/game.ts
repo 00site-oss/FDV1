@@ -67,15 +67,17 @@ export async function access(userId: number, q: Q = query) {
        EXISTS (SELECT 1 FROM credit_ledger WHERE user_id = $1 AND kind = 'code') AS redeemed,
        (SELECT id FROM game_plays WHERE user_id = $1 AND status = 'active' LIMIT 1) AS active_id,
        (SELECT max(finished_at) FROM game_plays WHERE user_id = $1 AND status <> 'active') AS last_game,
-       (SELECT max(created_at) FROM withdrawals WHERE user_id = $1 AND status <> 'rejected') AS last_cashout`,
+       (SELECT max(created_at) FROM withdrawals WHERE user_id = $1 AND status <> 'rejected') AS last_cashout,
+       (SELECT banned FROM users WHERE id = $1) AS banned`,
     [userId]
   );
   const credits = r?.credits ?? 0;
   const active = !!r?.active_id;
   let reason = "";
-  if (!active) {
+  if (r?.banned) reason = "Your account is banned.";
+  else if (!active) {
     if (!r?.redeemed) reason = "Get FlyDollar Credits on the Cash Out page (swap your points), then redeem your code to unlock the game.";
     else if (credits < 1) reason = "You've used all your FlyDollar Credits. Get more on the Cash Out page to play again.";
   }
-  return { credits, open: active || !reason, active, reason };
+  return { credits, open: !r?.banned && (active || !reason), active, reason };
 }

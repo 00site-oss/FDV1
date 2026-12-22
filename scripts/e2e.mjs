@@ -306,10 +306,13 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
 // --- FlyDollar Credits + game ---
 {
   const gp = client(); ok(await gp("/api/auth/signup", { email: `gp${run}@t.co`, password: "secret1" }), "signup gamer");
-  let g = await gp("/api/game");
-  assert.equal(g.open, false, "locked before redeeming credits"); assert.match(g.reason, /redeem/);
+  assert.equal((await gp("/api/game")).status, 404, "game doesn't exist for users without credits");
+  const page = await fetch(`${BASE}/game`, { headers: { cookie: "" } });
+  assert.equal(page.status, 404, "/game page is a 404 when signed out");
+  assert.equal((await gp("/game")).status, 404, "/game page is a 404 without credits");
+  let g;
   assert.equal((await gp("/api/me")).gameOpen, false, "no game button yet");
-  assert.equal((await gp("/api/game", { action: "start" })).status, 403, "can't start without credits");
+  assert.equal((await gp("/api/game", { action: "start" })).status, 404, "can't start without credits");
   assert.equal((await admin("/api/admin/bonus-codes", { code: `CR${run}`.slice(0, 20), points: 5000, reward: "credits" })).status, 400, "credits capped");
   const crCode = `CR${run}`.slice(0, 20);
   ok(await admin("/api/admin/bonus-codes", { code: crCode, points: 2, reward: "credits" }), "credits code");
@@ -317,10 +320,11 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   const red2 = await gp("/api/bonus", { code: crCode }); ok(red2, "redeem credits");
   assert.equal(red2.reward, "credits"); assert.equal(red2.credits, 2);
   let me = await gp("/api/me"); assert.equal(me.credits, 2); assert.equal(me.points, p0, "credits don't add points"); assert.equal(me.gameOpen, true);
+  assert.equal((await gp("/game")).status, 200, "/game page opens once credits are redeemed");
   assert.equal((await admin("/api/admin/game", { win_pct: 150, prizes: [] }, "PUT")).status, 400, "bad settings");
   const prizes = [{ symbol: "fly", points: 0, weight: 0 }, { symbol: "gem", points: 0, weight: 0 }, { symbol: "gold", points: 250, weight: 1 }, { symbol: "cash", points: 0, weight: 0 }];
   ok(await admin("/api/admin/game", { win_pct: 100, prizes }, "PUT"), "always win");
-  assert.equal((await gp("/api/game", { action: "pick", tile: 1 })).status, 409, "start first");
+  assert.equal((await gp("/api/game", { action: "pick", tile: 1 })).status, 404, "start first");
   g = await gp("/api/game", { action: "start" }); ok(g, "start");
   assert.equal(g.credits, 1, "1 credit spent"); assert.equal(g.play.status, "active");
   assert.ok(!JSON.stringify(g).includes("sequence"), "result not sent to the browser");
@@ -341,9 +345,11 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   const sy = g.play.picks.map((x) => x.symbol); assert.ok(!(sy[0] === sy[1] && sy[1] === sy[2]), "no three of a kind on a loss");
   me = await gp("/api/me"); assert.equal(me.credits, 0); assert.equal(me.points, p0 + 250, "no prize on a loss");
   assert.equal(me.gameOpen, false, "hidden once credits are used up");
-  assert.equal((await gp("/api/game", { action: "start" })).status, 403, "no credits, no game");
-  assert.match((await gp("/api/game")).reason, /used all/);
+  assert.equal((await gp("/api/game", { action: "start" })).status, 404, "no credits, no game");
+  assert.equal((await gp("/api/game")).status, 404, "hidden again once credits are used up");
+  assert.equal((await gp("/game")).status, 404, "/game page is a 404 again");
   assert.equal((await admin("/api/game", { action: "start" })).status, 403, "admins don't play");
+  assert.equal((await admin("/api/game")).status, 404, "admins don't see it");
   const gs = await admin("/api/admin/game"); assert.ok(gs.stats.plays >= 2 && gs.stats.wins >= 1);
   ok(await admin("/api/admin/game", { win_pct: 20, prizes: [{ symbol: "fly", points: 1000, weight: 1 }, { symbol: "gem", points: 500, weight: 2 }, { symbol: "gold", points: 250, weight: 5 }, { symbol: "cash", points: 100, weight: 12 }] }, "PUT"), "restore defaults");
 }
