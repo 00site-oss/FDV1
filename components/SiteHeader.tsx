@@ -7,6 +7,7 @@ import Logo from "./Logo";
 import PointsBadge from "./PointsBadge";
 import { useAuth } from "./providers/AuthProvider";
 import { ADMIN_NAV, GUEST_NAV, USER_NAV } from "./nav";
+import NavIcon from "./NavIcon";
 import { useStats, usd } from "./useStats";
 
 /** Classic header: logo + real stats pill + small links, then the glossy blue menu bar. */
@@ -69,18 +70,19 @@ export default function SiteHeader() {
 
       <nav aria-label="Main" className="fd-navbar hidden overflow-hidden rounded-lg sm:block border border-white/15 shadow-[0_4px_14px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.18)]">
         <div className="no-scrollbar flex overflow-x-auto">
-          {items.map(({ href, label }) => {
+          {items.map(({ href, label, icon }) => {
             const path = href.split("?")[0];
             const active = href === "/" ? pathname === "/" : !href.includes("#") && !href.includes("?") && (pathname === path || pathname.startsWith(path + "/") || (path === "/home" && pathname.startsWith("/earn/")));
             return (
               <Link
                 key={href}
                 href={href}
-                className={`whitespace-nowrap border-r border-black/25 px-4 py-2.5 text-[13.5px] font-semibold text-ink shadow-[1px_0_0_rgba(255,255,255,.08)] transition sm:px-5 sm:text-[14.5px] ${
+                className={`inline-flex items-center gap-2 whitespace-nowrap border-r border-black/25 px-4 py-2.5 text-[13.5px] font-semibold text-ink shadow-[1px_0_0_rgba(255,255,255,.08)] transition sm:px-5 sm:text-[14.5px] ${
                   active ? "fd-tab-on" : "hover:bg-white/10"
                 }`}
                 style={{ textShadow: "0 1px 1px rgba(0,0,0,.4)" }}
               >
+                <NavIcon name={icon} className="h-[17px] w-[17px] opacity-90" />
                 {label}
               </Link>
             );
