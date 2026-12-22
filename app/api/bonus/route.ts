@@ -9,7 +9,7 @@ export const GET = route(async (_req, _ctx, user) => {
   if (user.role !== "user") return { available: false };
   const r = await one(
     `SELECT 1 FROM bonus_codes c
-     WHERE c.enabled AND (c.expires_at IS NULL OR c.expires_at > now())
+     WHERE c.enabled AND (c.expires_at IS NULL OR c.expires_at > now()) AND (c.user_id IS NULL OR c.user_id = $1)
        AND (c.max_uses = 0 OR (SELECT count(*) FROM bonus_redemptions r WHERE r.code_id = c.id) < c.max_uses)
        AND NOT EXISTS (SELECT 1 FROM bonus_redemptions r WHERE r.code_id = c.id AND r.user_id = $1)
      LIMIT 1`,
@@ -42,7 +42,7 @@ export const POST = route(async (req, _ctx, user) => {
       const [u] = await q("SELECT banned FROM users WHERE id = $1 FOR UPDATE", [user.id]);
       if (u?.banned) throw new HttpError(403, "Your account is banned.");
       const [c] = await q("SELECT * FROM bonus_codes WHERE code = $1 FOR UPDATE", [code]);
-      if (!c || !c.enabled) throw new HttpError(404, "That code doesn't exist.");
+      if (!c || !c.enabled || (c.user_id && c.user_id !== user.id)) throw new HttpError(404, "That code doesn't exist.");
       if (c.expires_at && new Date(c.expires_at) <= new Date()) throw new HttpError(410, "That code has expired.");
       const [done] = await q("SELECT 1 FROM bonus_redemptions WHERE code_id = $1 AND user_id = $2", [c.id, user.id]);
       if (done) throw new HttpError(409, "You've already used this code.");

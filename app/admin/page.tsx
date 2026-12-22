@@ -18,9 +18,9 @@ type Wall = {
   hash_param: string; hash_algo: string; hash_template: string; allowed_ips: string; multiplier: string; max_points_per_usd: string; ok_response: string; postback_query: string;
   stats: { credits: number; reversals: number; net_points: number; revenue_usd: number } | null;
 };
-type Withdrawal = { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; email: string; name: string | null };
+type Withdrawal = { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; email: string; name: string | null; credits: number; code: string | null };
 type BCode = { id: number; code: string; points: number; reward: "points" | "credits"; max_uses: number; expires_at: string | null; enabled: boolean; created_at: string; uses: number; points_given: number };
-type Method = { id: number; name: string; description: string; field_label: string; min_points: number; enabled: boolean; logo: string };
+type Method = { id: number; name: string; description: string; field_label: string; min_points: number; enabled: boolean; logo: string; kind: "payout" | "credits"; points_per_credit: number };
 type AUser = { id: number; email: string; name: string | null; created_at: string; banned: boolean; chat_muted: boolean; country: string; chat_role: string; chat_can_delete: boolean; balance: number; earned: number; offers: number; paid_points: number };
 type Conv = { id: number; wall: string; txn_id: string; kind: string; points: number; usd: number | null; offer_name: string | null; reversed: boolean; ip: string | null; created_at: string; email: string };
 type Log = { id: number; slug: string; ip: string | null; query: string; ok: boolean; result: string; created_at: string; retried_at: string | null };
@@ -288,21 +288,35 @@ function CashOuts({ act, tick }: { act: Act; tick: number }) {
   if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
   if (!rows.length) return <p className="text-sm text-gray-500">No cash-out requests yet.</p>;
   const handle = (w: Withdrawal, status: "paid" | "rejected") => {
-    const note = prompt(status === "paid" ? "Optional note for the user (e.g. transaction id):" : "Reason for rejecting (the user sees this; points go back to them):");
+    const note = prompt(
+      status === "paid"
+        ? w.credits > 0 ? "Approve: a FlyDollar Credits code is made for the user. Optional note:" : "Optional note for the user (e.g. transaction id):"
+        : "Reason for rejecting (the user sees this; points go back to them):"
+    );
     if (note === null) return;
     act(async () => {
-      await api(`/api/admin/withdrawals/${w.id}`, { method: "PATCH", body: { status, note } });
+      const r = await api<{ code?: string }>(`/api/admin/withdrawals/${w.id}`, { method: "PATCH", body: { status, note } });
+      if (r.code) return `#${w.id} approved. Code ${r.code} is ready for the user to redeem.`;
       return status === "paid" ? `#${w.id} marked as paid.` : `#${w.id} rejected — ${w.points.toLocaleString()} points returned.`;
     });
   };
   return (
     <div className="space-y-2">
-      <p className="text-xs text-gray-500">Send the payment yourself, then mark it paid. Rejecting gives the points back.</p>
+      <p className="text-xs text-gray-500">
+        Send the payment yourself, then mark it paid. Rejecting gives the points back. For FlyDollar Credits requests there&apos;s nothing to send:
+        marking it paid makes a one-time code that only that user can redeem from their Cash Out page.
+      </p>
       {rows.map((w) => (
         <div key={w.id} className={`${card} flex flex-wrap items-center gap-3`}>
           <div className="min-w-0 flex-1 text-sm">
-            <p className="font-bold text-ink">#{w.id} · {w.method_name} · {usd(w.usd_cents)} <span className="font-normal text-gray-500">({w.points.toLocaleString()} pts)</span></p>
-            <p className="text-gray-600">{w.name ? `${w.name} · ` : ""}{w.email} → <span className="font-mono">{w.account}</span></p>
+            <p className="font-bold text-ink">
+              #{w.id} · {w.method_name} · {w.credits > 0 ? <span className="text-amber-300">{w.credits.toLocaleString()} credit{w.credits === 1 ? "" : "s"}</span> : usd(w.usd_cents)}{" "}
+              <span className="font-normal text-gray-500">({w.points.toLocaleString()} pts)</span>
+            </p>
+            <p className="text-gray-600">
+              {w.name ? `${w.name} · ` : ""}{w.email}
+              {w.credits > 0 ? (w.code ? <> → code <span className="font-mono text-amber-200">{w.code}</span></> : " → code made when you mark it paid") : <> → <span className="font-mono">{w.account}</span></>}
+            </p>
             <p className="text-xs text-gray-500">{new Date(w.created_at).toLocaleString()}{w.note ? ` · ${w.note}` : ""}</p>
           </div>
           {w.status === "pending" ? (
@@ -417,18 +431,29 @@ function BonusCodes({ act, tick }: { act: Act; tick: number }) {
 
 function Methods({ act, tick }: { act: Act; tick: number }) {
   const [rows, setRows] = useState<Method[] | null>(null);
-  const [f, setF] = useState({ name: "", description: "", field_label: "", min_points: 1000, logo: "" });
+  const blankM = { name: "", description: "", field_label: "", min_points: 1000, logo: "", kind: "payout" as "payout" | "credits", points_per_credit: 1000 };
+  const [f, setF] = useState(blankM);
   useEffect(() => { api<{ methods: Method[] }>("/api/admin/payout-methods").then((d) => setRows(d.methods)).catch(() => {}); }, [tick]);
   if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
   return (
     <div className="space-y-3">
-      <p className="text-xs text-gray-500">These are the cash-out options users can choose. The minimum can&apos;t be below 1,000 points ($1).</p>
+      <p className="text-xs text-gray-500">
+        These are the cash-out options users can choose, each with its own minimum in points. Add a <b>FlyDollar Credits</b> option to let users swap points
+        for game credits: when you mark their request Paid, a code only they can use is made, and they redeem it on their Cash Out page.
+      </p>
       {rows.length === 0 && <p className="text-sm text-gray-600">No options yet — users see &quot;Cash-out options are coming soon&quot;.</p>}
       {rows.map((m) => (
         <div key={m.id} className={`${card} flex flex-wrap items-center gap-3`}>
           <PayoutBadge name={m.name} logo={m.logo} />
           <div className="min-w-0 flex-1 text-sm">
-            <p className="font-bold text-brand-300">{m.name} <span className="font-normal text-gray-500">· from {m.min_points.toLocaleString()} pts · asks for &quot;{m.field_label}&quot;</span></p>
+            <p className="font-bold text-brand-300">
+              {m.name}{" "}
+              <span className="font-normal text-gray-500">
+                {m.kind === "credits"
+                  ? `· FlyDollar Credits · 1 credit = ${m.points_per_credit.toLocaleString()} pts · from ${m.min_points.toLocaleString()} pts`
+                  : `· from ${m.min_points.toLocaleString()} pts · asks for "${m.field_label}"`}
+              </span>
+            </p>
             {m.description && <p className="text-xs text-gray-500">{m.description}</p>}
           </div>
           <label className="flex items-center gap-2 text-sm">
@@ -439,6 +464,12 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
             const v = prompt("Minimum points for this option:", String(m.min_points));
             if (v !== null) act(async () => { await api(`/api/admin/payout-methods/${m.id}`, { method: "PATCH", body: { min_points: Number(v) } }); return "Saved."; });
           }}>Edit minimum</button>
+          {m.kind === "credits" && (
+            <button className={btn2} onClick={() => {
+              const v = prompt("Points for 1 FlyDollar Credit:", String(m.points_per_credit));
+              if (v !== null) act(async () => { await api(`/api/admin/payout-methods/${m.id}`, { method: "PATCH", body: { points_per_credit: Number(v) } }); return "Saved."; });
+            }}>Edit price</button>
+          )}
           <LogoSelect value={m.logo} onChange={(logo) => act(async () => { await api(`/api/admin/payout-methods/${m.id}`, { method: "PATCH", body: { logo } }); return "Logo updated."; })} />
           <button className={btn2} onClick={() => confirm(`Delete ${m.name}?`) && act(async () => { await api(`/api/admin/payout-methods/${m.id}`, { method: "DELETE" }); return "Deleted."; })}>Delete</button>
         </div>
@@ -446,8 +477,28 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
       <div className={card}>
         <p className="font-bold text-brand-300">Add a cash-out option</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <select
+            className={`${input} sm:col-span-2`}
+            value={f.kind}
+            onChange={(e) => {
+              const kind = e.target.value as "payout" | "credits";
+              setF(kind === "credits"
+                ? { ...f, kind, name: f.name || "FlyDollar Credits", logo: "flycredits", min_points: f.points_per_credit }
+                : { ...f, kind, logo: f.logo === "flycredits" ? "" : f.logo });
+            }}
+          >
+            <option value="payout">Payout (PayPal, crypto, gift card…)</option>
+            <option value="credits">FlyDollar Credits (points → game credits)</option>
+          </select>
           <input className={input} placeholder="Name, e.g. PayPal" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-          <input className={input} placeholder='What users enter, e.g. "PayPal email"' value={f.field_label} onChange={(e) => setF({ ...f, field_label: e.target.value })} />
+          {f.kind === "credits" ? (
+            <label className="text-xs text-gray-500">
+              Points for 1 credit
+              <input className={`${input} mt-1`} type="number" min={1} value={f.points_per_credit} onChange={(e) => setF({ ...f, points_per_credit: Number(e.target.value), min_points: Number(e.target.value) })} />
+            </label>
+          ) : (
+            <input className={input} placeholder='What users enter, e.g. "PayPal email"' value={f.field_label} onChange={(e) => setF({ ...f, field_label: e.target.value })} />
+          )}
           <input className={input} placeholder="Short description (optional)" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
           <input className={input} type="number" min={1} step={1} value={f.min_points} onChange={(e) => setF({ ...f, min_points: Number(e.target.value) })} />
           <div className="flex items-center gap-3 sm:col-span-2">
@@ -458,7 +509,7 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
         </div>
         <button className={`${btn} mt-3`} disabled={!f.name.trim()} onClick={() => act(async () => {
           await api("/api/admin/payout-methods", { body: f });
-          setF({ name: "", description: "", field_label: "", min_points: 1000, logo: "" });
+          setF(blankM);
           return "Cash-out option added.";
         })}>Add option</button>
       </div>

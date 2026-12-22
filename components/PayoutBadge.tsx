@@ -23,6 +23,9 @@ export default function PayoutBadge({ name, logo, className = "" }: { name: stri
 
   if (d.kind === "image") return <span className={box}><img src={d.url} alt={name} className="max-h-[38px] max-w-full object-contain" /></span>;
 
+  if (d.kind === "flycredits")
+    // eslint-disable-next-line @next/next/no-img-element
+    return <span className={box}><img src="/credits-logo.png" alt="FlyDollar Credits" className="max-h-[40px] max-w-full object-contain" /></span>;
   if (d.kind === "multi")
     return (
       <span className={box} title={name}>

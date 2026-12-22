@@ -7,11 +7,12 @@ export type LogoDef = {
   label: string; // shown next to the icon
   match: string[]; // words in the option name that select this logo (checked longest first)
   icon?: string; // file in /pay
-  kind?: "icon" | "coin" | "multi" | "payeer" | "perfectmoney" | "amazon" | "text";
+  kind?: "icon" | "coin" | "multi" | "payeer" | "perfectmoney" | "amazon" | "text" | "flycredits";
   color?: string; // icon colour for one-colour brand icons (chosen to show on the dark site)
 };
 
 export const LOGOS: LogoDef[] = [
+  { key: "flycredits", label: "FlyDollar Credits", match: ["flydollar credits", "fly credits", "game credits"], kind: "flycredits" },
   { key: "crypto", label: "Crypto", match: ["crypto", "cryptocurrency", "altcoins", "coins"], kind: "multi" },
   { key: "usdt", label: "Tether", match: ["usdt", "tether"], icon: "usdt" },
   { key: "usdc", label: "USD Coin", match: ["usdc", "usd coin"], icon: "usdc" },

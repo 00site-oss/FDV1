@@ -195,6 +195,9 @@ CREATE TABLE IF NOT EXISTS payout_methods (
 );
 -- the admin sets any minimum per option (older databases had a fixed 1,000 floor)
 ALTER TABLE payout_methods DROP CONSTRAINT IF EXISTS payout_methods_min_points_check;
+-- kind 'credits' = users swap points for FlyDollar Credits (game); delivered as a personal redeem code when the admin approves
+ALTER TABLE payout_methods ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'payout';
+ALTER TABLE payout_methods ADD COLUMN IF NOT EXISTS points_per_credit INT NOT NULL DEFAULT 1000;
 
 ALTER TABLE payout_methods ADD COLUMN IF NOT EXISTS logo TEXT NOT NULL DEFAULT '';
 
@@ -211,6 +214,10 @@ CREATE TABLE IF NOT EXISTS withdrawals (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   handled_at  TIMESTAMPTZ
 );
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS credits INT NOT NULL DEFAULT 0;  -- credits cash-outs: how many credits
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS code TEXT;                       -- credits cash-outs: the code made on approval
+-- a code made for one user (credits cash-out) can only be redeemed by that user
+ALTER TABLE bonus_codes ADD COLUMN IF NOT EXISTS user_id INT REFERENCES users(id) ON DELETE CASCADE;
 
 CREATE TABLE IF NOT EXISTS chat_messages (
   id         SERIAL PRIMARY KEY,

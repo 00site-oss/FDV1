@@ -149,7 +149,7 @@ export default function GamePage() {
             <div>
               <p className="text-base font-bold text-ink">The game is locked</p>
               <p className="mt-1 text-sm text-gray-400">{g.reason}</p>
-              <Link href="/home" className="mt-4 inline-block text-sm font-bold text-brand-300 hover:underline">Back to Earn →</Link>
+              <Link href="/wallet" className="fd-btn mt-4 inline-block rounded-lg px-5 py-2 text-sm font-bold">Get FlyDollar Credits</Link>
             </div>
           )}
         </div>
