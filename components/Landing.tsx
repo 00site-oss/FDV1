@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import SiteShell from "./SiteShell";
 import { useAuth } from "./providers/AuthProvider";
+import { useStats, usd } from "./useStats";
 
 /* Content kept true to how FlyDollar actually works. */
 
@@ -105,44 +106,62 @@ export default function Landing() {
   return (
     <SiteShell flush>
       {/* hero */}
-      <section className="fd-hero relative mt-3 overflow-visible rounded-xl border border-white/15 px-4 pb-6 pt-14 sm:pt-16 shadow-[0_10px_40px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.12)] sm:px-6 sm:pb-7">
-        <span className="fd-ribbon absolute -left-2 top-3 py-1.5 pl-4 pr-8 text-[13px] font-extrabold uppercase tracking-wide shadow-[0_2px_4px_rgba(0,0,0,.35)] sm:text-[15px]">
+      <section className="fd-hero relative mt-3 overflow-hidden rounded-2xl border border-white/15 px-5 pb-7 pt-14 shadow-[0_10px_40px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.12)] sm:px-8 sm:pb-8 sm:pt-16">
+        {/* soft light streak across the panel */}
+        <div className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-[#2bb3ba]/20 blur-[90px]" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-32 -left-24 h-[380px] w-[380px] rounded-full bg-[#c0283a]/25 blur-[90px]" aria-hidden />
+        <span className="fd-ribbon absolute left-0 top-4 py-1.5 pl-5 pr-8 text-[13px] font-extrabold uppercase tracking-wide shadow-[0_2px_4px_rgba(0,0,0,.35)] sm:text-[14px]">
           Get Paid Today!
         </span>
-        <div className="grid items-center gap-6 md:grid-cols-[1.05fr_1fr]">
+
+        <div className="relative grid items-center gap-4 md:grid-cols-[1.3fr_1fr] md:gap-2">
           <div>
-            <h1 className="text-[28px] font-extrabold leading-[1.12] text-ink sm:text-[34px]" style={{ textShadow: "0 2px 3px rgba(0,0,0,.45)" }}>
-              Get Paid to Take Surveys &amp; Complete Easy Offers!
+            <h1 className="text-[30px] font-extrabold leading-[1.08] tracking-tight text-ink sm:text-[40px]" style={{ textShadow: "0 2px 4px rgba(0,0,0,.45)" }}>
+              Get Paid to Take{" "}
+              <span className="bg-gradient-to-r from-[#ff6b6b] to-[#ffb36b] bg-clip-text text-transparent" style={{ textShadow: "none" }}>Surveys</span>
+              {" "}&amp; Complete Easy{" "}
+              <span className="bg-gradient-to-r from-[#4fe0e6] to-[#b8f2f4] bg-clip-text text-transparent" style={{ textShadow: "none" }}>Offers!</span>
             </h1>
-            <ul className="mt-4 space-y-1.5">
+            <ul className="mt-5 space-y-2">
               {POINTS.map((p) => (
-                <li key={p} className="flex gap-2 text-[14.5px] text-ink/90">
+                <li key={p} className="flex gap-2.5 text-[15px] leading-snug text-ink/90">
                   <Tick />
                   {p}
                 </li>
               ))}
             </ul>
-            <Link href="/signup" className="fd-cta mt-6 inline-flex w-full flex-col items-center rounded-md px-6 py-2.5 text-center sm:w-auto">
-              <span className="text-[15px] font-extrabold uppercase tracking-wide sm:text-[18px]" style={{ textShadow: "0 1px 1px rgba(0,0,0,.35)" }}>
-                Create Your Free Account →
-              </span>
-              <span className="text-[12px] text-ink/80">Takes under 60 seconds • Join 100% Free</span>
-            </Link>
+            <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+              <Link href="/signup" className="fd-cta inline-flex flex-col items-center whitespace-nowrap rounded-lg px-6 py-3 text-center">
+                <span className="text-[15px] font-extrabold uppercase tracking-wide sm:text-[17px]" style={{ textShadow: "0 1px 1px rgba(0,0,0,.35)" }}>
+                  Create Your Free Account →
+                </span>
+                <span className="text-[12px] text-white/85">Takes under 60 seconds • Join 100% Free</span>
+              </Link>
+              <Link href="/login" className="text-center text-[14px] font-semibold text-brand-300 hover:text-ink sm:text-left">
+                Already a member? Log in
+              </Link>
+            </div>
+            <HeroStats />
           </div>
 
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/hero-cards.jpg"
-            alt="FlyDollar cards"
-            width={1109}
-            height={896}
-            className="mx-auto w-full max-w-[440px] select-none md:max-w-none"
-            style={{
-              WebkitMaskImage: "radial-gradient(ellipse 64% 62% at 50% 52%, #000 55%, transparent 100%)",
-              maskImage: "radial-gradient(ellipse 64% 62% at 50% 52%, #000 55%, transparent 100%)",
-            }}
-            draggable={false}
-          />
+          <div className="relative mx-auto w-full max-w-[460px] md:max-w-none">
+            {/* glow behind the cards: red on the left, teal on the right */}
+            <div className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle_at_30%_50%,rgba(230,60,70,.45),transparent_60%),radial-gradient(circle_at_70%_45%,rgba(60,200,207,.45),transparent_60%)] blur-2xl" aria-hidden />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/hero-cards.jpg"
+              alt="FlyDollar cards"
+              width={1109}
+              height={896}
+              className="fd-float relative w-full select-none md:scale-[1.12]"
+              style={{
+                mixBlendMode: "lighten",
+                WebkitMaskImage: "radial-gradient(ellipse 66% 64% at 50% 52%, #000 58%, transparent 100%)",
+                maskImage: "radial-gradient(ellipse 66% 64% at 50% 52%, #000 58%, transparent 100%)",
+              }}
+              draggable={false}
+            />
+          </div>
         </div>
       </section>
 
@@ -208,5 +227,26 @@ function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; 
         <p className="text-[13px] leading-snug text-gray-700">{text}</p>
       </div>
     </Link>
+  );
+}
+
+/** Live numbers under the call to action (real data from /api/public/stats). */
+function HeroStats() {
+  const s = useStats();
+  if (!s) return null;
+  const items = [
+    { k: "Members", v: s.members.toLocaleString() },
+    { k: "Paid out", v: usd(s.paidCents) },
+    { k: "Offers completed", v: s.offersDone.toLocaleString() },
+  ];
+  return (
+    <dl className="mt-6 grid max-w-[460px] grid-cols-3 divide-x divide-white/10 overflow-hidden rounded-lg border border-white/10 bg-white/[0.04]">
+      {items.map((i) => (
+        <div key={i.k} className="px-3 py-2 text-center">
+          <dd className="text-[17px] font-extrabold text-ink">{i.v}</dd>
+          <dt className="text-[11px] uppercase tracking-wide text-gray-500">{i.k}</dt>
+        </div>
+      ))}
+    </dl>
   );
 }
