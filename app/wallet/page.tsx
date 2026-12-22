@@ -5,8 +5,9 @@ import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
+import PayoutBadge from "@/components/PayoutBadge";
 
-type Method = { id: number; name: string; description: string; field_label: string; min_points: number };
+type Method = { id: number; name: string; description: string; field_label: string; min_points: number; logo: string };
 type Wallet = {
   balance: number;
   earned: number;
@@ -99,16 +100,16 @@ export default function WalletPage() {
           <p className="mt-2 text-sm text-gray-600">Cash-out options are coming soon. Keep earning — your points are safe.</p>
         ) : (
           <form onSubmit={submit} className="mt-4 space-y-4">
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="flex flex-wrap gap-3">
               {w.methods.map((x) => (
                 <button
                   type="button"
                   key={x.id}
                   onClick={() => setMethodId(x.id)}
-                  className={`rounded-md border p-3 text-left transition ${x.id === methodId ? "border-brand-500 bg-brand-50 ring-2 ring-brand-100" : "border-gray-200 hover:border-brand-300"}`}
+                  className={`flex flex-col items-center gap-1.5 rounded-lg border p-2 transition ${x.id === methodId ? "border-brand-400 bg-brand-100 ring-2 ring-brand-400/60" : "border-gray-200 hover:border-brand-300"}`}
                 >
-                  <span className="block font-bold text-brand-300">{x.name}</span>
-                  <span className="block text-xs text-gray-600">{x.description || `From ${Math.max(w.minCashout, x.min_points).toLocaleString()} pts`}</span>
+                  <PayoutBadge name={x.name} logo={x.logo} />
+                  <span className="text-xs text-gray-600">{x.description || `From ${Math.max(w.minCashout, x.min_points).toLocaleString()} pts`}</span>
                 </button>
               ))}
             </div>

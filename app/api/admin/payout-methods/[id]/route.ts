@@ -1,9 +1,10 @@
 import { route, body, toId, HttpError } from "@/lib/api";
 import { query } from "@/lib/db";
 import { MIN_CASHOUT } from "@/lib/rewards";
+import { checkLogo } from "@/lib/payoutLogoCheck";
 
 export const PATCH = route(async (req, ctx) => {
-  const b = await body<{ name?: string; description?: string; field_label?: string; min_points?: number; enabled?: boolean }>(req);
+  const b = await body<{ name?: string; description?: string; field_label?: string; min_points?: number; enabled?: boolean; logo?: string }>(req);
   const sets: string[] = [], vals: unknown[] = [];
   const add = (k: string, v: unknown) => { vals.push(v); sets.push(`${k} = $${vals.length}`); };
   if (b.name !== undefined) { const v = String(b.name).trim().slice(0, 60); if (!v) throw new HttpError(400, "Name can't be empty."); add("name", v); }
@@ -15,6 +16,7 @@ export const PATCH = route(async (req, ctx) => {
     add("min_points", m);
   }
   if (b.enabled !== undefined) add("enabled", !!b.enabled);
+  if (b.logo !== undefined) add("logo", checkLogo(b.logo));
   if (!sets.length) throw new HttpError(400, "Nothing to change.");
   vals.push(toId(ctx.params.id));
   await query(`UPDATE payout_methods SET ${sets.join(", ")} WHERE id = $${vals.length}`, vals);
