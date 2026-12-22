@@ -76,23 +76,9 @@ export default function ChatPage() {
   if (!state) return <AppShell anyRole title="Chat"><p className="text-sm text-gray-500">Loading…</p></AppShell>;
 
   if (!state.unlocked) {
-    const pct = Math.min(100, (state.earned / state.unlockAt) * 100);
     return (
       <AppShell anyRole title="Chat">
-        <div className="mx-auto max-w-md rounded-md border border-white/10 bg-surface p-6 text-center shadow-sm">
-          <div className="text-4xl">🔒</div>
-          <h2 className="mt-2 text-xl font-bold text-ink">Chat is locked</h2>
-          <p className="mt-1 text-sm text-gray-600">
-            Earn {state.unlockAt.toLocaleString()} points from surveys and offers to join the chat.
-          </p>
-          <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-brand-500" style={{ width: `${pct}%` }} />
-          </div>
-          <p className="mt-2 text-sm font-semibold text-ink">
-            {Math.floor(state.earned).toLocaleString()} / {state.unlockAt.toLocaleString()} points earned
-          </p>
-          <Link href="/home" className="fd-btn mt-5 inline-block rounded-md px-6 py-2.5 font-bold">Earn points</Link>
-        </div>
+        <LockedChat earned={state.earned} unlockAt={state.unlockAt} />
       </AppShell>
     );
   }
@@ -147,5 +133,83 @@ export default function ChatPage() {
         </form>
       </div>
     </AppShell>
+  );
+}
+
+function LockedChat({ earned, unlockAt }: { earned: number; unlockAt: number }) {
+  const have = Math.max(0, Math.floor(earned));
+  const pct = Math.min(1, have / unlockAt);
+  const left = Math.max(0, unlockAt - have);
+  const R = 52;
+  const C = 2 * Math.PI * R;
+  const perks = [
+    "Talk with other members in real time",
+    "Ask which offers and surveys are worth it",
+    "Share tips and cash-out experiences",
+  ];
+  return (
+    <div className="mx-auto max-w-lg overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] shadow-[0_10px_40px_rgba(0,0,0,.35)] backdrop-blur-md">
+      <div className="relative px-6 pb-6 pt-8 text-center">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(60%_100%_at_50%_0%,rgba(43,179,186,.18),transparent)]" />
+        <div className="relative mx-auto h-[132px] w-[132px]">
+          <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+            <defs>
+              <linearGradient id="lockRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#2bb3ba" />
+                <stop offset="1" stopColor="#66d2d8" />
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r={R} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="8" />
+            <circle
+              cx="60" cy="60" r={R} fill="none" stroke="url(#lockRing)" strokeWidth="8" strokeLinecap="round"
+              strokeDasharray={C} strokeDashoffset={C * (1 - pct)}
+              style={{ transition: "stroke-dashoffset .8s ease", filter: "drop-shadow(0 0 6px rgba(43,179,186,.55))" }}
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <svg viewBox="0 0 24 24" className="h-9 w-9 text-brand-400" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+              <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+              <circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none" />
+            </svg>
+            <span className="mt-1 text-xs font-bold text-ink">{Math.round(pct * 100)}%</span>
+          </div>
+        </div>
+
+        <h2 className="relative mt-4 text-2xl font-extrabold text-ink">Unlock the chat</h2>
+        <p className="relative mx-auto mt-1 max-w-sm text-sm text-gray-400">
+          Chat opens once you have earned {unlockAt.toLocaleString()} points from offers and surveys.
+        </p>
+
+        <div className="relative mt-5 flex items-stretch justify-center gap-3">
+          <div className="min-w-[120px] rounded-lg border border-white/10 bg-white/[0.04] px-4 py-2.5">
+            <div className="text-xl font-extrabold text-ink">{have.toLocaleString()}</div>
+            <div className="text-[11px] uppercase tracking-wide text-gray-500">earned</div>
+          </div>
+          <div className="min-w-[120px] rounded-lg border border-brand-500/40 bg-brand-500/10 px-4 py-2.5">
+            <div className="text-xl font-extrabold text-brand-400">{left.toLocaleString()}</div>
+            <div className="text-[11px] uppercase tracking-wide text-gray-500">points to go</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10 bg-black/10 px-6 py-5">
+        <p className="text-xs font-bold uppercase tracking-wide text-gray-500">What you get</p>
+        <ul className="mt-3 space-y-2.5">
+          {perks.map((t) => (
+            <li key={t} className="flex items-center gap-3 text-sm text-ink">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-500/15 text-brand-400">
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              </span>
+              {t}
+            </li>
+          ))}
+        </ul>
+        <Link href="/home" className="fd-btn mt-5 flex w-full items-center justify-center gap-2 rounded-lg py-3 font-bold">
+          Start earning
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </Link>
+      </div>
+    </div>
   );
 }
