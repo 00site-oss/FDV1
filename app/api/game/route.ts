@@ -26,8 +26,10 @@ async function view(userId: number) {
   };
 }
 
+/** Only for users the game is open to; everyone else gets "not found", same as the page. */
 export const GET = route(async (_req, _ctx, user) => {
-  if (user.role !== "user") return { credits: 0, open: false, active: false, reason: "The game is for members.", tiles: GRID_TILES, picksAllowed: PICKS, prizes: [], play: null };
+  if (user.role !== "user") throw new HttpError(404, "Not found.");
+  if (!(await access(user.id)).open) throw new HttpError(404, "Not found.");
   return view(user.id);
 });
 
@@ -38,12 +40,12 @@ export const POST = route(async (req, _ctx, user) => {
 
   await tx(async (q) => {
     const [u] = await q("SELECT banned FROM users WHERE id = $1 FOR UPDATE", [user.id]);
-    if (u?.banned) throw new HttpError(403, "Your account is banned.");
     const a = await access(user.id, q);
+    if (u?.banned) throw new HttpError(404, "Not found.");
 
     if (b.action === "start") {
       if (a.active) throw new HttpError(409, "Finish your current game first.");
-      if (!a.open) throw new HttpError(403, a.reason);
+      if (!a.open) throw new HttpError(404, "Not found.");
       const { sequence, prize } = drawSequence(await settings(q));
       await q("INSERT INTO credit_ledger (user_id, delta, reason, kind) VALUES ($1, -1, 'Played the FlyDollar game', 'game')", [user.id]);
       await q("INSERT INTO game_plays (user_id, sequence, prize_points) VALUES ($1, $2, $3)", [user.id, JSON.stringify(sequence), prize]);
@@ -54,7 +56,7 @@ export const POST = route(async (req, _ctx, user) => {
       const tile = Number(b.tile);
       if (!Number.isInteger(tile) || tile < 0 || tile >= GRID_TILES) throw new HttpError(400, "Pick a square.");
       const [p] = await q("SELECT * FROM game_plays WHERE user_id = $1 AND status = 'active' FOR UPDATE", [user.id]);
-      if (!p) throw new HttpError(409, "Start a game first.");
+      if (!p) throw new HttpError(404, "Not found.");
       const picks = p.picks as Pick[];
       if (picks.some((x) => x.tile === tile)) throw new HttpError(409, "You already flipped that square.");
       const seq = p.sequence as GameSymbol[];
