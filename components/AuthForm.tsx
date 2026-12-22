@@ -40,7 +40,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   };
 
   const field =
-    "w-full rounded-[4px] border border-gray-200 bg-white/[0.05] py-3 pl-11 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15";
+    "w-full rounded-[4px] border border-gray-200 bg-gray-50 py-3 pl-11 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15";
 
   return (
     <SiteShell>
@@ -50,8 +50,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </h1>
         <p className="mt-1.5 text-center text-sm text-gray-500">
           {mode === "login"
-            ? "Sign in to see your tasks and Overall Score"
-            : "Sign up, complete tasks, cash out your score"}
+            ? "Sign in to earn points and cash out"
+            : "Sign up free — take surveys, complete offers, cash out"}
         </p>
 
         <form onSubmit={submit} className="mt-6 space-y-4">
@@ -100,7 +100,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
             </button>
           </div>
 
-          {error && <p className="rounded bg-red-500/15 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {error && <p className="rounded bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
 
           <button
             type="submit"
@@ -115,7 +115,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
           <Link
             href={mode === "login" ? "/signup" : "/login"}
-            className="font-semibold text-brand-600 hover:underline"
+            className="font-semibold text-brand-400 hover:underline"
           >
             {mode === "login" ? "Sign up" : "Sign in"}
           </Link>

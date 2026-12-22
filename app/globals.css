@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --bg-soft: #0b0d14;
+  --bg-soft: #0a0710;
 }
 
 html, body {
@@ -19,13 +19,20 @@ body {
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 html { color-scheme: dark; }
-input[type="checkbox"] { accent-color: #e8334a; }
-::placeholder { color: #6b7285; }
+input[type="checkbox"] { accent-color: #8b5cf6; }
+::placeholder { color: #7a7090; }
 
-/* Dark navy + red theme helpers (shared by the app pages and the admin panel) */
-.fd-glow { background:
-  radial-gradient(520px 520px at -8% 10%, rgba(232,51,74,.13), transparent 70%),
-  radial-gradient(460px 460px at 108% 20%, rgba(109,61,245,.10), transparent 70%); }
-.fd-btn      { background: #e8334a; color: #fff; box-shadow: 0 0 20px rgba(232,51,74,.35); }
-.fd-btn:hover { background: #f0445a; }
-.fd-score    { background: #161a26; background-image: linear-gradient(to bottom, rgba(232,51,74,.12) 0%, rgba(22,26,38,1) 100%); }
+/* Dark purple theme helpers */
+.fd-page     { background: #0a0710 url("/bg.jpg") center / cover fixed no-repeat; }
+@media (max-width: 640px) { .fd-page { background-image: url("/bg-small.jpg"); background-attachment: scroll; } }
+.fd-panel    { background: rgba(16, 11, 24, .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.fd-navbar   { background: #2a1748; background-image: linear-gradient(to bottom, #4a2a80 0%, #34205c 50%, #2a1748 51%, #241440 100%); }
+.fd-tab-on   { background: #8b5cf6; background-image: linear-gradient(to bottom, #b28cff 0%, #8b5cf6 55%, #7340e6 100%); color: #fff; }
+.fd-orange   { background: #f0952a; background-image: linear-gradient(to bottom, #ffb24d 0%, #ef8f1f 100%); color: #fff; border: 1px solid #d97b12; }
+.fd-orange:hover { filter: brightness(1.06); }
+.fd-btn      { background: #7c3aed; background-image: linear-gradient(to bottom, #a274ff 0%, #7c3aed 60%, #6a2bd6 100%); color: #fff; border: 1px solid #5b21b6; box-shadow: 0 0 18px rgba(139,92,246,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+.fd-btn:hover { filter: brightness(1.08); }
+.fd-cream    { background: linear-gradient(to bottom, rgba(139,92,246,.10) 0%, rgba(139,92,246,.03) 100%); }
+.fd-cardhead { background: linear-gradient(to bottom, rgba(139,92,246,.30) 0%, rgba(139,92,246,.16) 100%); }
+.fd-box      { background: linear-gradient(to bottom, rgba(255,255,255,.05) 0%, rgba(255,255,255,.02) 100%); }
+.fd-score    { background: linear-gradient(to bottom, rgba(139,92,246,.22) 0%, rgba(23,18,31,1) 100%); }

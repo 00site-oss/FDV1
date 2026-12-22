@@ -8,36 +8,36 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Dark navy + red theme (matches the landing page)
+        // Dark purple theme (matches the wave background in public/bg.jpg)
         brand: {
-          50: "#2a1520", // subtle red tint on dark
-          100: "#3a1a26",
-          200: "#5a2030",
-          300: "#ff8b9a",
-          400: "#ff6b7e",
-          500: "#ff5c71",
-          600: "#e8334a", // primary red
-          700: "#f0445a", // hover / headings
-          800: "#c42a3e",
-          900: "#a3243a",
+          50: "#1b1428",
+          100: "#251a3a",
+          200: "#3a2861",
+          300: "#cbb6ff", // light purple text
+          400: "#a98bff", // links
+          500: "#8b5cf6",
+          600: "#7c3aed", // primary buttons
+          700: "#9b6dff", // hover (lighter on dark) / headings
+          800: "#5b21b6",
+          900: "#4c1d95",
         },
-        gold: "#e8334a", // legacy token name: the red accent
-        crimson: { dark: "#c42a3e", DEFAULT: "#e8334a", light: "#ff5c71" },
-        ink: "#f2f3f7", // main text
-        bg: "#0b0d14", // page background
-        surface: "#121621", // cards
+        gold: "#8b5cf6", // legacy token name: the accent
+        orange: { DEFAULT: "#f0952a", dark: "#d97b12", light: "#ffb24d" },
+        ink: "#f1edf9", // main text
+        bg: "#0a0710", // page background behind the image
+        surface: "#17121f", // cards
         // inverted grays for the dark theme: low numbers = subtle dark, high numbers = light text
         gray: {
-          50: "#171b26",
-          100: "#232837",
-          200: "#2d3344",
-          300: "#3b4255",
-          400: "#6b7285",
-          500: "#8b91a3",
-          600: "#b4b9c6",
-          700: "#d3d6de",
-          800: "#e6e8ee",
-          900: "#f5f6f9",
+          50: "#1d1727",
+          100: "#262033",
+          200: "#322a42",
+          300: "#433958",
+          400: "#7a7090",
+          500: "#9a91ad",
+          600: "#bdb5cc",
+          700: "#d6d0e1",
+          800: "#e8e4ef",
+          900: "#f6f4fa",
         },
       },
       fontFamily: {
@@ -45,7 +45,7 @@ const config: Config = {
       },
       boxShadow: {
         card: "0 1px 2px rgba(0,0,0,.4)",
-        soft: "0 0 40px rgba(232,51,74,.18)",
+        soft: "0 0 40px rgba(139,92,246,.2)",
       },
       keyframes: {
         fadeUp: {
