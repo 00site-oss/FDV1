@@ -84,5 +84,5 @@ Conversions · Postback log. Admins can also delete chat messages from the Chat 
 
 ## Homepage picture
 
-The homepage shows a drawn illustration. To use a photo instead, add one you have the rights to use as
-`public/hero.jpg` (about 880×600); it replaces the illustration automatically.
+The homepage shows the logo (`public/logo.png`) on a darker copy of the background image (`public/bg.jpg`).
+Replace either file to change it.
