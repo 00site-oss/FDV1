@@ -13,6 +13,7 @@ type Props = {
   backLabel?: string;
   right?: React.ReactNode;
   admin?: boolean;
+  anyRole?: boolean; // page open to users and admins (chat)
   children: React.ReactNode;
 };
 
@@ -23,6 +24,7 @@ export default function AppShell({
   backLabel,
   right,
   admin,
+  anyRole,
   children,
 }: Props) {
   const router = useRouter();
@@ -32,11 +34,12 @@ export default function AppShell({
   React.useEffect(() => {
     if (loading) return;
     if (!user) router.replace("/");
+    else if (anyRole) return;
     else if (admin && user.role !== "admin") router.replace("/home");
     else if (!admin && user.role === "admin") router.replace("/admin");
-  }, [loading, user, admin, router]);
+  }, [loading, user, admin, anyRole, router]);
 
-  if (loading || !user || (admin ? user.role !== "admin" : user.role === "admin")) {
+  if (loading || !user || (!anyRole && (admin ? user.role !== "admin" : user.role === "admin"))) {
     return <div className="min-h-screen bg-bg" />;
   }
 

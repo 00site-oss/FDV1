@@ -23,7 +23,7 @@ input[type="checkbox"] { accent-color: #2f6bc4; }
 ::placeholder { color: #9aa5b4; }
 
 /* Classic light theme helpers */
-.fd-page     { background: #e4ebf4; background-image: linear-gradient(to bottom, #d5e1ef 0%, #e9eff6 320px, #e4ebf4 100%); }
+.fd-page     { background: #b9c9dd; background-image: linear-gradient(to bottom, #a9bcd4 0%, #bfcee0 320px, #b9c9dd 100%); }
 .fd-navbar   { background: #2f6bc4; background-image: linear-gradient(to bottom, #5a98e6 0%, #3576cc 50%, #2a63b6 51%, #2f6bc4 100%); }
 .fd-tab-on   { background: #f0952a; background-image: linear-gradient(to bottom, #ffb24d 0%, #f0952a 55%, #e3820f 100%); color: #fff; }
 .fd-orange   { background: #f0952a; background-image: linear-gradient(to bottom, #ffb24d 0%, #ef8f1f 100%); color: #fff; border: 1px solid #d97b12; }

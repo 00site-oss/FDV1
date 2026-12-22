@@ -5,15 +5,14 @@ import { api } from "@/lib/client";
 
 export type PublicStats = {
   members: number;
-  cardsSent: number;
   paidCents: number;
-  tasksDone: number;
-  recent: { who: string; amountCents: number; at: string }[];
+  offersDone: number;
+  recent: { who: string; amountCents: number; method: string; at: string }[];
 };
 
 let cache: Promise<PublicStats> | null = null;
 
-/** Real site numbers (members, gift cards paid, tasks done), fetched once per page load. */
+/** Real site numbers (members, cash paid out, offers completed), fetched once per page load. */
 export function useStats() {
   const [s, setS] = useState<PublicStats | null>(null);
   useEffect(() => {

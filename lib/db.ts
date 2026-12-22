@@ -31,223 +31,133 @@ CREATE TABLE IF NOT EXISTS users (
   role          TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','admin')),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE users ADD COLUMN IF NOT EXISTS banned     BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS chat_muted BOOLEAN NOT NULL DEFAULT false;
 
+-- Every change to a user's points. Balance = SUM(delta).
+-- kind: offer (offerwall credit), reversal (chargeback), withdrawal, refund (rejected withdrawal), admin
 CREATE TABLE IF NOT EXISTS points_ledger (
   id         SERIAL PRIMARY KEY,
   user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  delta      NUMERIC(12,2) NOT NULL,
+  delta      NUMERIC(14,2) NOT NULL,
   reason     TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE points_ledger ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'admin';
 CREATE INDEX IF NOT EXISTS points_ledger_user_idx ON points_ledger(user_id);
 
-CREATE TABLE IF NOT EXISTS quizzes (
-  id                 SERIAL PRIMARY KEY,
-  title              TEXT NOT NULL,
-  description        TEXT NOT NULL DEFAULT '',
-  reward_points      NUMERIC(8,2) NOT NULL DEFAULT 2.50,
-  time_limit_seconds INT NOT NULL DEFAULT 300,
-  archived           BOOLEAN NOT NULL DEFAULT false,
-  created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+-- Offerwalls / survey walls. Every network is described by settings, so the admin can add more
+-- without code: how to build the wall link, which postback parameters mean what, and how the
+-- postback is signed.
+CREATE TABLE IF NOT EXISTS offerwalls (
+  id                  SERIAL PRIMARY KEY,
+  slug                TEXT NOT NULL UNIQUE,      -- postback URL: /api/postback/<slug>
+  name                TEXT NOT NULL,
+  category            TEXT NOT NULL DEFAULT 'offers' CHECK (category IN ('offers','surveys')),
+  description         TEXT NOT NULL DEFAULT '',
+  enabled             BOOLEAN NOT NULL DEFAULT false,
+  sort                INT NOT NULL DEFAULT 0,
+  app_id              TEXT NOT NULL DEFAULT '',  -- placement / app id from the network
+  secret              TEXT NOT NULL DEFAULT '',  -- postback secret / secure hash key
+  iframe_url          TEXT NOT NULL DEFAULT '',  -- with {user_id} {app_id} {username} {email} {sig}
+  iframe_sig_algo     TEXT NOT NULL DEFAULT 'none',
+  iframe_sig_template TEXT NOT NULL DEFAULT '',  -- e.g. {user_id}-{secret}
+  p_user              TEXT NOT NULL DEFAULT 'user_id',
+  p_txn               TEXT NOT NULL DEFAULT 'trans_id',
+  p_amount            TEXT NOT NULL DEFAULT 'amount',
+  p_usd               TEXT NOT NULL DEFAULT '',
+  p_status            TEXT NOT NULL DEFAULT '',
+  p_offer             TEXT NOT NULL DEFAULT '',
+  reversal_values     TEXT NOT NULL DEFAULT '',  -- comma separated status values meaning "reversed"
+  hash_param          TEXT NOT NULL DEFAULT '',
+  hash_algo           TEXT NOT NULL DEFAULT 'none',
+  hash_template       TEXT NOT NULL DEFAULT '',  -- e.g. {trans_id}-{secret}
+  allowed_ips         TEXT NOT NULL DEFAULT '',  -- optional, comma separated
+  multiplier          NUMERIC(10,4) NOT NULL DEFAULT 1,
+  max_points_per_usd  NUMERIC(12,2) NOT NULL DEFAULT 0, -- safety cap vs. signed revenue (0 = off)
+  ok_response         TEXT NOT NULL DEFAULT 'OK',
+  postback_query      TEXT NOT NULL DEFAULT '',  -- what to paste after the URL in the network dashboard
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS questions (
-  id            SERIAL PRIMARY KEY,
-  quiz_id       INT NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
-  position      INT NOT NULL,
-  prompt        TEXT NOT NULL,
-  options       JSONB NOT NULL,
-  correct_index INT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS questions_quiz_idx ON questions(quiz_id, position);
-
--- One row = one quiz offered to one user by an admin "initiate".
-CREATE TABLE IF NOT EXISTS offers (
+-- One row per credited transaction and one per reversal (kind), so repeats are ignored.
+CREATE TABLE IF NOT EXISTS offer_conversions (
   id           SERIAL PRIMARY KEY,
-  quiz_id      INT NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+  offerwall_id INT NOT NULL REFERENCES offerwalls(id) ON DELETE CASCADE,
+  txn_id       TEXT NOT NULL,
+  kind         TEXT NOT NULL CHECK (kind IN ('credit','reversal')),
   user_id      INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  status       TEXT NOT NULL DEFAULT 'pending'
-               CHECK (status IN ('pending','declined','in_progress','completed','abandoned')),
+  points       NUMERIC(14,2) NOT NULL,
+  usd          NUMERIC(12,4),
+  offer_name   TEXT,
+  reversed     BOOLEAN NOT NULL DEFAULT false,
+  ip           TEXT,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-  responded_at TIMESTAMPTZ,
-  started_at   TIMESTAMPTZ,
-  deadline_at  TIMESTAMPTZ,
-  submitted_at TIMESTAMPTZ,
-  score        INT,
-  total        INT,
-  stars        NUMERIC(3,2),
-  on_time      BOOLEAN,
-  flagged      BOOLEAN NOT NULL DEFAULT false,
-  flag_note    TEXT,
-  base_pay     NUMERIC(8,2),
-  multiplier   NUMERIC(4,2),
-  bonus        NUMERIC(8,2),
-  payout       NUMERIC(8,2),
-  rank_name    TEXT
+  UNIQUE (offerwall_id, txn_id, kind)
 );
--- columns for databases created before payouts existed
-ALTER TABLE offers ADD COLUMN IF NOT EXISTS base_pay   NUMERIC(8,2);
-ALTER TABLE offers ADD COLUMN IF NOT EXISTS multiplier NUMERIC(4,2);
-ALTER TABLE offers ADD COLUMN IF NOT EXISTS bonus      NUMERIC(8,2);
-ALTER TABLE offers ADD COLUMN IF NOT EXISTS payout     NUMERIC(8,2);
-ALTER TABLE offers ADD COLUMN IF NOT EXISTS rank_name  TEXT;
+CREATE INDEX IF NOT EXISTS offer_conversions_user_idx ON offer_conversions(user_id);
 
-DO $$ BEGIN
-  IF (SELECT data_type FROM information_schema.columns
-      WHERE table_name = 'points_ledger' AND column_name = 'delta') = 'integer' THEN
-    ALTER TABLE points_ledger ALTER COLUMN delta TYPE NUMERIC(12,2);
-  END IF;
-  IF (SELECT data_type FROM information_schema.columns
-      WHERE table_name = 'quizzes' AND column_name = 'reward_points') = 'integer' THEN
-    ALTER TABLE quizzes ALTER COLUMN reward_points TYPE NUMERIC(8,2);
-    ALTER TABLE quizzes ALTER COLUMN reward_points SET DEFAULT 2.50;
-  END IF;
-END $$;
-
--- Admin "bonus events": a fixed amount added to every quiz paid out while active.
-CREATE TABLE IF NOT EXISTS bonus_events (
-  id         SERIAL PRIMARY KEY,
-  label      TEXT NOT NULL,
-  amount     NUMERIC(8,2) NOT NULL CHECK (amount > 0),
-  active     BOOLEAN NOT NULL DEFAULT true,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+-- Every postback request, accepted or not, for troubleshooting.
+CREATE TABLE IF NOT EXISTS postback_log (
+  id           SERIAL PRIMARY KEY,
+  offerwall_id INT REFERENCES offerwalls(id) ON DELETE CASCADE,
+  slug         TEXT NOT NULL,
+  ip           TEXT,
+  query        TEXT NOT NULL,
+  ok           BOOLEAN NOT NULL,
+  result       TEXT NOT NULL,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS offers_user_idx ON offers(user_id, status);
-CREATE UNIQUE INDEX IF NOT EXISTS offers_one_active
-  ON offers(quiz_id, user_id) WHERE status IN ('pending','in_progress');
 
--- Suspension fields
-ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended BOOLEAN NOT NULL DEFAULT false;
-ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended_at TIMESTAMPTZ;
-
--- Browse-and-find tasks (stored in the quizzes/offers tables)
-ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS instructions  TEXT NOT NULL DEFAULT '';
-ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS search_phrase TEXT;
-ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS start_url     TEXT;
-ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS target_url    TEXT;
-ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS find_prompt   TEXT;
-ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS find_answer   TEXT;
-ALTER TABLE offers ADD COLUMN IF NOT EXISTS searched_at      TIMESTAMPTZ;
-ALTER TABLE offers ADD COLUMN IF NOT EXISTS opened_at        TIMESTAMPTZ;
-ALTER TABLE offers ADD COLUMN IF NOT EXISTS copied_at        TIMESTAMPTZ;
-ALTER TABLE offers ADD COLUMN IF NOT EXISTS submitted_url    TEXT;
-ALTER TABLE offers ADD COLUMN IF NOT EXISTS submitted_answer TEXT;
-ALTER TABLE offers ADD COLUMN IF NOT EXISTS attempts         INT NOT NULL DEFAULT 0;
-
--- Appeals
-CREATE TABLE IF NOT EXISTS appeals (
+-- Cash-out options the admin adds (PayPal, gift cards, crypto, ...).
+CREATE TABLE IF NOT EXISTS payout_methods (
   id          SERIAL PRIMARY KEY,
-  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  message     TEXT NOT NULL,
-  status      TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  reviewed_at TIMESTAMPTZ,
-  reviewer_id INT REFERENCES users(id)
-);
-CREATE INDEX IF NOT EXISTS appeals_user_idx ON appeals(user_id);
-CREATE INDEX IF NOT EXISTS appeals_status_idx ON appeals(status) WHERE status = 'pending';
-
--- ===== Overall Score & Cashout system =====
--- Per-task percentage (decimal, 0.85 = 85%). Abandoned tasks count as 0.
-ALTER TABLE offers ADD COLUMN IF NOT EXISTS score_pct NUMERIC(4,2);
--- Acceptance (+5 multiplier) is awarded once, the first time the user accepts a task.
-ALTER TABLE users ADD COLUMN IF NOT EXISTS acceptance_at TIMESTAMPTZ;
-UPDATE users u SET acceptance_at = sub.t FROM (
-  SELECT user_id, min(responded_at) AS t FROM offers
-  WHERE status IN ('in_progress','completed','abandoned') AND responded_at IS NOT NULL GROUP BY user_id
-) sub WHERE sub.user_id = u.id AND u.acceptance_at IS NULL;
-
--- ===== Write & draw tasks (replace browse-and-find) =====
-ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS kind           TEXT;
-ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS answer_text    TEXT;
-ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS answer_drawing JSONB;
-ALTER TABLE offers  ADD COLUMN IF NOT EXISTS submitted_text    TEXT;
-ALTER TABLE offers  ADD COLUMN IF NOT EXISTS submitted_drawing JSONB;
-ALTER TABLE offers  ADD COLUMN IF NOT EXISTS text_pct NUMERIC(4,2);
-ALTER TABLE offers  ADD COLUMN IF NOT EXISTS draw_pct NUMERIC(4,2);
--- Browse-and-find tasks are retired: open offers on them are closed without counting against anyone.
-UPDATE offers SET status = 'declined', responded_at = COALESCE(responded_at, now())
-WHERE status IN ('pending','in_progress')
-  AND quiz_id IN (SELECT id FROM quizzes WHERE search_phrase IS NOT NULL AND kind IS NULL);
-
--- ===== Open tasks, 1-hour expiry, missed tasks and Account Score =====
--- Tasks open to every user as soon as they are added and close after 1 hour.
--- Tasks made before this change have no expiry and never count as missed.
-ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS expires_at  TIMESTAMPTZ;
-ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ;
--- An approved appeal restarts the user's Account Score at 100 (missed tasks before this time don't count).
-ALTER TABLE users ADD COLUMN IF NOT EXISTS skips_reset_at TIMESTAMPTZ;
--- There is no admin "initiate" any more: old unanswered offers are closed.
-UPDATE offers SET status = 'declined', responded_at = COALESCE(responded_at, now()) WHERE status = 'pending';
-
--- ===== Daily rule for the Account Score =====
--- Days the user opened the app (Pacific time).
-CREATE TABLE IF NOT EXISTS user_activity (
-  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  day     DATE NOT NULL,
-  PRIMARY KEY (user_id, day)
-);
--- Days after this one are checked. Existing users start on the day this rule went live; new users
--- on their signup day; an approved appeal moves it to that day (restarting the score at 100).
-ALTER TABLE users ADD COLUMN IF NOT EXISTS rule_start_day DATE
-  DEFAULT ((now() AT TIME ZONE 'America/Los_Angeles')::date);
-
--- Each conversion of Overall Score into money: user gets 70%, Admin Savings 30%.
-CREATE TABLE IF NOT EXISTS conversions (
-  id          SERIAL PRIMARY KEY,
-  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  points      INT NOT NULL CHECK (points > 0 AND points % 10 = 0),
-  user_cents  INT NOT NULL CHECK (user_cents >= 0),
-  admin_cents INT NOT NULL CHECK (admin_cents >= 0),
+  name        TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  field_label TEXT NOT NULL DEFAULT 'Account',  -- what the user must enter, e.g. "PayPal email"
+  min_points  INT NOT NULL DEFAULT 1000 CHECK (min_points >= 1000),
+  enabled     BOOLEAN NOT NULL DEFAULT true,
+  sort        INT NOT NULL DEFAULT 0,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS conversions_user_idx ON conversions(user_id);
 
--- $1 gift cards, paid from Admin Savings. One per $1.00 of cash the user has earned.
--- (points is only set on cards from the first version, which cost 150 Overall Score.)
-CREATE TABLE IF NOT EXISTS gift_cards (
-  id           SERIAL PRIMARY KEY,
-  user_id      INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  points       NUMERIC(10,2) NOT NULL,
-  amount_cents INT NOT NULL,
-  status       TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sent','rejected')),
-  code         TEXT,
-  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-  handled_at   TIMESTAMPTZ
-);
-
--- One-time promocode: can be created only once (singleton row), funded from savings.
-CREATE TABLE IF NOT EXISTS promocode (
-  id           INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  code         TEXT NOT NULL,
-  amount_cents INT NOT NULL CHECK (amount_cents > 0),
-  max_uses     INT NOT NULL CHECK (max_uses > 0),
-  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS promo_redemptions (
-  user_id      INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-  amount_cents INT NOT NULL,
-  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+CREATE TABLE IF NOT EXISTS withdrawals (
+  id          SERIAL PRIMARY KEY,
+  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  method_id   INT REFERENCES payout_methods(id) ON DELETE SET NULL,
+  method_name TEXT NOT NULL,
+  points      INT NOT NULL CHECK (points > 0),
+  usd_cents   INT NOT NULL,
+  account     TEXT NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','rejected')),
+  note        TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  handled_at  TIMESTAMPTZ
 );
 
--- Giveaways: time-limited challenges funded from savings.
-CREATE TABLE IF NOT EXISTS giveaways (
-  id           SERIAL PRIMARY KEY,
-  title        TEXT NOT NULL,
-  target_score NUMERIC(10,2) NOT NULL CHECK (target_score > 0),
-  reward_cents INT NOT NULL CHECK (reward_cents > 0),
-  max_winners  INT NOT NULL CHECK (max_winners > 0),
-  starts_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-  ends_at      TIMESTAMPTZ NOT NULL,
-  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id         SERIAL PRIMARY KEY,
+  user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body       TEXT NOT NULL,
+  deleted    BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE TABLE IF NOT EXISTS giveaway_claims (
-  giveaway_id  INT NOT NULL REFERENCES giveaways(id) ON DELETE CASCADE,
-  user_id      INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  reward_cents INT NOT NULL,
-  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (giveaway_id, user_id)
-);
+
+-- Ready-made settings for TimeWall and CPX Research (switched off until the admin adds the
+-- app id and secret). Existing rows are never overwritten.
+INSERT INTO offerwalls (slug, name, category, description, sort, iframe_url, iframe_sig_algo, iframe_sig_template,
+  p_user, p_txn, p_amount, p_usd, p_status, reversal_values, hash_param, hash_algo, hash_template, ok_response, postback_query, max_points_per_usd)
+VALUES
+ ('timewall', 'TimeWall', 'offers', 'Tasks, offers and quick jobs', 1,
+  'https://timewall.io/users/login?oid={app_id}&uid={user_id}', 'none', '',
+  'userID', 'transactionID', 'currencyAmount', 'revenue', 'type', 'chargeback', 'hash', 'sha256', '{userID}{revenue}{secret}', 'OK',
+  'userID={userID}&transactionID={transactionID}&revenue={revenue}&currencyAmount={currencyAmount}&hash={hash}&type={type}', 1000),
+ ('cpx', 'CPX Research', 'surveys', 'Paid surveys', 2,
+  'https://offers.cpx-research.com/index.php?app_id={app_id}&ext_user_id={user_id}&secure_hash={sig}&username={username}&email={email}',
+  'md5', '{user_id}-{secret}',
+  'user_id', 'trans_id', 'amount_local', 'amount_usd', 'status', '2', 'hash', 'md5', '{trans_id}-{secret}', 'OK',
+  'status={status}&trans_id={trans_id}&user_id={user_id}&amount_local={amount_local}&amount_usd={amount_usd}&hash={secure_hash}', 0)
+ON CONFLICT (slug) DO NOTHING;
 `;
 
 async function migrate() {

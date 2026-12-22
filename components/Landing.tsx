@@ -10,35 +10,39 @@ import { useAuth } from "./providers/AuthProvider";
 /* Content kept true to how FlyDollar actually works. */
 
 const POINTS = [
-  "Fresh write & draw tasks every day",
-  "80%+ match counts as correct — about 6 points per perfect task",
-  "Convert points to cash: 10 points = $0.07",
+  "Take paid surveys from trusted survey partners",
+  "Complete offers — try apps, games and quick tasks",
+  "Points are added automatically: 1,000 points = $1",
   "100% Free — No credit card required",
 ];
 
 const STEPS = [
   { n: 1, title: "Join Free", text: "Create your free account in under a minute." },
-  { n: 2, title: "Complete Tasks", text: "New tasks open for 1 hour. Write and sketch what's asked — get 2 correct on each task day." },
-  { n: 3, title: "Get Rewarded", text: "Convert your score to cash and redeem $1 gift cards from your Wallet." },
+  { n: 2, title: "Earn Points", text: "Take surveys and complete offers. Points arrive automatically when the partner confirms." },
+  { n: 3, title: "Cash Out", text: "Once you have 1,000 points ($1), request a cash out from your account." },
 ];
 
 const FAQ = [
-  { q: "Is FlyDollar free?", a: "Yes. Joining and doing tasks is free." },
+  { q: "Is FlyDollar free?", a: "Yes. Joining, taking surveys and completing offers is free." },
   {
-    q: "How are tasks scored?",
-    a: "Your text and drawing are compared with the correct answer and get a match percentage. 80% or more is Correct. Late answers lose 10%. You get one try per task.",
+    q: "How do I earn points?",
+    a: "Open a survey or offer wall from the Earn page and complete surveys, app installs, games or tasks. Each partner shows how many points you'll get before you start.",
   },
   {
-    q: "How much can I earn?",
-    a: "Every 10 Overall Score points converts to $0.07. A perfect task adds about 6 points, so a $1 gift card takes roughly 26 perfect tasks.",
+    q: "What are points worth?",
+    a: "1,000 points = $1.00. You can cash out once you have at least 1,000 points.",
   },
   {
-    q: "How do gift cards work?",
-    a: "Every $1.00 of lifetime earnings unlocks a $1 gift card. It's paid from a shared reward fund that grows by $0.03 each time anyone converts 10 points. The admin doesn't add money, so cards are available once the fund has $1.",
+    q: "When do points arrive?",
+    a: "Automatically, as soon as the partner confirms you completed it — usually within minutes, sometimes longer. If a partner reverses an offer (for example for fraud or false answers), those points are taken back.",
   },
   {
-    q: "What is the Account Score?",
-    a: "It starts at 100. On a day with tasks, if you don't open the app or get fewer than 2 tasks correct, you lose 10. At 0 the account is suspended — you can appeal and, if approved, start again at 100.",
+    q: "How do I cash out?",
+    a: "Go to Cash Out, choose one of the available options and enter where to send your payment. Requests are checked and paid by hand.",
+  },
+  {
+    q: "Is there a chat?",
+    a: "Yes. The members' chat unlocks once you've earned 500 points from surveys and offers.",
   },
 ];
 
@@ -105,7 +109,7 @@ export default function Landing() {
             </div>
             <div className="px-5 pb-5 pt-4">
               <h1 className="text-[24px] font-bold leading-tight text-[#141c26] sm:text-[27px]">
-                Get Paid to Complete Quick Write &amp; Draw Tasks
+                Get Paid to Take Surveys &amp; Complete Easy Offers
               </h1>
               <ul className="mt-3 space-y-1.5">
                 {POINTS.map((p) => (
@@ -131,9 +135,9 @@ export default function Landing() {
       {/* feature boxes */}
       <section id="rewards" className="scroll-mt-4 border-b border-[#d8e2ee] bg-[#f1f5fa] px-4 py-6 sm:px-7">
         <div className="grid gap-4 md:grid-cols-3">
-          <Feature icon={<Clipboard />} title="Do Daily Tasks" text="Write and draw what's asked. Every correct task grows your Overall Score." href="/signup" />
-          <Feature icon={<Gift />} title="Win Giveaways" text="Time-limited challenges and promocodes, paid from the reward fund." href="/signup" />
-          <Feature icon={<Wallet />} title="Gift Card Rewards" text="Convert points to cash. Every $1.00 you earn unlocks a $1 gift card." href="/signup" />
+          <Feature icon={<Clipboard />} title="Take Surveys" text="Share your opinion and earn points for every completed survey." href="/signup" />
+          <Feature icon={<Gift />} title="Complete Offers" text="Earn points trying new apps and games and finishing quick tasks." href="/signup" />
+          <Feature icon={<Wallet />} title="Cash Out" text="1,000 points = $1. Cash out as soon as you reach 1,000 points." href="/signup" />
         </div>
       </section>
 

@@ -3,616 +3,440 @@
 import React, { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
-import { closesIn, fmtPts } from "@/lib/format";
-import { money } from "@/lib/score";
-import { TEXT_LIMIT, type Drawing } from "@/lib/drawing";
-import DrawPad from "@/components/DrawPad";
 
-type ATask = {
-  id: number; title: string; time_limit_seconds: number; archived: boolean;
-  instructions: string; answer_text: string | null; answer_drawing: Drawing | null;
-  expires_at: string | null; expired: boolean; in_progress: number; completed: number; abandoned: number;
-};
-type AOffer = {
-  id: number; quiz_id: number; status: string; on_time: boolean | null; flagged: boolean; email: string; title: string;
-  submitted_text: string | null; submitted_drawing: Drawing | null;
-  text_pct: number | null; draw_pct: number | null; score_pct: number | null;
-};
-type AUser = {
-  id: number; email: string; name: string | null; points: number; correct: number; errors: number; cashCents: number;
-  accountScore: number; badDays: number; suspended: boolean;
-};
-type AAppeal = { id: number; message: string; status: string; created_at: string; user_id: number; email: string; name: string | null; suspended: boolean };
-type ASavings = {
-  savings: { feesCents: number; promoCents: number; giveawaysCents: number; giftCardsCents: number; balanceCents: number };
-  totals: { conversions: number; points: number; user_cents: number };
-  promocode: { code: string; amount_cents: number; max_uses: number; used: number; created_at: string } | null;
-};
-type AGiveaway = { id: number; title: string; target_score: number; reward_cents: number; max_winners: number; winners: number; ends_at: string; live: boolean };
-type AGift = { id: number; email: string; amount_cents: number; points: number; status: string; code: string | null; created_at: string };
-type Tab = "tasks" | "activity" | "users" | "appeals" | "savings" | "gift cards" | "cleanup";
+/* ---------- types ---------- */
 
-const input =
-  "w-full rounded-xl border border-transparent bg-black/[0.05] px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-gold/70 focus:ring-4 focus:ring-gold/10";
+type Wall = {
+  id: number; slug: string; name: string; category: "offers" | "surveys"; description: string; enabled: boolean; sort: number;
+  app_id: string; secret: string; iframe_url: string; iframe_sig_algo: string; iframe_sig_template: string;
+  p_user: string; p_txn: string; p_amount: string; p_usd: string; p_status: string; p_offer: string; reversal_values: string;
+  hash_param: string; hash_algo: string; hash_template: string; allowed_ips: string; multiplier: string; max_points_per_usd: string; ok_response: string; postback_query: string;
+  stats: { credits: number; reversals: number; net_points: number; revenue_usd: number } | null;
+};
+type Withdrawal = { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; email: string; name: string | null };
+type Method = { id: number; name: string; description: string; field_label: string; min_points: number; enabled: boolean };
+type AUser = { id: number; email: string; name: string | null; created_at: string; banned: boolean; chat_muted: boolean; balance: number; earned: number; offers: number; paid_points: number };
+type Conv = { id: number; wall: string; txn_id: string; kind: string; points: number; usd: number | null; offer_name: string | null; reversed: boolean; ip: string | null; created_at: string; email: string };
+type Log = { id: number; slug: string; ip: string | null; query: string; ok: boolean; result: string; created_at: string };
+
+const TABS = ["offerwalls", "cash-outs", "payout options", "users", "conversions", "postback log"] as const;
+type Tab = (typeof TABS)[number];
+type Act = (fn: () => Promise<string | void>) => Promise<void>;
+
+const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
+const input = "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
+const btn = "rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50";
+const btn2 = "rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50";
+const card = "rounded-md border border-[#d3deec] bg-white p-4 shadow-sm";
 
 export default function AdminPage() {
-  const [tab, setTab] = useState<Tab>("tasks");
-  const [tasks, setTasks] = useState<ATask[]>([]);
-  const [offers, setOffers] = useState<AOffer[]>([]);
-  const [users, setUsers] = useState<AUser[]>([]);
-  const [sv, setSv] = useState<ASavings | null>(null);
-  const [giveaways, setGiveaways] = useState<AGiveaway[]>([]);
-  const [gifts, setGifts] = useState<AGift[]>([]);
+  const [tab, setTab] = useState<Tab>("offerwalls");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [viewing, setViewing] = useState<AOffer | null>(null);
-  const [appeals, setAppeals] = useState<AAppeal[]>([]);
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const c = setInterval(() => setNow(Date.now()), 15000);
-    return () => clearInterval(c);
-  }, []);
-  const [creating, setCreating] = useState(false);
+  const [tick, setTick] = useState(0);
+  const [pending, setPending] = useState(0);
 
-  const flash = (ok: boolean, text: string) => {
-    setMsg({ ok, text });
-    setTimeout(() => setMsg(null), 4000);
-  };
-
-  const load = useCallback(async () => {
+  const act: Act = useCallback(async (fn) => {
+    setMsg(null);
     try {
-      const [q, o, u, s, gv, gc] = await Promise.all([
-        api<{ tasks: ATask[] }>("/api/admin/tasks"),
-        api<{ offers: AOffer[] }>("/api/admin/offers"),
-        api<{ users: AUser[] }>("/api/admin/users"),
-        api<ASavings>("/api/admin/savings"),
-        api<{ giveaways: AGiveaway[] }>("/api/admin/giveaways"),
-        api<{ giftCards: AGift[] }>("/api/admin/giftcards"),
-      ]);
-      api<{ appeals: AAppeal[] }>("/api/admin/appeals").then((r) => setAppeals(r.appeals)).catch(() => {});
-      setSv(s);
-      setGiveaways(gv.giveaways);
-      setGifts(gc.giftCards);
-      setTasks(q.tasks);
-      setOffers(o.offers);
-      setUsers(u.users);
-    } catch {
-      /* guarded by AppShell */
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-    const t = setInterval(load, 8000);
-    return () => clearInterval(t);
-  }, [load]);
-
-  const act = async (fn: () => Promise<string>) => {
-    try {
-      flash(true, await fn());
-      load();
+      const t = await fn();
+      if (t) setMsg({ ok: true, text: t });
+      setTick((x) => x + 1);
     } catch (e) {
-      flash(false, (e as Error).message);
+      setMsg({ ok: false, text: (e as Error).message });
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    api<{ withdrawals: Withdrawal[] }>("/api/admin/withdrawals")
+      .then((d) => setPending(d.withdrawals.filter((w) => w.status === "pending").length))
+      .catch(() => {});
+  }, [tick]);
 
   return (
-    <AppShell admin title="Admin" subtitle="New tasks open to every user right away and close after 1 hour" right={<span className="rounded-full bg-gold/15 px-3 py-1.5 text-xs font-semibold text-gold">Admin</span>}>
-      {msg && (
-        <div className={`fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${msg.ok ? "bg-emerald-600 text-white" : "bg-red-600 text-white"}`}>
-          {msg.text}
-        </div>
-      )}
-
+    <AppShell admin title="Admin" subtitle="Offerwalls, cash-outs and users">
       <div className="mb-5 flex flex-wrap gap-2">
-        {(["tasks", "activity", "users", "appeals", "savings", "gift cards", "cleanup"] as Tab[]).map((t) => (
+        {TABS.map((t) => (
           <button
             key={t}
-            onClick={() => setTab(t)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize transition ${
-              tab === t ? "bg-gold text-white" : "border border-gray-200 text-gray-600 hover:border-gold/40"
-            }`}
+            onClick={() => { setTab(t); setMsg(null); }}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition ${tab === t ? "bg-brand-600 text-white" : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`}
           >
             {t}
+            {t === "cash-outs" && pending > 0 && <span className="ml-1.5 rounded-full bg-orange px-1.5 text-xs text-white">{pending}</span>}
           </button>
         ))}
       </div>
-
-      {tab === "tasks" && (
-        <>
-          {creating ? (
-            <Creator
-              onCancel={() => setCreating(false)}
-              onCreated={() => { setCreating(false); flash(true, "Task is open to all users for 1 hour."); load(); }}
-            />
-          ) : (
-            <button onClick={() => setCreating(true)} className="mb-4 rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700">
-              + New task
-            </button>
-          )}
-          <div className="grid gap-3 md:grid-cols-2">
-            {tasks.map((q) => (
-              <div key={q.id} className={`rounded-2xl border border-gray-100 bg-surface p-4 shadow-card ${q.archived ? "opacity-50" : ""}`}>
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-base font-semibold text-ink">{q.title}</h3>
-                </div>
-                <p className="mt-1 text-xs text-gray-500">
-                  {Math.round(q.time_limit_seconds / 60 * 10) / 10} min ·{" "}
-                  {[q.answer_text && "text", q.answer_drawing && "drawing"].filter(Boolean).join(" + ")}
-                </p>
-                <p className="mt-1 line-clamp-2 text-xs text-gray-400">{q.instructions}</p>
-                {q.answer_text && <p className="mt-1 line-clamp-2 text-xs text-gray-500">Answer: {q.answer_text}</p>}
-                {q.answer_drawing && <DrawPad value={q.answer_drawing} className="mt-2 w-40" />}
-                <p className="mt-3 text-xs text-gray-500">
-                  {q.in_progress} working · {q.completed} completed · {q.abandoned} left
-                </p>
-                <div className="mt-4 flex items-center gap-2">
-                  <span className={`flex-1 rounded-xl py-2.5 text-center text-sm font-semibold ${!q.archived && !q.expired ? "bg-gold/15 text-gold" : "bg-black/[0.03] text-gray-500"}`}>
-                    {q.archived ? "Archived" : q.expired ? "Closed" : closesIn(q.expires_at, now) ?? "Open (no time limit)"}
-                  </span>
-                  <button
-                    title="Archiving an open task closes it early; it then doesn't count toward that day's rule"
-                    onClick={() => act(async () => { await api(`/api/admin/tasks/${q.id}/archive`, { body: { archived: !q.archived } }); return q.archived ? "Restored." : "Archived."; })}
-                    className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-600 transition hover:border-gold/40"
-                  >
-                    {q.archived ? "Restore" : "Archive"}
-                  </button>
-                </div>
-              </div>
-            ))}
-            {tasks.length === 0 && !creating && <p className="text-sm text-gray-500">No tasks yet. Create your first one.</p>}
-          </div>
-        </>
+      {msg && (
+        <p className={`mb-4 rounded-md border px-4 py-3 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-700"}`}>{msg.text}</p>
       )}
-
-      {tab === "activity" && (
-        <>
-          {viewing && <Submission o={viewing} task={tasks.find((t) => t.id === viewing.quiz_id)} />}
-        <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-gray-200 text-xs uppercase tracking-wider text-gray-500">
-              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Task</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Text / drawing match</th><th className="px-4 py-3">Score</th><th className="px-4 py-3" /></tr>
-            </thead>
-            <tbody className="divide-y divide-black/5">
-              {offers.map((o) => (
-                <tr key={o.id}>
-                  <td className="px-4 py-3 text-ink">{o.email}</td>
-                  <td className="px-4 py-3 text-gray-600">{o.title}</td>
-                  <td className="px-4 py-3 text-gray-600">{o.status.replace("_", " ")}{o.status === "completed" && !o.on_time ? " (late)" : ""}</td>
-                  <td className="px-4 py-3 text-gray-600">
-                    {o.text_pct === null && o.draw_pct === null ? "—" : [o.text_pct, o.draw_pct].map((v) => (v === null ? "—" : `${Math.round(v * 100)}%`)).join(" / ")}
-                  </td>
-                  <td className="px-4 py-3 text-gray-600">{o.score_pct === null ? "—" : `${Math.round(o.score_pct * 100)}%`}</td>
-                  <td className="space-x-2 whitespace-nowrap px-4 py-3 text-right">
-                    {o.status === "completed" && (
-                      <button
-                        onClick={() => setViewing(viewing?.id === o.id ? null : o)}
-                        className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-500 hover:border-gold/40"
-                      >
-                        {viewing?.id === o.id ? "Hide" : "View"}
-                      </button>
-                    )}
-                    {o.status === "completed" && (
-                      <button
-                        onClick={() => act(async () => { await api(`/api/admin/offers/${o.id}/flag`, { body: { flagged: !o.flagged } }); return o.flagged ? "Flag removed." : "Flagged as issue."; })}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${o.flagged ? "bg-red-500/20 text-red-700" : "border border-gray-200 text-gray-500 hover:border-gold/40"}`}
-                      >
-                        {o.flagged ? "Flagged" : "Flag issue"}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {offers.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-gray-500">Nothing yet.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-        </>
-      )}
-
-      {tab === "savings" && sv && <SavingsTab sv={sv} giveaways={giveaways} act={act} />}
-
-      {tab === "gift cards" && <GiftCardsTab gifts={gifts} act={act} />}
-
-      {tab === "cleanup" && <CleanupTab act={act} />}
-
-      {tab === "appeals" && (
-        <div className="space-y-3">
-          <p className="text-xs text-gray-500">
-            Accounts are suspended after 10 bad days (didn&apos;t open the app, or fewer than 2 correct tasks on a day with
-            tasks). Approving an appeal lifts the suspension and restarts the user&apos;s Account Score at 100.
-          </p>
-          {appeals.map((ap) => (
-            <div key={ap.id} className="rounded-2xl border border-gray-100 bg-surface p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-ink">{ap.name ? `${ap.name} · ` : ""}{ap.email}</p>
-                  <p className="text-xs text-gray-500">
-                    {new Date(ap.created_at).toLocaleString()} · {ap.status}{ap.suspended ? " · suspended" : ""}
-                  </p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-gray-600">{ap.message}</p>
-                </div>
-                {ap.status === "pending" && (
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => act(async () => { await api(`/api/admin/appeals/${ap.id}/review`, { body: { action: "approve" } }); return "Appeal approved — account restored."; })}
-                      className="rounded-lg bg-gold px-3 py-1.5 text-xs font-semibold text-white"
-                    >
-                      Approve
-                    </button>
-                    <button
-                      onClick={() => act(async () => { await api(`/api/admin/appeals/${ap.id}/review`, { body: { action: "reject" } }); return "Appeal rejected."; })}
-                      className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-red-700"
-                    >
-                      Reject
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-          {appeals.length === 0 && <p className="text-sm text-gray-500">No appeals yet.</p>}
-        </div>
-      )}
-
-      {tab === "users" && (
-        <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-surface">
-          <table className="w-full min-w-[480px] text-left text-sm">
-            <thead className="border-b border-gray-200 text-xs uppercase tracking-wider text-gray-500">
-              <tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Overall Score</th><th className="px-4 py-3">Correct / Errors</th><th className="px-4 py-3">Lifetime earnings</th><th className="px-4 py-3">Account Score</th></tr>
-            </thead>
-            <tbody className="divide-y divide-black/5">
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td className="px-4 py-3 text-ink">{u.name ? `${u.name} · ` : ""}{u.email}</td>
-                  <td className="px-4 py-3 text-gray-600">{fmtPts(u.points)}</td>
-                  <td className="px-4 py-3 text-gray-600">{u.correct} / {u.errors}</td>
-                  <td className="px-4 py-3 text-gray-600">{money(u.cashCents)}</td>
-                  <td className="px-4 py-3">
-                    <span className={u.accountScore <= 30 ? "text-red-700" : "text-gray-600"}>{u.accountScore}/100</span>
-                    <span className="text-xs text-gray-500"> · {u.badDays} bad {u.badDays === 1 ? "day" : "days"}</span>
-                    {u.suspended && <span className="ml-2 rounded-full bg-red-500/20 px-2 py-0.5 text-xs font-semibold text-red-700">Suspended</span>}
-                  </td>
-                </tr>
-              ))}
-              {users.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-center text-gray-500">No users yet.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {tab === "offerwalls" && <Offerwalls act={act} tick={tick} />}
+      {tab === "cash-outs" && <CashOuts act={act} tick={tick} />}
+      {tab === "payout options" && <Methods act={act} tick={tick} />}
+      {tab === "users" && <Users act={act} tick={tick} />}
+      {tab === "conversions" && <Conversions tick={tick} />}
+      {tab === "postback log" && <PostbackLog tick={tick} />}
     </AppShell>
   );
 }
 
-function Creator({ onCancel, onCreated }: { onCancel: () => void; onCreated: () => void }) {
-  const [f, setF] = useState({ title: "", description: "", instructions: "", answerText: "" });
-  const [drawing, setDrawing] = useState<Drawing>([]);
-  const [minutes, setMinutes] = useState(10);
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setF((v) => ({ ...v, [k]: e.target.value }));
+/* ---------- offerwalls ---------- */
 
-  const save = async () => {
-    setErr("");
-    setBusy(true);
-    try {
-      await api("/api/admin/tasks", { body: { ...f, answerDrawing: drawing, timeLimitSeconds: Math.round(minutes * 60) } });
-      onCreated();
-    } catch (e) {
-      setErr((e as Error).message);
-      setBusy(false);
-    }
-  };
+function Offerwalls({ act, tick }: { act: Act; tick: number }) {
+  const [walls, setWalls] = useState<Wall[] | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
+  const [name, setName] = useState("");
+  useEffect(() => { api<{ offerwalls: Wall[] }>("/api/admin/offerwalls").then((d) => setWalls(d.offerwalls)).catch(() => {}); }, [tick]);
+  if (!walls) return <p className="text-sm text-gray-500">Loading…</p>;
 
-  const lbl = "block text-xs text-gray-500";
-  return (
-    <div className="mb-6 space-y-4 rounded-2xl border border-gold/30 bg-surface p-5">
-      <h2 className="text-lg font-bold text-ink">New write &amp; draw task</h2>
-      <input className={input} placeholder="Title" value={f.title} onChange={set("title")} />
-      <input className={input} placeholder="Short description (shown on the task card)" value={f.description} onChange={set("description")} />
-      <label className={lbl}>Instructions the user will see — say what to write and what to draw
-        <textarea className={`${input} mt-1 min-h-[88px]`} placeholder="e.g. Write the welcome message from our homepage, then draw our logo." value={f.instructions} onChange={set("instructions")} />
-      </label>
-
-      <div className="space-y-3 rounded-xl border border-gray-200 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Hidden answer (never shown to users)</p>
-        <label className={lbl}>Answer text — leave empty if the task is drawing only
-          <textarea className={`${input} mt-1 min-h-[140px]`} maxLength={TEXT_LIMIT} value={f.answerText} onChange={set("answerText")} placeholder="The paragraphs the user's text is compared with" />
-          <span className="mt-1 block text-right text-gray-400">{f.answerText.length}/{TEXT_LIMIT}</span>
-        </label>
-        <div className={lbl}>Answer drawing — leave empty if the task is text only
-          <DrawPad value={drawing} onChange={setDrawing} className="mt-1" />
-        </div>
-        <p className="text-xs text-gray-500">
-          Users see a text box and/or a drawing box for the parts you fill in. Their score is how closely they match
-          (both parts count equally), −10% if late. 80%+ counts as correct. Drawings are compared by shape, not position or size.
-        </p>
-      </div>
-
-      <p className="text-xs text-gray-500">
-        Saving opens the task to every user right away for 1 hour. Each day you post tasks, users must open the app and
-        get at least 2 correct (80%+) or lose 10 Account Score — so post at least 2 tasks on any day you post.
-      </p>
-      <label className={lbl}>Time to finish once started (minutes)
-        <input type="number" min={1} step={0.5} className={`${input} mt-1 max-w-[160px]`} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
-      </label>
-
-      {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
-      <div className="flex gap-3">
-        <button disabled={busy} onClick={save} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60">Save and open task</button>
-        <button onClick={onCancel} className="rounded-xl border border-gray-200 px-5 py-3 text-sm text-gray-600">Cancel</button>
-      </div>
-    </div>
-  );
-}
-
-function Submission({ o, task }: { o: AOffer; task?: ATask }) {
-  const pct = (v: number | null) => (v === null ? "" : ` · ${Math.round(v * 100)}% match`);
-  return (
-    <div className="mb-4 rounded-2xl border border-gold/30 bg-surface p-5">
-      <h3 className="text-base font-bold text-ink">{o.email} · {o.title}</h3>
-      <div className="mt-4 grid gap-5 md:grid-cols-2">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">User&apos;s answer</p>
-          {o.submitted_text !== null && (
-            <>
-              <p className="mt-2 text-xs text-gray-500">Text{pct(o.text_pct)}</p>
-              <p className="mt-1 whitespace-pre-wrap rounded-xl bg-black/[0.03] p-3 text-sm text-ink">{o.submitted_text}</p>
-            </>
-          )}
-          {o.submitted_drawing && (
-            <>
-              <p className="mt-3 text-xs text-gray-500">Drawing{pct(o.draw_pct)}</p>
-              <DrawPad value={o.submitted_drawing} className="mt-1" />
-            </>
-          )}
-        </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Correct answer</p>
-          {task?.answer_text && (
-            <>
-              <p className="mt-2 text-xs text-gray-500">Text</p>
-              <p className="mt-1 whitespace-pre-wrap rounded-xl bg-black/[0.03] p-3 text-sm text-ink">{task.answer_text}</p>
-            </>
-          )}
-          {task?.answer_drawing && (
-            <>
-              <p className="mt-3 text-xs text-gray-500">Drawing</p>
-              <DrawPad value={task.answer_drawing} className="mt-1" />
-            </>
-          )}
-          {!task && <p className="mt-2 text-sm text-gray-500">This task is no longer listed.</p>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-type Act = (fn: () => Promise<string>) => Promise<void>;
-const cents = (dollars: number) => Math.round(dollars * 100);
-
-function SavingsTab({ sv, giveaways, act }: { sv: ASavings; giveaways: AGiveaway[]; act: Act }) {
-  const [code, setCode] = useState("");
-  const [promoAmt, setPromoAmt] = useState(0.01);
-  const [promoUses, setPromoUses] = useState(10);
-  const [g, setG] = useState({ title: "Reach Overall Score 30 within 7 days", target: 30, reward: 0.02, winners: 10, days: 7 });
-  const s = sv.savings;
-  return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-gold/30 bg-surface p-5">
-        <p className="text-xs font-medium uppercase tracking-[0.14em] text-gray-500">Admin Savings balance</p>
-        <p className="mt-1 text-4xl font-bold text-gold">{money(s.balanceCents)}</p>
-        <p className="mt-2 text-xs text-gray-500">
-          Funded only by the 30% fee on user conversions — it can&apos;t be topped up manually.
-        </p>
-        <dl className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-          <div><dt className="text-xs text-gray-500">Fees collected</dt><dd className="font-semibold text-ink">+{money(s.feesCents)}</dd></div>
-          <div><dt className="text-xs text-gray-500">Promocode</dt><dd className="font-semibold text-ink">−{money(s.promoCents)}</dd></div>
-          <div><dt className="text-xs text-gray-500">Giveaways</dt><dd className="font-semibold text-ink">−{money(s.giveawaysCents)}</dd></div>
-          <div><dt className="text-xs text-gray-500">Gift cards</dt><dd className="font-semibold text-ink">−{money(s.giftCardsCents)}</dd></div>
-        </dl>
-        <p className="mt-3 text-xs text-gray-500">
-          {sv.totals.conversions} conversions · {sv.totals.points} points converted · {money(sv.totals.user_cents)} paid to users
-        </p>
-      </div>
-
-      <div className="rounded-2xl border border-gray-100 bg-surface p-5">
-        <h2 className="text-lg font-bold text-ink">One-time promocode</h2>
-        {sv.promocode ? (
-          <p className="mt-2 text-sm text-gray-600">
-            Code <span className="font-mono text-ink">{sv.promocode.code}</span> · {money(sv.promocode.amount_cents)} per use ·{" "}
-            {sv.promocode.used}/{sv.promocode.max_uses} used. The promocode can only be created once.
-          </p>
-        ) : (
-          <>
-            <p className="mt-1 text-xs text-gray-500">Can be created only once. Amount × uses is taken from savings.</p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_140px_120px_auto]">
-              <input className={input} placeholder="CODE" value={code} onChange={(e) => setCode(e.target.value)} maxLength={32} />
-              <label className="text-xs text-gray-500">$ per use
-                <input type="number" min={0.01} step={0.01} className={`${input} mt-1`} value={promoAmt} onChange={(e) => setPromoAmt(Number(e.target.value))} />
-              </label>
-              <label className="text-xs text-gray-500">Uses
-                <input type="number" min={1} step={1} className={`${input} mt-1`} value={promoUses} onChange={(e) => setPromoUses(Number(e.target.value))} />
-              </label>
-              <button
-                onClick={() => act(async () => {
-                  const r = await api<{ cost: string }>("/api/admin/promocode", { body: { code, amountCents: cents(promoAmt), maxUses: promoUses } });
-                  return `Promocode created (${r.cost} from savings).`;
-                })}
-                className="self-end rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700"
-              >
-                Create
-              </button>
-            </div>
-            <p className="mt-2 text-xs text-gray-500">Cost: {money(cents(promoAmt) * (promoUses || 0))}</p>
-          </>
-        )}
-      </div>
-
-      <div className="rounded-2xl border border-gray-100 bg-surface p-5">
-        <h2 className="text-lg font-bold text-ink">New giveaway</h2>
-        <p className="mt-1 text-xs text-gray-500">Time-limited challenge. Reward × winners is reserved from savings; unclaimed money returns when it ends.</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <input className={`${input} sm:col-span-2`} placeholder="Title" value={g.title} onChange={(e) => setG({ ...g, title: e.target.value })} />
-          <label className="text-xs text-gray-500">Target Overall Score
-            <input type="number" min={1} className={`${input} mt-1`} value={g.target} onChange={(e) => setG({ ...g, target: Number(e.target.value) })} />
-          </label>
-          <label className="text-xs text-gray-500">Reward per winner ($)
-            <input type="number" min={0.01} step={0.01} className={`${input} mt-1`} value={g.reward} onChange={(e) => setG({ ...g, reward: Number(e.target.value) })} />
-          </label>
-          <label className="text-xs text-gray-500">Max winners
-            <input type="number" min={1} className={`${input} mt-1`} value={g.winners} onChange={(e) => setG({ ...g, winners: Number(e.target.value) })} />
-          </label>
-          <label className="text-xs text-gray-500">Duration (days)
-            <input type="number" min={1} className={`${input} mt-1`} value={g.days} onChange={(e) => setG({ ...g, days: Number(e.target.value) })} />
-          </label>
-        </div>
-        <div className="mt-3 flex items-center gap-3">
-          <button
-            onClick={() => act(async () => {
-              const r = await api<{ reserved: string }>("/api/admin/giveaways", {
-                body: { title: g.title, targetScore: g.target, rewardCents: cents(g.reward), maxWinners: g.winners, days: g.days },
-              });
-              return `Giveaway started (${r.reserved} reserved).`;
-            })}
-            className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700"
-          >
-            Start giveaway
-          </button>
-          <span className="text-xs text-gray-500">Reserves {money(cents(g.reward) * (g.winners || 0))}</span>
-        </div>
-      </div>
-
-      {giveaways.map((gv) => (
-        <div key={gv.id} className="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-surface p-4">
-          <div>
-            <p className="text-sm font-semibold text-ink">{gv.title}</p>
-            <p className="text-xs text-gray-500">
-              Score {fmtPts(gv.target_score)} → {money(gv.reward_cents)} · {gv.winners}/{gv.max_winners} claimed ·{" "}
-              {gv.live ? `ends ${new Date(gv.ends_at).toLocaleString()}` : "ended"}
-            </p>
-          </div>
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${gv.live ? "bg-gold text-white" : "border border-gray-200 text-gray-500"}`}>
-            {gv.live ? "Live" : "Ended"}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function GiftCardsTab({ gifts, act }: { gifts: AGift[]; act: Act }) {
-  const [codes, setCodes] = useState<Record<number, string>>({});
   return (
     <div className="space-y-3">
-      <p className="text-xs text-gray-500">
-        Every $1.00 of cash a user earns unlocks one $1 gift card, paid from Admin Savings (it needs at least $1).
-        Send the card, then enter its code here. Rejecting returns the $1 to savings and gives the user the claim back.
-      </p>
-      {gifts.map((g) => (
-        <div key={g.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-surface p-4">
-          <div>
-            <p className="text-sm font-semibold text-ink">{g.email} · {money(g.amount_cents)}</p>
-            <p className="text-xs text-gray-500">
-              {new Date(g.created_at).toLocaleString()} · {fmtPts(g.points)} points · {g.status}
-              {g.code && <> · code {g.code}</>}
-            </p>
-          </div>
-          {g.status === "pending" && (
-            <div className="flex gap-2">
-              <input
-                className="rounded-lg bg-black/[0.05] px-3 py-1.5 text-xs text-ink outline-none"
-                placeholder="Gift card code"
-                value={codes[g.id] ?? ""}
-                onChange={(e) => setCodes({ ...codes, [g.id]: e.target.value })}
-              />
-              <button
-                onClick={() => act(async () => { await api(`/api/admin/giftcards/${g.id}`, { method: "PATCH", body: { status: "sent", code: codes[g.id] } }); return "Marked as sent."; })}
-                className="rounded-lg bg-gold px-3 py-1.5 text-xs font-semibold text-white"
-              >
-                Mark sent
-              </button>
-              <button
-                onClick={() => act(async () => { await api(`/api/admin/giftcards/${g.id}`, { method: "PATCH", body: { status: "rejected" } }); return "Rejected and refunded."; })}
-                className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-red-700"
-              >
-                Reject
-              </button>
+      {walls.map((w) => (
+        <div key={w.id} className={card}>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="font-bold text-[#1d3d6b]">
+                {w.name} <span className="text-xs font-normal text-gray-500">/{w.slug} · {w.category}</span>
+              </p>
+              <p className="text-xs text-gray-500">
+                {w.stats ? `${w.stats.credits} completed · ${w.stats.reversals} reversed · ${Math.round(w.stats.net_points).toLocaleString()} pts paid out · $${w.stats.revenue_usd.toFixed(2)} revenue` : "No conversions yet"}
+                {!w.app_id && " · needs app id"}
+              </p>
             </div>
-          )}
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              <input
+                type="checkbox"
+                checked={w.enabled}
+                onChange={(e) => act(async () => {
+                  const r = await api<{ warning?: string }>(`/api/admin/offerwalls/${w.id}`, { method: "PATCH", body: { enabled: e.target.checked } });
+                  return r.warning ?? (e.target.checked ? `${w.name} is live.` : `${w.name} switched off.`);
+                })}
+              />
+              {w.enabled ? <span className="text-emerald-700">Live</span> : <span className="text-gray-500">Off</span>}
+            </label>
+            <button className={btn2} onClick={() => setOpen(open === w.id ? null : w.id)}>{open === w.id ? "Close" : "Settings"}</button>
+          </div>
+          {open === w.id && <WallForm w={w} act={act} />}
         </div>
       ))}
-      {gifts.length === 0 && <p className="text-sm text-gray-500">No gift card requests yet.</p>}
+
+      <div className={card}>
+        <p className="font-bold text-[#1d3d6b]">Add another offerwall</p>
+        <p className="mt-1 text-xs text-gray-500">Creates a switched-off wall. Fill in its settings from the network&apos;s integration page, then switch it on.</p>
+        <div className="mt-3 flex gap-2">
+          <input className={input} placeholder="Name, e.g. BitLabs" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+          <button className={btn} disabled={!name.trim()} onClick={() => act(async () => {
+            const r = await api<{ id: number; slug: string }>("/api/admin/offerwalls", { body: { name } });
+            setName("");
+            setOpen(r.id);
+            return `Added. Its postback address is /api/postback/${r.slug}.`;
+          })}>Add</button>
+        </div>
+      </div>
     </div>
   );
 }
 
-type Legacy = {
-  quizzes: number; completed: number; offers: number; users: number;
-  list: { id: number; title: string; created_at: string; completed: number }[];
-};
+const ALGOS = ["none", "md5", "sha1", "sha256", "hmac-sha1", "hmac-sha256"];
 
-function CleanupTab({ act }: { act: Act }) {
-  const [l, setL] = useState<Legacy | null>(null);
-  const [typed, setTyped] = useState("");
-  const load = useCallback(() => { api<Legacy>("/api/admin/legacy").then(setL).catch(() => {}); }, []);
-  useEffect(() => { load(); }, [load]);
-  if (!l) return <p className="text-sm text-gray-500">Loading…</p>;
+function WallForm({ w, act }: { w: Wall; act: Act }) {
+  const [f, setF] = useState<Wall>(w);
+  const [show, setShow] = useState(false);
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const postback = `${origin}/api/postback/${w.slug}${f.postback_query ? `?${f.postback_query}` : ""}`;
+  const set = (k: keyof Wall) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setF((x) => ({ ...x, [k]: e.target.value }));
+  const field = (k: keyof Wall, label: string, help?: string, type = "text") => (
+    <label className="block text-xs font-semibold text-gray-700">
+      {label}
+      <input className={`${input} mt-1 font-normal`} type={type} value={String(f[k] ?? "")} onChange={set(k)} />
+      {help && <span className="mt-0.5 block font-normal text-gray-500">{help}</span>}
+    </label>
+  );
+  const algo = (k: "hash_algo" | "iframe_sig_algo", label: string) => (
+    <label className="block text-xs font-semibold text-gray-700">
+      {label}
+      <select className={`${input} mt-1 font-normal`} value={f[k]} onChange={set(k)}>
+        {ALGOS.map((a) => <option key={a} value={a}>{a}</option>)}
+      </select>
+    </label>
+  );
+
+  const save = () => act(async () => {
+    const body: Record<string, unknown> = {};
+    for (const k of Object.keys(f) as (keyof Wall)[]) if (!["id", "slug", "stats"].includes(k) && f[k] !== w[k]) body[k] = f[k];
+    if (!Object.keys(body).length) return "Nothing changed.";
+    const r = await api<{ warning?: string }>(`/api/admin/offerwalls/${w.id}`, { method: "PATCH", body });
+    return r.warning ?? "Saved.";
+  });
+
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-red-500/30 bg-surface p-5">
-        <h2 className="text-lg font-bold text-ink">Erase legacy quizzes</h2>
-        <p className="mt-1 text-sm text-gray-600">
-          Old multiple-choice quizzes from before browse-and-find tasks. Their completed results still count
-          toward users&apos; Overall Score as 100% correct. Erasing removes the quizzes, their questions and every
-          result on them. <b className="text-ink">This cannot be undone.</b>
-        </p>
-        <dl className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-          <div><dt className="text-xs text-gray-500">Legacy quizzes</dt><dd className="font-semibold text-ink">{l.quizzes}</dd></div>
-          <div><dt className="text-xs text-gray-500">Completed results</dt><dd className="font-semibold text-ink">{l.completed}</dd></div>
-          <div><dt className="text-xs text-gray-500">All results</dt><dd className="font-semibold text-ink">{l.offers}</dd></div>
-          <div><dt className="text-xs text-gray-500">Users affected</dt><dd className="font-semibold text-ink">{l.users}</dd></div>
-        </dl>
-        {l.quizzes > 0 && (
-          <>
-            <p className="mt-4 text-xs text-gold">
-              Affected users&apos; Overall Score will go down, because these results stop counting. Points they already
-              converted or used for gift cards stay spent, so some scores may drop below zero.
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <input
-                className="rounded-xl bg-black/[0.05] px-4 py-2.5 text-sm text-ink outline-none"
-                placeholder="Type ERASE to confirm"
-                value={typed}
-                onChange={(e) => setTyped(e.target.value)}
-              />
-              <button
-                disabled={typed !== "ERASE"}
-                onClick={() => act(async () => {
-                  const r = await api<{ erased: { quizzes: number; completed: number } }>("/api/admin/legacy", { body: { confirm: typed } });
-                  setTyped("");
-                  load();
-                  return `Erased ${r.erased.quizzes} legacy quizzes and ${r.erased.completed} completed results.`;
-                })}
-                className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-              >
-                Erase all legacy quizzes
-              </button>
-            </div>
-          </>
-        )}
-        {l.quizzes === 0 && <p className="mt-4 text-sm text-emerald-700">No legacy quizzes left.</p>}
-      </div>
-      {l.list.length > 0 && (
-        <div className="divide-y divide-black/5 overflow-hidden rounded-2xl border border-gray-100 bg-surface">
-          {l.list.map((q) => (
-            <div key={q.id} className="flex items-center justify-between px-4 py-3 text-sm">
-              <span className="text-ink">{q.title}</span>
-              <span className="text-xs text-gray-500">{new Date(q.created_at).toLocaleDateString()} · {q.completed} completed</span>
-            </div>
-          ))}
+    <div className="mt-4 space-y-5 border-t border-gray-200 pt-4">
+      <div className="rounded-md border border-[#cfdcec] bg-[#f3f7fc] p-3 text-xs">
+        <p className="font-semibold text-gray-700">Postback URL — paste this in the {w.name} dashboard:</p>
+        <div className="mt-1 flex gap-2">
+          <code className="flex-1 break-all rounded bg-white p-2 text-[11px] text-ink">{postback}</code>
+          <button className={btn2} onClick={() => navigator.clipboard?.writeText(postback)}>Copy</button>
         </div>
-      )}
+        <p className="mt-2 text-gray-600">
+          Set the network&apos;s currency to <b>1,000 points per $1</b> so the amount it sends is already in your points (then keep the multiplier at 1).
+        </p>
+      </div>
+
+      <Group title="Basics">
+        {field("name", "Name")}
+        <label className="block text-xs font-semibold text-gray-700">
+          Category
+          <select className={`${input} mt-1 font-normal`} value={f.category} onChange={set("category")}>
+            <option value="offers">Offers</option>
+            <option value="surveys">Surveys</option>
+          </select>
+        </label>
+        {field("description", "Short description (shown to users)")}
+        {field("sort", "Order", "Lower shows first", "number")}
+      </Group>
+
+      <Group title="Keys from the network">
+        {field("app_id", "App / placement id", "TimeWall: your site's oid. CPX: your app_id.")}
+        <label className="block text-xs font-semibold text-gray-700">
+          Secret key
+          <div className="mt-1 flex gap-2">
+            <input className={`${input} font-normal`} type={show ? "text" : "password"} value={f.secret} onChange={set("secret")} autoComplete="off" />
+            <button type="button" className={btn2} onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button>
+          </div>
+          <span className="mt-0.5 block font-normal text-gray-500">TimeWall: postback secret key. CPX: secure hash.</span>
+        </label>
+      </Group>
+
+      <Group title="Wall link (what users open)">
+        <div className="sm:col-span-2">{field("iframe_url", "Link", "Use {user_id}, {app_id}, {username}, {email} and {sig}.")}</div>
+        {algo("iframe_sig_algo", "{sig} hash type")}
+        {field("iframe_sig_template", "{sig} is made from", "e.g. {user_id}-{secret}")}
+      </Group>
+
+      <Group title="Postback (how the network tells us a user earned)">
+        {field("p_user", "User id parameter")}
+        {field("p_txn", "Transaction id parameter")}
+        {field("p_amount", "Points parameter", "The reward in your points")}
+        {field("p_usd", "Revenue (USD) parameter", "Optional, for your stats")}
+        {field("p_status", "Status parameter", "Optional")}
+        {field("reversal_values", "Status values that mean reversed", "Comma separated. Negative amounts are always reversals.")}
+        {field("p_offer", "Offer name parameter", "Optional")}
+        {field("multiplier", "Multiplier", "Points × this. Keep 1 if the network already pays in your points.", "number")}
+        {field("max_points_per_usd", "Points-per-$ check", "Refuse postbacks paying more points than revenue × this. 0 = off. Use 1000 when the signature doesn't cover the points (TimeWall).", "number")}
+        {field("hash_param", "Signature parameter")}
+        {algo("hash_algo", "Signature hash type")}
+        <div className="sm:col-span-2">{field("hash_template", "Signature is made from", "Parameter names in {braces} plus {secret}, e.g. {trans_id}-{secret}")}</div>
+        {field("allowed_ips", "Allowed IPs (optional)", "Comma separated. Leave empty to allow any IP.")}
+        {field("ok_response", "Reply on success", "Text the network expects back")}
+        <div className="sm:col-span-2">{field("postback_query", "Postback parameters (for the URL above)", "The part after ? with the network's macros")}</div>
+      </Group>
+
+      <div className="flex flex-wrap gap-2">
+        <button className={btn} onClick={save}>Save settings</button>
+        <button
+          className="rounded-md border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
+          onClick={() => confirm(`Delete ${w.name}? This can't be undone.`) && act(async () => { await api(`/api/admin/offerwalls/${w.id}`, { method: "DELETE" }); return "Deleted."; })}
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-bold text-[#1d3d6b]">{title}</legend>
+      <div className="grid gap-3 sm:grid-cols-2">{children}</div>
+    </fieldset>
+  );
+}
+
+/* ---------- cash-outs ---------- */
+
+function CashOuts({ act, tick }: { act: Act; tick: number }) {
+  const [rows, setRows] = useState<Withdrawal[] | null>(null);
+  useEffect(() => { api<{ withdrawals: Withdrawal[] }>("/api/admin/withdrawals").then((d) => setRows(d.withdrawals)).catch(() => {}); }, [tick]);
+  if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!rows.length) return <p className="text-sm text-gray-500">No cash-out requests yet.</p>;
+  const handle = (w: Withdrawal, status: "paid" | "rejected") => {
+    const note = prompt(status === "paid" ? "Optional note for the user (e.g. transaction id):" : "Reason for rejecting (the user sees this; points go back to them):");
+    if (note === null) return;
+    act(async () => {
+      await api(`/api/admin/withdrawals/${w.id}`, { method: "PATCH", body: { status, note } });
+      return status === "paid" ? `#${w.id} marked as paid.` : `#${w.id} rejected — ${w.points.toLocaleString()} points returned.`;
+    });
+  };
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-gray-500">Send the payment yourself, then mark it paid. Rejecting gives the points back.</p>
+      {rows.map((w) => (
+        <div key={w.id} className={`${card} flex flex-wrap items-center gap-3`}>
+          <div className="min-w-0 flex-1 text-sm">
+            <p className="font-bold text-ink">#{w.id} · {w.method_name} · {usd(w.usd_cents)} <span className="font-normal text-gray-500">({w.points.toLocaleString()} pts)</span></p>
+            <p className="text-gray-600">{w.name ? `${w.name} · ` : ""}{w.email} → <span className="font-mono">{w.account}</span></p>
+            <p className="text-xs text-gray-500">{new Date(w.created_at).toLocaleString()}{w.note ? ` · ${w.note}` : ""}</p>
+          </div>
+          {w.status === "pending" ? (
+            <div className="flex gap-2">
+              <button className="fd-btn rounded-md px-3 py-1.5 text-xs font-bold" onClick={() => handle(w, "paid")}>Mark paid</button>
+              <button className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50" onClick={() => handle(w, "rejected")}>Reject</button>
+            </div>
+          ) : (
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${w.status === "paid" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{w.status}</span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- payout options ---------- */
+
+function Methods({ act, tick }: { act: Act; tick: number }) {
+  const [rows, setRows] = useState<Method[] | null>(null);
+  const [f, setF] = useState({ name: "", description: "", field_label: "", min_points: 1000 });
+  useEffect(() => { api<{ methods: Method[] }>("/api/admin/payout-methods").then((d) => setRows(d.methods)).catch(() => {}); }, [tick]);
+  if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-gray-500">These are the cash-out options users can choose. The minimum can&apos;t be below 1,000 points ($1).</p>
+      {rows.length === 0 && <p className="text-sm text-gray-600">No options yet — users see &quot;Cash-out options are coming soon&quot;.</p>}
+      {rows.map((m) => (
+        <div key={m.id} className={`${card} flex flex-wrap items-center gap-3`}>
+          <div className="min-w-0 flex-1 text-sm">
+            <p className="font-bold text-[#1d3d6b]">{m.name} <span className="font-normal text-gray-500">· from {m.min_points.toLocaleString()} pts · asks for &quot;{m.field_label}&quot;</span></p>
+            {m.description && <p className="text-xs text-gray-500">{m.description}</p>}
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={m.enabled} onChange={(e) => act(async () => { await api(`/api/admin/payout-methods/${m.id}`, { method: "PATCH", body: { enabled: e.target.checked } }); })} />
+            {m.enabled ? "On" : "Off"}
+          </label>
+          <button className={btn2} onClick={() => {
+            const v = prompt("Minimum points for this option:", String(m.min_points));
+            if (v !== null) act(async () => { await api(`/api/admin/payout-methods/${m.id}`, { method: "PATCH", body: { min_points: Number(v) } }); return "Saved."; });
+          }}>Edit minimum</button>
+          <button className={btn2} onClick={() => confirm(`Delete ${m.name}?`) && act(async () => { await api(`/api/admin/payout-methods/${m.id}`, { method: "DELETE" }); return "Deleted."; })}>Delete</button>
+        </div>
+      ))}
+      <div className={card}>
+        <p className="font-bold text-[#1d3d6b]">Add a cash-out option</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className={input} placeholder="Name, e.g. PayPal" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+          <input className={input} placeholder='What users enter, e.g. "PayPal email"' value={f.field_label} onChange={(e) => setF({ ...f, field_label: e.target.value })} />
+          <input className={input} placeholder="Short description (optional)" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
+          <input className={input} type="number" min={1000} step={100} value={f.min_points} onChange={(e) => setF({ ...f, min_points: Number(e.target.value) })} />
+        </div>
+        <button className={`${btn} mt-3`} disabled={!f.name.trim()} onClick={() => act(async () => {
+          await api("/api/admin/payout-methods", { body: f });
+          setF({ name: "", description: "", field_label: "", min_points: 1000 });
+          return "Cash-out option added.";
+        })}>Add option</button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- users ---------- */
+
+function Users({ act, tick }: { act: Act; tick: number }) {
+  const [rows, setRows] = useState<AUser[] | null>(null);
+  const [q, setQ] = useState("");
+  useEffect(() => { api<{ users: AUser[] }>("/api/admin/users").then((d) => setRows(d.users)).catch(() => {}); }, [tick]);
+  if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
+  const list = rows.filter((u) => !q || `${u.email} ${u.name ?? ""}`.toLowerCase().includes(q.toLowerCase()));
+  const patch = (u: AUser, body: object, done: string) => act(async () => { await api(`/api/admin/users/${u.id}`, { method: "PATCH", body }); return done; });
+  return (
+    <div>
+      <input className={`${input} mb-3 max-w-xs`} placeholder="Search users" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="overflow-x-auto rounded-md border border-[#d3deec] bg-white">
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+            <tr><th className="px-3 py-2">User</th><th className="px-3">Balance</th><th className="px-3">Earned</th><th className="px-3">Offers</th><th className="px-3">Paid out</th><th className="px-3" /></tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {list.map((u) => (
+              <tr key={u.id} className={u.banned ? "bg-red-50/60" : ""}>
+                <td className="px-3 py-2">
+                  <span className="font-semibold">{u.name || "—"}</span> <span className="text-gray-500">{u.email}</span>
+                  <span className="ml-1 text-xs text-gray-400">#{u.id}</span>
+                  {u.banned && <span className="ml-2 rounded bg-red-600 px-1.5 text-[10px] font-bold text-white">BANNED</span>}
+                  {u.chat_muted && <span className="ml-1 rounded bg-gray-500 px-1.5 text-[10px] font-bold text-white">MUTED</span>}
+                </td>
+                <td className="px-3">{Math.floor(u.balance).toLocaleString()}</td>
+                <td className="px-3">{Math.floor(u.earned).toLocaleString()}</td>
+                <td className="px-3">{u.offers}</td>
+                <td className="px-3">{usd(Math.round(u.paid_points / 10))}</td>
+                <td className="space-x-1 whitespace-nowrap px-3 py-2 text-right">
+                  <button className={btn2} onClick={() => {
+                    const n = prompt("Points to add (use a minus sign to remove):");
+                    if (!n) return;
+                    const reason = prompt("Reason (the user sees it in their history):");
+                    if (reason) patch(u, { adjust: Number(n), reason }, "Points adjusted.");
+                  }}>Adjust</button>
+                  <button className={btn2} onClick={() => patch(u, { chat_muted: !u.chat_muted }, u.chat_muted ? "Unmuted." : "Muted in chat.")}>{u.chat_muted ? "Unmute" : "Mute"}</button>
+                  <button className={btn2} onClick={() => (u.banned || confirm(`Ban ${u.email}? They can't open offerwalls, chat or cash out.`)) && patch(u, { banned: !u.banned }, u.banned ? "Unbanned." : "Banned.")}>{u.banned ? "Unban" : "Ban"}</button>
+                </td>
+              </tr>
+            ))}
+            {list.length === 0 && <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-500">No users.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- conversions & postback log ---------- */
+
+function Conversions({ tick }: { tick: number }) {
+  const [rows, setRows] = useState<Conv[] | null>(null);
+  useEffect(() => { api<{ conversions: Conv[] }>("/api/admin/conversions").then((d) => setRows(d.conversions)).catch(() => {}); }, [tick]);
+  if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
+  return (
+    <div className="overflow-x-auto rounded-md border border-[#d3deec] bg-white">
+      <table className="w-full text-sm">
+        <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+          <tr><th className="px-3 py-2">When</th><th className="px-3">Wall</th><th className="px-3">User</th><th className="px-3">Transaction</th><th className="px-3">Points</th><th className="px-3">Revenue</th></tr>
+        </thead>
+        <tbody className="divide-y divide-gray-100">
+          {rows.map((c) => (
+            <tr key={c.id}>
+              <td className="whitespace-nowrap px-3 py-2 text-gray-500">{new Date(c.created_at).toLocaleString()}</td>
+              <td className="px-3">{c.wall}</td>
+              <td className="px-3">{c.email}</td>
+              <td className="px-3 font-mono text-xs">{c.txn_id}{c.offer_name ? <span className="ml-1 font-sans text-gray-500">{c.offer_name}</span> : null}</td>
+              <td className={`px-3 font-semibold ${c.points < 0 ? "text-red-600" : c.reversed ? "text-gray-400 line-through" : "text-emerald-700"}`}>{c.points > 0 ? "+" : ""}{c.points}</td>
+              <td className="px-3">{c.usd !== null ? `$${c.usd.toFixed(2)}` : "—"}</td>
+            </tr>
+          ))}
+          {rows.length === 0 && <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-500">No conversions yet.</td></tr>}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function PostbackLog({ tick }: { tick: number }) {
+  const [rows, setRows] = useState<Log[] | null>(null);
+  useEffect(() => { api<{ log: Log[] }>("/api/admin/postbacks").then((d) => setRows(d.log)).catch(() => {}); }, [tick]);
+  if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-gray-500">Every postback received, accepted or refused — use it to check a new network&apos;s settings.</p>
+      {rows.map((l) => (
+        <div key={l.id} className={`${card} text-xs`}>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded px-1.5 font-bold text-white ${l.ok ? "bg-emerald-600" : "bg-red-600"}`}>{l.ok ? "OK" : "REFUSED"}</span>
+            <span className="font-semibold">{l.slug}</span>
+            <span className="text-gray-600">{l.result}</span>
+            <span className="ml-auto text-gray-400">{new Date(l.created_at).toLocaleString()} · {l.ip || "no ip"}</span>
+          </div>
+          <code className="mt-1 block break-all text-gray-500">{l.query}</code>
+        </div>
+      ))}
+      {rows.length === 0 && <p className="text-sm text-gray-500">No postbacks received yet.</p>}
     </div>
   );
 }

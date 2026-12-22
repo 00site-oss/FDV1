@@ -50,8 +50,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </h1>
         <p className="mt-1.5 text-center text-sm text-gray-500">
           {mode === "login"
-            ? "Sign in to see your tasks and Overall Score"
-            : "Sign up, complete tasks, cash out your score"}
+            ? "Sign in to earn points and cash out"
+            : "Sign up free — take surveys, complete offers, cash out"}
         </p>
 
         <form onSubmit={submit} className="mt-6 space-y-4">

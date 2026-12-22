@@ -1,132 +1,129 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
-import SuspensionBanner from "@/components/SuspensionBanner";
-import { SurveyClipboard, ChevronRight } from "@/components/Icons";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
-import { closesIn } from "@/lib/format";
 
-type Card = {
-  id: number;
-  title: string;
-  description: string;
-  time_limit_seconds: number;
-  expires_at: string | null;
-  offer_id: number | null;
-  offer_status: "in_progress" | "completed" | "abandoned" | null;
-  score_pct: number | null;
-};
-type Standing = {
-  badDays: number; accountScore: number; suspended: boolean; maxBadDays: number; required: number;
-  today: { tasksPosted: number; correct: number; loggedIn: boolean };
-  recent: { day: string; loggedIn: boolean; correct: number; ok: boolean }[];
+type Wall = { slug: string; name: string; category: "offers" | "surveys"; description: string };
+
+const MIN_CASHOUT = 1000;
+const CHAT_UNLOCK = 500;
+
+const tint = (s: string) => {
+  const palette = ["#2f6bc4", "#43a047", "#f0952a", "#8e44ad", "#e2453b", "#16a2b8"];
+  let h = 0;
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return palette[h % palette.length];
 };
 
-const mins = (s: number) => (s < 120 ? `${s} sec` : `${Math.round(s / 60)} min`);
-
-export default function HomePage() {
-  const [cards, setCards] = useState<Card[] | null>(null);
-  const [standing, setStanding] = useState<Standing | null>(null);
-  const [now, setNow] = useState(Date.now());
-
-  const load = useCallback(async () => {
-    try {
-      const d = await api<{ tasks: Card[]; standing: Standing }>("/api/tasks");
-      setCards(d.tasks);
-      setStanding(d.standing);
-    } catch {
-      /* keep what we have */
-    }
-  }, []);
+export default function EarnPage() {
+  const { points, earned, banned, refresh } = useAuth();
+  const [walls, setWalls] = useState<Wall[] | null>(null);
 
   useEffect(() => {
-    load();
-    const t = setInterval(load, 15000);
-    const c = setInterval(() => setNow(Date.now()), 1000);
-    return () => { clearInterval(t); clearInterval(c); };
-  }, [load]);
+    refresh();
+    api<{ offerwalls: Wall[] }>("/api/offerwalls").then((d) => setWalls(d.offerwalls)).catch(() => setWalls([]));
+  }, [refresh]);
+
+  const surveys = walls?.filter((w) => w.category === "surveys") ?? [];
+  const offers = walls?.filter((w) => w.category === "offers") ?? [];
 
   return (
-    <AppShell title="Tasks" subtitle="New tasks are open to everyone for 1 hour — start them before they close">
-      {standing && <SuspensionBanner suspended={standing.suspended} />}
-
-      {standing && !standing.suspended && (
-        <div className="mb-4 rounded-2xl border border-gray-100 bg-surface px-4 py-3 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-gray-600">
-              Account Score <b className={standing.accountScore <= 30 ? "text-red-700" : "text-ink"}>{standing.accountScore}/100</b>
-            </span>
-            <span className={`font-semibold ${standing.today.correct >= standing.required ? "text-emerald-700" : "text-gold"}`}>
-              Today: {Math.min(standing.today.correct, standing.required)}/{standing.required} correct tasks
-              {standing.today.correct >= standing.required ? " ✓" : ""}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-gray-500">
-            Each day with tasks, open the app and finish at least {standing.required} tasks at 80%+ (you can skip the rest).
-            Missing a day costs 10 · Account Score 0 = suspended.
-          </p>
-        </div>
+    <AppShell title="Earn Points" subtitle="Take surveys and complete offers. Points are added automatically when the partner confirms.">
+      {banned && (
+        <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          Your account is banned, so offerwalls are not available.
+        </p>
       )}
 
-      <div className="mb-5 rounded-2xl border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-gray-600">
-        Write and/or draw what each task asks. Your answer is compared with the admin&apos;s and scored as a match
-        percentage: <b className="text-ink">80% or more counts as correct</b>. Late answers lose 10%. Your results build your{" "}
-        <Link href="/wallet" className="font-semibold text-gold hover:underline">Overall Score</Link>.
+      <div className="mb-6 grid gap-3 sm:grid-cols-2">
+        <Goal
+          label="Cash out"
+          have={points}
+          need={MIN_CASHOUT}
+          done="You can cash out!"
+          todo={(n) => `${n.toLocaleString()} more points to cash out`}
+          href="/wallet"
+        />
+        <Goal
+          label="Chat"
+          have={earned}
+          need={CHAT_UNLOCK}
+          done="Chat unlocked"
+          todo={(n) => `Earn ${n.toLocaleString()} more points to unlock chat`}
+          href="/chat"
+        />
       </div>
 
-      {cards === null ? (
+      {walls === null ? (
         <p className="text-sm text-gray-500">Loading…</p>
-      ) : cards.length === 0 ? (
-        <div className="rounded-2xl border border-gray-100 bg-surface p-8 text-center text-sm text-gray-500">
-          No open tasks right now. New ones appear here as soon as the admin adds them.
+      ) : walls.length === 0 ? (
+        <div className="rounded-md border border-gray-200 bg-gray-50 p-8 text-center text-sm text-gray-600">
+          No surveys or offers are available yet. Check back soon.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {cards.map((c) => {
-            const live = c.offer_status === "in_progress";
-            const done = c.offer_status === "completed" || c.offer_status === "abandoned";
-            const open = !c.offer_status;
-            const closing = closesIn(c.expires_at, now);
-            return (
-              <Link
-                key={c.id}
-                href={`/task/${c.id}`}
-                className={`group relative flex flex-col rounded-2xl border bg-surface p-5 shadow-card transition hover:border-gold/40 ${
-                  open || live ? "border-gold/60" : "border-gray-100 opacity-70"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gold/10 ring-1 ring-gold/25">
-                    <SurveyClipboard className="h-5 w-5" />
-                  </div>
-                  {closing && open && (
-                    <span className="rounded-full bg-gold/15 px-2.5 py-1 text-xs font-semibold text-gold">{closing}</span>
-                  )}
-                </div>
-                <h3 className="mt-4 text-base font-semibold text-ink">{c.title}</h3>
-                <p className="mt-1 line-clamp-2 flex-1 text-sm text-gray-500">{c.description || "Tap to open"}</p>
-                <p className="mt-3 text-xs text-gray-500">{mins(c.time_limit_seconds)} to finish once started</p>
-                <div className="mt-4 flex items-center justify-between">
-                  {live ? (
-                    <span className="text-sm font-semibold text-gold">In progress — continue</span>
-                  ) : done ? (
-                    <span className="text-sm font-medium text-gray-500">
-                      Done{c.score_pct !== null ? ` · ${Math.round(c.score_pct * 100)}%` : ""}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-gold">
-                      <span className="h-2 w-2 animate-pulse rounded-full bg-gold" /> Start now
-                    </span>
-                  )}
-                  <ChevronRight className="h-4 w-4 text-gold transition group-hover:translate-x-0.5" />
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        <>
+          {surveys.length > 0 && <Section title="Surveys" walls={surveys} />}
+          {offers.length > 0 && <Section title="Offers" walls={offers} />}
+        </>
       )}
+
+      <p className="mt-6 text-xs text-gray-500">
+        1,000 points = $1.00. Some partners take a few minutes (or longer) to confirm. Points can be taken back if a
+        partner reverses an offer.
+      </p>
     </AppShell>
+  );
+}
+
+function Goal({ label, have, need, done, todo, href }: { label: string; have: number; need: number; done: string; todo: (n: number) => string; href: string }) {
+  const pct = Math.max(0, Math.min(100, (have / need) * 100));
+  const ok = have >= need;
+  return (
+    <Link href={href} className="fd-box block rounded-md border border-[#cfdcec] p-4 transition hover:border-[#9fbbe0]">
+      <div className="flex items-baseline justify-between text-sm">
+        <span className="font-bold text-[#1d3d6b]">{label}</span>
+        <span className="font-semibold text-ink">
+          {Math.floor(Math.min(have, need)).toLocaleString()} / {need.toLocaleString()}
+        </span>
+      </div>
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#dfe7f2]">
+        <div className={`h-full rounded-full ${ok ? "bg-[#43a047]" : "bg-[#2f6bc4]"}`} style={{ width: `${pct}%` }} />
+      </div>
+      <p className={`mt-2 text-xs ${ok ? "font-semibold text-emerald-700" : "text-gray-600"}`}>
+        {ok ? done : todo(Math.ceil(need - have))}
+      </p>
+    </Link>
+  );
+}
+
+function Section({ title, walls }: { title: string; walls: Wall[] }) {
+  return (
+    <section className="mb-6">
+      <h2 className="mb-3 text-lg font-bold text-[#141c26]">{title}</h2>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {walls.map((w) => (
+          <Link
+            key={w.slug}
+            href={`/earn/${w.slug}`}
+            className="flex items-center gap-3 rounded-md border border-[#cfdcec] bg-white p-4 shadow-[0_1px_3px_rgba(31,52,94,.1)] transition hover:border-[#9fbbe0] hover:shadow-md"
+          >
+            <span
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-lg font-bold text-white shadow-inner"
+              style={{ background: tint(w.slug) }}
+            >
+              {w.name.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="min-w-0">
+              <span className="block font-bold text-[#1d3d6b]">{w.name}</span>
+              <span className="block truncate text-sm text-gray-600">{w.description || (w.category === "surveys" ? "Paid surveys" : "Offers and tasks")}</span>
+            </span>
+            <span className="ml-auto whitespace-nowrap text-sm font-semibold text-brand-600">Open →</span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

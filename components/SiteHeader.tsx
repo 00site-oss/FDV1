@@ -31,7 +31,7 @@ export default function SiteHeader() {
               <span className="text-orange">★</span>
               {stats.members.toLocaleString()} Members
               <span className="text-gray-300">|</span>
-              {usd(stats.paidCents)} Paid in Gift Cards
+              {usd(stats.paidCents)} Paid Out
             </div>
           )}
           {loading ? (
@@ -62,7 +62,8 @@ export default function SiteHeader() {
       <nav aria-label="Main" className="fd-navbar flex items-stretch border-y border-[#1f5aa8] shadow-[inset_0_1px_0_rgba(255,255,255,.25)]">
         <div className="no-scrollbar flex flex-1 overflow-x-auto sm:pl-5">
           {items.map(({ href, label }) => {
-            const active = href === "/" ? pathname === "/" : !href.includes("#") && (pathname === href || pathname.startsWith(href + "/"));
+            const path = href.split("?")[0];
+            const active = href === "/" ? pathname === "/" : !href.includes("#") && !href.includes("?") && (pathname === path || pathname.startsWith(path + "/") || (path === "/home" && pathname.startsWith("/earn/")));
             return (
               <Link
                 key={href}

@@ -24,7 +24,7 @@ const config: Config = {
         gold: "#2f6bc4", // legacy token name: the primary accent (blue)
         orange: { DEFAULT: "#f0952a", dark: "#d97b12", light: "#ffb24d" },
         ink: "#1f2a37", // main text
-        bg: "#e4ebf4", // page background
+        bg: "#b9c9dd", // page background (around the white page)
         surface: "#ffffff", // cards
       },
       fontFamily: {
