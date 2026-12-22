@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
 import OfferwallCard from "@/components/OfferwallCard";
+import Flag from "@/components/Flag";
 import PayoutBadge from "@/components/PayoutBadge";
 import { LOGOS } from "@/lib/payoutLogos";
 
@@ -19,7 +20,7 @@ type Wall = {
 type Withdrawal = { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; email: string; name: string | null };
 type BCode = { id: number; code: string; points: number; max_uses: number; expires_at: string | null; enabled: boolean; created_at: string; uses: number; points_given: number };
 type Method = { id: number; name: string; description: string; field_label: string; min_points: number; enabled: boolean; logo: string };
-type AUser = { id: number; email: string; name: string | null; created_at: string; banned: boolean; chat_muted: boolean; balance: number; earned: number; offers: number; paid_points: number };
+type AUser = { id: number; email: string; name: string | null; created_at: string; banned: boolean; chat_muted: boolean; country: string; balance: number; earned: number; offers: number; paid_points: number };
 type Conv = { id: number; wall: string; txn_id: string; kind: string; points: number; usd: number | null; offer_name: string | null; reversed: boolean; ip: string | null; created_at: string; email: string };
 type Log = { id: number; slug: string; ip: string | null; query: string; ok: boolean; result: string; created_at: string };
 
@@ -468,6 +469,7 @@ function Users({ act, tick }: { act: Act; tick: number }) {
             {list.map((u) => (
               <tr key={u.id} className={u.banned ? "bg-red-500/10" : ""}>
                 <td className="px-3 py-2">
+                  <Flag code={u.country} className="mr-1.5 h-3 w-[18px] align-[-1px]" />
                   <span className="font-semibold">{u.name || "—"}</span> <span className="text-gray-500">{u.email}</span>
                   <span className="ml-1 text-xs text-gray-400">#{u.id}</span>
                   {u.banned && <span className="ml-2 rounded bg-red-600 px-1.5 text-[10px] font-bold text-white">BANNED</span>}

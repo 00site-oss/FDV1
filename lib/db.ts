@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS users (
 );
 ALTER TABLE users ADD COLUMN IF NOT EXISTS banned     BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS chat_muted BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS country    TEXT NOT NULL DEFAULT '';   -- ISO 3166 two-letter code, lower case
+ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ;             -- updated while chat is open (online count)
 
 -- Every change to a user's points. Balance = SUM(delta).
 -- kind: offer (offerwall credit), reversal (chargeback), withdrawal, refund (rejected withdrawal), admin

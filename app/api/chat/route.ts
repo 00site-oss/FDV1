@@ -1,6 +1,9 @@
 import { route, body, HttpError } from "@/lib/api";
 import { one, query } from "@/lib/db";
 import { CHAT_UNLOCK, wallet } from "@/lib/rewards";
+import { levelFor } from "@/lib/levels";
+
+const ONLINE_WINDOW = "2 minutes";
 
 export const dynamic = "force-dynamic";
 
@@ -15,19 +18,24 @@ async function access(user: { id: number; role: string }) {
 /** Public chat room. Poll with ?after=<last id> for new messages. */
 export const GET = route(async (req, _ctx, user) => {
   const a = await access(user);
-  const base = { ...a, unlockAt: CHAT_UNLOCK, isAdmin: user.role === "admin" };
+  // "online" = has the chat open (polls every few seconds); write at most every 30s per user
+  await query("UPDATE users SET last_seen_at = now() WHERE id = $1 AND (last_seen_at IS NULL OR last_seen_at < now() - interval '30 seconds')", [user.id]);
+  const on = await one(`SELECT count(*)::int AS n FROM users WHERE last_seen_at > now() - interval '${ONLINE_WINDOW}' AND NOT banned`);
+  const base = { ...a, unlockAt: CHAT_UNLOCK, isAdmin: user.role === "admin", me: user.id, online: on?.n ?? 1 };
   if (!a.unlocked) return { ...base, messages: [] };
   const sp = new URL(req.url).searchParams;
   const after = Number(sp.get("after") ?? 0) || 0;
   const rows = await query(
     `SELECT * FROM (
-       SELECT m.id, m.body, m.created_at, m.user_id, u.role,
-              COALESCE(NULLIF(u.name,''), split_part(u.email,'@',1)) AS name
+       SELECT m.id, m.body, m.created_at, m.user_id, u.role, u.country,
+              COALESCE(NULLIF(u.name,''), split_part(u.email,'@',1)) AS name,
+              (SELECT COALESCE(SUM(l.delta),0)::float8 FROM points_ledger l
+                WHERE l.user_id = u.id AND l.kind IN ('offer','reversal')) AS earned
        FROM chat_messages m JOIN users u ON u.id = m.user_id
        WHERE NOT m.deleted AND m.id > $1 ORDER BY m.id DESC LIMIT 60
      ) x ORDER BY id`,
     [after]
-  );
+  ).then((rs) => rs.map(({ earned, ...m }) => ({ ...m, level: levelFor(earned) })));
   // ids removed since the last poll, so open screens can hide them
   const removed = sp.has("after")
     ? (await query("SELECT id FROM chat_messages WHERE deleted AND created_at > now() - interval '1 day' ORDER BY id DESC LIMIT 100")).map((r) => r.id)

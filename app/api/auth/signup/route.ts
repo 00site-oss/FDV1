@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { route, body, HttpError } from "@/lib/api";
 import { tx, one } from "@/lib/db";
 import { createSession } from "@/lib/auth";
+import { countryFromRequest } from "@/lib/country";
 
 export const POST = route(async (req) => {
   const b = await body<{ email?: string; password?: string; name?: string }>(req);
@@ -16,8 +17,8 @@ export const POST = route(async (req) => {
   const hash = await bcrypt.hash(password, 10);
   const user = await tx(async (q) => {
     const [u] = await q(
-      "INSERT INTO users (email, name, password_hash) VALUES ($1,$2,$3) RETURNING id, role",
-      [email, name, hash]
+      "INSERT INTO users (email, name, password_hash, country) VALUES ($1,$2,$3,$4) RETURNING id, role",
+      [email, name, hash, countryFromRequest(req)]
     );
     return u;
   });

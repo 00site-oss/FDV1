@@ -8,12 +8,12 @@ const run = Date.now();
 const md5 = (s) => crypto.createHash("md5").update(s).digest("hex");
 const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
 
-function client() {
+function client(extra = {}) {
   let cookie = "";
   return async (path, body, method) => {
     const res = await fetch(BASE + path, {
       method: method ?? (body ? "POST" : "GET"),
-      headers: { "Content-Type": "application/json", cookie },
+      headers: { "Content-Type": "application/json", cookie, ...extra },
       body: body ? JSON.stringify(body) : undefined,
     });
     const set = res.headers.get("set-cookie");
@@ -112,6 +112,20 @@ ok(await admin(`/api/admin/users/${A}`, { chat_muted: true }, "PATCH"), "mute");
 await new Promise((res) => setTimeout(res, 3100));
 assert.equal((await a("/api/chat", { body: "muted?" })).status, 403, "muted can't post");
 ok(await admin(`/api/admin/users/${A}`, { chat_muted: false }, "PATCH"), "unmute");
+
+// ---- chat shows country flag, level and online count ----
+{
+  const chk = await a("/api/chat");
+  assert.ok(chk.online >= 1, "online count");
+  assert.ok(chk.messages.length && chk.messages.every((m) => typeof m.level === "number" && m.level >= 1 && "country" in m), "messages have level + country");
+  const de = client({ "cf-ipcountry": "DE" });
+  ok(await de("/api/auth/signup", { email: `de${run}@t.co`, password: "secret1" }), "signup with country header");
+  assert.equal((await de("/api/me")).user.country, "de", "country from header");
+  ok(await de("/api/profile", { country: "SE" }, "PATCH"), "change country");
+  assert.equal((await de("/api/profile")).user.country, "se");
+  assert.equal((await de("/api/profile", { country: "<script>" }, "PATCH")).status, 400, "bad country rejected");
+  ok(await de("/api/profile", { country: "" }, "PATCH"), "clear country");
+}
 
 // ---- CPX reversal takes the points back (and chat locks again) ----
 r = await pb("cpx", cpxp(A, `c1-${run}`, 250, "2"));

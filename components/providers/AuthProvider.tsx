@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api } from "@/lib/client";
 
-export type User = { id: number; email: string; name: string | null; role: "user" | "admin" };
+export type User = { id: number; email: string; name: string | null; role: "user" | "admin"; country?: string };
 
 type Ctx = {
   user: User | null;
