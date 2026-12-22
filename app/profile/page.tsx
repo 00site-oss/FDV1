@@ -4,10 +4,13 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
+import Flag, { countryName } from "@/components/Flag";
+import { COUNTRY_CODES } from "@/lib/countryCodes";
 
 type Entry = { id: number; kind: string; reason: string; delta: number; created_at: string };
 type Profile = {
-  user: { name: string | null; email: string; created_at: string | null };
+  user: { name: string | null; email: string; created_at: string | null; country: string };
+  level: number;
   balance: number;
   earned: number;
   chatUnlock: number;
@@ -25,12 +28,12 @@ export default function ProfilePage() {
 
   return (
     <AppShell title="Profile">
-      {!p ? <Skeleton /> : <Body p={p} />}
+      {!p ? <Skeleton /> : <Body p={p} onCountry={(country) => setP({ ...p, user: { ...p.user, country } })} />}
     </AppShell>
   );
 }
 
-function Body({ p }: { p: Profile }) {
+function Body({ p, onCountry }: { p: Profile; onCountry: (c: string) => void }) {
   const name = p.user.name || p.user.email.split("@")[0];
   const initial = name.trim().charAt(0).toUpperCase() || "?";
   const since = p.user.created_at ? new Date(p.user.created_at).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : null;
@@ -47,9 +50,14 @@ function Body({ p }: { p: Profile }) {
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#141a20] text-2xl font-extrabold text-ink">{initial}</div>
           </div>
           <div className="min-w-0">
-            <p className="truncate text-xl font-extrabold text-ink">{name}</p>
+            <p className="flex min-w-0 items-center gap-2">
+              <span className="truncate text-xl font-extrabold text-ink">{name}</span>
+              <Flag code={p.user.country} className="h-4 w-6" />
+              <span title="Level, from points earned" className="rounded-[5px] border border-white/10 bg-white/[0.06] px-1.5 py-px text-[11px] font-bold text-gray-600">Lv {p.level}</span>
+            </p>
             <p className="truncate text-sm text-gray-400">{p.user.email}</p>
             {since && <p className="mt-0.5 text-xs text-gray-500">Member since {since}</p>}
+            <CountryPicker value={p.user.country} onSaved={onCountry} />
           </div>
         </div>
 
@@ -154,7 +162,7 @@ const KIND: Record<string, { label: string; icon: string; tone: string }> = {
   withdrawal: { label: "Cash out", icon: "M3 7h18v12H3zM16 13h2M3 7l3-3h12l3 3", tone: "bg-brand-500/15 text-brand-400" },
   refund: { label: "Refund", icon: "M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3", tone: "bg-sky-500/15 text-sky-400" },
   bonus: { label: "Bonus code", icon: "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1", tone: "bg-amber-500/15 text-amber-400" },
-  admin: { label: "Adjustment", icon: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", tone: "bg-white/10 text-gray-300" },
+  admin: { label: "Adjustment", icon: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", tone: "bg-white/10 text-gray-600" },
 };
 
 function Goal({
@@ -219,5 +227,36 @@ function Skeleton() {
         <div key={i} className={`${glass} animate-pulse`} style={{ height: h }} />
       ))}
     </div>
+  );
+}
+
+function CountryPicker({ value, onSaved }: { value: string; onSaved: (c: string) => void }) {
+  const [err, setErr] = useState("");
+  const list = React.useMemo(
+    () => COUNTRY_CODES.map((c) => ({ c, n: countryName(c) })).filter((x) => x.n.toLowerCase() !== x.c).sort((a, b) => a.n.localeCompare(b.n)),
+    []
+  );
+  const save = async (c: string) => {
+    setErr("");
+    try {
+      await api("/api/profile", { method: "PATCH", body: { country: c } });
+      onSaved(c);
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+  };
+  return (
+    <label className="mt-1.5 flex items-center gap-2 text-xs text-gray-400">
+      <span>{value ? "Country:" : "Add your country:"}</span>
+      <select
+        value={value}
+        onChange={(e) => save(e.target.value)}
+        className="max-w-[170px] rounded-md border border-white/15 bg-black/30 px-2 py-1 text-xs text-ink outline-none focus:border-brand-500"
+      >
+        <option value="">Choose…</option>
+        {list.map((x) => <option key={x.c} value={x.c}>{x.n}</option>)}
+      </select>
+      {err && <span className="text-red-400">{err}</span>}
+    </label>
   );
 }

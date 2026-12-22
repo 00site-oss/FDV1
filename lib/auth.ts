@@ -18,6 +18,7 @@ export type SessionUser = {
   email: string;
   name: string | null;
   role: "user" | "admin";
+  country: string;
 };
 
 export async function createSession(userId: number) {
@@ -44,7 +45,7 @@ export async function currentUser(): Promise<SessionUser | null> {
   try {
     const { payload } = await jwtVerify(token, secret());
     return await one<SessionUser>(
-      "SELECT id, email, name, role FROM users WHERE id = $1",
+      "SELECT id, email, name, role, country FROM users WHERE id = $1",
       [payload.uid as number]
     );
   } catch {

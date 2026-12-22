@@ -60,3 +60,8 @@ select option { background: #1a2228; color: #e4eff0; }
 }
 @keyframes fd-shine { 0% { background-position: 160% 0; } 45%, 100% { background-position: -60% 0; } }
 @media (prefers-reduced-motion: reduce) { .fd-logo-shine::after { animation: none; opacity: 0; } }
+
+/* slim scrollbars for the chat */
+.fd-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.14) transparent; }
+.fd-scroll::-webkit-scrollbar { width: 8px; }
+.fd-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
