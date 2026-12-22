@@ -5,7 +5,6 @@ import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
 import Flag, { countryName } from "@/components/Flag";
-import { COUNTRY_CODES } from "@/lib/countryCodes";
 
 type Entry = { id: number; kind: string; reason: string; delta: number; created_at: string };
 type Profile = {
@@ -28,12 +27,12 @@ export default function ProfilePage() {
 
   return (
     <AppShell title="Profile">
-      {!p ? <Skeleton /> : <Body p={p} onCountry={(country) => setP({ ...p, user: { ...p.user, country } })} />}
+      {!p ? <Skeleton /> : <Body p={p} />}
     </AppShell>
   );
 }
 
-function Body({ p, onCountry }: { p: Profile; onCountry: (c: string) => void }) {
+function Body({ p }: { p: Profile }) {
   const name = p.user.name || p.user.email.split("@")[0];
   const initial = name.trim().charAt(0).toUpperCase() || "?";
   const since = p.user.created_at ? new Date(p.user.created_at).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : null;
@@ -57,7 +56,9 @@ function Body({ p, onCountry }: { p: Profile; onCountry: (c: string) => void }) 
             </p>
             <p className="truncate text-sm text-gray-400">{p.user.email}</p>
             {since && <p className="mt-0.5 text-xs text-gray-500">Member since {since}</p>}
-            <CountryPicker value={p.user.country} onSaved={onCountry} />
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
+              {p.user.country ? <><Flag code={p.user.country} className="h-3 w-[18px]" /> {countryName(p.user.country)}</> : "Country not detected yet"}
+            </p>
           </div>
         </div>
 
@@ -230,33 +231,3 @@ function Skeleton() {
   );
 }
 
-function CountryPicker({ value, onSaved }: { value: string; onSaved: (c: string) => void }) {
-  const [err, setErr] = useState("");
-  const list = React.useMemo(
-    () => COUNTRY_CODES.map((c) => ({ c, n: countryName(c) })).filter((x) => x.n.toLowerCase() !== x.c).sort((a, b) => a.n.localeCompare(b.n)),
-    []
-  );
-  const save = async (c: string) => {
-    setErr("");
-    try {
-      await api("/api/profile", { method: "PATCH", body: { country: c } });
-      onSaved(c);
-    } catch (e) {
-      setErr((e as Error).message);
-    }
-  };
-  return (
-    <label className="mt-1.5 flex items-center gap-2 text-xs text-gray-400">
-      <span>{value ? "Country:" : "Add your country:"}</span>
-      <select
-        value={value}
-        onChange={(e) => save(e.target.value)}
-        className="max-w-[170px] rounded-md border border-white/15 bg-black/30 px-2 py-1 text-xs text-ink outline-none focus:border-brand-500"
-      >
-        <option value="">Choose…</option>
-        {list.map((x) => <option key={x.c} value={x.c}>{x.n}</option>)}
-      </select>
-      {err && <span className="text-red-400">{err}</span>}
-    </label>
-  );
-}

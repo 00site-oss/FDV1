@@ -8,10 +8,12 @@ import { useAuth } from "@/components/providers/AuthProvider";
 
 export type ChatMsg = {
   id: number; body: string; created_at: string; user_id: number; role: string; name: string; country: string; level: number;
+  chatRole: Role; muted?: boolean;
 };
+type Role = "owner" | "mod" | "user";
 type ChatRes = {
   unlocked: boolean; canPost: boolean; earned: number; reason: string; unlockAt: number; isAdmin: boolean;
-  me: number; online: number; messages: ChatMsg[]; removed?: number[];
+  me: number; online: number; myRole: Role; canDeleteOwn: boolean; messages: ChatMsg[]; removed?: number[];
 };
 type ChatState = Omit<ChatRes, "messages" | "removed">;
 
@@ -103,6 +105,24 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
     setMsgs((m) => m.filter((x) => x.id !== id));
   };
 
+  const [who, setWho] = useState<{ m: ChatMsg; x: number; y: number } | null>(null);
+  const moderate = async (userId: number, action: "mute" | "unmute" | "mod" | "unmod") => {
+    setWho(null);
+    setErr("");
+    try {
+      await api("/api/chat/moderate", { body: { userId, action } });
+      setMsgs((list) =>
+        list.map((x) =>
+          x.user_id !== userId ? x
+          : action === "mute" || action === "unmute" ? { ...x, muted: action === "mute" }
+          : { ...x, chatRole: action === "mod" ? "mod" : "user" }
+        )
+      );
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+  };
+
   const mention = (name: string) => {
     setText((t) => (t.endsWith(" ") || !t ? t : t + " ") + `@${name} `);
     input.current?.focus();
@@ -162,19 +182,36 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
               stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
               if (stick.current) setUnseen(0);
             }}
-            className="fd-scroll flex-1 overflow-y-auto border-y border-black/60 bg-[#0c1115] shadow-[inset_0_2px_6px_rgba(0,0,0,.6)]"
+            className="fd-scroll relative flex-1 overflow-y-auto border-y border-black/60 bg-[#0c1115] shadow-[inset_0_2px_6px_rgba(0,0,0,.6)]"
             style={{ fontFamily: "Verdana, Tahoma, Geneva, sans-serif" }}
           >
             {msgs.length === 0 && <p className="p-4 text-center text-[12px] text-gray-500">Nobody has shouted yet. Be the first!</p>}
+            {who && (
+              <UserMenu
+                m={who.m}
+                x={who.x}
+                y={who.y}
+                me={state.me}
+                myRole={state.myRole}
+                onClose={() => setWho(null)}
+                onReply={() => { mention(who.m.name); setWho(null); }}
+                onAction={(a) => moderate(who.m.user_id, a)}
+              />
+            )}
             {msgs.map((m, i) => (
               <Row
                 key={m.id}
                 m={m}
                 odd={i % 2 === 1}
                 mine={m.user_id === state.me}
-                canDelete={state.isAdmin}
+                canDelete={state.myRole === "owner" || (m.user_id === state.me && state.canDeleteOwn)}
+                staff={state.myRole !== "user"}
                 onDelete={() => remove(m.id)}
-                onName={() => mention(m.name)}
+                onName={(e) => {
+                  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                  const host = box.current?.getBoundingClientRect();
+                  setWho({ m, x: r.left - (host?.left ?? 0), y: r.bottom - (host?.top ?? 0) + (box.current?.scrollTop ?? 0) });
+                }}
                 meName={meName}
               />
             ))}
@@ -219,7 +256,7 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
               </form>
             )}
             <p className="mt-1 flex justify-between text-[10px] text-gray-500">
-              <span>Click a name to reply</span>
+              <span>Click a name for options</span>
               <span>{300 - text.length} chars left</span>
             </p>
           </div>
@@ -230,11 +267,11 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
 }
 
 function Row({
-  m, odd, mine, canDelete, onDelete, onName, meName,
-}: { m: ChatMsg; odd: boolean; mine: boolean; canDelete: boolean; onDelete: () => void; onName: () => void; meName?: string }) {
+  m, odd, mine, canDelete, staff, onDelete, onName, meName,
+}: { m: ChatMsg; odd: boolean; mine: boolean; canDelete: boolean; staff: boolean; onDelete: () => void; onName: (e: React.MouseEvent) => void; meName?: string }) {
   const time = new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
   const pingsMe = !!meName && !mine && m.body.toLowerCase().includes(`@${meName.toLowerCase()}`);
-  const admin = m.role === "admin";
+  const admin = m.chatRole === "owner";
   return (
     <div
       className={`group relative border-b border-black/40 px-2.5 py-[5px] text-[12px] leading-[1.45] ${
@@ -243,14 +280,17 @@ function Row({
     >
       <span className="mr-1.5 text-[10px] text-gray-400" title={new Date(m.created_at).toLocaleString()}>[{time}]</span>
       <Flag code={m.country} className="mr-1 h-[11px] w-4 align-[-1px]" />
-      <button type="button" onClick={onName} title="Reply" className={`font-bold hover:underline ${admin ? "text-[#ff6b5e]" : mine ? "text-[#ffd36b]" : nameColor(m.user_id)}`}>
+      <button type="button" onClick={onName} title="Options" className={`font-bold hover:underline ${admin ? "text-[#ff6b5e]" : mine ? "text-[#ffd36b]" : nameColor(m.user_id)}`}>
         {m.name}
       </button>
       {admin ? (
-        <span className="ml-1 rounded-[2px] bg-gradient-to-b from-[#ff6b5e] to-[#c8322a] px-1 py-px text-[9px] font-bold uppercase text-white shadow-[inset_0_1px_0_rgba(255,255,255,.35)]">Admin</span>
+        <span className="ml-1 rounded-[2px] bg-gradient-to-b from-[#ff6b5e] to-[#c8322a] px-1 py-px text-[9px] font-bold uppercase text-white shadow-[inset_0_1px_0_rgba(255,255,255,.35)]">Owner</span>
+      ) : m.chatRole === "mod" ? (
+        <span className="ml-1 rounded-[2px] bg-gradient-to-b from-[#5fdc6b] to-[#24923a] px-1 py-px text-[9px] font-bold uppercase text-white shadow-[inset_0_1px_0_rgba(255,255,255,.35)]">Mod</span>
       ) : (
         <span className="ml-1 text-[10px] font-bold text-gray-500" title={`Level ${m.level}`}>Lv.{m.level}</span>
       )}
+      {staff && m.muted && <span className="ml-1 text-[9px] font-bold uppercase text-gray-500">(muted)</span>}
       <span className="text-gray-400">: </span>
       <span className="break-words text-gray-800">{highlight(m.body)}</span>
       {canDelete && (
@@ -300,5 +340,40 @@ function Locked({ earned, unlockAt, compact }: { earned: number; unlockAt: numbe
         Start earning →
       </Link>
     </div>
+  );
+}
+
+/** Pops up under a name: Reply for everyone; Mute/Unmute for MODs and the owner; Make/Remove MOD for the owner. */
+function UserMenu({
+  m, x, y, me, myRole, onClose, onReply, onAction,
+}: {
+  m: ChatMsg; x: number; y: number; me: number; myRole: Role;
+  onClose: () => void; onReply: () => void; onAction: (a: "mute" | "unmute" | "mod" | "unmod") => void;
+}) {
+  const self = m.user_id === me;
+  const canMute = !self && myRole !== "user" && m.chatRole !== "owner" && (myRole === "owner" || m.chatRole !== "mod");
+  const canMod = !self && myRole === "owner" && m.chatRole !== "owner";
+  const item = "block w-full px-3 py-1.5 text-left hover:bg-[#2bb3ba]/20";
+  return (
+    <>
+      <div className="fixed inset-0 z-20" onClick={onClose} />
+      <div
+        className="absolute z-30 w-44 overflow-hidden rounded-[4px] border border-[#3a4650] bg-[#161e24] py-1 text-[12px] text-ink shadow-[0_6px_20px_rgba(0,0,0,.6)]"
+        style={{ left: Math.max(4, Math.min(x, 150)), top: y + 2, fontFamily: "Verdana, Tahoma, sans-serif" }}
+      >
+        <p className="truncate border-b border-white/10 px-3 pb-1 text-[11px] font-bold text-gray-500">{m.name}</p>
+        <button type="button" className={item} onClick={onReply}>↩ Reply</button>
+        {canMute && (m.muted ? (
+          <button type="button" className={item} onClick={() => onAction("unmute")}>🔊 Unmute</button>
+        ) : (
+          <button type="button" className={item} onClick={() => onAction("mute")}>🔇 Mute</button>
+        ))}
+        {canMod && (m.chatRole === "mod" ? (
+          <button type="button" className={item} onClick={() => onAction("unmod")}>✖ Remove MOD</button>
+        ) : (
+          <button type="button" className={`${item} text-[#7be07f]`} onClick={() => onAction("mod")}>★ Make MOD</button>
+        ))}
+      </div>
+    </>
   );
 }

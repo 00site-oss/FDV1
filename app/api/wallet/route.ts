@@ -1,6 +1,6 @@
 import { route } from "@/lib/api";
 import { query } from "@/lib/db";
-import { MIN_CASHOUT, POINTS_PER_USD, wallet } from "@/lib/rewards";
+import { POINTS_PER_USD, minCashout, wallet } from "@/lib/rewards";
 
 export const dynamic = "force-dynamic";
 
@@ -19,5 +19,5 @@ export const GET = route(async (_req, _ctx, user) => {
       [user.id]
     ),
   ]);
-  return { ...w, minCashout: MIN_CASHOUT, pointsPerUsd: POINTS_PER_USD, methods, withdrawals, history };
+  return { ...w, minCashout: await minCashout(), pointsPerUsd: POINTS_PER_USD, methods, withdrawals, history };
 });

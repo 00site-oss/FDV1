@@ -4,7 +4,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
 import OfferwallCard from "@/components/OfferwallCard";
-import Flag from "@/components/Flag";
+import Flag, { countryName } from "@/components/Flag";
+import { COUNTRY_CODES } from "@/lib/countryCodes";
 import PayoutBadge from "@/components/PayoutBadge";
 import { LOGOS } from "@/lib/payoutLogos";
 
@@ -20,9 +21,9 @@ type Wall = {
 type Withdrawal = { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; email: string; name: string | null };
 type BCode = { id: number; code: string; points: number; max_uses: number; expires_at: string | null; enabled: boolean; created_at: string; uses: number; points_given: number };
 type Method = { id: number; name: string; description: string; field_label: string; min_points: number; enabled: boolean; logo: string };
-type AUser = { id: number; email: string; name: string | null; created_at: string; banned: boolean; chat_muted: boolean; country: string; balance: number; earned: number; offers: number; paid_points: number };
+type AUser = { id: number; email: string; name: string | null; created_at: string; banned: boolean; chat_muted: boolean; country: string; chat_role: string; chat_can_delete: boolean; balance: number; earned: number; offers: number; paid_points: number };
 type Conv = { id: number; wall: string; txn_id: string; kind: string; points: number; usd: number | null; offer_name: string | null; reversed: boolean; ip: string | null; created_at: string; email: string };
-type Log = { id: number; slug: string; ip: string | null; query: string; ok: boolean; result: string; created_at: string };
+type Log = { id: number; slug: string; ip: string | null; query: string; ok: boolean; result: string; created_at: string; retried_at: string | null };
 
 const TABS = ["offerwalls", "cash-outs", "payout options", "bonus codes", "users", "conversions", "postback log"] as const;
 type Tab = (typeof TABS)[number];
@@ -80,7 +81,7 @@ export default function AdminPage() {
       {tab === "bonus codes" && <BonusCodes act={act} tick={tick} />}
       {tab === "users" && <Users act={act} tick={tick} />}
       {tab === "conversions" && <Conversions tick={tick} />}
-      {tab === "postback log" && <PostbackLog tick={tick} />}
+      {tab === "postback log" && <PostbackLog act={act} tick={tick} />}
     </AppShell>
   );
 }
@@ -107,6 +108,11 @@ function Offerwalls({ act, tick }: { act: Act; tick: number }) {
                 {w.stats ? `${w.stats.credits} completed · ${w.stats.reversals} reversed · ${Math.round(w.stats.net_points).toLocaleString()} pts paid out · $${w.stats.revenue_usd.toFixed(2)} revenue` : "No conversions yet"}
                 {!w.app_id && " · needs app id"}
               </p>
+              {(w.hash_algo !== "none" || w.iframe_sig_algo !== "none") && !w.secret && (
+                <p className="mt-1 inline-block rounded bg-red-600/20 px-2 py-0.5 text-xs font-bold text-red-400">
+                  ⚠ Secret missing: postbacks from this network are refused. Open Settings and paste its secret key.
+                </p>
+              )}
             </div>
             <label className="flex items-center gap-2 text-sm font-semibold">
               <input
@@ -431,7 +437,7 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
           <input className={input} placeholder="Name, e.g. PayPal" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           <input className={input} placeholder='What users enter, e.g. "PayPal email"' value={f.field_label} onChange={(e) => setF({ ...f, field_label: e.target.value })} />
           <input className={input} placeholder="Short description (optional)" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
-          <input className={input} type="number" min={1000} step={100} value={f.min_points} onChange={(e) => setF({ ...f, min_points: Number(e.target.value) })} />
+          <input className={input} type="number" min={1} step={1} value={f.min_points} onChange={(e) => setF({ ...f, min_points: Number(e.target.value) })} />
           <div className="flex items-center gap-3 sm:col-span-2">
             <LogoSelect value={f.logo} onChange={(logo) => setF({ ...f, logo })} />
             {f.name.trim() && <PayoutBadge name={f.name} logo={f.logo} />}
@@ -473,7 +479,19 @@ function Users({ act, tick }: { act: Act; tick: number }) {
                   <span className="font-semibold">{u.name || "—"}</span> <span className="text-gray-500">{u.email}</span>
                   <span className="ml-1 text-xs text-gray-400">#{u.id}</span>
                   {u.banned && <span className="ml-2 rounded bg-red-600 px-1.5 text-[10px] font-bold text-white">BANNED</span>}
+                  {u.chat_role === "mod" && <span className="ml-1 rounded bg-emerald-600 px-1.5 text-[10px] font-bold text-white">MOD</span>}
                   {u.chat_muted && <span className="ml-1 rounded bg-gray-500 px-1.5 text-[10px] font-bold text-white">MUTED</span>}
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                    <CountrySelect value={u.country} onChange={(c) => patch(u, { country: c }, "Country saved.")} />
+                    <label className="flex items-center gap-1">
+                      <input type="checkbox" checked={u.chat_role === "mod"} onChange={(e) => patch(u, { chat_mod: e.target.checked }, e.target.checked ? "Now a MOD." : "No longer a MOD.")} />
+                      MOD
+                    </label>
+                    <label className="flex items-center gap-1" title="Lets this user delete their own chat messages">
+                      <input type="checkbox" checked={u.chat_can_delete} onChange={(e) => patch(u, { chat_can_delete: e.target.checked }, e.target.checked ? "Can delete own messages." : "Can't delete own messages.")} />
+                      Can delete own messages
+                    </label>
+                  </div>
                 </td>
                 <td className="px-3">{Math.floor(u.balance).toLocaleString()}</td>
                 <td className="px-3">{Math.floor(u.earned).toLocaleString()}</td>
@@ -529,13 +547,16 @@ function Conversions({ tick }: { tick: number }) {
   );
 }
 
-function PostbackLog({ tick }: { tick: number }) {
+function PostbackLog({ act, tick }: { act: Act; tick: number }) {
   const [rows, setRows] = useState<Log[] | null>(null);
   useEffect(() => { api<{ log: Log[] }>("/api/admin/postbacks").then((d) => setRows(d.log)).catch(() => {}); }, [tick]);
   if (!rows) return <p className="text-sm text-gray-500">Loading…</p>;
   return (
     <div className="space-y-2">
-      <p className="text-xs text-gray-500">Every postback received, accepted or refused — use it to check a new network&apos;s settings.</p>
+      <p className="text-xs text-gray-500">
+        Every postback received, accepted or refused — use it to check a new network&apos;s settings. After fixing a setting (like a missing secret),
+        press <b>Retry</b> on a refused one to process it again. Signatures are still checked and each transaction only counts once.
+      </p>
       {rows.map((l) => (
         <div key={l.id} className={`${card} text-xs`}>
           <div className="flex flex-wrap items-center gap-2">
@@ -543,6 +564,17 @@ function PostbackLog({ tick }: { tick: number }) {
             <span className="font-semibold">{l.slug}</span>
             <span className="text-gray-600">{l.result}</span>
             <span className="ml-auto text-gray-400">{new Date(l.created_at).toLocaleString()} · {l.ip || "no ip"}</span>
+            {!l.ok && (l.retried_at ? (
+              <span className="text-gray-500">retried</span>
+            ) : (
+              <button
+                className={btn2}
+                title="Run this postback again with the same data, e.g. after fixing the secret"
+                onClick={() => act(async () => { await api(`/api/admin/postbacks/${l.id}/retry`, { body: {} }); return "Retried: accepted."; })}
+              >
+                Retry
+              </button>
+            ))}
           </div>
           <code className="mt-1 block break-all text-gray-500">{l.query}</code>
         </div>
@@ -569,6 +601,20 @@ function LogoSelect({ value, onChange }: { value: string; onChange: (v: string) 
       <option value="">Logo: automatic</option>
       {LOGOS.map((l) => <option key={l.key} value={l.key}>Logo: {l.label === "ethereum" ? "Ethereum" : l.label}</option>)}
       <option value="__url">Logo: image link…</option>
+    </select>
+  );
+}
+
+/** Country (shown as a flag). Users can't change it; only the admin can correct it. */
+function CountrySelect({ value, onChange }: { value: string; onChange: (c: string) => void }) {
+  const list = React.useMemo(
+    () => COUNTRY_CODES.map((c) => ({ c, n: countryName(c) })).filter((x) => x.n.toLowerCase() !== x.c).sort((a, b) => a.n.localeCompare(b.n)),
+    []
+  );
+  return (
+    <select value={value} onChange={(e) => onChange(e.target.value)} className="max-w-[150px] rounded border border-gray-300 bg-surface px-1.5 py-0.5 text-xs text-ink">
+      <option value="">No country</option>
+      {list.map((x) => <option key={x.c} value={x.c}>{x.n}</option>)}
     </select>
   );
 }

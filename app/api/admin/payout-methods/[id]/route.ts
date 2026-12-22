@@ -1,6 +1,5 @@
 import { route, body, toId, HttpError } from "@/lib/api";
 import { query } from "@/lib/db";
-import { MIN_CASHOUT } from "@/lib/rewards";
 import { checkLogo } from "@/lib/payoutLogoCheck";
 
 export const PATCH = route(async (req, ctx) => {
@@ -12,7 +11,7 @@ export const PATCH = route(async (req, ctx) => {
   if (b.field_label !== undefined) add("field_label", String(b.field_label).trim().slice(0, 60) || "Account");
   if (b.min_points !== undefined) {
     const m = Math.trunc(Number(b.min_points));
-    if (!(m >= MIN_CASHOUT)) throw new HttpError(400, `The minimum can't be below ${MIN_CASHOUT} points.`);
+    if (!(m >= 1 && m <= 100_000_000)) throw new HttpError(400, "The minimum must be a whole number of points, 1 or more.");
     add("min_points", m);
   }
   if (b.enabled !== undefined) add("enabled", !!b.enabled);

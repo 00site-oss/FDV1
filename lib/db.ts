@@ -35,6 +35,8 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS banned     BOOLEAN NOT NULL DEFAULT f
 ALTER TABLE users ADD COLUMN IF NOT EXISTS chat_muted BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS country    TEXT NOT NULL DEFAULT '';   -- ISO 3166 two-letter code, lower case
 ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ;             -- updated while chat is open (online count)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS chat_role  TEXT NOT NULL DEFAULT '';   -- 'mod' = chat moderator (set by the owner/admin)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS chat_can_delete BOOLEAN NOT NULL DEFAULT false; -- may delete own messages (admin allows)
 
 -- Every change to a user's points. Balance = SUM(delta).
 -- kind: offer (offerwall credit), reversal (chargeback), withdrawal, refund (rejected withdrawal), admin
@@ -141,6 +143,7 @@ CREATE TABLE IF NOT EXISTS postback_log (
   result       TEXT NOT NULL,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE postback_log ADD COLUMN IF NOT EXISTS retried_at TIMESTAMPTZ;
 
 -- Cash-out options the admin adds (PayPal, gift cards, crypto, ...).
 CREATE TABLE IF NOT EXISTS payout_methods (
@@ -149,11 +152,13 @@ CREATE TABLE IF NOT EXISTS payout_methods (
   description TEXT NOT NULL DEFAULT '',
   field_label TEXT NOT NULL DEFAULT 'Account',  -- what the user must enter, e.g. "PayPal email"
   logo        TEXT NOT NULL DEFAULT '',         -- '' = match from the name, a logo key, or an https image link
-  min_points  INT NOT NULL DEFAULT 1000 CHECK (min_points >= 1000),
+  min_points  INT NOT NULL DEFAULT 1000 CHECK (min_points >= 1),
   enabled     BOOLEAN NOT NULL DEFAULT true,
   sort        INT NOT NULL DEFAULT 0,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- the admin sets any minimum per option (older databases had a fixed 1,000 floor)
+ALTER TABLE payout_methods DROP CONSTRAINT IF EXISTS payout_methods_min_points_check;
 
 ALTER TABLE payout_methods ADD COLUMN IF NOT EXISTS logo TEXT NOT NULL DEFAULT '';
 

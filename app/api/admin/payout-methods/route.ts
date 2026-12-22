@@ -1,6 +1,5 @@
 import { route, body, HttpError } from "@/lib/api";
 import { one, query } from "@/lib/db";
-import { MIN_CASHOUT } from "@/lib/rewards";
 import { checkLogo } from "@/lib/payoutLogoCheck";
 
 export const dynamic = "force-dynamic";
@@ -13,9 +12,9 @@ export const POST = route(async (req) => {
   const b = await body<{ name?: string; description?: string; field_label?: string; min_points?: number; logo?: string }>(req);
   const name = String(b.name ?? "").trim().slice(0, 60);
   const label = String(b.field_label ?? "").trim().slice(0, 60) || "Account";
-  const min = Math.trunc(Number(b.min_points ?? MIN_CASHOUT));
+  const min = Math.trunc(Number(b.min_points ?? 1000));
   if (!name) throw new HttpError(400, "Name the cash-out option, e.g. PayPal.");
-  if (!(min >= MIN_CASHOUT)) throw new HttpError(400, `The minimum can't be below ${MIN_CASHOUT} points.`);
+  if (!(min >= 1 && min <= 100_000_000)) throw new HttpError(400, "The minimum must be a whole number of points, 1 or more.");
   const row = await one(
     `INSERT INTO payout_methods (name, description, field_label, min_points, logo, sort)
      VALUES ($1,$2,$3,$4,$5,(SELECT COALESCE(max(sort),0)+1 FROM payout_methods)) RETURNING id`,

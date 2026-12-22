@@ -93,6 +93,23 @@ export async function handlePostback(slug: string, params: Record<string, string
   return out;
 }
 
+/**
+ * Admin: run a refused postback again (e.g. after fixing the secret). Uses exactly the logged
+ * query and IP, so the signature and IP checks still apply and a transaction still counts once.
+ */
+export async function retryPostback(logId: number): Promise<PostbackResult> {
+  const [row] = await defaultQuery("SELECT * FROM postback_log WHERE id = $1", [logId]);
+  if (!row) return { status: 404, body: "", ok: false, note: "log entry not found" };
+  if (row.ok) return { status: 409, body: "", ok: false, note: "this postback was already accepted" };
+  if (row.retried_at) return { status: 409, body: "", ok: false, note: "already retried — see the newer entry in the log" };
+  if (!row.query) return { status: 400, body: "", ok: false, note: "nothing was logged for this postback, so it can't be retried" };
+  const params: Record<string, string> = {};
+  new URLSearchParams(row.query.replace(/^\?/, "")).forEach((v, k) => (params[k] = v));
+  const out = await handlePostback(row.slug, params, row.ip ?? "", row.query);
+  await defaultQuery("UPDATE postback_log SET retried_at = now() WHERE id = $1", [logId]);
+  return out;
+}
+
 async function processPostback(w: Offerwall | undefined, p: Record<string, string>, ip: string): Promise<PostbackResult> {
   const fail = (status: number, note: string): PostbackResult => ({ status, body: `ERROR: ${note}`, ok: false, note });
   if (!w) return fail(404, "unknown offerwall");
