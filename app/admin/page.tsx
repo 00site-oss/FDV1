@@ -3,13 +3,14 @@
 import React, { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
+import OfferwallCard from "@/components/OfferwallCard";
 import PayoutBadge from "@/components/PayoutBadge";
 import { LOGOS } from "@/lib/payoutLogos";
 
 /* ---------- types ---------- */
 
 type Wall = {
-  id: number; slug: string; name: string; category: "offers" | "surveys"; description: string; enabled: boolean; sort: number;
+  id: number; slug: string; name: string; category: "offers" | "surveys"; description: string; enabled: boolean; sort: number; logo: string; is_new: boolean;
   app_id: string; secret: string; iframe_url: string; iframe_sig_algo: string; iframe_sig_template: string;
   p_user: string; p_txn: string; p_amount: string; p_usd: string; p_status: string; p_offer: string; reversal_values: string;
   hash_param: string; hash_algo: string; hash_template: string; allowed_ips: string; multiplier: string; max_points_per_usd: string; ok_response: string; postback_query: string;
@@ -195,6 +196,20 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
         </label>
         {field("description", "Short description (shown to users)")}
         {field("sort", "Order", "Lower shows first", "number")}
+      </Group>
+
+      <Group title="Card on the Earn page">
+        <div className="space-y-3">
+          {field("logo", "Logo image link", "An https:// link to the network's logo (PNG or SVG, ideally light or transparent). Empty shows the name.")}
+          <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+            <input type="checkbox" checked={!!f.is_new} onChange={(e) => setF((x) => ({ ...x, is_new: e.target.checked }))} />
+            Show the NEW tag
+          </label>
+        </div>
+        <div>
+          <p className="mb-1 text-xs font-semibold text-gray-700">Preview</p>
+          <OfferwallCard w={f} />
+        </div>
       </Group>
 
       <Group title="Keys from the network">
