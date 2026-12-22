@@ -67,7 +67,7 @@ export default function SiteHeader() {
         </div>
       </div>
 
-      <nav aria-label="Main" className="fd-navbar overflow-hidden rounded-lg border border-[#7b4bc0]/50 shadow-[0_4px_14px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.18)]">
+      <nav aria-label="Main" className="fd-navbar hidden overflow-hidden rounded-lg sm:block border border-[#7b4bc0]/50 shadow-[0_4px_14px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.18)]">
         <div className="no-scrollbar flex overflow-x-auto">
           {items.map(({ href, label }) => {
             const path = href.split("?")[0];

@@ -1,6 +1,7 @@
 import React from "react";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
+import BottomNav from "./BottomNav";
 
 /** Page frame shared by every screen: header + purple menu bar, content, footer, on the dark wave background. */
 export default function SiteShell({
@@ -13,12 +14,13 @@ export default function SiteShell({
   flush?: boolean; // content handles its own spacing (homepage)
 }) {
   return (
-    <div className="fd-page min-h-screen overflow-x-hidden text-ink">
+    <div className="fd-page min-h-screen overflow-x-hidden pb-[68px] text-ink sm:pb-0">
       <div className="mx-auto flex min-h-screen max-w-[1000px] flex-col px-3 sm:px-5">
         <SiteHeader />
         <main className={`w-full flex-1 ${flush ? "pt-4" : `mx-auto pt-6 sm:pt-7 ${wide ? "" : "max-w-[920px]"}`}`}>{children}</main>
         <SiteFooter />
       </div>
+      <BottomNav />
     </div>
   );
 }
