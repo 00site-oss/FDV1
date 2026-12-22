@@ -7,13 +7,13 @@ import { useStats, usd } from "./useStats";
 /** Styling for well-known cash-out options; anything else gets a neutral badge. */
 function badge(name: string) {
   const n = name.toLowerCase();
-  if (n.includes("paypal")) return { icon: "P", color: "#1d4fa0", bg: "#e9f0fb" };
-  if (n.includes("payza")) return { icon: "P", color: "#2e8b3d", bg: "#eaf6ec" };
-  if (n.includes("bitcoin") || n.includes("btc")) return { icon: "₿", color: "#e07b00", bg: "#fdf1e3" };
-  if (n.includes("crypto") || n.includes("usdt") || n.includes("eth")) return { icon: "◆", color: "#5a3fb8", bg: "#efeafc" };
-  if (n.includes("amazon")) return { icon: "a", color: "#2b2b2b", bg: "#fff4e0" };
-  if (n.includes("gift")) return { icon: "🎁", color: "#b3262d", bg: "#fdeceb" };
-  return { icon: "$", color: "#2b2b2b", bg: "#f1f1f3" };
+  if (n.includes("paypal")) return { icon: "P", color: "#2f7ddc", bg: "" };
+  if (n.includes("payza")) return { icon: "P", color: "#3aa54b", bg: "" };
+  if (n.includes("bitcoin") || n.includes("btc")) return { icon: "₿", color: "#f08c12", bg: "" };
+  if (n.includes("crypto") || n.includes("usdt") || n.includes("eth")) return { icon: "◆", color: "#7a5ce0", bg: "" };
+  if (n.includes("amazon")) return { icon: "a", color: "#d98b1a", bg: "" };
+  if (n.includes("gift")) return { icon: "🎁", color: "#c8333c", bg: "" };
+  return { icon: "$", color: "#1a9aa1", bg: "" };
 }
 
 /** Real stats, the cash-out options the admin has added, and links. */
@@ -29,8 +29,7 @@ export default function SiteFooter() {
             return (
               <span
                 key={m}
-                className="inline-flex items-center gap-1.5 rounded-md border border-black/10 px-2.5 py-1 text-[13px] font-bold shadow-[0_1px_2px_rgba(0,0,0,.4)]"
-                style={{ background: `linear-gradient(to bottom, #ffffff, ${b.bg})`, color: b.color }}
+                className="fd-glass inline-flex items-center gap-1.5 rounded-md border border-white/15 px-2.5 py-1 text-[13px] font-bold text-ink"
               >
                 <span className="flex h-4 w-4 items-center justify-center rounded-sm text-[11px] font-black" style={{ background: b.color, color: "#fff" }}>{b.icon}</span>
                 {m}

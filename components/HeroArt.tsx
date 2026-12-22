@@ -16,8 +16,8 @@ export default function HeroArt() {
     return <video src="/intro.mp4" controls playsInline preload="metadata" poster="/bg.jpg" className="h-full w-full bg-black object-cover" />;
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#07050b]">
-      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url(/bg.jpg)", filter: "brightness(.5) saturate(1.15)" }} aria-hidden />
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-black/30">
+      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url(/bg.jpg)", filter: "brightness(.75) saturate(1.1)" }} aria-hidden />
       <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,.07)_0%,rgba(255,255,255,0)_40%)]" aria-hidden />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0)_0%,rgba(0,0,0,.55)_100%)]" aria-hidden />
       {/* eslint-disable-next-line @next/next/no-img-element */}

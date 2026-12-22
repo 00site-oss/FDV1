@@ -36,25 +36,25 @@ export default function SiteHeader() {
                     await logout();
                     router.push("/");
                   }}
-                  className="hover:text-white"
+                  className="hover:text-ink"
                 >
                   Log Out
                 </button>
               </>
             ) : (
               <>
-                <Link href="/#faq" className="hover:text-white">FAQ</Link>|
-                <Link href="/login" className="hover:text-white">Member Login</Link>
+                <Link href="/#faq" className="hover:text-ink">FAQ</Link>|
+                <Link href="/login" className="hover:text-ink">Member Login</Link>
               </>
             )}
           </div>
           <div className="flex items-center gap-2">
             {stats && (
-              <div className="hidden items-center gap-2 rounded-md border border-white/10 bg-gradient-to-b from-[#2e2d34] to-[#202026] px-3 py-1.5 text-[13px] text-gray-700 shadow-[inset_0_1px_0_rgba(255,255,255,.08)] sm:flex">
+              <div className="hidden items-center gap-2 rounded-md border border-white/10 fd-glass px-3 py-1.5 text-[13px] text-gray-700 shadow-[inset_0_1px_0_rgba(255,255,255,.08)] sm:flex">
                 <span className="text-[15px] text-[#f5b82e]">★</span>
-                <b className="text-white">{stats.members.toLocaleString()}</b> Members
+                <b className="text-ink">{stats.members.toLocaleString()}</b> Members
                 <span className="text-gray-300">|</span>
-                <b className="text-white">{usd(stats.paidCents)}</b> Paid Out
+                <b className="text-ink">{usd(stats.paidCents)}</b> Paid Out
               </div>
             )}
             {!loading && user?.role === "user" && <PointsBadge points={points} />}
@@ -67,7 +67,7 @@ export default function SiteHeader() {
         </div>
       </div>
 
-      <nav aria-label="Main" className="fd-navbar hidden overflow-hidden rounded-lg sm:block border border-[#7b4bc0]/50 shadow-[0_4px_14px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.18)]">
+      <nav aria-label="Main" className="fd-navbar hidden overflow-hidden rounded-lg sm:block border border-white/15 shadow-[0_4px_14px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.18)]">
         <div className="no-scrollbar flex overflow-x-auto">
           {items.map(({ href, label }) => {
             const path = href.split("?")[0];
@@ -76,7 +76,7 @@ export default function SiteHeader() {
               <Link
                 key={href}
                 href={href}
-                className={`whitespace-nowrap border-r border-black/25 px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[1px_0_0_rgba(255,255,255,.08)] transition sm:px-5 sm:text-[14.5px] ${
+                className={`whitespace-nowrap border-r border-black/25 px-4 py-2.5 text-[13.5px] font-semibold text-ink shadow-[1px_0_0_rgba(255,255,255,.08)] transition sm:px-5 sm:text-[14.5px] ${
                   active ? "fd-tab-on" : "hover:bg-white/10"
                 }`}
                 style={{ textShadow: "0 1px 1px rgba(0,0,0,.4)" }}

@@ -53,7 +53,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fd-navbar fixed inset-x-0 bottom-0 z-40 border-t border-[#8a55d0]/50 shadow-[0_-4px_18px_rgba(0,0,0,.5)] sm:hidden"
+      className="fd-navbar fixed inset-x-0 bottom-0 z-40 border-t border-white/15 shadow-[0_-4px_18px_rgba(0,0,0,.5)] sm:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="flex">
@@ -67,7 +67,7 @@ export default function BottomNav() {
               key={it.href}
               href={it.href}
               className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 pb-1.5 pt-2 text-[10.5px] font-semibold transition ${
-                active ? "fd-tab-on text-white" : "text-white/75 active:bg-white/10"
+                active ? "fd-tab-on text-ink" : "text-ink/75 active:bg-white/10"
               }`}
             >
               {it.icon}
