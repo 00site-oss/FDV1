@@ -10,22 +10,25 @@ import NotificationBell from "./NotificationBell";
 import PayoutRow from "./PayoutRow";
 import SidePanel from "./chat/SidePanel";
 import { useAuth } from "./providers/AuthProvider";
-import { ADMIN_NAV, isActive, userNav } from "./nav";
+import { ADMIN_NAV, GUEST_NAV, isActive, userNav } from "./nav";
 
+const PUBLIC_NAV = GUEST_NAV.filter((n) => /#/.test(n.href));
 const cell = "flex min-h-[52px] items-center justify-center bg-panel px-3 font-head text-[14px] font-semibold transition-colors hover:bg-panel-on";
 
 /**
- * Frame for every signed-in page: top bar, page + chat/support side by side, activity log, cash-out options.
- * On phones the menu moves to the bottom of the screen and chat gets its own page (/chat).
- * Admins get the bar and the page only.
+ * Frame for every page of the site. Members: top bar, page + chat/support side by side, activity log,
+ * cash-out options. On phones the menu moves to the bottom of the screen and chat gets its own page (/chat).
+ * Admins get the bar and the page only. Guests get the public menu; `aside` and `below` fill the side panel
+ * and the bands under the page (homepage).
  */
-export default function MemberShell({ children }: { children: React.ReactNode }) {
+export default function Shell({ children, aside, below }: { children: React.ReactNode; aside?: React.ReactNode; below?: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, points, logout, gameOpen } = useAuth();
   const admin = user?.role === "admin";
+  const guest = !user;
   const onChat = pathname === "/chat";
-  const nav = admin ? ADMIN_NAV : userNav(gameOpen).filter((n) => n.icon !== "chat"); // chat is always beside the page
+  const nav = guest ? PUBLIC_NAV : admin ? ADMIN_NAV : userNav(gameOpen).filter((n) => n.icon !== "chat"); // chat is always beside the page
   const out = async () => {
     await logout();
     router.push("/");
@@ -40,7 +43,7 @@ export default function MemberShell({ children }: { children: React.ReactNode })
         } ${onChat ? "max-md:h-full" : ""}`}
       >
         <header className="relative z-20 flex gap-px">
-          <Link href={admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-h-[52px] flex-1 items-center bg-panel-dark px-4 md:flex-none md:pr-8">
+          <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-h-[52px] flex-1 items-center bg-panel-dark px-4 md:flex-none md:pr-8">
             <Logo className="w-[128px]" />
           </Link>
           <nav aria-label="Main" className="hidden flex-1 gap-px md:flex">
@@ -53,7 +56,7 @@ export default function MemberShell({ children }: { children: React.ReactNode })
               );
             })}
           </nav>
-          {!admin && (
+          {user?.role === "user" && (
             <>
               <Link href="/wallet" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap bg-mint-note px-3.5 font-head text-[18px] font-bold text-mint-ink transition-colors hover:bg-white">
                 {Math.floor(points).toLocaleString()} <span className="text-[13px] font-semibold">points</span>
@@ -61,12 +64,20 @@ export default function MemberShell({ children }: { children: React.ReactNode })
               <NotificationBell className={`${cell} w-[52px] !px-0`} />
             </>
           )}
-          <button type="button" onClick={out} className={`${cell} whitespace-nowrap ${admin ? "" : "hidden md:flex"}`}>Log out</button>
+          {guest ? (
+            <>
+              <Link href="/login" aria-current={pathname === "/login" ? "page" : undefined} className={`${cell} whitespace-nowrap px-4`}>Log in</Link>
+              <Link href="/signup" aria-current={pathname === "/signup" ? "page" : undefined} className={`${cell} whitespace-nowrap !bg-brand-600 px-4 hover:!bg-brand-700`}>Join free</Link>
+            </>
+          ) : (
+            <button type="button" onClick={out} className={`${cell} whitespace-nowrap ${admin ? "" : "hidden md:flex"}`}>Log out</button>
+          )}
         </header>
 
         <div className={`flex gap-px ${onChat ? "min-h-0 flex-1" : ""}`}>
           {!onChat && <main className="min-w-0 flex-1 bg-panel p-4 md:min-h-[434px] md:p-5">{children}</main>}
-          {(onChat || !admin) && (
+          {guest && aside && <aside aria-label="Join" className="hidden w-[290px] shrink-0 bg-panel-dark md:block">{aside}</aside>}
+          {!guest && (onChat || !admin) && (
             <aside aria-label={admin ? "Chat" : "Chat and support"} className={`min-w-0 flex-col bg-panel-dark ${onChat ? "flex flex-1 md:h-[560px]" : "hidden w-[250px] shrink-0 md:flex lg:w-[262px]"}`}>
               <SidePanel wide={onChat} />
             </aside>
@@ -75,8 +86,9 @@ export default function MemberShell({ children }: { children: React.ReactNode })
 
         {!admin && (
           <div className={`flex-col gap-px ${onChat ? "hidden md:flex" : "flex"}`}>
-            <ActivityLog />
+            {guest ? below : <ActivityLog />}
             <PayoutRow />
+            {guest && <p className="bg-panel-dark px-4 py-3 text-center text-[13px] text-gray-600">&copy; {new Date().getFullYear()} FlyDollar. All rights reserved.</p>}
           </div>
         )}
       </div>

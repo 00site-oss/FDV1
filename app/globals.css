@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-html { color-scheme: dark; }
+html { color-scheme: dark; scroll-behavior: smooth; }
 html, body { height: 100%; }
 body { @apply bg-bg font-sans text-ink antialiased; }
 
@@ -15,23 +15,18 @@ select option { background: #2A0B12; color: #FBEFF1; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Buttons: red pill for the main action, outlined pill for the second one */
-.fd-btn, .fd-btn-line { border-radius: 999px; font-weight: 600; text-align: center; transition: background-color .15s, color .15s, border-color .15s; }
+/* Buttons: solid red for the main action, outlined for the second one */
+.fd-btn, .fd-btn-line { border-radius: 3px; font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; text-align: center; transition: background-color .15s, color .15s, border-color .15s; }
 .fd-btn { background: #D9172F; color: #fff; }
 .fd-btn:hover:not(:disabled) { background: #C9F0DC; color: #2A0509; }
 .fd-btn-line { border: 2px solid currentColor; }
 .fd-btn-line:hover:not(:disabled) { background: #FBEFF1; border-color: #FBEFF1; color: #2A0509; }
 
-/* Signed-in pages: flat 2015 look. A dark wine frame on a teal low-poly backdrop. */
-.fd-app { --font-sans: var(--font-text); font-family: var(--font-text), system-ui, sans-serif; font-size: 14px; line-height: 1.45; }
+/* Every page: flat 2015 look. A dark wine frame on a teal low-poly backdrop. */
+.fd-app { font-size: 14px; line-height: 1.45; }
 .fd-backdrop { position: fixed; inset: 0; z-index: -1; background: #0F3C44 url(/lowpoly.svg) center / cover; }
 .fd-app :is(h1, h2, h3) { font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; }
-.fd-app :is(.fd-btn, .fd-btn-line) { border-radius: 3px; font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; }
 .fd-app :is(a, button):focus-visible { outline-offset: -3px; }
-
-/* The paper plane glides in once */
-.fd-plane { animation: fd-glide 1.4s cubic-bezier(.16,.8,.3,1); }
-@keyframes fd-glide { from { transform: translate(-14%, 10%) rotate(5deg); } to { transform: none; } }
 
 /* Slim scrollbars for the chat */
 .fd-scroll { scrollbar-width: thin; scrollbar-color: #5A1620 transparent; }
@@ -46,7 +41,8 @@ select option { background: #2A0B12; color: #FBEFF1; }
 @keyframes fd-flip { from { transform: rotateY(90deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .fd-plane, .fd-flip, .animate-fadeUp { animation: none; }
+  html { scroll-behavior: auto; }
+  .fd-flip, .animate-fadeUp { animation: none; }
 }
 
 /* Cash-out options under every member page: 2 across on phones, up to 5 on larger screens */
