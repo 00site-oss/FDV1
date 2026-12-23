@@ -1,24 +1,9 @@
 import React from "react";
 
-const HEIGHTS = { sm: 28, md: 40, header: 46, lg: 64 } as const;
-
-export default function Logo({
-  size = "md",
-  className = "",
-}: {
-  size?: keyof typeof HEIGHTS;
-  className?: string;
-}) {
-  const h = HEIGHTS[size];
+/** The FlyDollar logo (public/logo.png). */
+export default function Logo({ className = "w-[140px] sm:w-[176px]" }: { className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src="/logo.png"
-      alt="FlyDollar"
-      height={h}
-      style={{ height: h, width: "auto" }}
-      className={`select-none ${className}`}
-      draggable={false}
-    />
+    <img src="/logo.png" alt="FlyDollar" width={1402} height={237} className={`h-auto select-none ${className}`} draggable={false} />
   );
 }

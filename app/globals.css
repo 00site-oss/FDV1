@@ -2,88 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg-soft: #0a0710;
-}
+html { color-scheme: dark; }
+html, body { height: 100%; }
+body { @apply bg-bg font-sans text-ink antialiased; }
 
-html, body {
-  height: 100%;
-}
-
-body {
-  @apply bg-bg text-ink antialiased;
-}
-
+input[type="checkbox"] { accent-color: #D9172F; width: 16px; height: 16px; }
+::placeholder { color: #B58E94; opacity: 1; }
+select option { background: #2A0B12; color: #FBEFF1; }
+/* text fields turn their border mint instead */
+:is(a, button, summary, input[type="checkbox"]):focus-visible { outline: 3px solid #C9F0DC; outline-offset: 3px; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-html { color-scheme: dark; }
-input[type="checkbox"] { accent-color: #2bb3ba; }
-::placeholder { color: #7f9aa1; }
-select option { background: #1a2228; color: #e4eff0; }
+/* Buttons: red pill for the main action, outlined pill for the second one */
+.fd-btn, .fd-btn-line { border-radius: 999px; font-weight: 600; text-align: center; transition: background-color .15s, color .15s, border-color .15s; }
+.fd-btn { background: #D9172F; color: #fff; }
+.fd-btn:hover:not(:disabled) { background: #C9F0DC; color: #2A0509; }
+.fd-btn-line { border: 2px solid currentColor; }
+.fd-btn-line:hover:not(:disabled) { background: #FBEFF1; border-color: #FBEFF1; color: #2A0509; }
 
-/* Red/teal smoke theme: one background everywhere, see-through panels */
-.fd-page     { background: linear-gradient(rgba(10,12,16,.25), rgba(10,12,16,.35)), url("/bg.jpg") center / cover no-repeat fixed #0f1216; }
-@media (max-width: 640px) { .fd-page { background: linear-gradient(rgba(10,12,16,.25), rgba(10,12,16,.35)), url("/bg-small.jpg") center / cover no-repeat scroll #0f1216; } }
-.fd-glass    { background: rgba(18,26,32,.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.fd-navbar   { background: linear-gradient(90deg, rgba(150,32,42,.55) 0%, rgba(70,40,60,.5) 50%, rgba(20,115,125,.55) 100%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.fd-tab-on   { background: rgba(255,255,255,.16); color: #fff; box-shadow: inset 0 -2px 0 #3cc8cf, inset 0 1px 0 rgba(255,255,255,.15); }
-.fd-orange   { background: #f0952a; background-image: linear-gradient(to bottom, #ffb24d 0%, #ef8f1f 100%); color: #fff; border: 1px solid #d97b12; }
-.fd-orange:hover { filter: brightness(1.06); }
-.fd-btn, .fd-cta { background: linear-gradient(to bottom, #3cc8cf 0%, #1a9aa1 55%, #158a91 100%); color: #fff; border: 1px solid #12747a; box-shadow: 0 0 20px rgba(43,179,186,.35), inset 0 1px 0 rgba(255,255,255,.3); }
-.fd-btn:hover, .fd-cta:hover { filter: brightness(1.08); }
-.fd-cream    { background: linear-gradient(to bottom, rgba(43,179,186,.08), rgba(43,179,186,.02)); }
-.fd-cardhead { background: linear-gradient(to bottom, rgba(43,179,186,.22), rgba(43,179,186,.1)); }
-.fd-box      { background: rgba(255,255,255,.05); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.fd-score    { background: linear-gradient(to bottom, rgba(43,179,186,.2), rgba(18,26,32,.4)); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.fd-hero     { background: linear-gradient(120deg, rgba(150,30,40,.38) 0%, rgba(60,30,50,.3) 50%, rgba(15,105,115,.38) 100%); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.fd-ribbon   { background: linear-gradient(to bottom, #ffc94d 0%, #f2a51f 100%); color: #4a2a00; clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%); }
-.fd-cardtop  { background: rgba(255,255,255,.08); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.fd-cardbody { background: rgba(255,255,255,.035); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.fd-step     { background: radial-gradient(circle at 35% 30%, rgba(60,200,207,.55) 0%, rgba(20,90,100,.5) 70%); box-shadow: inset 0 0 0 2px rgba(166,230,233,.6), 0 2px 6px rgba(0,0,0,.35); }
+/* A banknote: mint paper with the engraved double border from the plane's wings */
+.fd-note { position: relative; background: #BFE8D0; color: #06282C; }
+.fd-note::before { content: ""; position: absolute; inset: 10px; border: 3px solid #0B6B5B; outline: 1.5px solid #0B6B5B; outline-offset: -8px; opacity: .45; pointer-events: none; }
+.fd-note :focus-visible { outline-color: #06282C; }
 
-/* homepage: the paper plane glides in once */
+/* The paper plane glides in once */
 .fd-plane { animation: fd-glide 1.4s cubic-bezier(.16,.8,.3,1); }
 @keyframes fd-glide { from { transform: translate(-14%, 10%) rotate(5deg); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .fd-plane { animation: none; } }
-.fd-landing :focus-visible { outline: 3px solid #C9F0DC; outline-offset: 3px; }
 
-/* slim scrollbars for the chat */
-.fd-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.14) transparent; }
+/* Slim scrollbars for the chat */
+.fd-scroll { scrollbar-width: thin; scrollbar-color: #5A1620 transparent; }
 .fd-scroll::-webkit-scrollbar { width: 8px; }
-.fd-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+.fd-scroll::-webkit-scrollbar-thumb { background: #5A1620; border-radius: 8px; }
 
-/* 2011-style shoutbox: glossy bar and buttons */
-.fd-shout-bar {
-  background: linear-gradient(#3a8f96 0%, #23727a 49%, #1a5f66 50%, #1d6a71 100%);
-  border-bottom: 1px solid #0b2a2e;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
-}
-.fd-shout-pill {
-  border-radius: 999px; background: linear-gradient(#0f3e43, #0b3035);
-  box-shadow: inset 0 1px 2px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.18);
-}
-.fd-shout-btn, .fd-shout-btn-s {
-  border-radius: 3px; border: 1px solid #0b3a3f; cursor: pointer;
-  text-shadow: 0 -1px 0 rgba(0,0,0,.4);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 1px 2px rgba(0,0,0,.4);
-}
-.fd-shout-btn { background: linear-gradient(#5fd0d6 0%, #2bb3ba 50%, #1f9aa1 51%, #24a7ae 100%); }
-.fd-shout-btn:hover:not(:disabled) { background: linear-gradient(#77dbe0 0%, #3cc0c7 50%, #27a8af 51%, #2fb4bb 100%); }
-.fd-shout-btn:active:not(:disabled) { box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
-.fd-shout-btn-s { background: linear-gradient(#4a5761 0%, #36424b 50%, #2b353d 51%, #313c44 100%); border-color: #11181d; color: #fff; }
-.fd-shout-btn-s:hover { background: linear-gradient(#56646e 0%, #404d57 50%, #333f48 51%, #3a4650 100%); }
-
-/* FlyDollar Credits game tiles */
-.fd-tile {
-  border: 1px solid rgba(255,255,255,.12);
-  background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 45%, rgba(0,0,0,.25));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 3px 8px rgba(0,0,0,.35);
-  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
-}
-.fd-tile-open { background: linear-gradient(160deg, rgba(43,179,186,.22), rgba(16,22,27,.9)); border-color: rgba(43,179,186,.45); }
-.fd-tile-win { border-color: #34d399; box-shadow: 0 0 0 2px rgba(52,211,153,.5), 0 0 18px rgba(52,211,153,.45); }
+/* FlyDollar Credits game squares */
+.fd-tile { border: 2px solid #6E2230; background: #3A101A; transition: transform .15s ease, border-color .15s ease; }
+.fd-tile-open { background: #0B3A3E; border-color: #2C7A78; }
+.fd-tile-win { background: #17686D; border-color: #C9F0DC; }
 .fd-flip { animation: fd-flip .35s ease-out; }
 @keyframes fd-flip { from { transform: rotateY(90deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .fd-flip { animation: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-plane, .fd-flip, .animate-fadeUp { animation: none; }
+}

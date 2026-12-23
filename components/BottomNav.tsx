@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "./providers/AuthProvider";
 import NavIcon from "./NavIcon";
-import { ADMIN_NAV, GUEST_NAV, userNav } from "./nav";
+import { ADMIN_NAV, GUEST_NAV, isActive, userNav } from "./nav";
 
-// Phones show at most 5 items, so the public "Rewards" tab is left out here.
-const GUEST = GUEST_NAV.filter((i) => i.icon !== "rewards");
+// Phones show at most 5 items, so the public "Rewards" tab is left out here and labels stay short.
+const GUEST = GUEST_NAV.filter((i) => i.icon !== "rewards").map((i) => (i.icon === "how" ? { ...i, label: "How" } : i));
 
 /** Phone-only menu fixed to the bottom of the screen (the top menu bar is hidden on phones). */
 export default function BottomNav() {
@@ -20,21 +20,19 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fd-navbar fixed inset-x-0 bottom-0 z-40 border-t border-white/15 shadow-[0_-4px_18px_rgba(0,0,0,.5)] sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-deep sm:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="flex">
         {items.map((it) => {
-          const path = it.href.split("?")[0];
-          const active =
-            it.href === "/" ? pathname === "/" : !it.href.includes("#") && !it.href.includes("?") &&
-              (pathname === path || pathname.startsWith(path + "/") || (path === "/home" && pathname.startsWith("/earn/")));
+          const active = isActive(it.href, pathname);
           return (
             <Link
               key={it.href}
               href={it.href}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 pb-1.5 pt-2 text-[10.5px] font-semibold transition ${
-                active ? "fd-tab-on text-ink" : "text-ink/75 active:bg-white/10"
+              aria-current={active ? "page" : undefined}
+              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 border-t-[3px] px-1 pb-1.5 pt-2 text-[12px] font-semibold ${
+                active ? "border-brand-500 text-ink" : "border-transparent text-gray-600"
               }`}
             >
               <NavIcon name={it.icon} className="h-[22px] w-[22px]" />

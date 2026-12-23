@@ -7,46 +7,44 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // Paper plane theme: dark wine pages, red for actions, banknote mint for money and links.
       colors: {
-        // Red/teal smoke theme (matches public/bg.jpg). Surfaces are see-through so the
-        // background shows behind every box.
+        bg: "#1C0509", // page
+        deep: "#120306", // darker bands, table heads, inputs
+        surface: "#2A0B12", // cards
+        line: "#5A1620", // borders and dividers
+        field: "#9A5562", // text field borders
+        ink: "#FBEFF1", // main text
+        mint: { DEFAULT: "#C9F0DC", note: "#BFE8D0", ink: "#06282C" }, // the banknote
+        pine: { DEFAULT: "#06282C", card: "#0B3A3E", line: "#2C7A78" }, // deep green panels
         brand: {
-          50: "rgba(43,179,186,.10)",
-          100: "rgba(43,179,186,.16)",
-          200: "rgba(43,179,186,.28)",
-          300: "#a6e6e9", // light teal text
-          400: "#66d2d8", // links
-          500: "#2bb3ba",
-          600: "#1a9aa1", // primary buttons
-          700: "#3cc8cf", // hover / headings
-          800: "#13737a",
-          900: "#0e5459",
+          50: "rgba(255,84,104,.07)",
+          100: "rgba(255,84,104,.14)",
+          200: "rgba(255,84,104,.26)",
+          300: "#C9F0DC", // card headings
+          400: "#9FE3C1", // links
+          500: "#FF5468", // progress, focus
+          600: "#D9172F", // primary buttons
+          700: "#B80F26", // primary buttons, hover
         },
-        gold: "#2bb3ba", // legacy token name: the accent
-        orange: { DEFAULT: "#f0952a", dark: "#d97b12", light: "#ffb24d" },
-        ink: "#e4eff0", // main text (soft, slightly teal)
-        bg: "#0f1216", // shown only before the image loads
-        surface: "rgba(18, 26, 32, 0.55)", // see-through cards
-        // grays for the dark theme, tinted to match: low = subtle tints, high = light text
+        // Neutrals tinted to the wine: low = subtle fills, high = light text.
         gray: {
-          50: "rgba(255,255,255,.04)",
-          100: "rgba(255,255,255,.08)",
-          200: "rgba(255,255,255,.13)",
-          300: "rgba(255,255,255,.2)",
-          400: "#7f9aa1",
-          500: "#9bb4ba",
-          600: "#bcd0d4",
-          700: "#d3e2e5",
-          800: "#e6f0f2",
-          900: "#f2f8f9",
+          50: "rgba(255,226,230,.04)",
+          100: "rgba(255,226,230,.09)",
+          200: "#5A1620",
+          300: "#6E2230",
+          400: "#C09AA0",
+          500: "#CBA8AE",
+          600: "#DCC1C5",
+          700: "#E6CDD1",
+          800: "#F3E1E4",
+          900: "#FBEFF1",
         },
+        // "Good news" green, matched to the banknote.
+        emerald: { 300: "#C9F0DC", 400: "#8FE0B8", 500: "#4FB98A", 600: "#17686D" },
       },
       fontFamily: {
-        sans: ["Inter", "Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
-      },
-      boxShadow: {
-        card: "0 1px 2px rgba(0,0,0,.4)",
-        soft: "0 0 40px rgba(43,179,186,.2)",
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       keyframes: {
         fadeUp: {

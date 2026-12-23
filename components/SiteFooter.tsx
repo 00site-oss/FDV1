@@ -2,39 +2,26 @@
 
 import React from "react";
 import Link from "next/link";
-import { useStats, usd } from "./useStats";
-import PayoutBadge from "./PayoutBadge";
+import { useAuth } from "./providers/AuthProvider";
 
-/** Real stats, the cash-out options the admin has added, and links. */
+const LINKS = [
+  { href: "/#how", label: "How it works" },
+  { href: "/#rewards", label: "Rewards" },
+  { href: "/#faq", label: "FAQ" },
+];
+
+/** Same footer on every page. The links go to homepage sections, which members are sent past, so only guests see them. */
 export default function SiteFooter() {
-  const stats = useStats();
-  const methods = stats?.payoutMethods ?? [];
+  const { user } = useAuth();
   return (
-    <footer className="mt-10 pb-6">
-      {methods.length > 0 && (
-        <div className="flex flex-wrap items-center justify-center gap-3 border-t border-white/10 pt-6" aria-label="Cash-out options">
-          {methods.map((m) => (
-            <PayoutBadge key={m.name} name={m.name} logo={m.logo} />
+    <footer className="border-t border-line">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-6 text-[16px] text-gray-700 sm:px-6">
+        <p>&copy; {new Date().getFullYear()} FlyDollar. All rights reserved.</p>
+        {!user && <div className="flex flex-wrap gap-x-6">
+          {LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="py-2 hover:text-mint">{l.label}</Link>
           ))}
-        </div>
-      )}
-      {stats && (
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[13px] text-gray-500">
-          <span>Total Paid: <b className="text-gray-800">{usd(stats.paidCents)}</b></span>
-          <span className="hidden sm:inline">|</span>
-          <span>Offers Completed: <b className="text-gray-800">{stats.offersDone.toLocaleString()}</b></span>
-          <span className="hidden sm:inline">|</span>
-          <span>Members: <b className="text-gray-800">{stats.members.toLocaleString()}</b></span>
-        </div>
-      )}
-      <div className="mt-3 text-center text-[12px] text-gray-500">
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-          <Link href="/#how" className="hover:text-white">How It Works</Link>|
-          <Link href="/#rewards" className="hover:text-white">Rewards</Link>|
-          <Link href="/#faq" className="hover:text-white">FAQ</Link>|
-          <Link href="/signup" className="hover:text-white">Join Free</Link>
-        </div>
-        <p className="mt-2">&copy; {new Date().getFullYear()} FlyDollar. All rights reserved.</p>
+        </div>}
       </div>
     </footer>
   );

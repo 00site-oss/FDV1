@@ -46,61 +46,54 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
   return (
     <>
       <OfferwallCard
-        w={{ slug: "bonus", name: "Redeem bonus code", category: "bonus", logo: "/logo.png", is_new: available && !disabled }}
+        w={{ slug: "bonus", name: "Bonus code", category: "bonus", is_new: available && !disabled }}
         action="Redeem"
         onClick={disabled ? undefined : start}
       />
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#120306]/85 p-4" onClick={() => setOpen(false)}>
           <div
             role="dialog" aria-modal="true" aria-label="Redeem bonus code"
-            className="relative w-full max-w-sm overflow-hidden rounded-xl border border-white/15 bg-[#121a20]/90 p-6 text-center shadow-[0_20px_60px_rgba(0,0,0,.6)] backdrop-blur-md"
+            className="relative w-full max-w-md bg-surface p-7 sm:p-9"
             onClick={(e) => e.stopPropagation()}
           >
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(60%_100%_at_50%_0%,rgba(43,179,186,.2),transparent)]" />
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 rounded-md p-1 text-gray-500 hover:bg-white/10 hover:text-ink">
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 z-10 p-2.5 text-gray-600 hover:text-mint">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="FlyDollar" className="relative mx-auto h-9 w-auto" />
-
             {won !== null ? (
-              <div className="relative mt-5">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
-                  <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                </div>
-                <p className="mt-3 text-3xl font-extrabold text-emerald-400">+{won.n.toLocaleString()}</p>
+              <div>
+                <p className="text-[72px] font-extrabold leading-none tracking-[-0.05em] text-mint">+{won.n.toLocaleString()}</p>
                 {won.credits ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/credits-word.png" alt="FlyDollar Credits" className="mx-auto mt-1 h-4 w-auto" />
-                    <p className="mt-1 text-sm text-gray-400">added. Use them to play the FlyDollar game.</p>
-                    <a href="/game" className="fd-btn mt-5 block w-full rounded-lg py-2.5 font-bold">Play now →</a>
+                    <img src="/credits-word.png" alt="FlyDollar Credits" className="mt-3 h-5 w-auto" />
+                    <p className="mt-2 text-[17px] text-gray-700">added. Use them to play the FlyDollar game.</p>
+                    <a href="/game" className="fd-btn mt-7 block w-full py-3.5 text-[18px]">Play now</a>
                   </>
                 ) : (
                   <>
-                    <p className="text-sm text-gray-400">points added to your balance</p>
-                    <button type="button" onClick={() => setOpen(false)} className="fd-btn mt-5 w-full rounded-lg py-2.5 font-bold">Done</button>
+                    <p className="mt-2 text-[17px] text-gray-700">points added to your balance</p>
+                    <button type="button" onClick={() => setOpen(false)} className="fd-btn mt-7 w-full py-3.5 text-[18px]">Done</button>
                   </>
                 )}
               </div>
             ) : (
-              <form onSubmit={redeem} className="relative mt-4">
-                <h2 className="text-xl font-extrabold text-ink">Redeem bonus code</h2>
-                <p className="mt-1 text-sm text-gray-400">Enter a code from FlyDollar to get free points or FlyDollar Credits.</p>
+              <form onSubmit={redeem}>
+                <h2 className="pr-8 text-[34px] font-extrabold leading-none tracking-[-0.035em]">Redeem bonus code</h2>
+                <p className="mt-3 text-[17px] text-gray-700">Enter a code from FlyDollar to get free points or FlyDollar Credits.</p>
                 <input
                   ref={field}
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   maxLength={32}
-                  placeholder="BONUS CODE"
+                  aria-label="Bonus code"
                   autoComplete="off"
                   spellCheck={false}
-                  className="mt-4 w-full rounded-lg border border-white/15 bg-black/30 px-4 py-3 text-center font-mono text-lg font-bold tracking-[0.2em] text-ink outline-none placeholder:text-gray-600 focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+                  className="mt-6 w-full border-2 border-field bg-deep px-4 py-3 text-[24px] font-bold tracking-[0.08em] text-ink outline-none focus:border-mint"
                 />
-                {err && <p className="mt-2 text-sm text-red-400">{err}</p>}
-                <button disabled={busy || !code.trim()} className="fd-btn mt-4 w-full rounded-lg py-3 font-bold disabled:opacity-50">
+                {err && <p className="mt-3 text-[17px] text-red-300">{err}</p>}
+                <button disabled={busy || !code.trim()} className="fd-btn mt-5 w-full py-3.5 text-[18px] disabled:opacity-50">
                   {busy ? "Checking…" : "Redeem"}
                 </button>
               </form>
