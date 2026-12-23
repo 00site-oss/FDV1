@@ -10,6 +10,7 @@ const LOOK = {
   surveys: { title: "Surveys", bg: "#D9172F", dark: "#B31027", ink: "#FFFFFF", icon: "M104 60h62v86h-62zM122 50h26v18h-26z", shadow: "M166 60l140 140v90H190L104 146z", mark: "M116 88h38M116 106h38M116 124h24" },
   offers: { title: "Offers", bg: "#17686D", dark: "#105256", ink: "#FFFFFF", icon: "M110 50h50v98h-50z", shadow: "M160 50l150 150v100H262L110 148z", mark: "M126 84l20 14-20 14z" },
   game: { title: "Game", bg: "#BFE8D0", dark: "#9FD3B6", ink: "#06282C", icon: "M100 62h34v34h-34zM140 62h34v34h-34zM100 102h34v34h-34zM140 102h34v34h-34z", shadow: "M174 62l130 130v90H246L100 136z", mark: "" },
+  tasks: { title: "Quick tasks", bg: "#5A1F6B", dark: "#481556", ink: "#FFFFFF", icon: "M140 62a42 42 0 1 0 .01 0z", shadow: "M170 74l150 150v80H230L110 134z", mark: "M140 80v26l17 13" },
   bonus: { title: "Bonus code", bg: "#5A1F6B", dark: "#481556", ink: "#FFFFFF", icon: "M98 84h78v62H98zM92 66h90v22H92z", shadow: "M182 66l130 130v90H238L98 146z", mark: "M137 66v80" },
 };
 
@@ -18,7 +19,7 @@ export default function OfferwallCard({
   w, href, onClick, action = "Open", text,
 }: { w: WallCardData; href?: string; onClick?: () => void; action?: string; text?: string }) {
   const [broken, setBroken] = useState(false);
-  const l = LOOK[w.slug === "game" ? "game" : w.category];
+  const l = LOOK[w.slug === "game" || w.slug === "tasks" ? w.slug : w.category];
   const inner = (
     <>
       <svg viewBox="0 0 200 200" aria-hidden className="absolute bottom-0 right-0 h-[68%] md:h-full">
@@ -28,7 +29,7 @@ export default function OfferwallCard({
       </svg>
       <span className="relative block max-w-[calc(100%-60px)]">
         <span className="flex flex-wrap items-center gap-x-2 font-head text-[16px] font-bold leading-tight md:text-[17px]">
-          {l.title}
+          {w.slug === "apps" ? w.name : l.title}
           {w.is_new && <span className="bg-white px-1.5 text-[12px] leading-[18px] text-[#260A11]">New</span>}
         </span>
         {w.logo && !broken && !text ? (

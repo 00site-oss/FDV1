@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import MemberShell from "./MemberShell";
+import Shell from "./Shell";
 import { ArrowLeft } from "./Icons";
 import { useAuth } from "./providers/AuthProvider";
 
@@ -40,11 +40,11 @@ export default function AppShell({
   }, [loading, user, admin, anyRole, router]);
 
   if (loading || !user || (!anyRole && (admin ? user.role !== "admin" : user.role === "admin"))) {
-    return <div className="min-h-screen bg-bg" />;
+    return <div className="fd-backdrop" />;
   }
 
   return (
-    <MemberShell>
+    <Shell>
       {backLabel && (
         <button
           onClick={() => backHref && router.push(backHref)}
@@ -85,6 +85,6 @@ export default function AppShell({
       )}
 
       <div className="animate-fadeUp">{children}</div>
-    </MemberShell>
+    </Shell>
   );
 }

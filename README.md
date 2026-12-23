@@ -80,7 +80,7 @@ Conversions · Postback log. Admins can also delete chat messages from the Chat 
 
 ## Signed-in pages
 
-`components/MemberShell.tsx` is the frame around every signed-in page: top bar, page, chat/support panel,
+`components/Shell.tsx` is the frame around every page. Members see: top bar, page, chat/support panel,
 activity log and cash-out options. On phones the menu is fixed to the bottom and chat has its own page.
 
 - **Support**: members write from the Support side of the chat panel (also when chat is locked or they are
@@ -97,12 +97,10 @@ activity log and cash-out options. On phones the menu is fixed to the bottom and
 
 ## Look
 
-Colours are named in `tailwind.config.ts`; buttons, the signed-in look (`.fd-app`) and game squares are in `app/globals.css`.
-Public pages use Bricolage Grotesque; signed-in pages use Montserrat and Open Sans (`app/fonts`, loaded in `app/layout.tsx`).
-The backdrop behind signed-in pages is `public/lowpoly.svg`. The link preview is `app/opengraph-image.jpg`
+Every page uses the same frame, `components/Shell.tsx`. Colours are named in `tailwind.config.ts`; buttons, the page
+look (`.fd-app`) and game squares are in `app/globals.css`. Headings use Montserrat and text uses Open Sans (`app/fonts`,
+loaded in `app/layout.tsx`). The backdrop is `public/lowpoly.svg`. The link preview is `app/opengraph-image.jpg`
 (same file as `app/twitter-image.jpg`).
 
-## Homepage picture
-
-The paper plane is drawn in `components/PaperPlane.tsx`; the page itself is `components/Landing.tsx`.
+The homepage is `components/Landing.tsx` and its paper plane is drawn in `components/FlatPlane.tsx`.
 The logo comes from `public/logo.png` (transparent PNG). Replace that file to change it.
