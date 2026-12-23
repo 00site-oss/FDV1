@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import ActivityLog from "./ActivityLog";
 import BottomNav from "./BottomNav";
 import Logo from "./Logo";
+import NavIcon from "./NavIcon";
 import NotificationBell from "./NotificationBell";
 import PayoutRow from "./PayoutRow";
 import SidePanel from "./chat/SidePanel";
@@ -43,8 +44,8 @@ export default function Shell({ children, aside, below }: { children: React.Reac
         } ${onChat ? "max-md:h-full" : ""}`}
       >
         <header className="sticky top-0 z-30 flex gap-px border-b border-line bg-line shadow-[0_2px_8px_rgba(0,0,0,.35)]">
-          <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-h-[52px] flex-1 items-center bg-panel-dark px-4 md:flex-none md:pr-8">
-            <Logo className="w-[128px]" />
+          <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-h-[52px] min-w-0 flex-1 items-center bg-panel-dark px-3 min-[400px]:px-4 md:flex-none md:pr-8">
+            <Logo className="w-[104px] min-[400px]:w-[128px]" />
           </Link>
           <nav aria-label="Main" className="hidden flex-1 gap-px md:flex">
             {nav.map((n) => {
@@ -58,10 +59,10 @@ export default function Shell({ children, aside, below }: { children: React.Reac
           </nav>
           {user?.role === "user" && (
             <>
-              <Link href="/wallet" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap bg-mint-note px-3.5 font-head text-[18px] font-bold text-mint-ink transition-colors hover:bg-white">
-                {Math.floor(points).toLocaleString()} <span className="text-[13px] font-semibold">points</span>
+              <Link href="/wallet" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap bg-mint-note px-3 font-head md:px-3.5 text-[18px] font-bold text-mint-ink transition-colors hover:bg-white">
+                {Math.floor(points).toLocaleString()} <span className="text-[13px] font-semibold"><span className="md:hidden">pts</span><span className="hidden md:inline">points</span></span>
               </Link>
-              <NotificationBell className={`${cell} w-[52px] !px-0`} />
+              <NotificationBell className={`${cell} w-12 !px-0 md:w-[52px]`} />
             </>
           )}
           {guest ? (
@@ -70,7 +71,11 @@ export default function Shell({ children, aside, below }: { children: React.Reac
               <Link href="/signup" aria-current={pathname === "/signup" ? "page" : undefined} className={`${cell} whitespace-nowrap !bg-brand-600 px-4 hover:!bg-brand-700`}>Join free</Link>
             </>
           ) : (
-            <button type="button" onClick={out} className={`${cell} whitespace-nowrap ${admin ? "" : "hidden md:flex"}`}>Log out</button>
+            <button type="button" onClick={out} className={`${cell} whitespace-nowrap ${admin ? "" : "w-12 !px-0 md:w-auto md:!px-3"}`}>
+              {/* members on phones get the icon: the bar also holds their points and the bell */}
+              {!admin && <NavIcon name="logout" className="h-[21px] w-[21px] md:hidden" />}
+              <span className={admin ? "" : "sr-only md:not-sr-only"}>Log out</span>
+            </button>
           )}
         </header>
 
