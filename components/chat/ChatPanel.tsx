@@ -5,6 +5,7 @@ import Link from "next/link";
 import { api } from "@/lib/client";
 import Flag from "@/components/Flag";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { FLY, FLY_UNLOCK } from "@/lib/chatEmoji";
 
 export type ChatMsg = {
   id: number; body: string; created_at: string; user_id: number; role: string; name: string; country: string; level: number;
@@ -12,12 +13,18 @@ export type ChatMsg = {
 };
 type Role = "owner" | "mod" | "user";
 type ChatRes = {
-  unlocked: boolean; canPost: boolean; earned: number; reason: string; unlockAt: number; isAdmin: boolean;
+  unlocked: boolean; canPost: boolean; canFly: boolean; earned: number; reason: string; unlockAt: number; isAdmin: boolean;
   me: number; online: number; myRole: Role; canDeleteOwn: boolean; messages: ChatMsg[]; removed?: number[];
 };
 type ChatState = Omit<ChatRes, "messages" | "removed">;
 
 const EMOJI = ["😀", "😂", "🥲", "😍", "😎", "🤔", "😅", "😭", "😡", "🥳", "👍", "👎", "👏", "🙏", "💪", "🔥", "💯", "🎉", "💰", "💸", "🪙", "🤑", "✅", "❌", "⏳", "👀", "❤️", "💙", "🚀", "⭐"];
+
+/** The FlyDollar emoji, sized like the emoji characters around it. */
+const FlyEmoji = ({ className = "" }: { className?: string }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src="/emoji-fly.svg" alt="FlyDollar emoji" title="FlyDollar" draggable={false} className={`inline-block h-[1.25em] w-[1.25em] object-contain align-[-0.25em] ${className}`} />
+);
 
 /** The members' chat room. Shown inside SidePanel, which gives it its height. */
 export default function ChatPanel() {
@@ -225,11 +232,28 @@ export default function ChatPanel() {
                 <button disabled={busy || !text.trim()} className="bg-brand-600 px-4 font-head text-[13px] font-bold transition-colors hover:bg-brand-700 disabled:opacity-60">Send</button>
                 {emoji && (
                   <div className="absolute bottom-[48px] right-1 z-20 grid w-[232px] grid-cols-6 border border-line bg-panel-on p-1.5">
+                    <button
+                      type="button"
+                      disabled={!state.canFly}
+                      aria-label={state.canFly ? "FlyDollar emoji" : `FlyDollar emoji, unlocks at ${FLY_UNLOCK.toLocaleString()} points`}
+                      onClick={() => { setText((t) => t + FLY); input.current?.focus(); }}
+                      className="relative p-1.5 text-[20px] leading-none hover:bg-gray-100 disabled:cursor-not-allowed"
+                    >
+                      <FlyEmoji className={state.canFly ? "" : "opacity-40"} />
+                      {!state.canFly && (
+                        <svg viewBox="0 0 24 24" aria-hidden className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 text-mint" fill="currentColor"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v11H5V10zm3 0h6V8a3 3 0 0 0-6 0z" /></svg>
+                      )}
+                    </button>
                     {EMOJI.map((e) => (
                       <button key={e} type="button" onClick={() => { setText((t) => t + e); input.current?.focus(); }} className="p-1.5 text-[20px] leading-none hover:bg-gray-100">
                         {e}
                       </button>
                     ))}
+                    {!state.canFly && (
+                      <p className="col-span-6 mt-1 flex items-center gap-1.5 border-t border-line px-1 pt-1.5 text-[12px] text-gray-700">
+                        <FlyEmoji /> Earn {Math.ceil(FLY_UNLOCK - state.earned).toLocaleString()} more points to unlock
+                      </p>
+                    )}
                   </div>
                 )}
               </form>
@@ -277,10 +301,11 @@ function Row({
 const NAME_COLORS = ["text-[#8CC8FF]", "text-[#8FE0B8]", "text-[#D9B0FF]", "text-[#FFBE85]", "text-[#7FDCE0]", "text-[#FFADC8]", "text-[#DDD98A]"];
 const nameColor = (id: number) => NAME_COLORS[id % NAME_COLORS.length];
 
-/** Makes @mentions stand out. */
+/** Makes @mentions stand out and draws the FlyDollar emoji. */
 function highlight(body: string) {
-  return body.split(/(@[\p{L}\p{N}_.\-]{2,40})/gu).map((part, i) =>
-    part.startsWith("@") ? <span key={i} className="font-semibold text-brand-300">{part}</span> : <React.Fragment key={i}>{part}</React.Fragment>
+  return body.split(/(:fly:|@[\p{L}\p{N}_.\-]{2,40})/gu).map((part, i) =>
+    part === FLY ? <FlyEmoji key={i} />
+    : part.startsWith("@") ? <span key={i} className="font-semibold text-brand-300">{part}</span> : <React.Fragment key={i}>{part}</React.Fragment>
   );
 }
 
