@@ -11,7 +11,8 @@ export default function PayoutRow() {
   const { user } = useAuth();
   const methods = useStats()?.payoutMethods ?? [];
   if (!methods.length) return null;
-  const cols = Math.min(5, methods.length);
+  const n = methods.length;
+  const cols = n <= 5 ? n : Math.min(5, Math.ceil(n / 2)); // 6 options: 3 + 3
   return (
     <section aria-label="Cash-out options" className="fd-payouts" style={{ "--cols": cols } as React.CSSProperties}>
       {methods.map((m) => (

@@ -6,6 +6,7 @@ import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
+import PayoutBadge from "@/components/PayoutBadge";
 import Goal from "@/components/Goal";
 
 type Method = { id: number; name: string; description: string; field_label: string; min_points: number; logo: string; kind: "payout" | "credits"; points_per_credit: number };
@@ -118,18 +119,24 @@ function CashOut() {
           <p className="mt-2 text-[14px] text-gray-600">Cash-out options are coming soon. Keep earning — your points are safe.</p>
         ) : (
           <form onSubmit={submit} className="mt-3 space-y-4">
-            <div className="flex flex-wrap gap-1.5">
-              {w.methods.map((x) => (
-                <button
-                  type="button"
-                  aria-pressed={x.id === methodId}
-                  key={x.id}
-                  onClick={() => { setMethodId(x.id); setAmount(""); setAccount(""); }}
-                  className={`min-h-[38px] px-3.5 font-head text-[13px] font-semibold transition-colors ${x.id === methodId ? "bg-mint-note text-mint-ink" : "bg-panel-on hover:bg-line"}`}
-                >
-                  {x.name}
-                </button>
-              ))}
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {w.methods.map((x) => {
+                const on = x.id === methodId;
+                return (
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={x.name}
+                    key={x.id}
+                    onClick={() => { setMethodId(x.id); setAmount(""); setAccount(""); }}
+                    className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 rounded-[8px] border-2 px-2 py-2 transition-colors ${on ? "border-mint-note bg-pine" : "border-line bg-[#16050A] hover:border-[#8A3444]"}`}
+                  >
+                    {on && <svg viewBox="0 0 24 24" aria-hidden className="absolute right-1.5 top-1.5 h-4 w-4 rounded-full bg-mint-note p-0.5 text-mint-ink" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+                    <PayoutBadge name={x.name} logo={x.logo} className="!h-[38px] !w-auto max-w-full !border-0 !bg-transparent !px-0" />
+                    <span className="text-[13px] text-gray-700">From {(x.kind === "credits" ? Math.max(x.min_points, x.points_per_credit) : x.min_points).toLocaleString()} points</span>
+                  </button>
+                );
+              })}
             </div>
             {m?.description && <p className="text-gray-700">{m.description}</p>}
             {m && isCredits && (

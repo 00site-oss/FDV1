@@ -46,9 +46,9 @@ export default function Landing() {
           <section id="earn" className={`${BAND} bg-panel`}>
             <h2 className={`${H2} mb-3`}>Three ways to earn</h2>
             <div className="grid gap-2.5 sm:grid-cols-3">
-              <OfferwallCard w={{ slug: "surveys", name: "Surveys", category: "surveys" }} text="Share your opinion with trusted partners" href="/signup" action="Start" />
-              <OfferwallCard w={{ slug: "apps", name: "Apps and games", category: "offers" }} text="Install, play for a while and get points" href="/signup" action="Start" />
-              <OfferwallCard w={{ slug: "tasks", name: "Quick tasks", category: "offers" }} text="Small jobs for a spare moment" href="/signup" action="Start" />
+              <OfferwallCard w={{ slug: "surveys", name: "Surveys", category: "surveys" }} icon="surveys" text="Share your opinion with trusted partners" href="/signup" action="Start" />
+              <OfferwallCard w={{ slug: "apps", name: "Apps and games", category: "offers" }} icon="offers" text="Install, play for a while and get points" href="/signup" action="Start" />
+              <OfferwallCard w={{ slug: "tasks", name: "Quick tasks", category: "bonus" }} icon="tasks" text="Small jobs for a spare moment" href="/signup" action="Start" />
             </div>
           </section>
 

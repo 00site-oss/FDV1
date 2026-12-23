@@ -34,10 +34,10 @@ export default function EarnPage() {
       ) : (
         <>
           {walls.length === 0 && <p className="mb-4 bg-panel-dark px-4 py-3 text-gray-700">No surveys or offers are available yet. Check back soon.</p>}
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 [&>:last-child:nth-child(odd)]:col-span-2">
             {sorted.map((w) => <OfferwallCard key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
             {gameOpen && !banned && (
-              <OfferwallCard w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", is_new: credits > 0 }} text="Flip 3 squares and match them" href="/game" action="Play" />
+              <OfferwallCard w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", logo: "/credits-logo.png", is_new: credits > 0 }} text="Flip 3 squares and match them." href="/game" action="Play" />
             )}
             <BonusCode disabled={banned} />
           </div>
