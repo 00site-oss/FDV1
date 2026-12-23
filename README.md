@@ -83,6 +83,8 @@ Conversions · Postback log. Admins can also delete chat messages from the Chat 
 `components/Shell.tsx` is the frame around every page. Members see: top bar, page, chat/support panel,
 activity log and cash-out options. On phones the menu is fixed to the bottom and chat has its own page.
 
+- **Chat**: the FlyDollar emoji (`public/emoji-fly.svg`) unlocks at 1,000 points from surveys and offers. Change it in
+  `lib/chatEmoji.ts`.
 - **Support**: members write from the Support side of the chat panel (also when chat is locked or they are
   banned). Answer in **Admin → Support**; members get a notification.
 - **Notifications** (bell): points from partners, chargebacks, admin adjustments, handled cash-outs and

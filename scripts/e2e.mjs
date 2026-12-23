@@ -385,6 +385,20 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   ok(await admin(`/api/admin/payout-methods/${fc.id}`, { enabled: false }, "PATCH"), "credits option off");
 }
 
+// --- the FlyDollar emoji unlocks at 1,000 earned ---
+{
+  const f = client();
+  ok(await f("/api/auth/signup", { email: `fly${run}@t.co`, password: "secret1" }), "signup fly");
+  const F = (await f("/api/me")).user.id;
+  await pb("cpx", cpxp(F, `f1-${run}`, 999));
+  assert.equal((await f("/api/chat")).canFly, false, "locked at 999");
+  assert.equal((await f("/api/chat", { body: "typed by hand :fly:" })).status, 403, "can't be typed either");
+  await pb("cpx", cpxp(F, `f2-${run}`, 1));
+  assert.equal((await f("/api/chat")).canFly, true, "unlocked at 1,000");
+  ok(await f("/api/chat", { body: "hi :fly:" }), "can use it");
+  ok(await admin("/api/chat", { body: ":fly:" }), "the owner always can");
+}
+
 // --- support, notifications and the activity log ---
 {
   const m1 = client(), m2 = client();

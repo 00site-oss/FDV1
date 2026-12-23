@@ -2,6 +2,7 @@ import { route, body, HttpError } from "@/lib/api";
 import { one, query } from "@/lib/db";
 import { CHAT_UNLOCK, wallet } from "@/lib/rewards";
 import { levelFor } from "@/lib/levels";
+import { FLY, FLY_UNLOCK } from "@/lib/chatEmoji";
 
 const ONLINE_WINDOW = "2 minutes";
 
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export type ChatRole = "owner" | "mod" | "user";
 
 async function access(user: { id: number; role: string }) {
-  if (user.role === "admin") return { unlocked: true, canPost: true, earned: 0, reason: "", myRole: "owner" as ChatRole, canDeleteOwn: true };
+  if (user.role === "admin") return { unlocked: true, canPost: true, canFly: true, earned: 0, reason: "", myRole: "owner" as ChatRole, canDeleteOwn: true };
   const [w, u] = await Promise.all([
     wallet(user.id),
     one("SELECT banned, chat_muted, chat_role, chat_can_delete FROM users WHERE id = $1", [user.id]),
@@ -18,7 +19,7 @@ async function access(user: { id: number; role: string }) {
   const myRole: ChatRole = u?.chat_role === "mod" && !u?.banned ? "mod" : "user";
   const unlocked = w.earned >= CHAT_UNLOCK || myRole === "mod";
   const reason = u?.banned ? "Your account is banned." : u?.chat_muted ? "You've been muted." : "";
-  return { unlocked, canPost: unlocked && !reason, earned: w.earned, reason, myRole, canDeleteOwn: !!u?.chat_can_delete };
+  return { unlocked, canPost: unlocked && !reason, canFly: w.earned >= FLY_UNLOCK, earned: w.earned, reason, myRole, canDeleteOwn: !!u?.chat_can_delete };
 }
 
 /** Public chat room. Poll with ?after=<last id> for new messages. */
@@ -65,6 +66,8 @@ export const POST = route(async (req, _ctx, user) => {
   const text = String((await body<{ body?: string }>(req)).body ?? "").replace(/\s+/g, " ").trim();
   if (!text) throw new HttpError(400, "Write a message first.");
   if (text.length > 300) throw new HttpError(400, "Messages can be up to 300 characters.");
+  if (text.includes(FLY) && !a.canFly)
+    throw new HttpError(403, `The FlyDollar emoji unlocks at ${FLY_UNLOCK.toLocaleString("en-US")} points from surveys and offers.`);
   if (user.role !== "admin") {
     const recent = await one(
       "SELECT 1 FROM chat_messages WHERE user_id = $1 AND created_at > now() - interval '3 seconds'",
