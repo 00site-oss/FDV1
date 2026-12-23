@@ -1,19 +1,30 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
+import localFont from "next/font/local";
 import { useRouter } from "next/navigation";
-import SiteShell from "./SiteShell";
+import BottomNav from "./BottomNav";
+import PaperPlane from "./PaperPlane";
+import PayoutBadge from "./PayoutBadge";
 import { useAuth } from "./providers/AuthProvider";
-import { useStats, usd } from "./useStats";
+import { useStats } from "./useStats";
+
+const bricolage = localFont({ src: "../app/fonts/bricolage-grotesque.woff2", weight: "200 800", display: "swap" });
 
 /* Content kept true to how FlyDollar actually works. */
 
-const POINTS = [
-  "Trusted survey partners",
-  "Apps, games & quick tasks",
-  "Points added automatically",
-  "No credit card needed",
+const NAV = [
+  { href: "#earn", label: "Ways to earn" },
+  { href: "#how", label: "How it works" },
+  { href: "#rewards", label: "Rewards" },
+  { href: "#faq", label: "FAQ" },
+];
+
+const WAYS = [
+  { title: "Surveys", text: "Share your opinion with trusted survey partners.", href: "/signup?to=surveys" },
+  { title: "Apps & games", text: "Install something new, play for a while, and get points for it.", href: "/signup?to=offers" },
+  { title: "Quick tasks", text: "Small jobs you can finish in a spare moment.", href: "/signup?to=offers" },
 ];
 
 const STEPS = [
@@ -46,205 +57,163 @@ const FAQ = [
   },
 ];
 
-/* ---- classic icons ---- */
-const Clipboard = () => (
-  <svg viewBox="0 0 48 48" className="h-12 w-12 shrink-0" aria-hidden>
-    <rect x="9" y="7" width="28" height="36" rx="3" fill="#c99a5b" />
-    <rect x="12" y="11" width="22" height="29" rx="1.5" fill="#fff" />
-    <rect x="17" y="4" width="12" height="7" rx="2" fill="#7b8794" />
-    {[17, 23, 29].map((y) => (
-      <g key={y}>
-        <rect x="15" y={y} width="3" height="3" rx=".5" fill="#2f6bc4" />
-        <rect x="20" y={y + 0.5} width="11" height="2" rx="1" fill="#b8c2cf" />
-      </g>
-    ))}
-    <path d="M27 36l5 5 11-12" stroke="#43a047" strokeWidth="4.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-const Gift = () => (
-  <svg viewBox="0 0 48 48" className="h-12 w-12 shrink-0" aria-hidden>
-    <rect x="7" y="19" width="34" height="23" rx="2" fill="#f6b73c" />
-    <rect x="5" y="13" width="38" height="8" rx="2" fill="#f9c855" />
-    <rect x="21" y="13" width="6" height="29" fill="#e2453b" />
-    <path d="M24 13c-6-10-15-8-12-2 2 3 12 2 12 2zm0 0c6-10 15-8 12-2-2 3-12 2-12 2z" fill="#e2453b" />
-  </svg>
-);
-const Wallet = () => (
-  <svg viewBox="0 0 48 48" className="h-12 w-12 shrink-0" aria-hidden>
-    <rect x="12" y="5" width="22" height="14" rx="1.5" fill="#5cb85c" transform="rotate(-12 23 12)" />
-    <rect x="15" y="7" width="22" height="14" rx="1.5" fill="#7ccf7c" transform="rotate(6 26 14)" />
-    <rect x="5" y="15" width="38" height="27" rx="4" fill="#a0673a" />
-    <rect x="5" y="15" width="38" height="6" rx="3" fill="#b77a47" />
-    <rect x="30" y="25" width="13" height="9" rx="3" fill="#8a5530" />
-    <circle cx="35" cy="29.5" r="2" fill="#f2c46a" />
-  </svg>
-);
-const Check = () => (
-  <svg viewBox="0 0 20 20" className="mt-[3px] h-4 w-4 shrink-0 text-emerald-400" fill="currentColor" aria-hidden>
-    <path d="M7.6 13.3L4.3 10l-1.4 1.4 4.7 4.7L17.4 6.3 16 4.9z" />
-  </svg>
-);
+const WRAP = "mx-auto max-w-[1280px] px-5 sm:px-6";
+const PAD = "py-[clamp(64px,9vw,120px)]";
+const H2 = "text-[clamp(36px,4.4vw,60px)] font-extrabold leading-none tracking-[-0.035em]";
+const CTA =
+  "inline-block rounded-full bg-[#D9172F] font-semibold text-white transition-colors hover:bg-[#C9F0DC] hover:text-[#2A0509]";
 
-const Tick = () => (
-  <svg viewBox="0 0 20 20" className="mt-[2px] h-[17px] w-[17px] shrink-0" aria-hidden>
-    <circle cx="10" cy="10" r="10" fill="#3fae49" />
-    <circle cx="10" cy="10" r="9" fill="url(#tk)" />
-    <defs><linearGradient id="tk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6fd36f" /><stop offset="1" stopColor="#2f9a3a" /></linearGradient></defs>
-    <path d="M5.6 10.3l2.9 2.9 5.9-6.1" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
+/** Public homepage. It has its own full-width header and footer; every other page uses SiteShell. */
 export default function Landing() {
   const router = useRouter();
   const { user, loading } = useAuth();
-  const [open, setOpen] = useState<number | null>(0);
-  const minPts = (useStats()?.minCashout ?? 1000).toLocaleString();
+  const stats = useStats();
+  const minPts = (stats?.minCashout ?? 1000).toLocaleString();
+  const methods = stats?.payoutMethods ?? [];
 
   useEffect(() => {
     if (!loading && user) router.replace(user.role === "admin" ? "/admin" : "/home");
   }, [loading, user, router]);
 
   return (
-    <SiteShell flush>
-      {/* hero: your logo up front, headline, call to action, live numbers */}
-      <section className="fd-hero relative mt-3 overflow-hidden rounded-2xl border border-white/15 px-5 pb-8 pt-10 text-center shadow-[0_10px_40px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.12)] sm:px-10 sm:pb-10 sm:pt-14">
-        <div className="pointer-events-none absolute -left-24 -top-28 h-[420px] w-[420px] rounded-full bg-[#c0283a]/30 blur-[100px]" aria-hidden />
-        <div className="pointer-events-none absolute -right-24 -top-28 h-[420px] w-[420px] rounded-full bg-[#2bb3ba]/25 blur-[100px]" aria-hidden />
-        <div className="fd-grid pointer-events-none absolute inset-0" aria-hidden />
-
-        <div className="relative mx-auto max-w-3xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3.5 py-1 text-[12px] font-bold uppercase tracking-[0.14em] text-brand-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-            Free to join · 1,000 points = $1
-          </span>
-
-          {/* the logo, with a glow and a light that sweeps across it */}
-          <div className="relative mx-auto mt-7 w-full max-w-[560px]">
-            <div className="absolute -bottom-4 left-0 right-[45%] top-1/4 rounded-full bg-[radial-gradient(closest-side,rgba(230,40,55,.5),transparent)] blur-2xl" aria-hidden />
-            <div className="absolute -bottom-4 left-[45%] right-0 top-1/4 rounded-full bg-[radial-gradient(closest-side,rgba(60,200,207,.32),transparent)] blur-2xl" aria-hidden />
-            <div className="fd-logo-shine relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.png" alt="FlyDollar" width={1402} height={237} className="relative w-full select-none drop-shadow-[0_6px_18px_rgba(0,0,0,.55)]" draggable={false} />
-            </div>
-            <div className="mx-auto mt-5 h-px w-4/5 bg-gradient-to-r from-transparent via-white/40 to-transparent" aria-hidden />
-          </div>
-
-          <h1 className="mt-6 text-[30px] font-extrabold leading-[1.1] tracking-tight text-ink sm:text-[44px]" style={{ textShadow: "0 2px 6px rgba(0,0,0,.45)" }}>
-            Get Paid to Take <span className="text-[#ff5a63]">Surveys</span> &amp; Complete Easy{" "}
-            <span className="text-[#4fe0e6]">Offers!</span>
-          </h1>
-          <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-ink/80 sm:text-[17px]">
-            Share your opinion, try apps and games, and finish quick tasks. Points are added automatically, and you can cash out
-            from {minPts} points.
-          </p>
-
-          <ul className="mx-auto mt-5 flex max-w-3xl flex-wrap justify-center gap-2 md:-mx-20 md:max-w-none">
-            {POINTS.map((p) => (
-              <li key={p} className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-[13px] text-ink/90">
-                <Tick />
-                {p}
-              </li>
+    <div className={`fd-landing ${bricolage.className} min-h-screen overflow-x-hidden bg-[#1C0509] pb-[68px] text-[18px] leading-normal text-[#FBEFF1] sm:pb-0`}>
+      <header className={`${WRAP} flex items-center justify-between gap-6 py-5 sm:py-6`}>
+        <Link href="/" aria-label="FlyDollar home" className="shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="FlyDollar" width={1402} height={237} className="h-auto w-[140px] sm:w-[188px]" />
+        </Link>
+        <div className="flex items-center gap-5 text-[17px] font-medium lg:gap-7">
+          <nav aria-label="Page sections" className="hidden gap-7 lg:flex">
+            {NAV.map((n) => (
+              <a key={n.href} href={n.href} className="py-2.5 hover:text-[#C9F0DC]">{n.label}</a>
             ))}
-          </ul>
-
-          <div className="mt-7 flex flex-col items-center gap-3">
-            <Link href="/signup" className="fd-cta inline-flex w-full max-w-sm flex-col items-center whitespace-nowrap rounded-xl px-6 py-3.5 text-center sm:w-auto">
-              <span className="text-[16px] font-extrabold uppercase tracking-wide sm:text-[18px]" style={{ textShadow: "0 1px 1px rgba(0,0,0,.35)" }}>
-                Create Your Free Account →
-              </span>
-              <span className="text-[12px] text-white/85">Takes under 60 seconds</span>
-            </Link>
-            <Link href="/login" className="text-[14px] font-semibold text-brand-300 hover:text-ink">
-              Already a member? <span className="underline underline-offset-4">Log in</span>
-            </Link>
-          </div>
-
-          <HeroStats />
+          </nav>
+          <Link href="/login" className="whitespace-nowrap py-2.5 hover:text-[#C9F0DC]">Log in</Link>
+          <Link href="/signup" className={`${CTA} whitespace-nowrap px-5 py-2.5`}>Join free</Link>
         </div>
-      </section>
+      </header>
 
-      {/* feature boxes */}
-      <section id="rewards" className="mt-5 grid scroll-mt-4 gap-4 md:grid-cols-3">
-        <Feature icon={<Clipboard />} title="Take Surveys" text="Share your opinion and earn points for every completed survey." />
-        <Feature icon={<Gift />} title="Complete Offers" text="Earn points trying new apps and games and finishing quick tasks." />
-        <Feature icon={<Wallet />} title="Cash Out" text={`1,000 points = $1. Cash out from ${minPts} points.`} />
-      </section>
-
-      {/* how it works */}
-      <section id="how" className="mt-8 scroll-mt-4">
-        <h2 className="border-b border-white/10 pb-2 text-[20px] font-bold text-ink">How It Works</h2>
-        <div className="mt-4 grid items-center gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
-          {STEPS.map((s, i) => (
-            <React.Fragment key={s.n}>
-              <div className="flex items-center gap-3">
-                <span className="fd-step flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[20px] font-bold text-ink">{s.n}</span>
-                <div>
-                  <h3 className="text-[15px] font-bold text-ink">{s.n}. {s.title}</h3>
-                  <p className="text-[13px] leading-snug text-gray-600">{s.text}</p>
-                </div>
-              </div>
-              {i < STEPS.length - 1 && (
-                <svg viewBox="0 0 24 48" className="hidden h-12 w-6 text-ink/20 md:block" aria-hidden>
-                  <path d="M2 2l18 22L2 46" stroke="currentColor" strokeWidth="6" fill="none" strokeLinejoin="round" />
-                </svg>
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="mt-9 scroll-mt-4">
-        <h2 className="border-b border-white/10 pb-2 text-[20px] font-bold text-ink">Frequently Asked Questions</h2>
-        <div className="mt-4 divide-y divide-white/10 overflow-hidden rounded-lg border border-white/10 fd-cardbody">
-          {FAQ.map((f, i) => (
-            <div key={f.q}>
-              <button
-                onClick={() => setOpen(open === i ? null : i)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[14.5px] font-semibold text-ink hover:bg-white/5"
-                aria-expanded={open === i}
-              >
-                {f.q}
-                <span className="text-[18px] leading-none text-[#f5b82e]">{open === i ? "−" : "+"}</span>
-              </button>
-              {open === i && <p className="px-4 pb-3 text-[13.5px] leading-relaxed text-gray-600">{f.a}</p>}
+      <main>
+        <section className={`${WRAP} pb-[clamp(64px,9vw,120px)] pt-[clamp(24px,4vw,56px)]`}>
+          <h1 className="text-[clamp(50px,11.4vw,158px)] font-extrabold leading-[0.88] tracking-[-0.05em]">
+            Your spare
+            <br />
+            minutes, paid
+          </h1>
+          <div className="flex flex-col gap-x-12 gap-y-10 md:flex-row md:items-start">
+            <div className="flex flex-col items-start gap-7 pt-8 md:w-[36%] md:max-w-[420px] md:shrink-0 md:pt-12">
+              <p className="text-[20px] leading-[1.4] sm:text-[22px]">
+                Take surveys, try apps and games, and finish quick tasks. Points are added automatically, and you can cash out
+                from {minPts} points.
+              </p>
+              <Link href="/signup" className={`${CTA} whitespace-nowrap px-8 py-[18px] text-[20px] leading-tight md:px-6 md:text-[18px] lg:px-8 lg:text-[21px]`}>
+                Create your free account
+              </Link>
+              <p className="text-[17px]">Takes under 60 seconds. No credit card needed.</p>
             </div>
-          ))}
+            <div className="fd-plane min-w-0 flex-1 md:-mr-6">
+              <PaperPlane />
+            </div>
+          </div>
+        </section>
+
+        <section id="earn" className="scroll-mt-4 bg-[#120306]">
+          <div className={`${WRAP} ${PAD}`}>
+            <h2 className={`${H2} mb-10`}>Three ways to earn</h2>
+            {WAYS.map((w) => (
+              <Link key={w.title} href={w.href} className="group flex flex-col gap-x-12 gap-y-3 border-t-[3px] border-[#5A1620] py-7 md:flex-row md:items-baseline">
+                <h3 className="text-[clamp(48px,8vw,112px)] font-extrabold leading-[0.95] tracking-[-0.05em] text-[#FF5468] transition-colors group-hover:text-[#C9F0DC] md:w-[56%] md:shrink-0">
+                  {w.title}
+                </h3>
+                <p className="max-w-[40ch] text-[20px] leading-[1.4]">{w.text}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section id="how" className="scroll-mt-4">
+          <div className={`${WRAP} ${PAD}`}>
+            <h2 className={`${H2} mb-10`}>How it works</h2>
+            <ol className="grid gap-10 md:grid-cols-3">
+              {STEPS.map((s) => (
+                <li key={s.n}>
+                  <h3 className="text-[26px] font-bold leading-tight tracking-[-0.02em]">{s.n}. {s.title}</h3>
+                  <p className="mt-2 max-w-[36ch] text-[#E6CDD1]">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section id="rewards" className="scroll-mt-4 bg-[#06282C] text-[#D6F5E5]">
+          <div className={`${WRAP} ${PAD}`}>
+            <h2 className={H2}>1,000 points is $1</h2>
+            <p className="mb-12 mt-4 max-w-[48ch] text-[20px]">
+              You can cash out from {minPts} points. Each cash-out option shows its own minimum.
+            </p>
+            <div className="flex flex-col gap-6 md:flex-row md:items-end">
+              <Bill usd="$0.10" pts="100" className="w-1/2 border-[3px] border-[#2C7A78] bg-[#0B3A3E] md:w-auto md:flex-[2]" size="text-[clamp(32px,3.4vw,46px)]" />
+              <Bill usd="$1" pts="1,000" className="w-3/4 border-[3px] border-[#2C7A78] bg-[#0B3A3E] md:w-auto md:flex-[3]" size="text-[clamp(48px,5.4vw,76px)]" />
+              <Bill usd="$10" pts="10,000" className="w-full bg-[#BFE8D0] text-[#06282C] md:w-auto md:flex-[5]" size="text-[clamp(80px,11vw,158px)]" />
+            </div>
+            {methods.length > 0 && (
+              <div className="mt-12 flex flex-wrap gap-3" aria-label="Cash-out options">
+                {methods.map((m) => (
+                  <PayoutBadge key={m.name} name={m.name} logo={m.logo} />
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section id="faq" className="scroll-mt-4 bg-[#120306]">
+          <div className={`${WRAP} ${PAD} grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_2fr]`}>
+            <h2 className={H2}>Before you join</h2>
+            <div>
+              {FAQ.map((f, i) => (
+                <details key={f.q} open={i === 0} className="border-t border-[#5A1620] py-5 first:border-t-0 first:pt-0">
+                  <summary className="cursor-pointer text-[21px] font-semibold sm:text-[24px]">{f.q}</summary>
+                  <p className="mt-2 max-w-[64ch] text-[#E6CDD1]">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className={`${WRAP} ${PAD} flex flex-col items-start justify-between gap-10 md:flex-row md:items-end`}>
+          <h2 className="text-[clamp(52px,9vw,128px)] font-extrabold leading-[0.9] tracking-[-0.045em]">
+            Ready for
+            <br />
+            takeoff?
+          </h2>
+          <Link href="/signup" className={`${CTA} px-8 py-[18px] text-[20px] leading-tight sm:text-[21px]`}>
+            Create your free account
+          </Link>
+        </section>
+      </main>
+
+      <footer className="border-t border-[#5A1620]">
+        <div className={`${WRAP} flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-6 text-[16px] text-[#E6CDD1]`}>
+          <p>&copy; {new Date().getFullYear()} FlyDollar. All rights reserved.</p>
+          <div className="flex flex-wrap gap-x-6">
+            <a href="#how" className="py-2 hover:text-white">How it works</a>
+            <a href="#rewards" className="py-2 hover:text-white">Rewards</a>
+            <a href="#faq" className="py-2 hover:text-white">FAQ</a>
+            <Link href="/login" className="py-2 hover:text-white">Log in</Link>
+          </div>
         </div>
-      </section>
-    </SiteShell>
+      </footer>
+      <BottomNav />
+    </div>
   );
 }
 
-function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
+/** A banknote-shaped card; the bigger the amount, the bigger the note. */
+function Bill({ usd, pts, size, className }: { usd: string; pts: string; size: string; className: string }) {
   return (
-    <Link href="/signup" className="block overflow-hidden rounded-lg border border-white/10 shadow-[0_4px_14px_rgba(0,0,0,.4)] transition hover:border-white/25">
-      <div className="fd-cardtop border-b border-black/40 px-3 py-2 text-[15px] font-bold text-ink">{title}</div>
-      <div className="fd-cardbody flex items-center gap-3 px-3 py-3">
-        {icon}
-        <p className="text-[13px] leading-snug text-gray-700">{text}</p>
-      </div>
-    </Link>
-  );
-}
-
-/** Live numbers under the call to action (real data from /api/public/stats). */
-function HeroStats() {
-  const s = useStats();
-  if (!s) return null;
-  const items = [
-    { k: "Members", v: s.members.toLocaleString() },
-    { k: "Paid out", v: usd(s.paidCents) },
-    { k: "Offers completed", v: s.offersDone.toLocaleString() },
-  ];
-  return (
-    <dl className="mx-auto mt-8 grid max-w-[520px] grid-cols-3 divide-x divide-white/10 overflow-hidden rounded-lg border border-white/10 bg-white/[0.04]">
-      {items.map((i) => (
-        <div key={i.k} className="px-3 py-2 text-center">
-          <dd className="text-[17px] font-extrabold text-ink">{i.v}</dd>
-          <dt className="text-[11px] uppercase tracking-wide text-gray-500">{i.k}</dt>
-        </div>
-      ))}
-    </dl>
+    <div className={`flex aspect-[2.2] flex-col justify-between p-4 lg:p-6 ${className}`}>
+      <span className={`${size} font-extrabold leading-[0.9] tracking-[-0.05em]`}>{usd}</span>
+      <span className="text-[17px] font-semibold leading-tight lg:text-[20px]">{pts} points</span>
+    </div>
   );
 }

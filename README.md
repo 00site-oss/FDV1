@@ -84,4 +84,5 @@ Conversions · Postback log. Admins can also delete chat messages from the Chat 
 
 ## Homepage picture
 
-The homepage panel shows your logo from `public/logo.png` (transparent PNG). Replace that file to change it.
+The paper plane is drawn in `components/PaperPlane.tsx`; the page itself is `components/Landing.tsx`.
+The logo comes from `public/logo.png` (transparent PNG). Replace that file to change it.
