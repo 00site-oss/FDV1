@@ -12,6 +12,7 @@ const config: Config = {
         bg: "#1C0509", // page
         deep: "#120306", // darker bands, table heads, inputs
         surface: "#2A0B12", // cards
+        panel: { DEFAULT: "#260A11", dark: "#1F070D", on: "#3D111C" }, // signed-in frame: main, side/logs, selected
         line: "#5A1620", // borders and dividers
         field: "#9A5562", // text field borders
         ink: "#FBEFF1", // main text
@@ -45,6 +46,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        head: ["var(--font-head)", "system-ui", "sans-serif"], // signed-in pages
       },
       keyframes: {
         fadeUp: {

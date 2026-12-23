@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import SiteShell from "./SiteShell";
+import MemberShell from "./MemberShell";
 import { ArrowLeft } from "./Icons";
 import { useAuth } from "./providers/AuthProvider";
 
@@ -44,18 +44,18 @@ export default function AppShell({
   }
 
   return (
-    <SiteShell>
+    <MemberShell>
       {backLabel && (
         <button
           onClick={() => backHref && router.push(backHref)}
-          className="mb-4 inline-flex items-center gap-2 text-[17px] font-medium text-brand-400 hover:underline"
+          className="mb-3 inline-flex items-center gap-1.5 font-medium text-brand-400 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" /> {backLabel}
         </button>
       )}
 
       {(title || subtitle) && (
-        <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-2">
             {backHref && !backLabel && (
               <button
@@ -67,8 +67,8 @@ export default function AppShell({
               </button>
             )}
             <div>
-              {title && <h1 className="text-[clamp(40px,6vw,76px)] font-extrabold leading-[0.95] tracking-[-0.045em]">{title}</h1>}
-              {subtitle && <p className="mt-3 max-w-[60ch] text-[18px] text-gray-700">{subtitle}</p>}
+              {title && <h1 className="text-[22px] leading-tight">{title}</h1>}
+              {subtitle && <p className="mt-1 text-gray-700">{subtitle}</p>}
             </div>
           </div>
           {right}
@@ -85,6 +85,6 @@ export default function AppShell({
       )}
 
       <div className="animate-fadeUp">{children}</div>
-    </SiteShell>
+    </MemberShell>
   );
 }

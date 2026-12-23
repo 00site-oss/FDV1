@@ -8,6 +8,8 @@ import Flag, { countryName } from "@/components/Flag";
 import { COUNTRY_CODES } from "@/lib/countryCodes";
 import PayoutBadge from "@/components/PayoutBadge";
 import { LOGOS } from "@/lib/payoutLogos";
+import { Bubbles, type SupportMsg } from "@/components/chat/SupportPanel";
+import { timeAgo } from "@/lib/format";
 
 /* ---------- types ---------- */
 
@@ -25,21 +27,23 @@ type AUser = { id: number; email: string; name: string | null; created_at: strin
 type Conv = { id: number; wall: string; txn_id: string; kind: string; points: number; usd: number | null; offer_name: string | null; reversed: boolean; ip: string | null; created_at: string; email: string };
 type Log = { id: number; slug: string; ip: string | null; query: string; ok: boolean; result: string; created_at: string; retried_at: string | null };
 
-const TABS = ["offerwalls", "cash-outs", "payout options", "bonus codes", "game", "users", "conversions", "postback log"] as const;
+const TABS = ["offerwalls", "cash-outs", "support", "payout options", "bonus codes", "game", "users", "conversions", "postback log"] as const;
+type Thread = { user_id: number; email: string; name: string | null; banned: boolean; body: string; created_at: string; from_staff: boolean; waiting: boolean };
 type Tab = (typeof TABS)[number];
 type Act = (fn: () => Promise<string | void>) => Promise<void>;
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
-const input = "w-full border-2 border-field bg-deep px-3 py-2 text-[16px] text-ink outline-none focus:border-mint";
-const btn = "fd-btn px-5 py-2 text-[16px] disabled:opacity-50";
-const btn2 = "rounded-full border border-gray-300 px-3.5 py-1.5 text-[15px] font-medium text-gray-800 transition-colors hover:border-mint hover:text-mint";
-const card = "bg-surface p-5";
+const input = "w-full border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-mint";
+const btn = "fd-btn px-5 py-2 text-[14px] disabled:opacity-50";
+const btn2 = "rounded-[3px] border border-gray-300 px-3.5 py-1.5 text-[13px] font-medium text-gray-800 transition-colors hover:border-mint hover:text-mint";
+const card = "bg-panel-dark p-4";
 
 export default function AdminPage() {
   const [tab, setTab] = useState<Tab>("offerwalls");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [tick, setTick] = useState(0);
   const [pending, setPending] = useState(0);
+  const [waiting, setWaiting] = useState(0); // support conversations without an answer
 
   const act: Act = useCallback(async (fn) => {
     setMsg(null);
@@ -56,28 +60,34 @@ export default function AdminPage() {
     api<{ withdrawals: Withdrawal[] }>("/api/admin/withdrawals")
       .then((d) => setPending(d.withdrawals.filter((w) => w.status === "pending").length))
       .catch(() => {});
+    const count = () => api<{ threads: Thread[] }>("/api/admin/support").then((d) => setWaiting(d.threads.filter((t) => t.waiting).length)).catch(() => {});
+    count();
+    const t = setInterval(count, 30000);
+    return () => clearInterval(t);
   }, [tick]);
 
   return (
-    <AppShell admin title="Admin" subtitle="Offerwalls, cash-outs and users.">
-      <div className="mb-8 flex flex-wrap gap-x-6 gap-y-1 border-b border-line">
+    <AppShell admin title="Admin" subtitle="Offerwalls, cash-outs, support and users.">
+      <div className="mb-4 flex flex-wrap gap-x-5 gap-y-1 border-b border-line">
         {TABS.map((t) => (
           <button
             key={t}
             onClick={() => { setTab(t); setMsg(null); }}
             aria-pressed={tab === t}
-            className={`border-b-[3px] py-2.5 text-[17px] font-medium first-letter:uppercase ${tab === t ? "border-brand-500 text-ink" : "border-transparent text-gray-600 hover:text-mint"}`}
+            className={`border-b-[3px] py-2.5 text-[14px] font-medium first-letter:uppercase ${tab === t ? "border-brand-500 text-ink" : "border-transparent text-gray-600 hover:text-mint"}`}
           >
             {t}
-            {t === "cash-outs" && pending > 0 && <span className="ml-2 bg-brand-600 px-1.5 text-[15px] text-white">{pending}</span>}
+            {t === "cash-outs" && pending > 0 && <span className="ml-2 bg-brand-600 px-1.5 text-[13px] text-white">{pending}</span>}
+            {t === "support" && waiting > 0 && <span className="ml-2 bg-brand-600 px-1.5 text-[13px] text-white">{waiting}</span>}
           </button>
         ))}
       </div>
       {msg && (
-        <p className={`mb-6 px-5 py-4 text-[17px] ${msg.ok ? "bg-pine text-mint" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>
+        <p className={`mb-4 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-mint" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>
       )}
       {tab === "offerwalls" && <Offerwalls act={act} tick={tick} />}
       {tab === "cash-outs" && <CashOuts act={act} tick={tick} />}
+      {tab === "support" && <Support act={act} tick={tick} />}
       {tab === "payout options" && <Methods act={act} tick={tick} />}
       {tab === "bonus codes" && <BonusCodes act={act} tick={tick} />}
       {tab === "game" && <GameAdmin act={act} tick={tick} />}
@@ -95,7 +105,7 @@ function Offerwalls({ act, tick }: { act: Act; tick: number }) {
   const [open, setOpen] = useState<number | null>(null);
   const [name, setName] = useState("");
   useEffect(() => { api<{ offerwalls: Wall[] }>("/api/admin/offerwalls").then((d) => setWalls(d.offerwalls)).catch(() => {}); }, [tick]);
-  if (!walls) return <p className="text-[16px] text-gray-500">Loading…</p>;
+  if (!walls) return <p className="text-[14px] text-gray-500">Loading…</p>;
 
   return (
     <div className="space-y-3">
@@ -103,20 +113,20 @@ function Offerwalls({ act, tick }: { act: Act; tick: number }) {
         <div key={w.id} className={card}>
           <div className="flex flex-wrap items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[18px] font-bold text-ink">
-                {w.name} <span className="text-[15px] font-normal text-gray-500">/{w.slug} · {w.category}</span>
+              <p className="text-[15px] font-bold text-ink">
+                {w.name} <span className="text-[13px] font-normal text-gray-500">/{w.slug} · {w.category}</span>
               </p>
-              <p className="text-[15px] text-gray-500">
+              <p className="text-[13px] text-gray-500">
                 {w.stats ? `${w.stats.credits} completed · ${w.stats.reversals} reversed · ${Math.round(w.stats.net_points).toLocaleString()} pts paid out · $${w.stats.revenue_usd.toFixed(2)} revenue` : "No conversions yet"}
                 {!w.app_id && " · needs app id"}
               </p>
               {(w.hash_algo !== "none" || w.iframe_sig_algo !== "none") && !w.secret && (
-                <p className="mt-1 inline-block rounded bg-red-600/20 px-2 py-0.5 text-[15px] font-bold text-red-400">
+                <p className="mt-1 inline-block rounded bg-red-600/20 px-2 py-0.5 text-[13px] font-bold text-red-400">
                   Secret missing: postbacks from this network are refused. Open Settings and paste its secret key.
                 </p>
               )}
             </div>
-            <label className="flex items-center gap-2 text-[16px] font-semibold">
+            <label className="flex items-center gap-2 text-[14px] font-semibold">
               <input
                 type="checkbox"
                 checked={w.enabled}
@@ -134,8 +144,8 @@ function Offerwalls({ act, tick }: { act: Act; tick: number }) {
       ))}
 
       <div className={card}>
-        <p className="text-[18px] font-bold text-ink">Add another offerwall</p>
-        <p className="mt-1 text-[15px] text-gray-500">Creates a switched-off wall. Fill in its settings from the network&apos;s integration page, then switch it on.</p>
+        <p className="text-[15px] font-bold text-ink">Add another offerwall</p>
+        <p className="mt-1 text-[13px] text-gray-500">Creates a switched-off wall. Fill in its settings from the network&apos;s integration page, then switch it on.</p>
         <div className="mt-3 flex gap-2">
           <input className={input} placeholder="Name, e.g. BitLabs" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
           <button className={btn} disabled={!name.trim()} onClick={() => act(async () => {
@@ -160,14 +170,14 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
   const set = (k: keyof Wall) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF((x) => ({ ...x, [k]: e.target.value }));
   const field = (k: keyof Wall, label: string, help?: string, type = "text") => (
-    <label className="block text-[15px] font-semibold text-gray-700">
+    <label className="block text-[13px] font-semibold text-gray-700">
       {label}
       <input className={`${input} mt-1 font-normal`} type={type} value={String(f[k] ?? "")} onChange={set(k)} />
       {help && <span className="mt-0.5 block font-normal text-gray-500">{help}</span>}
     </label>
   );
   const algo = (k: "hash_algo" | "iframe_sig_algo", label: string) => (
-    <label className="block text-[15px] font-semibold text-gray-700">
+    <label className="block text-[13px] font-semibold text-gray-700">
       {label}
       <select className={`${input} mt-1 font-normal`} value={f[k]} onChange={set(k)}>
         {ALGOS.map((a) => <option key={a} value={a}>{a}</option>)}
@@ -185,10 +195,10 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
 
   return (
     <div className="mt-4 space-y-5 border-t border-gray-200 pt-4">
-      <div className="bg-deep p-4 text-[15px]">
+      <div className="bg-deep p-4 text-[13px]">
         <p className="font-semibold text-gray-700">Postback URL — paste this in the {w.name} dashboard:</p>
         <div className="mt-1 flex gap-2">
-          <code className="flex-1 break-all rounded bg-surface p-2 text-[14px] text-ink">{postback}</code>
+          <code className="flex-1 break-all rounded bg-panel-dark p-2 text-[13px] text-ink">{postback}</code>
           <button className={btn2} onClick={() => navigator.clipboard?.writeText(postback)}>Copy</button>
         </div>
         <p className="mt-2 text-gray-600">
@@ -198,7 +208,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
 
       <Group title="Basics">
         {field("name", "Name")}
-        <label className="block text-[15px] font-semibold text-gray-700">
+        <label className="block text-[13px] font-semibold text-gray-700">
           Category
           <select className={`${input} mt-1 font-normal`} value={f.category} onChange={set("category")}>
             <option value="offers">Offers</option>
@@ -212,20 +222,20 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
       <Group title="Card on the Earn page">
         <div className="space-y-3">
           {field("logo", "Logo image link", "An https:// link to the network's logo (PNG or SVG, ideally light or transparent). Empty shows the name.")}
-          <label className="flex items-center gap-2 text-[16px] font-semibold text-gray-700">
+          <label className="flex items-center gap-2 text-[14px] font-semibold text-gray-700">
             <input type="checkbox" checked={!!f.is_new} onChange={(e) => setF((x) => ({ ...x, is_new: e.target.checked }))} />
             Show the NEW tag
           </label>
         </div>
         <div>
-          <p className="mb-1 text-[15px] font-semibold text-gray-700">Preview</p>
+          <p className="mb-1 text-[13px] font-semibold text-gray-700">Preview</p>
           <OfferwallCard w={f} />
         </div>
       </Group>
 
       <Group title="Keys from the network">
         {field("app_id", "App / placement id", "TimeWall: your site's oid. CPX: your app_id.")}
-        <label className="block text-[15px] font-semibold text-gray-700">
+        <label className="block text-[13px] font-semibold text-gray-700">
           Secret key
           <div className="mt-1 flex gap-2">
             <input className={`${input} font-normal`} type={show ? "text" : "password"} value={f.secret} onChange={set("secret")} autoComplete="off" />
@@ -262,7 +272,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
       <div className="flex flex-wrap gap-2">
         <button className={btn} onClick={save}>Save settings</button>
         <button
-          className="rounded-full border border-red-400/60 px-5 py-2 text-[16px] font-medium text-red-300 hover:bg-red-500/15"
+          className="rounded-[3px] border border-red-400/60 px-5 py-2 text-[14px] font-medium text-red-300 hover:bg-red-500/15"
           onClick={() => confirm(`Delete ${w.name}? This can't be undone.`) && act(async () => { await api(`/api/admin/offerwalls/${w.id}`, { method: "DELETE" }); return "Deleted."; })}
         >
           Delete
@@ -275,7 +285,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-[16px] text-[18px] font-bold text-ink">{title}</legend>
+      <legend className="mb-2 text-[14px] text-[15px] font-bold text-ink">{title}</legend>
       <div className="grid gap-3 sm:grid-cols-2">{children}</div>
     </fieldset>
   );
@@ -286,8 +296,8 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 function CashOuts({ act, tick }: { act: Act; tick: number }) {
   const [rows, setRows] = useState<Withdrawal[] | null>(null);
   useEffect(() => { api<{ withdrawals: Withdrawal[] }>("/api/admin/withdrawals").then((d) => setRows(d.withdrawals)).catch(() => {}); }, [tick]);
-  if (!rows) return <p className="text-[16px] text-gray-500">Loading…</p>;
-  if (!rows.length) return <p className="text-[16px] text-gray-500">No cash-out requests yet.</p>;
+  if (!rows) return <p className="text-[14px] text-gray-500">Loading…</p>;
+  if (!rows.length) return <p className="text-[14px] text-gray-500">No cash-out requests yet.</p>;
   const handle = (w: Withdrawal, status: "paid" | "rejected") => {
     const note = prompt(
       status === "paid"
@@ -303,13 +313,13 @@ function CashOuts({ act, tick }: { act: Act; tick: number }) {
   };
   return (
     <div className="space-y-2">
-      <p className="text-[15px] text-gray-500">
+      <p className="text-[13px] text-gray-500">
         Send the payment yourself, then mark it paid. Rejecting gives the points back. For FlyDollar Credits requests there&apos;s nothing to send:
         marking it paid makes a one-time code that only that user can redeem from their Cash Out page.
       </p>
       {rows.map((w) => (
         <div key={w.id} className={`${card} flex flex-wrap items-center gap-3`}>
-          <div className="min-w-0 flex-1 text-[16px]">
+          <div className="min-w-0 flex-1 text-[14px]">
             <p className="font-bold text-ink">
               #{w.id} · {w.method_name} · {w.credits > 0 ? <span className="text-amber-300">{w.credits.toLocaleString()} credit{w.credits === 1 ? "" : "s"}</span> : usd(w.usd_cents)}{" "}
               <span className="font-normal text-gray-500">({w.points.toLocaleString()} pts)</span>
@@ -318,15 +328,15 @@ function CashOuts({ act, tick }: { act: Act; tick: number }) {
               {w.name ? `${w.name} · ` : ""}{w.email}
               {w.credits > 0 ? (w.code ? <> → code <span className="font-mono text-amber-200">{w.code}</span></> : " → code made when you mark it paid") : <> → <span className="font-mono">{w.account}</span></>}
             </p>
-            <p className="text-[15px] text-gray-500">{new Date(w.created_at).toLocaleString()}{w.note ? ` · ${w.note}` : ""}</p>
+            <p className="text-[13px] text-gray-500">{new Date(w.created_at).toLocaleString()}{w.note ? ` · ${w.note}` : ""}</p>
           </div>
           {w.status === "pending" ? (
             <div className="flex gap-2">
-              <button className="fd-btn px-4 py-1.5 text-[15px]" onClick={() => handle(w, "paid")}>Mark paid</button>
-              <button className="rounded-full border border-red-400/60 px-4 py-1.5 text-[15px] font-medium text-red-300 hover:bg-red-500/15" onClick={() => handle(w, "rejected")}>Reject</button>
+              <button className="fd-btn px-4 py-1.5 text-[13px]" onClick={() => handle(w, "paid")}>Mark paid</button>
+              <button className="rounded-[3px] border border-red-400/60 px-4 py-1.5 text-[13px] font-medium text-red-300 hover:bg-red-500/15" onClick={() => handle(w, "rejected")}>Reject</button>
             </div>
           ) : (
-            <span className={`rounded-full px-2.5 py-0.5 text-[15px] font-semibold ${w.status === "paid" ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-400"}`}>{w.status}</span>
+            <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${w.status === "paid" ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-400"}`}>{w.status}</span>
           )}
         </div>
       ))}
@@ -336,12 +346,65 @@ function CashOuts({ act, tick }: { act: Act; tick: number }) {
 
 /* ---------- bonus codes ---------- */
 
+/** Members' support conversations: pick one on the left, answer on the right. */
+function Support({ act, tick }: { act: Act; tick: number }) {
+  const [threads, setThreads] = useState<Thread[] | null>(null);
+  const [who, setWho] = useState<number | null>(null);
+  const [msgs, setMsgs] = useState<SupportMsg[]>([]);
+  const [text, setText] = useState("");
+
+  useEffect(() => {
+    let live = true;
+    const load = () => {
+      api<{ threads: Thread[] }>("/api/admin/support").then((d) => live && setThreads(d.threads)).catch(() => {});
+      if (who) api<{ messages: SupportMsg[] }>(`/api/admin/support/${who}`).then((d) => live && setMsgs(d.messages)).catch(() => {});
+    };
+    load();
+    const t = setInterval(load, 10000);
+    return () => { live = false; clearInterval(t); };
+  }, [who, tick]);
+
+  if (!threads) return <p className="text-gray-500">Loading…</p>;
+  if (!threads.length) return <p className="text-gray-500">No support messages yet. Members write from the Support side of the chat panel.</p>;
+  const t = threads.find((x) => x.user_id === who);
+  return (
+    <div className="grid gap-3 md:grid-cols-[280px_minmax(0,1fr)]">
+      <ul className="max-h-[560px] divide-y divide-line overflow-y-auto bg-panel-dark">
+        {threads.map((x) => (
+          <li key={x.user_id}>
+            <button type="button" aria-pressed={x.user_id === who} onClick={() => { if (x.user_id !== who) { setMsgs([]); setText(""); setWho(x.user_id); } }} className={`block w-full px-3.5 py-2.5 text-left hover:bg-panel-on ${x.user_id === who ? "bg-panel-on" : ""}`}>
+              <span className="flex items-center gap-2">
+                <b className="min-w-0 flex-1 truncate">{x.name || x.email}</b>
+                {x.waiting && <span className="bg-brand-600 px-1.5 text-[13px]">New</span>}
+              </span>
+              <span className="block truncate text-gray-700">{x.from_staff ? "You: " : ""}{x.body}</span>
+              <span className="text-[13px] text-gray-500">{timeAgo(x.created_at)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {t ? (
+        <div className={card}>
+          <p className="text-[15px] font-bold">{t.name || "No name"} <span className="font-normal text-gray-500">{t.email} #{t.user_id}{t.banned && ", banned"}</span></p>
+          <div className="max-h-[380px] overflow-y-auto"><Bubbles msgs={msgs} staff name={t.name || t.email} /></div>
+          <form className="mt-3 flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); act(async () => { await api(`/api/admin/support/${t.user_id}`, { body: { body: text } }); setText(""); return "Reply sent."; }); }}>
+            <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} rows={3} aria-label="Your reply" placeholder="Your reply" className={input} />
+            <button className={btn} disabled={!text.trim()}>Send</button>
+          </form>
+        </div>
+      ) : (
+        <p className="p-4 text-gray-700">Pick a conversation to read and answer it.</p>
+      )}
+    </div>
+  );
+}
+
 function BonusCodes({ act, tick }: { act: Act; tick: number }) {
   const [rows, setRows] = useState<BCode[] | null>(null);
   const blank = { code: "", points: 100, max_uses: 0, expires_at: "", reward: "points" as "points" | "credits" };
   const [f, setF] = useState(blank);
   useEffect(() => { api<{ codes: BCode[] }>("/api/admin/bonus-codes").then((d) => setRows(d.codes)).catch(() => {}); }, [tick]);
-  if (!rows) return <p className="text-[16px] text-gray-500">Loading…</p>;
+  if (!rows) return <p className="text-[14px] text-gray-500">Loading…</p>;
   const random = () => {
     const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     const a = new Uint32Array(8);
@@ -355,36 +418,36 @@ function BonusCodes({ act, tick }: { act: Act; tick: number }) {
     : ["Live", "bg-emerald-500/10 text-emerald-400"];
   return (
     <div className="space-y-3">
-      <p className="text-[15px] text-gray-500">
+      <p className="text-[13px] text-gray-500">
         Users type these on the Earn page (Redeem bonus code). Each user can use a code once. Bonus points can be cashed out but
         don&apos;t count toward the 500 points that unlock chat.
       </p>
       <div className={card}>
-        <p className="text-[18px] font-bold text-ink">Create a code</p>
+        <p className="text-[15px] font-bold text-ink">Create a code</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-4">
-          <label className="block text-[15px] font-semibold text-gray-700 sm:col-span-2">
+          <label className="block text-[13px] font-semibold text-gray-700 sm:col-span-2">
             Code
             <div className="mt-1 flex gap-2">
               <input className={`${input} font-mono uppercase`} placeholder="e.g. WELCOME500" maxLength={32} value={f.code} onChange={(e) => setF({ ...f, code: e.target.value.toUpperCase() })} />
               <button type="button" className={btn2} onClick={random}>Random</button>
             </div>
           </label>
-          <label className="block text-[15px] font-semibold text-gray-700">
+          <label className="block text-[13px] font-semibold text-gray-700">
             Gives
             <select className={`${input} mt-1`} value={f.reward} onChange={(e) => setF({ ...f, reward: e.target.value as "points" | "credits", points: e.target.value === "credits" ? 1 : 100 })}>
               <option value="points">Points</option>
               <option value="credits">FlyDollar Credits (game)</option>
             </select>
           </label>
-          <label className="block text-[15px] font-semibold text-gray-700">
+          <label className="block text-[13px] font-semibold text-gray-700">
             {f.reward === "credits" ? "Credits" : "Points"}
             <input className={`${input} mt-1`} type="number" min={1} value={f.points} onChange={(e) => setF({ ...f, points: Number(e.target.value) })} />
           </label>
-          <label className="block text-[15px] font-semibold text-gray-700">
+          <label className="block text-[13px] font-semibold text-gray-700">
             Max uses (0 = no limit)
             <input className={`${input} mt-1`} type="number" min={0} value={f.max_uses} onChange={(e) => setF({ ...f, max_uses: Number(e.target.value) })} />
           </label>
-          <label className="block text-[15px] font-semibold text-gray-700 sm:col-span-2">
+          <label className="block text-[13px] font-semibold text-gray-700 sm:col-span-2">
             Expires (optional)
             <input className={`${input} mt-1`} type="datetime-local" value={f.expires_at} onChange={(e) => setF({ ...f, expires_at: e.target.value })} />
           </label>
@@ -396,14 +459,14 @@ function BonusCodes({ act, tick }: { act: Act; tick: number }) {
         })}>Create code</button>
       </div>
 
-      {rows.length === 0 && <p className="text-[16px] text-gray-600">No codes yet.</p>}
+      {rows.length === 0 && <p className="text-[14px] text-gray-600">No codes yet.</p>}
       {rows.map((c) => {
         const [label, tone] = status(c);
         return (
           <div key={c.id} className={`${card} flex flex-wrap items-center gap-3`}>
-            <code className="bg-deep px-3 py-1.5 font-mono text-[16px] font-bold tracking-wider text-ink">{c.code}</code>
-            <span className={`rounded-full px-2.5 py-0.5 text-[15px] font-semibold ${tone}`}>{label}</span>
-            <div className="min-w-0 flex-1 text-[16px] text-gray-500">
+            <code className="bg-deep px-3 py-1.5 font-mono text-[14px] font-bold tracking-wider text-ink">{c.code}</code>
+            <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${tone}`}>{label}</span>
+            <div className="min-w-0 flex-1 text-[14px] text-gray-500">
               {c.reward === "credits" ? (
                 <b className="text-amber-300">{c.points.toLocaleString()} credit{c.points === 1 ? "" : "s"}</b>
               ) : (
@@ -414,7 +477,7 @@ function BonusCodes({ act, tick }: { act: Act; tick: number }) {
               {c.expires_at && <> · expires {new Date(c.expires_at).toLocaleString()}</>}
             </div>
             <button className={btn2} onClick={() => navigator.clipboard?.writeText(c.code)}>Copy</button>
-            <label className="flex items-center gap-2 text-[16px]">
+            <label className="flex items-center gap-2 text-[14px]">
               <input type="checkbox" checked={c.enabled} onChange={(e) => act(async () => { await api(`/api/admin/bonus-codes/${c.id}`, { method: "PATCH", body: { enabled: e.target.checked } }); })} />
               {c.enabled ? "On" : "Off"}
             </label>
@@ -435,19 +498,19 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
   const blankM = { name: "", description: "", field_label: "", min_points: 1000, logo: "", kind: "payout" as "payout" | "credits", points_per_credit: 1000 };
   const [f, setF] = useState(blankM);
   useEffect(() => { api<{ methods: Method[] }>("/api/admin/payout-methods").then((d) => setRows(d.methods)).catch(() => {}); }, [tick]);
-  if (!rows) return <p className="text-[16px] text-gray-500">Loading…</p>;
+  if (!rows) return <p className="text-[14px] text-gray-500">Loading…</p>;
   return (
     <div className="space-y-3">
-      <p className="text-[15px] text-gray-500">
+      <p className="text-[13px] text-gray-500">
         These are the cash-out options users can choose, each with its own minimum in points. Add a <b>FlyDollar Credits</b> option to let users swap points
         for game credits: when you mark their request Paid, a code only they can use is made, and they redeem it on their Cash Out page.
       </p>
-      {rows.length === 0 && <p className="text-[16px] text-gray-600">No options yet — users see &quot;Cash-out options are coming soon&quot;.</p>}
+      {rows.length === 0 && <p className="text-[14px] text-gray-600">No options yet — users see &quot;Cash-out options are coming soon&quot;.</p>}
       {rows.map((m) => (
         <div key={m.id} className={`${card} flex flex-wrap items-center gap-3`}>
           <PayoutBadge name={m.name} logo={m.logo} />
-          <div className="min-w-0 flex-1 text-[16px]">
-            <p className="text-[18px] font-bold text-ink">
+          <div className="min-w-0 flex-1 text-[14px]">
+            <p className="text-[15px] font-bold text-ink">
               {m.name}{" "}
               <span className="font-normal text-gray-500">
                 {m.kind === "credits"
@@ -455,9 +518,9 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
                   : `· from ${m.min_points.toLocaleString()} pts · asks for "${m.field_label}"`}
               </span>
             </p>
-            {m.description && <p className="text-[15px] text-gray-500">{m.description}</p>}
+            {m.description && <p className="text-[13px] text-gray-500">{m.description}</p>}
           </div>
-          <label className="flex items-center gap-2 text-[16px]">
+          <label className="flex items-center gap-2 text-[14px]">
             <input type="checkbox" checked={m.enabled} onChange={(e) => act(async () => { await api(`/api/admin/payout-methods/${m.id}`, { method: "PATCH", body: { enabled: e.target.checked } }); })} />
             {m.enabled ? "On" : "Off"}
           </label>
@@ -476,7 +539,7 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
         </div>
       ))}
       <div className={card}>
-        <p className="text-[18px] font-bold text-ink">Add a cash-out option</p>
+        <p className="text-[15px] font-bold text-ink">Add a cash-out option</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <select
             className={`${input} sm:col-span-2`}
@@ -493,7 +556,7 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
           </select>
           <input className={input} placeholder="Name, e.g. PayPal" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           {f.kind === "credits" ? (
-            <label className="text-[15px] text-gray-500">
+            <label className="text-[13px] text-gray-500">
               Points for 1 credit
               <input className={`${input} mt-1`} type="number" min={1} value={f.points_per_credit} onChange={(e) => setF({ ...f, points_per_credit: Number(e.target.value), min_points: Number(e.target.value) })} />
             </label>
@@ -505,7 +568,7 @@ function Methods({ act, tick }: { act: Act; tick: number }) {
           <div className="flex items-center gap-3 sm:col-span-2">
             <LogoSelect value={f.logo} onChange={(logo) => setF({ ...f, logo })} />
             {f.name.trim() && <PayoutBadge name={f.name} logo={f.logo} />}
-            <span className="text-[15px] text-gray-500">Preview of the badge users see</span>
+            <span className="text-[13px] text-gray-500">Preview of the badge users see</span>
           </div>
         </div>
         <button className={`${btn} mt-3`} disabled={!f.name.trim()} onClick={() => act(async () => {
@@ -524,14 +587,14 @@ function Users({ act, tick }: { act: Act; tick: number }) {
   const [rows, setRows] = useState<AUser[] | null>(null);
   const [q, setQ] = useState("");
   useEffect(() => { api<{ users: AUser[] }>("/api/admin/users").then((d) => setRows(d.users)).catch(() => {}); }, [tick]);
-  if (!rows) return <p className="text-[16px] text-gray-500">Loading…</p>;
+  if (!rows) return <p className="text-[14px] text-gray-500">Loading…</p>;
   const list = rows.filter((u) => !q || `${u.email} ${u.name ?? ""}`.toLowerCase().includes(q.toLowerCase()));
   const patch = (u: AUser, body: object, done: string) => act(async () => { await api(`/api/admin/users/${u.id}`, { method: "PATCH", body }); return done; });
   return (
     <div>
       <input className={`${input} mb-3 max-w-xs`} placeholder="Search users" value={q} onChange={(e) => setQ(e.target.value)} />
-      <div className="overflow-x-auto bg-surface">
-        <table className="w-full text-[16px]">
+      <div className="overflow-x-auto bg-panel-dark">
+        <table className="w-full text-[14px]">
           <thead className="bg-gray-50 text-left text-gray-500">
             <tr><th className="px-3 py-2">User</th><th className="px-3">Balance</th><th className="px-3">Earned</th><th className="px-3">Offers</th><th className="px-3">Paid out</th><th className="px-3" /></tr>
           </thead>
@@ -541,11 +604,11 @@ function Users({ act, tick }: { act: Act; tick: number }) {
                 <td className="px-3 py-2">
                   <Flag code={u.country} className="mr-1.5 h-3 w-[18px] align-[-1px]" />
                   <span className="font-semibold">{u.name || "—"}</span> <span className="text-gray-500">{u.email}</span>
-                  <span className="ml-1 text-[15px] text-gray-400">#{u.id}</span>
+                  <span className="ml-1 text-[13px] text-gray-400">#{u.id}</span>
                   {u.banned && <span className="ml-2 rounded bg-red-600 px-1.5 text-[13px] font-bold text-white">BANNED</span>}
                   {u.chat_role === "mod" && <span className="ml-1 rounded bg-emerald-600 px-1.5 text-[13px] font-bold text-white">MOD</span>}
                   {u.chat_muted && <span className="ml-1 rounded bg-gray-300 px-1.5 text-[13px] font-bold text-white">MUTED</span>}
-                  <div className="mt-1 flex flex-wrap items-center gap-3 text-[15px] text-gray-500">
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-[13px] text-gray-500">
                     <CountrySelect value={u.country} onChange={(c) => patch(u, { country: c }, "Country saved.")} />
                     <label className="flex items-center gap-1">
                       <input type="checkbox" checked={u.chat_role === "mod"} onChange={(e) => patch(u, { chat_mod: e.target.checked }, e.target.checked ? "Now a MOD." : "No longer a MOD.")} />
@@ -586,10 +649,10 @@ function Users({ act, tick }: { act: Act; tick: number }) {
 function Conversions({ tick }: { tick: number }) {
   const [rows, setRows] = useState<Conv[] | null>(null);
   useEffect(() => { api<{ conversions: Conv[] }>("/api/admin/conversions").then((d) => setRows(d.conversions)).catch(() => {}); }, [tick]);
-  if (!rows) return <p className="text-[16px] text-gray-500">Loading…</p>;
+  if (!rows) return <p className="text-[14px] text-gray-500">Loading…</p>;
   return (
-    <div className="overflow-x-auto bg-surface">
-      <table className="w-full text-[16px]">
+    <div className="overflow-x-auto bg-panel-dark">
+      <table className="w-full text-[14px]">
         <thead className="bg-gray-50 text-left text-gray-500">
           <tr><th className="px-3 py-2">When</th><th className="px-3">Wall</th><th className="px-3">User</th><th className="px-3">Transaction</th><th className="px-3">Points</th><th className="px-3">Revenue</th></tr>
         </thead>
@@ -599,7 +662,7 @@ function Conversions({ tick }: { tick: number }) {
               <td className="whitespace-nowrap px-3 py-2 text-gray-500">{new Date(c.created_at).toLocaleString()}</td>
               <td className="px-3">{c.wall}</td>
               <td className="px-3">{c.email}</td>
-              <td className="px-3 font-mono text-[15px]">{c.txn_id}{c.offer_name ? <span className="ml-1 font-sans text-gray-500">{c.offer_name}</span> : null}</td>
+              <td className="px-3 font-mono text-[13px]">{c.txn_id}{c.offer_name ? <span className="ml-1 font-sans text-gray-500">{c.offer_name}</span> : null}</td>
               <td className={`px-3 font-semibold ${c.points < 0 ? "text-red-400" : c.reversed ? "text-gray-400 line-through" : "text-emerald-400"}`}>{c.points > 0 ? "+" : ""}{c.points}</td>
               <td className="px-3">{c.usd !== null ? `$${c.usd.toFixed(2)}` : "—"}</td>
             </tr>
@@ -614,15 +677,15 @@ function Conversions({ tick }: { tick: number }) {
 function PostbackLog({ act, tick }: { act: Act; tick: number }) {
   const [rows, setRows] = useState<Log[] | null>(null);
   useEffect(() => { api<{ log: Log[] }>("/api/admin/postbacks").then((d) => setRows(d.log)).catch(() => {}); }, [tick]);
-  if (!rows) return <p className="text-[16px] text-gray-500">Loading…</p>;
+  if (!rows) return <p className="text-[14px] text-gray-500">Loading…</p>;
   return (
     <div className="space-y-2">
-      <p className="text-[15px] text-gray-500">
+      <p className="text-[13px] text-gray-500">
         Every postback received, accepted or refused — use it to check a new network&apos;s settings. After fixing a setting (like a missing secret),
         press <b>Retry</b> on a refused one to process it again. Signatures are still checked and each transaction only counts once.
       </p>
       {rows.map((l) => (
-        <div key={l.id} className={`${card} text-[15px]`}>
+        <div key={l.id} className={`${card} text-[13px]`}>
           <div className="flex flex-wrap items-center gap-2">
             <span className={`rounded px-1.5 font-bold text-white ${l.ok ? "bg-emerald-600" : "bg-red-600"}`}>{l.ok ? "OK" : "REFUSED"}</span>
             <span className="font-semibold">{l.slug}</span>
@@ -643,7 +706,7 @@ function PostbackLog({ act, tick }: { act: Act; tick: number }) {
           <code className="mt-1 block break-all text-gray-500">{l.query}</code>
         </div>
       ))}
-      {rows.length === 0 && <p className="text-[16px] text-gray-500">No postbacks received yet.</p>}
+      {rows.length === 0 && <p className="text-[14px] text-gray-500">No postbacks received yet.</p>}
     </div>
   );
 }
@@ -653,7 +716,7 @@ function LogoSelect({ value, onChange }: { value: string; onChange: (v: string) 
   const custom = value.startsWith("https://");
   return (
     <select
-      className="border border-field bg-deep px-2 py-1.5 text-[15px] text-ink"
+      className="border border-field bg-deep px-2 py-1.5 text-[13px] text-ink"
       value={custom ? "__url" : value}
       onChange={(e) => {
         if (e.target.value === "__url") {
@@ -676,7 +739,7 @@ function CountrySelect({ value, onChange }: { value: string; onChange: (c: strin
     []
   );
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} className="max-w-[150px] border border-field bg-deep px-1.5 py-1 text-[15px] text-ink">
+    <select value={value} onChange={(e) => onChange(e.target.value)} className="max-w-[150px] border border-field bg-deep px-1.5 py-1 text-[13px] text-ink">
       <option value="">No country</option>
       {list.map((x) => <option key={x.c} value={x.c}>{x.n}</option>)}
     </select>
@@ -694,13 +757,13 @@ function GameAdmin({ act, tick }: { act: Act; tick: number }) {
   useEffect(() => {
     api<NonNullable<typeof d>>("/api/admin/game").then((x) => { setD(x); setF(x.settings); }).catch(() => {});
   }, [tick]);
-  if (!d || !f) return <p className="text-[16px] text-gray-500">Loading…</p>;
+  if (!d || !f) return <p className="text-[14px] text-gray-500">Loading…</p>;
   const total = f.prizes.reduce((t, p) => t + (p.points > 0 ? p.weight : 0), 0);
   const avg = total ? f.prizes.reduce((t, p) => t + (p.points > 0 ? (p.weight / total) * p.points : 0), 0) * (f.win_pct / 100) : 0;
   const setPrize = (i: number, k: "points" | "weight", v: number) => setF({ ...f, prizes: f.prizes.map((p, j) => (j === i ? { ...p, [k]: v } : p)) });
   return (
     <div className="space-y-3">
-      <p className="text-[15px] text-gray-500">
+      <p className="text-[13px] text-gray-500">
         Users get FlyDollar Credits only from credits codes (Bonus Codes tab → Gives: FlyDollar Credits). Each game costs 1 credit: the user flips
         3 of 27 squares and wins if all 3 match. Users can play until their credits are used up; then the game is hidden until they get more.
       </p>
@@ -711,14 +774,14 @@ function GameAdmin({ act, tick }: { act: Act; tick: number }) {
         <Stat k="Credits given" v={d.stats.credits_given.toLocaleString()} />
       </div>
       <div className={card}>
-        <p className="text-[18px] font-bold text-ink">Odds and prizes</p>
-        <label className="mt-3 block max-w-xs text-[15px] font-semibold text-gray-700">
+        <p className="text-[15px] font-bold text-ink">Odds and prizes</p>
+        <label className="mt-3 block max-w-xs text-[13px] font-semibold text-gray-700">
           Win chance per game (%)
           <input className={`${input} mt-1`} type="number" min={0} max={100} value={f.win_pct} onChange={(e) => setF({ ...f, win_pct: Number(e.target.value) })} />
         </label>
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-[16px]">
-            <thead><tr className="text-left text-[15px] text-gray-500"><th className="py-1">Three of a kind</th><th>Prize (points)</th><th>How often (weight)</th><th>Share of wins</th></tr></thead>
+          <table className="w-full text-[14px]">
+            <thead><tr className="text-left text-[13px] text-gray-500"><th className="py-1">Three of a kind</th><th>Prize (points)</th><th>How often (weight)</th><th>Share of wins</th></tr></thead>
             <tbody>
               {f.prizes.map((p, i) => (
                 <tr key={p.symbol} className="border-t border-line">
@@ -731,7 +794,7 @@ function GameAdmin({ act, tick }: { act: Act; tick: number }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-[15px] text-gray-500">
+        <p className="mt-2 text-[13px] text-gray-500">
           On average each credit pays out about <b className="text-ink">{Math.round(avg).toLocaleString()} points</b> (${(avg / 1000).toFixed(3)}). Set a prize to 0 to turn it off.
         </p>
         <button className={`${btn} mt-3`} onClick={() => act(async () => { await api("/api/admin/game", { method: "PUT", body: f }); return "Game settings saved."; })}>
@@ -745,7 +808,7 @@ function GameAdmin({ act, tick }: { act: Act; tick: number }) {
 function Stat({ k, v }: { k: string; v: string }) {
   return (
     <div className={card}>
-      <p className="text-[15px] text-gray-500">{k}</p>
+      <p className="text-[13px] text-gray-500">{k}</p>
       <p className="mt-1 text-xl font-extrabold text-ink">{v}</p>
     </div>
   );

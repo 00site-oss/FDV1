@@ -73,7 +73,7 @@ export default function Landing() {
   }, [loading, user, router]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden pb-[68px] text-[18px] leading-normal sm:pb-0">
+    <div className="min-h-screen overflow-x-hidden pb-[68px] text-[18px] leading-normal md:pb-0">
       <header className={`${WRAP} flex items-center justify-between gap-6 py-5 sm:py-6`}>
         <Link href="/" aria-label="FlyDollar home" className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}

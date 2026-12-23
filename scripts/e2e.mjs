@@ -385,4 +385,67 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   ok(await admin(`/api/admin/payout-methods/${fc.id}`, { enabled: false }, "PATCH"), "credits option off");
 }
 
+// --- support, notifications and the activity log ---
+{
+  const m1 = client(), m2 = client();
+  ok(await m1("/api/auth/signup", { email: `s1${run}@t.co`, password: "secret1", name: `Sue${run}` }), "signup s1");
+  ok(await m2("/api/auth/signup", { email: `s2${run}@t.co`, password: "secret1" }), "signup s2 (no name)");
+  const M1 = (await m1("/api/me")).user.id, M2 = (await m2("/api/me")).user.id;
+
+  // support: private, both ways, staff side admin only
+  assert.equal((await client()("/api/support")).status, 401, "support needs sign-in");
+  assert.equal((await m1("/api/support", { body: "  " })).status, 400, "empty");
+  assert.equal((await m1("/api/support", { body: "x".repeat(1001) })).status, 400, "too long");
+  ok(await m1("/api/support", { body: "My points are missing" }), "member writes");
+  assert.equal((await m1("/api/support", { body: "again" })).status, 429, "rate limit");
+  assert.deepEqual((await m2("/api/support")).messages, [], "others don't see it");
+  for (const c of [m2, client()]) assert.ok([401, 403].includes((await c("/api/admin/support")).status), "inbox is admin only");
+  assert.equal((await m2(`/api/admin/support/${M1}`)).status, 403);
+  assert.equal((await m2(`/api/admin/support/${M1}`, { body: "fake staff" })).status, 403);
+  assert.equal((await admin("/api/admin/support")).threads.find((t) => t.user_id === M1).waiting, true, "waiting for an answer");
+  ok(await admin(`/api/admin/support/${M1}`, { body: "Which offer was it?" }), "admin replies");
+  assert.equal((await admin("/api/admin/support")).threads.find((t) => t.user_id === M1).waiting, false, "answered");
+  assert.equal((await admin("/api/admin/support/99999999", { body: "hi" })).status, 404, "no such user");
+  assert.deepEqual((await m1("/api/support")).messages.map((m) => m.from_staff), [false, true]);
+
+  // notifications: the reply, points, chargebacks; seen once opened; own to each member
+  assert.equal((await client()("/api/notifications")).status, 401);
+  await pb("cpx", cpxp(M1, `n1-${run}`, 90));
+  await pb("cpx", cpxp(M1, `n2-${run}`, 40));
+  await pb("cpx", cpxp(M1, `n2-${run}`, 40, "2"));
+  let nt = await m1("/api/notifications");
+  assert.deepEqual([nt.unread, nt.items.map((i) => i.kind).sort()], [4, ["offer", "offer", "reversal", "support"]]);
+  ok(await m1("/api/notifications", {}), "mark seen");
+  assert.equal((await m1("/api/notifications")).unread, 0, "seen");
+  assert.equal((await m2("/api/notifications")).items.length, 0, "not shared");
+
+  // log: earnings are shared, chargebacks only with their owner and the admin
+  const of = (r, name) => r.logs.filter((l) => l.name === name).map((l) => l.type).sort();
+  const name = `Sue${run}`;
+  assert.equal((await client()("/api/logs")).status, 401, "log needs sign-in");
+  assert.deepEqual(of(await m1("/api/logs"), name), ["chargeback", "earned", "earned"], "own chargeback visible");
+  assert.deepEqual(of(await m2("/api/logs"), name), ["earned", "earned"], "others don't see it");
+  assert.deepEqual((await m2("/api/logs?show=chargeback")).logs, [], "nor with the filter");
+  assert.ok(of(await admin("/api/logs?show=chargeback"), name).length === 1, "admin sees it");
+  assert.ok((await m1("/api/logs?show=mine")).logs.every((l) => l.me), "only mine");
+  await pb("cpx", cpxp(M2, `n3-${run}`, 1200));
+  const nameless = (await m1("/api/logs")).logs.find((l) => l.points === 1200);
+  assert.equal(nameless.name, `Member ${M2}`, "email never shown");
+  assert.ok(!JSON.stringify(await m1("/api/logs")).includes("@t.co"));
+  // cash-outs: only the owner sees a pending one, everyone sees it once paid
+  const pay = await admin("/api/admin/payout-methods", { name: `Pay${run}`, field_label: "Email", min_points: 1000 });
+  const wd = await m2("/api/wallet/withdraw", { methodId: pay.id, points: 1000, account: "secret@acc.co" }); ok(wd, "cash out");
+  const cash = async (c) => (await c("/api/logs?show=cashout")).logs.find((l) => l.what === `Pay${run}`);
+  assert.equal(await cash(m1), undefined, "pending is private");
+  assert.equal((await cash(m2)).pending, true);
+  ok(await admin(`/api/admin/withdrawals/${wd.id}`, { status: "paid" }, "PATCH"), "paid");
+  assert.deepEqual([(await cash(m1)).pending, (await cash(m1)).cents], [false, 100]);
+  assert.ok(!JSON.stringify(await m1("/api/logs")).includes("secret@acc.co"), "payment details never shown");
+  assert.ok((await m2("/api/notifications")).items.some((i) => i.kind === "paid"), "paid notification");
+  // a banned member can still reach support, and leaves the shared log
+  ok(await admin(`/api/admin/users/${M2}`, { banned: true }, "PATCH"), "ban");
+  ok(await m2("/api/support", { body: "Why am I banned?" }), "banned can write to support");
+  assert.equal(await cash(m1), undefined, "banned members are hidden");
+}
+
 console.log("E2E OK — all assertions passed");

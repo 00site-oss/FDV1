@@ -75,8 +75,21 @@ reject it (the points go back to the user).
 
 ## Admin
 
-Offerwalls · Cash-outs · Payout options · Users (adjust points with a reason, mute in chat, ban) ·
+Offerwalls · Cash-outs · Support · Payout options · Users (adjust points with a reason, mute in chat, ban) ·
 Conversions · Postback log. Admins can also delete chat messages from the Chat page.
+
+## Signed-in pages
+
+`components/MemberShell.tsx` is the frame around every signed-in page: top bar, page, chat/support panel,
+activity log and cash-out options. On phones the menu is fixed to the bottom and chat has its own page.
+
+- **Support**: members write from the Support side of the chat panel (also when chat is locked or they are
+  banned). Answer in **Admin → Support**; members get a notification.
+- **Notifications** (bell): points from partners, chargebacks, admin adjustments, handled cash-outs and
+  support replies. Built from the existing tables in `app/api/notifications/route.ts`.
+- **Logs**: everyone sees who earned and who was paid. Chargebacks and pending cash-outs are shown only to the
+  member they belong to (the admin sees all chargebacks). Members without a name appear as "Member 12".
+  The rules are in `app/api/logs/route.ts`.
 
 ## Tests
 
@@ -84,8 +97,9 @@ Conversions · Postback log. Admins can also delete chat messages from the Chat 
 
 ## Look
 
-Colours are named in `tailwind.config.ts`; buttons, the banknote panel and game squares are in `app/globals.css`.
-The font is `app/fonts/bricolage-grotesque.woff2`, loaded in `app/layout.tsx`. The link preview is `app/opengraph-image.jpg`
+Colours are named in `tailwind.config.ts`; buttons, the signed-in look (`.fd-app`) and game squares are in `app/globals.css`.
+Public pages use Bricolage Grotesque; signed-in pages use Montserrat and Open Sans (`app/fonts`, loaded in `app/layout.tsx`).
+The backdrop behind signed-in pages is `public/lowpoly.svg`. The link preview is `app/opengraph-image.jpg`
 (same file as `app/twitter-image.jpg`).
 
 ## Homepage picture

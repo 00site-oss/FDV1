@@ -38,6 +38,8 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ;            
 ALTER TABLE users ADD COLUMN IF NOT EXISTS chat_role  TEXT NOT NULL DEFAULT '';   -- 'mod' = chat moderator (set by the owner/admin)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS chat_can_delete BOOLEAN NOT NULL DEFAULT false; -- may delete own messages (admin allows)
 
+ALTER TABLE users ADD COLUMN IF NOT EXISTS notif_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(); -- newer events count as unread notifications
+
 -- Every change to a user's points. Balance = SUM(delta).
 -- kind: offer (offerwall credit), reversal (chargeback), withdrawal, refund (rejected withdrawal), admin
 CREATE TABLE IF NOT EXISTS points_ledger (
@@ -226,6 +228,16 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   deleted    BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Private messages between a member and the site team (Support side of the chat panel).
+CREATE TABLE IF NOT EXISTS support_messages (
+  id         SERIAL PRIMARY KEY,
+  user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,  -- the member the conversation belongs to
+  from_staff BOOLEAN NOT NULL DEFAULT false,
+  body       TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS support_messages_user_idx ON support_messages(user_id, id);
 
 -- Ready-made settings for TimeWall and CPX Research (switched off until the admin adds the
 -- app id and secret). Existing rows are never overwritten.

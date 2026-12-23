@@ -18,7 +18,7 @@ export const USER_NAV: NavItem[] = [
 /** Shown in the menu only while the FlyDollar Credits game is open for the user. */
 export const GAME_NAV: NavItem = { href: "/game", label: "Game", icon: "game" };
 export const userNav = (gameOpen: boolean): NavItem[] =>
-  gameOpen ? [USER_NAV[0], GAME_NAV, ...USER_NAV.slice(1)] : USER_NAV;
+  gameOpen ? [...USER_NAV.slice(0, 3), GAME_NAV, USER_NAV[3]] : USER_NAV;
 
 export const ADMIN_NAV: NavItem[] = [
   { href: "/admin", label: "Admin", icon: "admin" },

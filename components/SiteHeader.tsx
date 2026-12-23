@@ -23,7 +23,7 @@ export default function SiteHeader() {
 
       {!loading && (
         <>
-          <nav aria-label="Main" className={`hidden gap-x-7 text-[17px] font-medium ${user ? "sm:flex" : "lg:flex"}`}>
+          <nav aria-label="Main" className={`hidden gap-x-7 text-[17px] font-medium ${user ? "md:flex" : "lg:flex"}`}>
             {items.map(({ href, label }) => {
               const active = isActive(href, pathname);
               return (

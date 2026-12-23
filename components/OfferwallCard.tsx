@@ -5,33 +5,46 @@ import Link from "next/link";
 
 export type WallCardData = { slug: string; name: string; category: "offers" | "surveys" | "bonus"; logo?: string; is_new?: boolean };
 
-/** Earn page card: what it is, the partner's logo, and one button. */
+/** Colours, flat icon and its long shadow for each kind of tile. */
+const LOOK = {
+  surveys: { title: "Surveys", bg: "#D9172F", dark: "#B31027", ink: "#FFFFFF", icon: "M104 60h62v86h-62zM122 50h26v18h-26z", shadow: "M166 60l140 140v90H190L104 146z", mark: "M116 88h38M116 106h38M116 124h24" },
+  offers: { title: "Offers", bg: "#17686D", dark: "#105256", ink: "#FFFFFF", icon: "M110 50h50v98h-50z", shadow: "M160 50l150 150v100H262L110 148z", mark: "M126 84l20 14-20 14z" },
+  game: { title: "Game", bg: "#BFE8D0", dark: "#9FD3B6", ink: "#06282C", icon: "M100 62h34v34h-34zM140 62h34v34h-34zM100 102h34v34h-34zM140 102h34v34h-34z", shadow: "M174 62l130 130v90H246L100 136z", mark: "" },
+  bonus: { title: "Bonus code", bg: "#5A1F6B", dark: "#481556", ink: "#FFFFFF", icon: "M98 84h78v62H98zM92 66h90v22H92z", shadow: "M182 66l130 130v90H238L98 146z", mark: "M137 66v80" },
+};
+
+/** Earn page tile: what it is, the partner (logo or name), and one button. */
 export default function OfferwallCard({
-  w, href, onClick, action = "Open", className = "",
-}: { w: WallCardData; href?: string; onClick?: () => void; action?: string; className?: string }) {
+  w, href, onClick, action = "Open", text,
+}: { w: WallCardData; href?: string; onClick?: () => void; action?: string; text?: string }) {
   const [broken, setBroken] = useState(false);
-  const showImg = !!w.logo && !broken;
+  const l = LOOK[w.slug === "game" ? "game" : w.category];
   const inner = (
     <>
-      <span className="flex items-start justify-between gap-3 text-[16px] font-medium text-gray-700">
-        {w.category === "surveys" ? "Surveys" : w.category === "bonus" ? "Bonus" : "Offers"}
-        {w.is_new && <span className="bg-mint-note px-2.5 py-0.5 text-[15px] font-bold text-mint-ink">New</span>}
-      </span>
-
-      <span className="flex min-h-0 flex-1 items-center py-4">
-        {showImg ? (
+      <svg viewBox="0 0 200 200" aria-hidden className="absolute bottom-0 right-0 h-[68%] md:h-full">
+        <path d={l.shadow} fill={l.dark} />
+        <path d={l.icon} fill={l.ink} />
+        {l.mark && <path d={l.mark} fill="none" stroke={l.bg} strokeWidth="7" />}
+      </svg>
+      <span className="relative block max-w-[calc(100%-60px)]">
+        <span className="flex flex-wrap items-center gap-x-2 font-head text-[16px] font-bold leading-tight md:text-[17px]">
+          {l.title}
+          {w.is_new && <span className="bg-white px-1.5 text-[12px] leading-[18px] text-[#260A11]">New</span>}
+        </span>
+        {w.logo && !broken && !text ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={w.logo} alt={w.name} onError={() => setBroken(true)} className="max-h-[58px] max-w-[80%] object-contain" />
+          <img src={w.logo} alt={w.name} onError={() => setBroken(true)} className="mt-2 max-h-[30px] max-w-full object-contain object-left" />
         ) : (
-          <span className="truncate text-[34px] font-extrabold leading-[1.1] tracking-[-0.04em]">{w.name}</span>
+          <span className="mt-1 line-clamp-2 block break-words">{text ?? w.name}</span>
         )}
       </span>
-
-      <span className="fd-btn self-start px-5 py-2 text-[16px] group-hover:bg-mint group-hover:text-[#2A0509]">{action}</span>
+      <span className="relative self-start border-2 border-current px-3 py-0.5 font-head text-[13px] font-bold transition-colors group-hover:border-white group-hover:bg-white group-hover:text-[#260A11]" style={{ borderRadius: 3 }}>{action}</span>
     </>
   );
-  const cls = `group flex h-[196px] flex-col bg-surface p-5 text-left ${className}`;
-  if (href) return <Link href={href} className={cls} aria-label={`${action} ${w.name}`}>{inner}</Link>;
-  if (onClick) return <button type="button" onClick={onClick} className={`${cls} w-full`} aria-label={`${action} ${w.name}`}>{inner}</button>;
-  return <div className={cls}>{inner}</div>;
+  const cls = "group relative flex min-h-[134px] w-full flex-col justify-between gap-3 overflow-hidden px-4 py-3.5 text-left text-[14px] shadow-[0_2px_5px_rgba(0,0,0,.35)]";
+  const style = { background: l.bg, color: l.ink };
+  const label = `${action} ${w.name}`;
+  if (href) return <Link href={href} className={cls} style={style} aria-label={label}>{inner}</Link>;
+  if (onClick) return <button type="button" onClick={onClick} className={cls} style={style} aria-label={label}>{inner}</button>;
+  return <div className={cls} style={style}>{inner}</div>;
 }
