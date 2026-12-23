@@ -110,7 +110,7 @@ function CashOut() {
         <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-mint" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>
       )}
 
-      <section id="request" className={`${card} mb-3`}>
+      <section id="request" className={`scroll-mt-[65px] ${card} mb-3`}>
         <h2 className="text-[17px] leading-tight">Request a cash out</h2>
         {banned ? (
           <p className="mt-2 text-[14px] text-red-400">Your account is banned, so cash outs are not available.</p>

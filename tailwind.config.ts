@@ -55,7 +55,7 @@ const config: Config = {
         },
       },
       animation: {
-        fadeUp: "fadeUp .35s ease-out both",
+        fadeUp: "fadeUp .35s ease-out backwards",
       },
     },
   },

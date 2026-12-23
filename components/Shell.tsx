@@ -38,11 +38,11 @@ export default function Shell({ children, aside, below }: { children: React.Reac
     <div className={`fd-app min-h-screen pb-[64px] md:px-5 md:py-8 ${onChat ? "max-md:h-[100dvh] max-md:overflow-hidden" : ""}`}>
       <div className="fd-backdrop" aria-hidden />
       <div
-        className={`mx-auto flex flex-col gap-px bg-line md:border md:border-line md:shadow-[0_8px_24px_rgba(0,0,0,.4)] ${
+        className={`mx-auto flex flex-col gap-px bg-line [&>header]:-mb-px md:border md:border-line md:shadow-[0_8px_24px_rgba(0,0,0,.4)] ${
           admin ? "max-w-[1120px]" : "max-w-[920px]"
         } ${onChat ? "max-md:h-full" : ""}`}
       >
-        <header className="relative z-20 flex gap-px">
+        <header className="sticky top-0 z-30 flex gap-px border-b border-line bg-line shadow-[0_2px_8px_rgba(0,0,0,.35)]">
           <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-h-[52px] flex-1 items-center bg-panel-dark px-4 md:flex-none md:pr-8">
             <Logo className="w-[128px]" />
           </Link>

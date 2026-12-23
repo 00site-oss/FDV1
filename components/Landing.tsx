@@ -26,7 +26,7 @@ const FAQ = [
 ];
 
 const H2 = "text-[18px] leading-tight";
-const BAND = "scroll-mt-4 px-4 py-6 md:px-5";
+const BAND = "scroll-mt-[53px] px-4 py-6 md:px-5";
 
 /** Public homepage, in the same frame as the rest of the site. */
 export default function Landing() {
