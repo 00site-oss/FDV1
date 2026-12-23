@@ -4,6 +4,9 @@ import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 
 const bricolage = localFont({ src: "./fonts/bricolage-grotesque.woff2", weight: "200 800", display: "swap", variable: "--font-sans" });
+// Signed-in pages use Montserrat for headings and buttons and Open Sans for text.
+const montserrat = localFont({ src: "./fonts/montserrat.woff2", weight: "100 900", display: "swap", variable: "--font-head", preload: false });
+const openSans = localFont({ src: "./fonts/open-sans.woff2", weight: "300 800", display: "swap", variable: "--font-text", preload: false });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.fdollar.site";
 const TITLE = "FlyDollar – Get Paid for Surveys & Offers";
@@ -24,7 +27,7 @@ export const viewport: Viewport = { themeColor: "#1C0509" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={bricolage.variable}>
+    <html lang="en" className={`${bricolage.variable} ${montserrat.variable} ${openSans.variable}`}>
       <body>
         <AuthProvider>{children}</AuthProvider>
       </body>

@@ -18,7 +18,7 @@ export const GET = route(async () => {
        FROM withdrawals w JOIN users u ON u.id = w.user_id
        WHERE w.status = 'paid' ORDER BY w.handled_at DESC LIMIT 3`
     ),
-    query("SELECT name, logo FROM payout_methods WHERE enabled ORDER BY sort, id"),
+    query("SELECT id, name, logo, kind, min_points, points_per_credit FROM payout_methods WHERE enabled ORDER BY sort, id"),
     minCashout(),
   ]);
   return {
@@ -26,7 +26,10 @@ export const GET = route(async () => {
     paidCents: t.paid_cents,
     offersDone: t.offers_done,
     minCashout: min, // lowest minimum among the enabled cash-out options
-    payoutMethods: methods.map((m) => ({ name: m.name as string, logo: m.logo as string })), // cash-out options the admin has switched on
+    payoutMethods: methods.map((m) => ({
+      id: m.id as number, name: m.name as string, logo: m.logo as string,
+      from: m.kind === "credits" ? Math.max(m.min_points, m.points_per_credit) : (m.min_points as number), // points needed
+    })), // cash-out options the admin has switched on
     recent: recent.map((r) => ({ who: `${r.initial}***`, amountCents: r.usd_cents, method: r.method_name, at: r.handled_at })),
   };
 }, { public: true });

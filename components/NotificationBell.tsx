@@ -1,0 +1,107 @@
+"use client";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/lib/client";
+import { timeAgo } from "@/lib/format";
+import { useAuth } from "./providers/AuthProvider";
+import { openSupport } from "./chat/SidePanel";
+
+type Item = { id: string; kind: string; amount: number; text: string; at: string; unread: boolean };
+
+const n = (x: number) => Math.floor(Math.abs(x)).toLocaleString();
+function title(i: Item) {
+  switch (i.kind) {
+    case "offer": return `${n(i.amount)} points added`;
+    case "reversal": return `Chargeback: ${n(i.amount)} points taken back`;
+    case "admin": return `${n(i.amount)} points ${i.amount < 0 ? "removed" : "added"} by FlyDollar`;
+    case "paid": return "Cash-out paid";
+    case "rejected": return `Cash-out rejected, ${n(i.amount)} points returned`;
+    default: return "Support replied";
+  }
+}
+
+/** Bell in the top bar: a red dot when something new happened, and the list. */
+export default function NotificationBell({ className }: { className: string }) {
+  const { refresh } = useAuth();
+  const router = useRouter();
+  const [items, setItems] = useState<Item[]>([]);
+  const [unread, setUnread] = useState(0);
+  const [open, setOpen] = useState(false);
+  const newest = useRef<string | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+
+  const load = useCallback(async () => {
+    if (document.hidden) return;
+    try {
+      const d = await api<{ items: Item[]; unread: number }>("/api/notifications");
+      setItems(d.items);
+      setUnread(d.unread);
+      const top = d.items[0]?.id ?? "";
+      if (newest.current !== null && newest.current !== top) refresh(); // something changed: update the balance too
+      newest.current = top;
+    } catch { /* try again on the next tick */ }
+  }, [refresh]);
+
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 30000);
+    document.addEventListener("visibilitychange", load);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", load); };
+  }, [load]);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+
+  const toggle = () => {
+    if (!open && unread) {
+      setUnread(0);
+      api("/api/notifications", { method: "POST", body: {} }).catch(() => {});
+    }
+    setOpen(!open);
+  };
+  const go = (i: Item) => {
+    setOpen(false);
+    if (i.kind === "support") {
+      openSupport();
+      if (window.matchMedia("(max-width: 767px)").matches) router.push("/chat");
+    } else router.push(i.kind === "paid" || i.kind === "rejected" ? "/wallet" : "/profile");
+  };
+
+  return (
+    <div ref={box} className="flex">
+      <button type="button" onClick={toggle} aria-expanded={open} aria-label={unread ? `Notifications, ${unread} new` : "Notifications"} className={className}>
+        <span className="relative">
+          <svg viewBox="0 0 24 24" aria-hidden className="h-[21px] w-[21px]" fill="currentColor"><path d="M12 2a2 2 0 0 0-2 2v.6A6.5 6.5 0 0 0 5.5 11v5L3.5 18v1h17v-1l-2-2v-5A6.5 6.5 0 0 0 14 4.6V4a2 2 0 0 0-2-2zM9.5 20a2.5 2.5 0 0 0 5 0z" /></svg>
+          {unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-panel bg-[#FF3B52] box-content" />}
+        </span>
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full z-30 mt-px w-[300px] max-w-full bg-white text-[14px] text-[#33191F] shadow-[0_12px_28px_rgba(0,0,0,.5)]">
+          <h2 className="bg-brand-600 px-4 py-2.5 text-[14px] text-white">Notifications</h2>
+          {items.length === 0 ? (
+            <p className="px-4 py-5">Nothing yet. Points, cash-outs and support replies will show here.</p>
+          ) : (
+            <ul className="max-h-[340px] divide-y divide-[#E2D6D8] overflow-y-auto">
+              {items.map((i) => (
+                <li key={i.id}>
+                  <button type="button" onClick={() => go(i)} className={`block w-full px-4 py-2.5 text-left hover:bg-[#F1E9EA] ${i.unread ? "bg-[#FDF1F2]" : ""}`}>
+                    <b className="block">{title(i)}</b>
+                    <span className="line-clamp-2 break-words">{i.text}</span>
+                    <span className="text-[13px] text-[#6E5359]">{timeAgo(i.at)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

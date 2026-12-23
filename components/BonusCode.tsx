@@ -47,6 +47,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
     <>
       <OfferwallCard
         w={{ slug: "bonus", name: "Bonus code", category: "bonus", is_new: available && !disabled }}
+        text="Got a code? Redeem it here"
         action="Redeem"
         onClick={disabled ? undefined : start}
       />
@@ -55,7 +56,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#120306]/85 p-4" onClick={() => setOpen(false)}>
           <div
             role="dialog" aria-modal="true" aria-label="Redeem bonus code"
-            className="relative w-full max-w-md bg-surface p-7 sm:p-9"
+            className="relative w-full max-w-sm bg-panel p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 z-10 p-2.5 text-gray-600 hover:text-mint">
@@ -63,25 +64,25 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
             </button>
             {won !== null ? (
               <div>
-                <p className="text-[72px] font-extrabold leading-none tracking-[-0.05em] text-mint">+{won.n.toLocaleString()}</p>
+                <p className="font-head text-[48px] font-bold leading-none text-mint">+{won.n.toLocaleString()}</p>
                 {won.credits ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src="/credits-word.png" alt="FlyDollar Credits" className="mt-3 h-5 w-auto" />
-                    <p className="mt-2 text-[17px] text-gray-700">added. Use them to play the FlyDollar game.</p>
-                    <a href="/game" className="fd-btn mt-7 block w-full py-3.5 text-[18px]">Play now</a>
+                    <p className="mt-2 text-[14px] text-gray-700">added. Use them to play the FlyDollar game.</p>
+                    <a href="/game" className="fd-btn mt-5 block w-full py-2.5 text-[15px]">Play now</a>
                   </>
                 ) : (
                   <>
-                    <p className="mt-2 text-[17px] text-gray-700">points added to your balance</p>
-                    <button type="button" onClick={() => setOpen(false)} className="fd-btn mt-7 w-full py-3.5 text-[18px]">Done</button>
+                    <p className="mt-2 text-[14px] text-gray-700">points added to your balance</p>
+                    <button type="button" onClick={() => setOpen(false)} className="fd-btn mt-5 w-full py-2.5 text-[15px]">Done</button>
                   </>
                 )}
               </div>
             ) : (
               <form onSubmit={redeem}>
-                <h2 className="pr-8 text-[34px] font-extrabold leading-none tracking-[-0.035em]">Redeem bonus code</h2>
-                <p className="mt-3 text-[17px] text-gray-700">Enter a code from FlyDollar to get free points or FlyDollar Credits.</p>
+                <h2 className="pr-8 text-[20px] leading-tight">Redeem bonus code</h2>
+                <p className="mt-3 text-[14px] text-gray-700">Enter a code from FlyDollar to get free points or FlyDollar Credits.</p>
                 <input
                   ref={field}
                   value={code}
@@ -90,10 +91,10 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
                   aria-label="Bonus code"
                   autoComplete="off"
                   spellCheck={false}
-                  className="mt-6 w-full border-2 border-field bg-deep px-4 py-3 text-[24px] font-bold tracking-[0.08em] text-ink outline-none focus:border-mint"
+                  className="mt-4 w-full border border-field bg-deep px-3 py-2 text-[20px] font-bold tracking-[0.08em] text-ink outline-none focus:border-mint"
                 />
-                {err && <p className="mt-3 text-[17px] text-red-300">{err}</p>}
-                <button disabled={busy || !code.trim()} className="fd-btn mt-5 w-full py-3.5 text-[18px] disabled:opacity-50">
+                {err && <p className="mt-3 text-[14px] text-red-300">{err}</p>}
+                <button disabled={busy || !code.trim()} className="fd-btn mt-5 w-full py-2.5 text-[15px] disabled:opacity-50">
                   {busy ? "Checking…" : "Redeem"}
                 </button>
               </form>
