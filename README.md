@@ -82,6 +82,13 @@ Conversions · Postback log. Admins can also delete chat messages from the Chat 
 
 `BASE=http://localhost:3000 node scripts/e2e.mjs` (admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`).
 
+## Look
+
+Colours are named in `tailwind.config.ts`; buttons, the banknote panel and game squares are in `app/globals.css`.
+The font is `app/fonts/bricolage-grotesque.woff2`, loaded in `app/layout.tsx`. The link preview is `app/opengraph-image.jpg`
+(same file as `app/twitter-image.jpg`).
+
 ## Homepage picture
 
-The homepage panel shows your logo from `public/logo.png` (transparent PNG). Replace that file to change it.
+The paper plane is drawn in `components/PaperPlane.tsx`; the page itself is `components/Landing.tsx`.
+The logo comes from `public/logo.png` (transparent PNG). Replace that file to change it.

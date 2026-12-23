@@ -23,19 +23,19 @@ export default function WallPage() {
 
   return (
     <AppShell title={w?.name ?? "Offerwall"} backHref="/home" backLabel="Back to Earn">
-      {err && <p className="rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">{err}</p>}
+      {err && <p className="bg-red-500/15 px-5 py-4 text-[17px] text-red-300">{err}</p>}
       {w && (
         <>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-600">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-[17px] text-gray-700">
             <span>Points are added to your balance automatically after {w.name} confirms them.</span>
             <a href={w.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-400 hover:underline">
-              Open in a new tab ↗
+              Open in a new tab
             </a>
           </div>
           <iframe
             src={w.url}
             title={w.name}
-            className="h-[75vh] min-h-[560px] w-full rounded-md border border-gray-200 bg-surface"
+            className="h-[75vh] min-h-[560px] w-full bg-surface"
             allow="clipboard-write"
           />
         </>

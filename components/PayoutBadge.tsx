@@ -14,10 +14,10 @@ function Mono({ icon, color, size = 26 }: { icon: string; color: string; size?: 
   );
 }
 
-/** See-through logo card for a cash-out option (footer row, Cash Out page, admin). */
+/** Logo card for a cash-out option (footer row, Cash Out page, admin). */
 export default function PayoutBadge({ name, logo, className = "" }: { name: string; logo?: string | null; className?: string }) {
   const d = resolveLogo(name, logo);
-  const box = `flex h-[52px] w-[136px] items-center justify-center gap-2 overflow-hidden rounded-md border border-white/15 bg-white/[0.06] px-2.5 shadow-[0_2px_8px_rgba(0,0,0,.25),inset_0_1px_0_rgba(255,255,255,.08)] backdrop-blur-md ${className}`;
+  const box = `flex h-[52px] w-[136px] items-center justify-center gap-2 overflow-hidden border border-white/20 bg-[#1C0509] px-2.5 ${className}`;
 
   if (!d) return <span className={box}><span className="truncate text-[15px] font-extrabold text-ink">{name}</span></span>;
 

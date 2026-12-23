@@ -5,7 +5,7 @@ import ChatPanel from "@/components/chat/ChatPanel";
 
 export default function ChatPage() {
   return (
-    <AppShell anyRole>
+    <AppShell anyRole title="Chat">
       <ChatPanel variant="page" />
     </AppShell>
   );

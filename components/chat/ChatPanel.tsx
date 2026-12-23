@@ -130,37 +130,36 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
 
   const frame =
     variant === "dock"
-      ? "h-full rounded-none border-0 border-l"
-      : "h-[calc(100dvh-230px)] min-h-[440px] rounded-[6px] border sm:h-[70vh]";
+      ? "h-full border-l"
+      : "h-[calc(100dvh-230px)] min-h-[440px] border sm:h-[70vh]";
 
   return (
-    <div className={`fd-shout relative flex flex-col overflow-hidden border-[#3a4650] bg-[#10161b] shadow-[0_4px_18px_rgba(0,0,0,.5)] ${frame}`}>
-      {/* glossy title bar, 2011 style */}
-      <div className="fd-shout-bar relative flex items-center gap-2 px-3 py-2">
-        <span className="text-[15px] leading-none drop-shadow-[0_1px_0_rgba(0,0,0,.6)]">💬</span>
-        <p className="min-w-0 flex-1 truncate text-[13px] font-bold tracking-wide text-white [text-shadow:0_1px_0_rgba(0,0,0,.55)]">
-          FlyDollar Shoutbox
+    <div className={`relative flex flex-col overflow-hidden border-line bg-deep ${frame}`}>
+      {/* title bar */}
+      <div className="relative flex items-center gap-3 border-b border-line bg-surface px-4 py-3">
+        <p className="min-w-0 flex-1 truncate text-[20px] font-extrabold tracking-[-0.02em]">
+          {variant === "dock" ? "Chat" : "Members"}
         </p>
-        <span className="fd-shout-pill flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-bold text-white">
-          <span className="h-[7px] w-[7px] rounded-full bg-[#5be35b] shadow-[0_0_4px_#5be35b,inset_0_-1px_1px_rgba(0,0,0,.4)]" />
+        <span className="flex items-center gap-2 text-[15px] font-medium text-gray-700">
+          <span className="h-2 w-2 rounded-full bg-emerald-400" />
           {state ? `${state.online.toLocaleString()} online` : "…"}
         </span>
         <div className="relative">
-          <button type="button" onClick={() => setMenu((v) => !v)} aria-label="Chat menu" className="fd-shout-btn-s px-1.5 py-0.5 text-[11px] font-bold text-white">
-            ▾
+          <button type="button" onClick={() => setMenu((v) => !v)} aria-expanded={menu} className="px-2 py-1 text-[15px] font-medium text-brand-400 hover:underline">
+            Rules
           </button>
           {menu && (
-            <div className="absolute right-0 top-7 z-20 w-60 rounded-[4px] border border-[#3a4650] bg-[#161e24] p-2.5 text-[12px] shadow-[0_6px_20px_rgba(0,0,0,.6)]" onMouseLeave={() => setMenu(false)}>
-              <p className="font-bold text-ink">Shoutbox rules</p>
-              <ol className="mt-1 list-decimal space-y-0.5 pl-4 text-gray-500">
+            <div className="absolute right-0 top-10 z-20 w-64 border border-line bg-surface p-4 text-[15px]" onMouseLeave={() => setMenu(false)}>
+              <p className="font-bold text-ink">Chat rules</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-gray-700">
                 <li>Be nice to each other.</li>
                 <li>No spam, referral links or begging.</li>
                 <li>Never share passwords or personal info.</li>
                 <li>Staff will never ask for your password.</li>
               </ol>
               {onClose && (
-                <button type="button" onClick={onClose} className="fd-shout-btn-s mt-2.5 w-full py-1 text-[11px] font-bold text-white">
-                  Hide shoutbox
+                <button type="button" onClick={onClose} className="fd-btn-line mt-4 w-full py-1.5 text-[15px]">
+                  Hide chat
                 </button>
               )}
             </div>
@@ -169,12 +168,12 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
       </div>
 
       {!state ? (
-        <div className="flex-1 p-3 text-[12px] text-gray-500" style={{ fontFamily: "Verdana, Tahoma, sans-serif" }}>Loading shoutbox…</div>
+        <div className="flex-1 p-4 text-[16px] text-gray-500">Loading chat…</div>
       ) : !state.unlocked ? (
         <Locked earned={state.earned} unlockAt={state.unlockAt} compact={variant === "dock"} />
       ) : (
         <>
-          {/* messages: one line each, striped rows */}
+          {/* messages */}
           <div
             ref={box}
             onScroll={(e) => {
@@ -182,10 +181,10 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
               stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
               if (stick.current) setUnseen(0);
             }}
-            className="fd-scroll relative flex-1 overflow-y-auto border-y border-black/60 bg-[#0c1115] shadow-[inset_0_2px_6px_rgba(0,0,0,.6)]"
-            style={{ fontFamily: "Verdana, Tahoma, Geneva, sans-serif" }}
+            className="fd-scroll relative flex-1 overflow-y-auto py-2"
+           
           >
-            {msgs.length === 0 && <p className="p-4 text-center text-[12px] text-gray-500">Nobody has shouted yet. Be the first!</p>}
+            {msgs.length === 0 && <p className="p-4 text-[16px] text-gray-500">No messages yet. Say hello!</p>}
             {who && (
               <UserMenu
                 m={who.m}
@@ -198,11 +197,10 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
                 onAction={(a) => moderate(who.m.user_id, a)}
               />
             )}
-            {msgs.map((m, i) => (
+            {msgs.map((m) => (
               <Row
                 key={m.id}
                 m={m}
-                odd={i % 2 === 1}
                 mine={m.user_id === state.me}
                 canDelete={state.myRole === "owner" || (m.user_id === state.me && state.canDeleteOwn)}
                 staff={state.myRole !== "user"}
@@ -218,16 +216,16 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
           </div>
 
           {unseen > 0 && (
-            <button type="button" onClick={toBottom} className="fd-shout-btn absolute bottom-[64px] left-1/2 -translate-x-1/2 px-3 py-1 text-[11px] font-bold text-white">
-              ▼ {unseen} new
+            <button type="button" onClick={toBottom} className="fd-btn absolute bottom-[104px] left-1/2 -translate-x-1/2 px-4 py-1.5 text-[15px]">
+              {unseen} new
             </button>
           )}
 
-          {/* sunken input + glossy Send button */}
-          <div className="bg-gradient-to-b from-[#1a2329] to-[#141b20] p-2.5" style={{ fontFamily: "Verdana, Tahoma, sans-serif" }}>
-            {err && <p className="mb-1.5 text-[11px] font-bold text-[#ff7a6e]">⚠ {err}</p>}
+          {/* message box */}
+          <div className="border-t border-line bg-surface p-3">
+            {err && <p className="mb-1.5 text-[15px] font-medium text-red-300">{err}</p>}
             {!state.canPost ? (
-              <p className="rounded-[3px] border border-[#3a4650] bg-black/30 px-2.5 py-2 text-center text-[12px] text-gray-500">{state.reason || "You can't shout right now."}</p>
+              <p className="px-1 py-2 text-[15px] text-gray-700">{state.reason || "You can't post right now."}</p>
             ) : (
               <form onSubmit={send} className="relative flex items-stretch gap-1.5">
                 <input
@@ -235,19 +233,20 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   maxLength={300}
-                  placeholder="Type your shout here…"
-                  className="min-w-0 flex-1 rounded-[3px] border border-[#05080a] bg-[#e9eef0] px-2 py-1.5 text-[12px] text-[#1b2328] shadow-[inset_0_2px_3px_rgba(0,0,0,.35)] outline-none placeholder:text-[#7c8a91] focus:border-[#2bb3ba] focus:shadow-[inset_0_2px_3px_rgba(0,0,0,.35),0_0_0_2px_rgba(43,179,186,.35)]"
+                  aria-label="Message"
+                  placeholder="Write a message"
+                  className="min-w-0 flex-1 border-2 border-field bg-deep px-3 py-2 text-[16px] text-ink outline-none focus:border-mint"
                 />
-                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Smileys" className="fd-shout-btn-s px-2 text-[15px] leading-none">
+                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" className="px-1.5 text-[24px] leading-none text-gray-700 hover:text-mint">
                   ☺
                 </button>
-                <button disabled={busy || !text.trim()} className="fd-shout-btn px-3.5 text-[12px] font-bold text-white disabled:opacity-50">
+                <button disabled={busy || !text.trim()} className="fd-btn px-4 text-[16px] disabled:opacity-50">
                   Send
                 </button>
                 {emoji && (
-                  <div className="absolute bottom-[38px] right-0 z-20 grid w-[248px] grid-cols-8 gap-px rounded-[4px] border border-[#3a4650] bg-[#161e24] p-1.5 shadow-[0_6px_20px_rgba(0,0,0,.6)]">
+                  <div className="absolute bottom-[52px] right-0 z-20 grid w-[280px] grid-cols-6 border border-line bg-surface p-2">
                     {EMOJI.map((e) => (
-                      <button key={e} type="button" onClick={() => { setText((t) => t + e); input.current?.focus(); }} className="rounded-[3px] p-1 text-lg hover:bg-[#2bb3ba]/25">
+                      <button key={e} type="button" onClick={() => { setText((t) => t + e); input.current?.focus(); }} className="p-1.5 text-[22px] leading-none hover:bg-gray-100">
                         {e}
                       </button>
                     ))}
@@ -255,9 +254,9 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
                 )}
               </form>
             )}
-            <p className="mt-1 flex justify-between text-[10px] text-gray-500">
+            <p className="mt-2 flex justify-between text-[14px] text-gray-500">
               <span>Click a name for options</span>
-              <span>{300 - text.length} chars left</span>
+              <span>{300 - text.length} left</span>
             </p>
           </div>
         </>
@@ -267,42 +266,40 @@ export default function ChatPanel({ variant = "page", onClose }: { variant?: "pa
 }
 
 function Row({
-  m, odd, mine, canDelete, staff, onDelete, onName, meName,
-}: { m: ChatMsg; odd: boolean; mine: boolean; canDelete: boolean; staff: boolean; onDelete: () => void; onName: (e: React.MouseEvent) => void; meName?: string }) {
+  m, mine, canDelete, staff, onDelete, onName, meName,
+}: { m: ChatMsg; mine: boolean; canDelete: boolean; staff: boolean; onDelete: () => void; onName: (e: React.MouseEvent) => void; meName?: string }) {
   const time = new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
   const pingsMe = !!meName && !mine && m.body.toLowerCase().includes(`@${meName.toLowerCase()}`);
   const admin = m.chatRole === "owner";
   return (
     <div
-      className={`group relative border-b border-black/40 px-2.5 py-[5px] text-[12px] leading-[1.45] ${
-        pingsMe ? "bg-[#3b3313]" : odd ? "bg-white/[0.035]" : "bg-transparent"
-      } hover:bg-[#2bb3ba]/[0.08]`}
+      className={`group relative px-4 py-1.5 text-[16px] leading-[1.45] ${pingsMe ? "bg-pine" : ""} hover:bg-gray-100`}
     >
-      <span className="mr-1.5 text-[10px] text-gray-400" title={new Date(m.created_at).toLocaleString()}>[{time}]</span>
+      <span className="mr-1.5 text-[13px] text-gray-400" title={new Date(m.created_at).toLocaleString()}>{time}</span>
       <Flag code={m.country} className="mr-1 h-[11px] w-4 align-[-1px]" />
-      <button type="button" onClick={onName} title="Options" className={`font-bold hover:underline ${admin ? "text-[#ff6b5e]" : mine ? "text-[#ffd36b]" : nameColor(m.user_id)}`}>
+      <button type="button" onClick={onName} title="Options" className={`font-bold hover:underline ${admin ? "text-brand-500" : mine ? "text-mint" : nameColor(m.user_id)}`}>
         {m.name}
       </button>
       {admin ? (
-        <span className="ml-1 rounded-[2px] bg-gradient-to-b from-[#ff6b5e] to-[#c8322a] px-1 py-px text-[9px] font-bold uppercase text-white shadow-[inset_0_1px_0_rgba(255,255,255,.35)]">Owner</span>
+        <span className="ml-1.5 bg-brand-600 px-1.5 text-[13px] font-semibold text-white">Owner</span>
       ) : m.chatRole === "mod" ? (
-        <span className="ml-1 rounded-[2px] bg-gradient-to-b from-[#5fdc6b] to-[#24923a] px-1 py-px text-[9px] font-bold uppercase text-white shadow-[inset_0_1px_0_rgba(255,255,255,.35)]">Mod</span>
+        <span className="ml-1.5 bg-mint-note px-1.5 text-[13px] font-semibold text-mint-ink">Mod</span>
       ) : (
-        <span className="ml-1 text-[10px] font-bold text-gray-500" title={`Level ${m.level}`}>Lv.{m.level}</span>
+        <span className="ml-1.5 text-[13px] text-gray-500" title={`Level ${m.level}`}>Lv {m.level}</span>
       )}
-      {staff && m.muted && <span className="ml-1 text-[9px] font-bold uppercase text-gray-500">(muted)</span>}
+      {staff && m.muted && <span className="ml-1 text-[13px] text-gray-500">(muted)</span>}
       <span className="text-gray-400">: </span>
       <span className="break-words text-gray-800">{highlight(m.body)}</span>
       {canDelete && (
-        <button type="button" onClick={onDelete} className="ml-1.5 text-[10px] font-bold text-[#ff6b5e] opacity-0 hover:underline group-hover:opacity-100">
-          [x]
+        <button type="button" onClick={onDelete} className="ml-2 text-[14px] text-brand-500 opacity-0 hover:underline focus:opacity-100 group-hover:opacity-100">
+          Delete
         </button>
       )}
     </div>
   );
 }
 
-const NAME_COLORS = ["text-[#6fc3ff]", "text-[#8ee07a]", "text-[#d59bff]", "text-[#ffb36b]", "text-[#5fe0d2]", "text-[#ff9ec4]", "text-[#c6d36b]"];
+const NAME_COLORS = ["text-[#8CC8FF]", "text-[#8FE0B8]", "text-[#D9B0FF]", "text-[#FFBE85]", "text-[#7FDCE0]", "text-[#FFADC8]", "text-[#DDD98A]"];
 const nameColor = (id: number) => NAME_COLORS[id % NAME_COLORS.length];
 
 /** Makes @mentions stand out. */
@@ -322,22 +319,22 @@ function Locked({ earned, unlockAt, compact }: { earned: number; unlockAt: numbe
     <div className="flex flex-1 flex-col items-center justify-center px-6 py-8 text-center">
       <div className={`relative ${compact ? "h-24 w-24" : "h-32 w-32"}`}>
         <svg viewBox="0 0 108 108" className="h-full w-full -rotate-90">
-          <circle cx="54" cy="54" r={R} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="8" />
-          <circle cx="54" cy="54" r={R} fill="none" stroke="#2bb3ba" strokeWidth="8" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} style={{ filter: "drop-shadow(0 0 6px rgba(43,179,186,.55))" }} />
+          <circle cx="54" cy="54" r={R} fill="none" stroke="#3A101A" strokeWidth="8" />
+          <circle cx="54" cy="54" r={R} fill="none" stroke="#FF5468" strokeWidth="8" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <svg viewBox="0 0 24 24" className="h-7 w-7 text-brand-400" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <svg viewBox="0 0 24 24" className="h-7 w-7 text-mint" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
           </svg>
-          <span className="mt-0.5 text-[11px] font-bold text-ink">{Math.round(pct * 100)}%</span>
+          <span className="mt-0.5 text-[14px] font-bold">{Math.round(pct * 100)}%</span>
         </div>
       </div>
-      <p className="mt-4 text-lg font-extrabold text-ink">Chat unlocks at {unlockAt.toLocaleString()} points</p>
-      <p className="mt-1 text-sm text-gray-400">
+      <p className="mt-5 text-[26px] font-extrabold leading-tight tracking-[-0.03em]">Chat unlocks at {unlockAt.toLocaleString()} points</p>
+      <p className="mt-2 max-w-[36ch] text-[17px] text-gray-700">
         <b className="text-brand-300">{left.toLocaleString()} pts</b> to go. Points from surveys and offers count.
       </p>
-      <Link href="/home" className="fd-btn mt-5 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-bold">
-        Start earning →
+      <Link href="/home" className="fd-btn mt-6 px-7 py-3 text-[17px]">
+        Start earning
       </Link>
     </div>
   );
@@ -353,25 +350,25 @@ function UserMenu({
   const self = m.user_id === me;
   const canMute = !self && myRole !== "user" && m.chatRole !== "owner" && (myRole === "owner" || m.chatRole !== "mod");
   const canMod = !self && myRole === "owner" && m.chatRole !== "owner";
-  const item = "block w-full px-3 py-1.5 text-left hover:bg-[#2bb3ba]/20";
+  const item = "block w-full px-4 py-2 text-left hover:bg-gray-100";
   return (
     <>
       <div className="fixed inset-0 z-20" onClick={onClose} />
       <div
-        className="absolute z-30 w-44 overflow-hidden rounded-[4px] border border-[#3a4650] bg-[#161e24] py-1 text-[12px] text-ink shadow-[0_6px_20px_rgba(0,0,0,.6)]"
-        style={{ left: Math.max(4, Math.min(x, 150)), top: y + 2, fontFamily: "Verdana, Tahoma, sans-serif" }}
+        className="absolute z-30 w-44 border border-line bg-surface py-1 text-[16px]"
+        style={{ left: Math.max(4, Math.min(x, 150)), top: y + 2 }}
       >
-        <p className="truncate border-b border-white/10 px-3 pb-1 text-[11px] font-bold text-gray-500">{m.name}</p>
-        <button type="button" className={item} onClick={onReply}>↩ Reply</button>
+        <p className="truncate border-b border-line px-4 py-1.5 text-[14px] text-gray-500">{m.name}</p>
+        <button type="button" className={item} onClick={onReply}>Reply</button>
         {canMute && (m.muted ? (
-          <button type="button" className={item} onClick={() => onAction("unmute")}>🔊 Unmute</button>
+          <button type="button" className={item} onClick={() => onAction("unmute")}>Unmute</button>
         ) : (
-          <button type="button" className={item} onClick={() => onAction("mute")}>🔇 Mute</button>
+          <button type="button" className={item} onClick={() => onAction("mute")}>Mute</button>
         ))}
         {canMod && (m.chatRole === "mod" ? (
-          <button type="button" className={item} onClick={() => onAction("unmod")}>✖ Remove MOD</button>
+          <button type="button" className={item} onClick={() => onAction("unmod")}>Remove MOD</button>
         ) : (
-          <button type="button" className={`${item} text-[#7be07f]`} onClick={() => onAction("mod")}>★ Make MOD</button>
+          <button type="button" className={`${item} text-mint`} onClick={() => onAction("mod")}>Make MOD</button>
         ))}
       </div>
     </>

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import SiteShell from "./SiteShell";
 import { useAuth } from "./providers/AuthProvider";
 import { api } from "@/lib/client";
-import { MailIcon, LockIcon, EyeIcon, EyeOffIcon, UserIcon } from "./Icons";
+import PaperPlane from "./PaperPlane";
 
 export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
@@ -39,87 +39,75 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     }
   };
 
+  const label = "block text-[17px] font-medium";
   const field =
-    "w-full rounded-[4px] border border-gray-200 bg-gray-50 py-3 pl-11 text-[15px] text-ink outline-none transition placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15";
+    "mt-2 w-full border-2 border-field bg-deep px-4 py-3 text-[18px] text-ink outline-none placeholder:text-gray-400 focus:border-mint";
 
   return (
     <SiteShell>
-      <div className="mx-auto max-w-[420px] rounded-lg border border-gray-300 bg-surface p-6 shadow-card sm:p-8">
-        <h1 className="text-center text-[24px] font-bold text-ink">
-          {mode === "login" ? "Welcome back" : "Join Free Now"}
-        </h1>
-        <p className="mt-1.5 text-center text-sm text-gray-500">
-          {mode === "login"
-            ? "Sign in to earn points and cash out"
-            : "Sign up free — take surveys, complete offers, cash out"}
-        </p>
+      <div className="grid items-center gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
+        <div>
+          <h1 className="text-[clamp(48px,7vw,88px)] font-extrabold leading-[0.9] tracking-[-0.05em]">
+            {mode === "login" ? "Welcome back" : "Join free"}
+          </h1>
+          <p className="mt-5 text-[20px] leading-[1.4] text-gray-700">
+            {mode === "login"
+              ? "Log in to earn points and cash out."
+              : "Take surveys, complete offers and cash out. No credit card needed."}
+          </p>
 
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          {mode === "signup" && (
-            <div className="relative">
-              <UserIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-              <input
-                aria-label="Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Name (optional)"
-                className={`${field} pr-4`}
-              />
+          <form onSubmit={submit} className="mt-8 space-y-5">
+            {mode === "signup" && (
+              <label className={label}>
+                Name (optional)
+                <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={field} />
+              </label>
+            )}
+            <label className={label}>
+              Email address
+              <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+            </label>
+            <div>
+              <label htmlFor="password" className={label}>Password</label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPw ? "text" : "password"}
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  aria-describedby={mode === "signup" ? "password-help" : undefined}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className={`${field} pr-20`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((v) => !v)}
+                  className="absolute bottom-0 right-0 px-4 py-3.5 text-[16px] font-medium text-brand-400 hover:underline"
+                  aria-label={showPw ? "Hide password" : "Show password"}
+                >
+                  {showPw ? "Hide" : "Show"}
+                </button>
+              </div>
+              {mode === "signup" && <p id="password-help" className="mt-2 text-[16px] text-gray-500">6 characters or more.</p>}
             </div>
-          )}
-          <div className="relative">
-            <MailIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-            <input
-              type="email"
-              aria-label="Email address"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email address"
-              className={`${field} pr-4`}
-            />
-          </div>
-          <div className="relative">
-            <LockIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-            <input
-              type={showPw ? "text" : "password"}
-              aria-label="Password"
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={mode === "signup" ? "Password (6+ characters)" : "Password"}
-              className={`${field} pr-12`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPw((v) => !v)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-ink"
-              aria-label="Toggle password visibility"
-            >
-              {showPw ? <EyeOffIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+
+            {error && <p role="alert" className="bg-red-500/15 px-4 py-3 text-[17px] text-red-300">{error}</p>}
+
+            <button type="submit" disabled={busy} className="fd-btn w-full py-4 text-[20px] disabled:opacity-60">
+              {busy ? "Please wait…" : mode === "login" ? "Log in" : "Create your free account"}
             </button>
-          </div>
+          </form>
 
-          {error && <p className="rounded bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-[5px] fd-btn py-3 text-[16px] font-bold text-white shadow-[0_2px_6px_rgba(0,0,0,.25)] transition hover:brightness-110 active:scale-[.99] disabled:opacity-60"
-          >
-            {busy ? "Please wait..." : mode === "login" ? "Sign In" : "Sign Up"}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-gray-500">
-          {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
-          <Link
-            href={mode === "login" ? "/signup" : "/login"}
-            className="font-semibold text-brand-400 hover:underline"
-          >
-            {mode === "login" ? "Sign up" : "Sign in"}
-          </Link>
-        </p>
+          <p className="mt-7 text-[17px] text-gray-700">
+            {mode === "login" ? "New here?" : "Already have an account?"}{" "}
+            <Link href={mode === "login" ? "/signup" : "/login"} className="font-semibold text-brand-400 hover:underline">
+              {mode === "login" ? "Join free" : "Log in"}
+            </Link>
+          </p>
+        </div>
+        <div className="fd-plane hidden min-w-0 lg:block">
+          <PaperPlane />
+        </div>
       </div>
     </SiteShell>
   );
