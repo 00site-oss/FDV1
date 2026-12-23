@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AppShell from "@/components/AppShell";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import Goal from "@/components/Goal";
 import Flag, { countryName } from "@/components/Flag";
@@ -34,6 +36,8 @@ export default function ProfilePage() {
 }
 
 function Body({ p }: { p: Profile }) {
+  const router = useRouter();
+  const { logout } = useAuth();
   const name = p.user.name || p.user.email.split("@")[0];
   const initial = name.trim().charAt(0).toUpperCase() || "?";
   const since = p.user.created_at ? new Date(p.user.created_at).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : null;
@@ -101,6 +105,8 @@ function Body({ p }: { p: Profile }) {
           </ul>
         )}
       </section>
+
+      <button type="button" onClick={async () => { await logout(); router.push("/"); }} className="fd-btn-line w-full py-2.5 text-[15px] md:hidden">Log out</button>
     </div>
   );
 }
