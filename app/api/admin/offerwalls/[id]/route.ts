@@ -10,7 +10,7 @@ export const PATCH = route(async (req, ctx) => {
   for (const k of EDITABLE) {
     if (!(k in b)) continue;
     let v: unknown = b[k];
-    if (k === "enabled" || k === "is_new") v = !!v;
+    if (k === "enabled" || k === "is_new" || k === "logo_dark") v = !!v;
     else if (k === "logo") {
       v = String(v ?? "").trim();
       if (v && !/^(https:\/\/[^\s"'<>]+|\/[\w\-./]+)$/.test(v as string) || (v as string).length > 1000)

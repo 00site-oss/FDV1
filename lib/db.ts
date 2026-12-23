@@ -152,6 +152,7 @@ CREATE TABLE IF NOT EXISTS offerwalls (
 );
 ALTER TABLE offerwalls ADD COLUMN IF NOT EXISTS logo TEXT NOT NULL DEFAULT '';
 ALTER TABLE offerwalls ADD COLUMN IF NOT EXISTS is_new BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE offerwalls ADD COLUMN IF NOT EXISTS logo_dark BOOLEAN; -- dark lettering: the site shows the logo light (NULL = not set yet)
 
 -- One row per credited transaction and one per reversal (kind), so repeats are ignored.
 CREATE TABLE IF NOT EXISTS offer_conversions (
@@ -254,6 +255,8 @@ VALUES
   'user_id', 'trans_id', 'amount_local', 'amount_usd', 'status', '2', 'hash', 'md5', '{trans_id}-{secret}', 'OK',
   'status={status}&trans_id={trans_id}&user_id={user_id}&amount_local={amount_local}&amount_usd={amount_usd}&hash={secure_hash}', 0)
 ON CONFLICT (slug) DO NOTHING;
+-- CPX Research's logo is black, so it starts lightened; the admin can change it per wall
+UPDATE offerwalls SET logo_dark = (slug = 'cpx') WHERE logo_dark IS NULL;
 `;
 
 async function migrate() {

@@ -50,16 +50,6 @@ export default function PayoutBadge({ name, logo, className = "" }: { name: stri
       </span>
     );
 
-  if (d.kind === "amazon")
-    return (
-      <span className={box} title={name}>
-        <span className="text-center leading-none">
-          <span className="block text-[20px] font-bold tracking-tight text-ink">amazon</span>
-          <span className="block text-[10px] font-semibold text-[#e47911]">gift card</span>
-        </span>
-      </span>
-    );
-
   if (d.kind === "coin")
     return <span className={box} title={name}><img src={`/pay/${d.icon}.svg`} alt={name} className="h-[40px] w-[40px]" /></span>;
 
@@ -69,7 +59,7 @@ export default function PayoutBadge({ name, logo, className = "" }: { name: stri
       {d.color ? <Mono icon={d.icon!} color={d.color} /> : <img src={`/pay/${d.icon}.svg`} alt="" className="h-[28px] w-[28px] shrink-0" />}
       <span className="min-w-0 leading-tight">
         <span className="block truncate text-[15px] font-bold text-ink">{d.label}</span>
-        {sub && <span className="block truncate text-[10px] font-semibold text-gray-500">{sub}</span>}
+        {sub && <span className="block truncate text-[11px] font-semibold text-gray-600">{sub}</span>}
       </span>
     </span>
   );

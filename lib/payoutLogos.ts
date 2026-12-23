@@ -7,7 +7,7 @@ export type LogoDef = {
   label: string; // shown next to the icon
   match: string[]; // words in the option name that select this logo (checked longest first)
   icon?: string; // file in /pay
-  kind?: "icon" | "coin" | "multi" | "payeer" | "perfectmoney" | "amazon" | "text" | "flycredits";
+  kind?: "icon" | "coin" | "multi" | "payeer" | "perfectmoney" | "text" | "flycredits";
   color?: string; // icon colour for one-colour brand icons (chosen to show on the dark site)
 };
 
@@ -33,7 +33,7 @@ export const LOGOS: LogoDef[] = [
   { key: "paypal", label: "PayPal", match: ["paypal"], icon: "paypal", color: "#4d8bff" },
   { key: "payeer", label: "Payeer", match: ["payeer"], kind: "payeer" },
   { key: "perfectmoney", label: "Perfect Money", match: ["perfect money", "perfectmoney", "pm"], kind: "perfectmoney" },
-  { key: "amazon", label: "amazon", match: ["amazon"], kind: "amazon" },
+  { key: "amazon", label: "Amazon", match: ["amazon"], icon: "amazon" },
   { key: "binance", label: "Binance Pay", match: ["binance"], icon: "binance", color: "#f0b90b" },
   { key: "venmo", label: "Venmo", match: ["venmo"], icon: "venmo", color: "#3aa6ff" },
   { key: "cashapp", label: "Cash App", match: ["cash app", "cashapp"], icon: "cashapp", color: "#00c244" },
@@ -67,7 +67,8 @@ export function resolveLogo(name: string, logo?: string | null): LogoDef | { kin
 /** e.g. "USDT (TRC20)" → "USDT (TRC20)" shown under "Tether". */
 export function subLabel(name: string, def: { label: string }) {
   const paren = name.match(/\(([^)]+)\)/);
-  const base = name.replace(/\([^)]*\)/, "").trim();
+  // the logo already says the name, so "Amazon GBP" only adds "GBP"
+  const base = name.replace(/\([^)]*\)/, "").replace(new RegExp(`^${def.label}\\s+(?=\\S)`, "i"), "").trim();
   const extra = base.toLowerCase() !== def.label.toLowerCase() && base.length <= 14 ? base.toUpperCase() : "";
   return [extra, paren ? `(${paren[1]})` : ""].filter(Boolean).join(" ");
 }

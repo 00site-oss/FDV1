@@ -10,6 +10,7 @@ const PATHS: Record<string, React.ReactNode> = {
   faq: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17v.01" /></>,
   earn: <><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></>,
   cash: <><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M16 12.5h2M3 10h18" /></>,
+  tasks: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2.5" /></>,
   chat: <path d="M4 5h16v11H9l-5 4z" />,
   profile: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>,
   admin: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />,

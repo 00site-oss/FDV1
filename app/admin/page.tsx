@@ -14,7 +14,7 @@ import { timeAgo } from "@/lib/format";
 /* ---------- types ---------- */
 
 type Wall = {
-  id: number; slug: string; name: string; category: "offers" | "surveys"; description: string; enabled: boolean; sort: number; logo: string; is_new: boolean;
+  id: number; slug: string; name: string; category: "offers" | "surveys"; description: string; enabled: boolean; sort: number; logo: string; logo_dark: boolean | null; is_new: boolean;
   app_id: string; secret: string; iframe_url: string; iframe_sig_algo: string; iframe_sig_template: string;
   p_user: string; p_txn: string; p_amount: string; p_usd: string; p_status: string; p_offer: string; reversal_values: string;
   hash_param: string; hash_algo: string; hash_template: string; allowed_ips: string; multiplier: string; max_points_per_usd: string; ok_response: string; postback_query: string;
@@ -221,10 +221,14 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
 
       <Group title="Card on the Earn page">
         <div className="space-y-3">
-          {field("logo", "Logo image link", "An https:// link to the network's logo (PNG or SVG, ideally light or transparent). Empty shows the name.")}
+          {field("logo", "Logo image link", "An https:// link to the network's logo (PNG or SVG with a transparent background). Empty shows the name.")}
           <label className="flex items-center gap-2 text-[14px] font-semibold text-gray-700">
             <input type="checkbox" checked={!!f.is_new} onChange={(e) => setF((x) => ({ ...x, is_new: e.target.checked }))} />
             Show the NEW tag
+          </label>
+          <label className="flex items-center gap-2 text-[14px] font-semibold text-gray-700">
+            <input type="checkbox" checked={!!f.logo_dark} onChange={(e) => setF((x) => ({ ...x, logo_dark: e.target.checked }))} />
+            The logo has black or dark text (show it light)
           </label>
         </div>
         <div>

@@ -46,8 +46,8 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
   return (
     <>
       <OfferwallCard
-        w={{ slug: "bonus", name: "Bonus code", category: "bonus", is_new: available && !disabled }}
-        text="Got a code? Redeem it here"
+        w={{ slug: "bonus", name: "Bonus code", category: "bonus", logo: "/logo.png", is_new: available && !disabled }}
+        text="Got a code? Redeem it here."
         action="Redeem"
         onClick={disabled ? undefined : start}
       />

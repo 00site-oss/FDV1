@@ -49,6 +49,6 @@ select option { background: #2A0B12; color: #FBEFF1; }
 .fd-payouts { display: grid; gap: 1px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fd-payouts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (min-width: 768px) {
-  .fd-payouts { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
-  .fd-payouts > :last-child:nth-child(odd) { grid-column: auto; }
+  .fd-payouts { display: flex; flex-wrap: wrap; }
+  .fd-payouts > * { flex: 1 1 calc(100% / var(--cols) - 1px); min-width: 0; } /* a shorter last row stretches */
 }
