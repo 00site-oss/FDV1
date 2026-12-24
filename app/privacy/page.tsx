@@ -1,0 +1,63 @@
+import type { Metadata } from "next";
+import Legal, { type LegalSection } from "@/components/Legal";
+
+export const metadata: Metadata = { title: "Privacy Policy – FlyDollar" };
+
+/* Keep this true to the code: what is stored (lib/db.ts), what partners get (the wall links in
+   Admin → Offerwalls) and what members see (app/api/logs, app/api/chat). Change `updated` below when the text changes. */
+const SECTIONS: LegalSection[] = [
+  { title: "What we collect", body: [
+    [
+      "Account: your email address, your name if you give one, and your password. The password is stored only in a scrambled (hashed) form that we can't read.",
+      "Country: worked out from your internet connection.",
+      "Earnings: the surveys and offers you complete, your points, bonus codes and games.",
+      "Cash-outs: the option you choose and the payment details you enter, such as a PayPal email or wallet address.",
+      "Messages: what you write in chat and to Support, and when you last had the chat open.",
+      "Technical data: our hosting company handles your IP address and browser details to deliver the site and keep it secure.",
+    ],
+    "We don't ask for your card number. Answers you give in a survey go to the survey partner, not to us.",
+  ] },
+  { title: "Why we use it", body: [
+    [
+      "To run your account, add your points and pay you",
+      "To answer your messages",
+      "To find fraud, extra accounts and abuse, and keep the site safe",
+      "To keep the records we need for payments and the law",
+    ],
+    "Where the law asks for a legal basis, we rely on our agreement with you, our legitimate interest in a safe and honest site, and our legal duties. We don't sell your personal information.",
+  ] },
+  { title: "What other members see", body: [
+    "Chat shows your name, country flag, level and messages. If you haven't given a name, chat shows the part of your email address before the @.",
+    "The activity log shows members who earned points or were paid, with their name, the partner or payout option and the amount. If you haven't given a name, it shows a member number.",
+    "Other members never see your full email address, payment details, chargebacks or Support messages.",
+  ] },
+  { title: "Who we share it with", body: [
+    [
+      "Survey and offer partners: when you open a partner, we send it your member number so it can tell us what you completed. Some partners, such as CPX Research, also get your name and email address.",
+      "Payment providers: the details needed to send your cash-out.",
+      "Hosting companies that run our site and database for us.",
+      "Authorities, when the law requires it.",
+    ],
+    "Partners collect information themselves on their own pages, such as survey answers, device details and cookies. Their own privacy policies apply to that.",
+    "These companies may be in other countries than you.",
+  ] },
+  { title: "Cookies", body: [
+    "We use one cookie. It keeps you logged in for up to 30 days and is removed when you log out. We don't use advertising or analytics cookies. Partner pages can set their own cookies.",
+  ] },
+  { title: "How long we keep it", body: [
+    "We keep your information while you have an account. If you ask us to delete it, we do so, except for records we need to keep for payments, fraud prevention or the law.",
+  ] },
+  { title: "Your choices and rights", body: [
+    "You can ask us for a copy of your information, or to correct or delete it. Depending on where you live, you may also have the right to object to some uses, limit them, or complain to your data protection authority. Write to Support and we'll help.",
+  ] },
+  { title: "Security", body: [
+    "We protect your information with encrypted connections and hashed passwords, and only the site team can open the admin area. No website can promise perfect security, so please use a password you don't use anywhere else.",
+  ] },
+  { title: "Age", body: ["FlyDollar is only for people aged 18 or over. If we learn that someone younger has an account, we'll close it."] },
+  { title: "Changes", body: ["If we change this policy, we'll update this page and the date at the top."] },
+  { title: "Contact", body: ["For any privacy question or request, log in and write to us under Support in the chat panel."] },
+];
+
+export default function Page() {
+  return <Legal href="/privacy" updated="December 23, 2026" intro="This page explains what FlyDollar knows about you, why, and who else sees it." sections={SECTIONS} />;
+}
