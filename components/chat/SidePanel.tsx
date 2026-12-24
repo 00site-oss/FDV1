@@ -15,29 +15,28 @@ export function openSupport() {
   window.dispatchEvent(new Event(EVENT));
 }
 
-/** Beside every member page: the chat room, or a private conversation with the site team. The switch is in the title bar. */
+/** Beside every member page: the chat room, or a private conversation with the site team. */
 export default function SidePanel({ wide }: { wide: boolean }) {
   const { user } = useAuth();
   const [side, setSide] = useState<Side>(remembered);
+  const pick = (s: Side) => { remembered = s; setSide(s); };
   useEffect(() => {
     const on = () => setSide("support");
     window.addEventListener(EVENT, on);
     return () => window.removeEventListener(EVENT, on);
   }, []);
   const member = user?.role === "user"; // the admin answers members in Admin → Support
-  const head = member ? (
-    <div className="flex w-fit rounded-full bg-deep p-0.5">
-      {(["chat", "support"] as const).map((s) => (
-        <button key={s} type="button" aria-pressed={side === s} onClick={() => { remembered = s; setSide(s); }} className={`rounded-full px-3.5 py-1 font-head text-[13px] font-bold transition-colors ${side === s ? "bg-mint-note text-mint-ink" : "text-gray-700 hover:text-ink"}`}>
-          {s === "chat" ? "Chat" : "Support"}
-        </button>
-      ))}
-    </div>
-  ) : <h2 className="text-[15px]">Chat</h2>;
+  const tab = "min-h-[44px] font-head text-[14px] font-bold transition-colors";
 
   return (
-    <div className={`flex min-h-0 flex-1 flex-col ${wide ? "" : "sticky top-[53px] max-h-[min(calc(100vh-53px),760px)]"}`}>
-      {member && side === "support" ? <SupportPanel head={head} /> : <ChatPanel head={head} />}
+    <div className={`flex min-h-0 flex-1 flex-col ${wide ? "" : "sticky top-[53px] max-h-[min(calc(100vh-53px),640px)]"}`}>
+      {member && side === "support" ? <SupportPanel /> : <ChatPanel />}
+      {member && (
+        <div className="grid grid-cols-2 gap-px border-t border-line bg-line">
+          <button type="button" aria-pressed={side === "chat"} onClick={() => pick("chat")} className={`${tab} ${side === "chat" ? "bg-brand-600" : "bg-panel hover:bg-panel-on"}`}>Chat</button>
+          <button type="button" aria-pressed={side === "support"} onClick={() => pick("support")} className={`${tab} ${side === "support" ? "bg-mint-note text-mint-ink" : "bg-panel hover:bg-panel-on"}`}>Support</button>
+        </div>
+      )}
     </div>
   );
 }

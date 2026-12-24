@@ -101,9 +101,6 @@ activity log and cash-out options. On phones the menu is fixed to the bottom and
 
 - **Chat**: the FlyDollar emoji (`public/emoji-fly.svg`) unlocks at 1,000 points from surveys and offers. Change it in
   `lib/chatEmoji.ts`.
-- **Earnings and withdrawals** (`components/EarningsProgress.tsx`, on Earn and Cash out): balance and the next cash-out
-  options, points per day (surveys, offers, bonus codes and game wins), and the steps of the latest cash-out.
-- **Chat replies and reactions**: tap a message. The reactions are listed in `lib/chatReactions.ts`.
 - **Support**: members write from the Support side of the chat panel (also when chat is locked or they are
   suspended). Answer in **Admin → Support**; members get a notification.
 - **Notifications** (bell): points from partners, chargebacks, admin adjustments, handled cash-outs and

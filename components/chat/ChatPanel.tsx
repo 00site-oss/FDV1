@@ -6,20 +6,17 @@ import { api } from "@/lib/client";
 import Flag from "@/components/Flag";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { FLY, FLY_UNLOCK } from "@/lib/chatEmoji";
-import { REACTIONS } from "@/lib/chatReactions";
-import { Avatar, DaySplit, SendButton, bubble, clock, composer, composerInput, dayLabel, personColor } from "./parts";
 
 export type ChatMsg = {
   id: number; body: string; created_at: string; user_id: number; role: string; name: string; country: string; level: number;
-  chatRole: Role; muted?: boolean; reply: { id: number; name: string; body: string } | null;
+  chatRole: Role; muted?: boolean;
 };
 type Role = "owner" | "mod" | "user";
-type Reactions = Record<number, { emoji: string; n: number; me: boolean }[]>;
 type ChatRes = {
   unlocked: boolean; canPost: boolean; canFly: boolean; earned: number; reason: string; unlockAt: number; isAdmin: boolean;
-  me: number; online: number; myRole: Role; canDeleteOwn: boolean; messages: ChatMsg[]; removed?: number[]; reactions?: Reactions;
+  me: number; online: number; myRole: Role; canDeleteOwn: boolean; messages: ChatMsg[]; removed?: number[];
 };
-type ChatState = Omit<ChatRes, "messages" | "removed" | "reactions">;
+type ChatState = Omit<ChatRes, "messages" | "removed">;
 
 const EMOJI = ["😀", "😂", "🥲", "😍", "😎", "🤔", "😅", "😭", "😡", "🥳", "👍", "👎", "👏", "🙏", "💪", "🔥", "💯", "🎉", "💰", "💸", "🪙", "🤑", "✅", "❌", "⏳", "👀", "❤️", "💙", "🚀", "⭐"];
 
@@ -30,7 +27,7 @@ const FlyEmoji = ({ className = "" }: { className?: string }) => (
 );
 
 /** The members' chat room. Shown inside SidePanel, which gives it its height. */
-export default function ChatPanel({ head }: { head: React.ReactNode }) {
+export default function ChatPanel() {
   const { user } = useAuth();
   const meName = user ? user.name || user.email.split("@")[0] : undefined;
   const [state, setState] = useState<ChatState | null>(null);
@@ -40,9 +37,6 @@ export default function ChatPanel({ head }: { head: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [emoji, setEmoji] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [reactions, setReactions] = useState<Reactions>({});
-  const [replyTo, setReplyTo] = useState<ChatMsg | null>(null);
-  const [active, setActive] = useState<number | null>(null); // message with its action bar open
   const [unseen, setUnseen] = useState(0);
   const last = useRef(0);
   const box = useRef<HTMLDivElement>(null);
@@ -52,9 +46,8 @@ export default function ChatPanel({ head }: { head: React.ReactNode }) {
   const poll = useCallback(async () => {
     if (typeof document !== "undefined" && document.hidden && last.current) return;
     try {
-      const { messages, removed, reactions, ...s } = await api<ChatRes>(`/api/chat?after=${last.current}`);
+      const { messages, removed, ...s } = await api<ChatRes>(`/api/chat?after=${last.current}`);
       setState(s);
-      setReactions(reactions ?? {});
       if (messages.length || removed?.length) {
         setMsgs((old) => {
           const gone = new Set(removed ?? []);
@@ -82,7 +75,7 @@ export default function ChatPanel({ head }: { head: React.ReactNode }) {
   useEffect(() => {
     const el = box.current;
     if (el && stick.current) el.scrollTop = el.scrollHeight;
-  }, [msgs, reactions]);
+  }, [msgs]);
 
   const toBottom = () => {
     const el = box.current;
@@ -97,9 +90,8 @@ export default function ChatPanel({ head }: { head: React.ReactNode }) {
     setBusy(true);
     setErr("");
     try {
-      await api("/api/chat", { body: { body: text, replyTo: replyTo?.id } });
+      await api("/api/chat", { body: { body: text } });
       setText("");
-      setReplyTo(null);
       setEmoji(false);
       stick.current = true;
       await poll();
@@ -135,26 +127,17 @@ export default function ChatPanel({ head }: { head: React.ReactNode }) {
     }
   };
 
-  const reply = (m: ChatMsg) => { setReplyTo(m); setActive(null); setWho(null); input.current?.focus(); };
-  const react = async (id: number, emoji: string) => {
-    setActive(null);
-    // show it right away; the next poll brings the real numbers
-    setReactions((all) => {
-      const list = all[id] ?? [];
-      const x = list.find((r) => r.emoji === emoji);
-      const next = !x ? [...list, { emoji, n: 1, me: true }] : list.map((r) => (r === x ? { ...r, n: r.n + (r.me ? -1 : 1), me: !r.me } : r)).filter((r) => r.n > 0);
-      return { ...all, [id]: next };
-    });
-    try { await api(`/api/chat/${id}/react`, { body: { emoji } }); } catch (e) { setErr((e as Error).message); }
-    poll();
+  const mention = (name: string) => {
+    setText((t) => (t.endsWith(" ") || !t ? t : t + " ") + `@${name} `);
+    input.current?.focus();
   };
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       {/* title bar */}
-      <div className="relative flex min-h-[48px] items-center gap-2 border-b border-line px-3.5 py-2">
-        <div className="flex-1">{head}</div>
-        <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-gray-700">
+      <div className="relative flex items-center gap-2 border-b border-line px-3.5 py-2">
+        <h2 className="flex-1 text-[15px]">Chat</h2>
+        <span className="flex items-center gap-2 text-[13px] font-medium text-gray-700">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
           {state ? `${state.online.toLocaleString()} online` : "…"}
         </span>
@@ -163,7 +146,7 @@ export default function ChatPanel({ head }: { head: React.ReactNode }) {
             Rules
           </button>
           {menu && (
-            <div className="absolute right-0 top-10 z-20 w-64 rounded-[8px] border border-line bg-pop p-4 shadow-[0_8px_24px_rgba(0,0,0,.4)] text-[13px]" onMouseLeave={() => setMenu(false)}>
+            <div className="absolute right-0 top-10 z-20 w-64 border border-line bg-pop p-4 text-[13px]" onMouseLeave={() => setMenu(false)}>
               <p className="font-bold text-ink">Chat rules</p>
               <ol className="mt-2 list-decimal space-y-1 pl-5 text-gray-700">
                 <li>Be nice to each other.</li>
@@ -190,7 +173,7 @@ export default function ChatPanel({ head }: { head: React.ReactNode }) {
               stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
               if (stick.current) setUnseen(0);
             }}
-            className="fd-scroll relative flex min-h-[220px] flex-[1_1_0px] flex-col overflow-y-auto px-3.5 py-3"
+            className="fd-scroll relative flex min-h-[220px] flex-[1_1_0px] flex-col gap-2 overflow-y-auto px-3.5 py-3"
           >
             {msgs.length === 0 && <p className="text-gray-500">No messages yet. Say hello!</p>}
             {who && (
@@ -201,45 +184,31 @@ export default function ChatPanel({ head }: { head: React.ReactNode }) {
                 me={state.me}
                 myRole={state.myRole}
                 onClose={() => setWho(null)}
-                onReply={() => reply(who.m)}
+                onReply={() => { mention(who.m.name); setWho(null); }}
                 onAction={(a) => moderate(who.m.user_id, a)}
               />
             )}
-            {msgs.map((m, i) => {
-              const newDay = !i || dayLabel(msgs[i - 1].created_at) !== dayLabel(m.created_at);
-              const joins = (a?: ChatMsg, b?: ChatMsg) => !!a && !!b && a.user_id === b.user_id && dayLabel(a.created_at) === dayLabel(b.created_at) && Math.abs(new Date(b.created_at).getTime() - new Date(a.created_at).getTime()) < 5 * 60000;
-              return (
-                <React.Fragment key={m.id}>
-                  {newDay && <DaySplit at={m.created_at} />}
-                  <Row
-                    m={m}
-                    first={!joins(msgs[i - 1], m)}
-                    last={!joins(m, msgs[i + 1])}
-                    mine={m.user_id === state.me}
-                    canPost={state.canPost}
-                    canDelete={state.myRole === "owner" || (m.user_id === state.me && state.canDeleteOwn)}
-                    staff={state.myRole !== "user"}
-                    reactions={reactions[m.id] ?? []}
-                    open={active === m.id}
-                    onOpen={() => setActive(active === m.id ? null : m.id)}
-                    onReact={(e) => react(m.id, e)}
-                    onReply={() => reply(m)}
-                    onDelete={() => { setActive(null); remove(m.id); }}
-                    onName={(e) => {
-                      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                      const host = box.current?.getBoundingClientRect();
-                      setWho({ m, x: r.left - (host?.left ?? 0), y: r.bottom - (host?.top ?? 0) + (box.current?.scrollTop ?? 0) });
-                    }}
-                    meName={meName}
-                  />
-                </React.Fragment>
-              );
-            })}
+            {msgs.map((m) => (
+              <Row
+                key={m.id}
+                m={m}
+                mine={m.user_id === state.me}
+                canDelete={state.myRole === "owner" || (m.user_id === state.me && state.canDeleteOwn)}
+                staff={state.myRole !== "user"}
+                onDelete={() => remove(m.id)}
+                onName={(e) => {
+                  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                  const host = box.current?.getBoundingClientRect();
+                  setWho({ m, x: r.left - (host?.left ?? 0), y: r.bottom - (host?.top ?? 0) + (box.current?.scrollTop ?? 0) });
+                }}
+                meName={meName}
+              />
+            ))}
           </div>
 
           {unseen > 0 && (
-            <button type="button" onClick={toBottom} className="fd-btn absolute bottom-[72px] left-1/2 -translate-x-1/2 !rounded-full px-4 py-1.5 text-[13px]">
-              {unseen} new message{unseen === 1 ? "" : "s"}
+            <button type="button" onClick={toBottom} className="fd-btn absolute bottom-[76px] left-1/2 -translate-x-1/2 px-4 py-1.5 text-[13px]">
+              {unseen} new
             </button>
           )}
 
@@ -249,22 +218,20 @@ export default function ChatPanel({ head }: { head: React.ReactNode }) {
             {!state.canPost ? (
               <p className="px-3.5 py-3 text-gray-700">{state.reason || "You can't post right now."}</p>
             ) : (
-              <form onSubmit={send} className="relative p-2.5">
-                {replyTo && (
-                  <div className="mb-2 flex items-center gap-2 border-l-[3px] border-mint-note pl-2.5 text-[13px]">
-                    <p className="min-w-0 flex-1"><b>Reply to {replyTo.name}</b><span className="block truncate text-gray-600">{plain(replyTo.body)}</span></p>
-                    <button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply" className="p-1.5 text-gray-600 hover:text-ink"><Ico d="M6 6l12 12M18 6L6 18" /></button>
-                  </div>
-                )}
-                <div className="flex items-center gap-2">
-                  <div className={composer}>
-                    <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={300} aria-label="Message" placeholder="Message" className={composerInput} />
-                    <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji} className="px-3 text-gray-600 hover:text-mint"><Ico d={SMILE} className="h-[21px] w-[21px]" /></button>
-                  </div>
-                  <SendButton disabled={busy || !text.trim()} />
-                </div>
+              <form onSubmit={send} className="relative flex">
+                <input
+                  ref={input}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  maxLength={300}
+                  aria-label="Message"
+                  placeholder="Write a message"
+                  className="h-11 min-w-0 flex-1 bg-deep pl-3.5 text-[16px] text-ink outline-none focus:bg-panel-on md:text-[14px]"
+                />
+                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji} className="bg-deep px-2.5 text-[20px] leading-none text-gray-700 hover:text-mint">☺</button>
+                <button disabled={busy || !text.trim()} className="bg-brand-600 px-4 font-head text-[13px] font-bold transition-colors hover:bg-brand-700 disabled:opacity-60">Send</button>
                 {emoji && (
-                  <div className="absolute bottom-[60px] right-2.5 z-20 grid w-[236px] grid-cols-6 rounded-[12px] border border-line bg-pop p-1.5 shadow-[0_8px_24px_rgba(0,0,0,.4)]">
+                  <div className="absolute bottom-[48px] right-1 z-20 grid w-[232px] grid-cols-6 border border-line bg-pop p-1.5">
                     <button
                       type="button"
                       disabled={!state.canFly}
@@ -298,75 +265,41 @@ export default function ChatPanel({ head }: { head: React.ReactNode }) {
   );
 }
 
-const SMILE = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 14.5c.8 1.2 2 2 3.5 2s2.7-.8 3.5-2M9 9.5v.01M15 9.5v.01";
-const Ico = ({ d, className = "h-4 w-4" }: { d: string; className?: string }) => (
-  <svg viewBox="0 0 24 24" aria-hidden className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
-);
-const plain = (body: string) => body.replaceAll(FLY, "FlyDollar");
-
-/** One message. Messages sent shortly after each other by one person are shown as a group with one name and picture. */
 function Row({
-  m, first, last, mine, canPost, canDelete, staff, reactions, open, onOpen, onReact, onReply, onDelete, onName, meName,
-}: {
-  m: ChatMsg; first: boolean; last: boolean; mine: boolean; canPost: boolean; canDelete: boolean; staff: boolean;
-  reactions: Reactions[number]; open: boolean; onOpen: () => void; onReact: (emoji: string) => void; onReply: () => void; onDelete: () => void;
-  onName: (e: React.MouseEvent) => void; meName?: string;
-}) {
-  const pingsMe = !!meName && !mine && (m.body.toLowerCase().includes(`@${meName.toLowerCase()}`) || m.reply?.name === meName);
-  const owner = m.chatRole === "owner";
-  const small = "rounded-[3px] px-1 text-[11px] font-semibold leading-[16px]";
-  const actions = canPost || canDelete;
+  m, mine, canDelete, staff, onDelete, onName, meName,
+}: { m: ChatMsg; mine: boolean; canDelete: boolean; staff: boolean; onDelete: () => void; onName: (e: React.MouseEvent) => void; meName?: string }) {
+  const time = new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+  const pingsMe = !!meName && !mine && m.body.toLowerCase().includes(`@${meName.toLowerCase()}`);
+  const admin = m.chatRole === "owner";
   return (
-    <div className={`group flex max-w-[92%] gap-2 md:max-w-[min(92%,560px)] ${mine ? "flex-row-reverse self-end" : "self-start"} ${first ? "mt-3" : "mt-0.5"}`}>
-      {!mine && <span className="w-8 shrink-0 self-end">{last && <Avatar id={m.user_id} name={m.name} staff={owner} />}</span>}
-      <div className={`flex min-w-0 flex-col ${mine ? "items-end" : "items-start"}`}>
-        {first && !mine && (
-          <p className="mb-0.5 flex max-w-full items-center gap-1.5 pl-1 text-[13px]">
-            <button type="button" onClick={onName} title="Options" className="min-w-0 truncate font-bold hover:underline" style={{ color: owner ? "#FF8A96" : personColor(m.user_id) }}>{m.name}</button>
-            <Flag code={m.country} className="h-[11px] w-4 shrink-0" />
-            {owner ? <span className={`${small} bg-brand-600 text-white`}>Owner</span>
-              : m.chatRole === "mod" ? <span className={`${small} bg-mint-note text-mint-ink`}>Mod</span>
-              : <span className="whitespace-nowrap text-[12px] text-gray-500" title={`Level ${m.level}`}>Lv {m.level}</span>}
-            {staff && m.muted && <span className="text-[12px] text-gray-500">muted</span>}
-          </p>
+    <div className={`group relative max-w-[92%] px-2.5 py-1.5 ${mine ? "self-end bg-[#1B777C]" : "self-start bg-panel-on"} ${pingsMe ? "outline outline-1 outline-mint-note" : ""}`}>
+      <div className="flex flex-wrap items-center gap-x-1.5 text-[13px]" title={new Date(m.created_at).toLocaleString()}>
+        <Flag code={m.country} className="h-[11px] w-4" />
+        <button type="button" onClick={onName} title="Options" className={`max-w-[130px] truncate font-bold hover:underline ${mine ? "text-white" : admin ? "text-brand-500" : nameColor(m.user_id)}`}>
+          {m.name}
+        </button>
+        {admin ? (
+          <span className="bg-brand-600 px-1 text-[12px] font-semibold text-white">Owner</span>
+        ) : m.chatRole === "mod" ? (
+          <span className="bg-mint-note px-1 text-[12px] font-semibold text-mint-ink">Mod</span>
+        ) : (
+          <span className="text-[12px] text-gray-600" title={`Level ${m.level}`}>Lv {m.level}</span>
         )}
-        <div className={`flex max-w-full items-center gap-1 ${mine ? "flex-row-reverse" : ""}`}>
-          <div title={new Date(m.created_at).toLocaleString()} onClick={actions ? onOpen : undefined} className={`min-w-0 ${bubble(mine, last)} ${actions ? "cursor-pointer" : ""} ${pingsMe ? "ring-1 ring-mint-note" : ""}`}>
-            {m.reply && (
-              <span className="mb-1 mt-0.5 block border-l-2 border-mint-note pl-2 text-[13px] leading-snug">
-                <b>{m.reply.name}</b>
-                <span className="line-clamp-2 break-words text-gray-700">{plain(m.reply.body)}</span>
-              </span>
-            )}
-            <span className="block break-words">{highlight(m.body)}</span>
-          </div>
-          {actions && (
-            <button type="button" onClick={onOpen} aria-expanded={open} aria-label={`React or reply to ${mine ? "your message" : m.name}`} className={`shrink-0 rounded-full p-1 text-gray-500 hover:text-mint focus:opacity-100 ${open ? "" : "opacity-0 group-hover:opacity-100"}`}>
-              <Ico d={SMILE} className="h-[18px] w-[18px]" />
-            </button>
-          )}
-        </div>
-        {reactions.length > 0 && (
-          <div className={`relative z-[1] -mt-1 flex flex-wrap gap-1 px-1.5 ${mine ? "justify-end" : ""}`}>
-            {reactions.map((r) => (
-              <button key={r.emoji} type="button" disabled={!canPost} aria-pressed={r.me} aria-label={`${r.emoji} ${r.n}`} onClick={() => onReact(r.emoji)} className={`flex items-center gap-1 rounded-full border px-1.5 text-[12px] leading-[20px] ${r.me ? "border-mint-note bg-[#1B777C]" : "border-gray-300 bg-pop hover:border-field"}`}>
-                <span>{r.emoji}</span><b>{r.n}</b>
-              </button>
-            ))}
-          </div>
+        {staff && m.muted && <span className="text-[12px] text-gray-600">(muted)</span>}
+        <span className="text-[12px] text-gray-600">{time}</span>
+        {canDelete && (
+          <button type="button" onClick={onDelete} className="text-[12px] text-[#FF8A96] opacity-0 hover:underline focus:opacity-100 group-hover:opacity-100">
+            Delete
+          </button>
         )}
-        {open && (
-          <div className="my-1 flex max-w-full flex-wrap items-center rounded-[18px] border border-line bg-pop px-1.5 py-0.5">
-            {canPost && REACTIONS.map((e) => <button key={e} type="button" aria-label={`React with ${e}`} onClick={() => onReact(e)} className="rounded-full p-1 text-[18px] leading-none transition-transform hover:scale-125">{e}</button>)}
-            {canPost && <button type="button" onClick={onReply} className="px-2 py-1 text-[13px] font-semibold text-brand-400 hover:underline">Reply</button>}
-            {canDelete && <button type="button" onClick={onDelete} className="px-2 py-1 text-[13px] font-semibold text-[#FF8A96] hover:underline">Delete</button>}
-          </div>
-        )}
-        {last && <time dateTime={m.created_at} className="mt-0.5 px-1 text-[11px] text-gray-500">{clock(m.created_at)}</time>}
       </div>
+      <p className="break-words">{highlight(m.body)}</p>
     </div>
   );
 }
+
+const NAME_COLORS = ["text-[#8CC8FF]", "text-[#8FE0B8]", "text-[#D9B0FF]", "text-[#FFBE85]", "text-[#7FDCE0]", "text-[#FFADC8]", "text-[#DDD98A]"];
+const nameColor = (id: number) => NAME_COLORS[id % NAME_COLORS.length];
 
 /** Makes @mentions stand out and draws the FlyDollar emoji. */
 function highlight(body: string) {
@@ -422,7 +355,7 @@ function UserMenu({
     <>
       <div className="fixed inset-0 z-20" onClick={onClose} />
       <div
-        className="absolute z-30 w-40 overflow-hidden rounded-[8px] border border-line bg-pop py-1 text-[14px] shadow-[0_8px_24px_rgba(0,0,0,.4)]"
+        className="absolute z-30 w-40 border border-line bg-pop py-1 text-[14px]"
         style={{ left: Math.max(4, Math.min(x, 80)), top: y + 2 }}
       >
         <p className="truncate border-b border-line px-4 py-1.5 text-[13px] text-gray-500">{m.name}</p>

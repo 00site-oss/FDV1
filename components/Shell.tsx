@@ -37,11 +37,11 @@ export default function Shell({ children, aside, below }: { children: React.Reac
   };
 
   return (
-    <div className={`fd-app min-h-screen pb-[64px] md:px-5 md:py-6 ${onChat ? "max-md:h-[100dvh] max-md:overflow-hidden" : ""}`}>
+    <div className={`fd-app min-h-screen pb-[64px] md:px-5 md:py-8 ${onChat ? "max-md:h-[100dvh] max-md:overflow-hidden" : ""}`}>
       <div className="fd-backdrop" aria-hidden />
       <div
         className={`mx-auto flex flex-col gap-px [&>header]:-mb-px md:border md:border-line ${
-          guest ? "max-w-[920px]" : "max-w-[1440px]"
+          admin ? "max-w-[1120px]" : "max-w-[920px]"
         } ${onChat ? "max-md:h-full" : ""}`}
       >
         <header className="sticky top-0 z-30 flex gap-px fd-bar border-b border-line shadow-[0_2px_8px_rgba(0,0,0,.25)]">
@@ -93,7 +93,7 @@ export default function Shell({ children, aside, below }: { children: React.Reac
           {!onChat && <main className="min-w-0 flex-1 bg-panel p-4 md:min-h-[434px] md:p-5">{children}</main>}
           {guest && aside && <aside aria-label="Join" className="hidden w-[290px] shrink-0 bg-panel-dark md:block">{aside}</aside>}
           {!guest && (onChat || !admin) && (
-            <aside aria-label={admin ? "Chat" : "Chat and support"} className={`min-w-0 flex-col bg-panel-dark ${onChat ? "flex flex-1 md:h-[calc(100vh-240px)] md:min-h-[520px]" : "hidden w-[260px] shrink-0 md:flex lg:w-[300px] xl:w-[340px]"}`}>
+            <aside aria-label={admin ? "Chat" : "Chat and support"} className={`min-w-0 flex-col bg-panel-dark ${onChat ? "flex flex-1 md:h-[560px]" : "hidden w-[250px] shrink-0 md:flex lg:w-[262px]"}`}>
               <SidePanel wide={onChat} />
             </aside>
           )}

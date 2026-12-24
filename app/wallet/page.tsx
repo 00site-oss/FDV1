@@ -7,8 +7,7 @@ import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import PayoutBadge from "@/components/PayoutBadge";
-import CashoutSteps from "@/components/CashoutSteps";
-import EarningsProgress from "@/components/EarningsProgress";
+import Goal from "@/components/Goal";
 
 type Method = { id: number; name: string; description: string; field_label: string; min_points: number; logo: string; kind: "payout" | "credits"; points_per_credit: number };
 type Wallet = {
@@ -17,13 +16,13 @@ type Wallet = {
   minCashout: number;
   pointsPerUsd: number;
   methods: Method[];
-  withdrawals: { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; handled_at: string | null; credits: number; code: string | null; code_used: boolean }[];
+  withdrawals: { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; credits: number; code: string | null; code_used: boolean }[];
   history: { id: number; delta: number; reason: string; kind: string; created_at: string }[];
 };
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
 const pts = (n: number) => Math.floor(n).toLocaleString();
-const card = "rounded-[8px] border border-line bg-panel-dark p-4";
+const card = "bg-panel-dark p-4";
 const input = "w-full border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-mint";
 
 export default function WalletPage() {
@@ -100,15 +99,19 @@ function CashOut() {
 
   return (
     <AppShell title="Cash out" subtitle={`1,000 points is $1. You can cash out from ${w.minCashout.toLocaleString()} points.`}>
-      <EarningsProgress refreshKey={w} />
+      <div className="mb-3 grid gap-2.5 sm:grid-cols-2">
+        <Goal label={usd(Math.floor(w.balance / 10))} have={w.balance} need={min} done="You can cash out!" todo={(x) => `Earn ${x} more points${m ? ` for ${m.name}` : ""}`} href={w.balance >= min ? "#request" : "/home"} />
+        <div className="bg-panel-dark px-4 py-3">
+          <p className="font-head text-[15px] font-bold">Lifetime earned</p>
+          <p className="mt-1.5 text-gray-700">{pts(w.earned)} points from offers and surveys</p>
+        </div>
+      </div>
 
       {msg && (
         <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-mint" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>
       )}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-2.5 xl:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="min-w-0 space-y-2.5">
-      <section id="request" className={`scroll-mt-[65px] ${card}`}>
+      <section id="request" className={`scroll-mt-[65px] ${card} mb-3`}>
         <h2 className="text-[17px] leading-tight">Request a cash out</h2>
         {banned ? (
           <p className="mt-2 text-[14px] text-red-400">Not available while your account is suspended.</p>
@@ -177,37 +180,51 @@ function CashOut() {
       </section>
 
       {w.withdrawals.length > 0 && (
-        <section className={card}>
+        <section className={`${card} mb-3`}>
           <h2 className="text-[17px] leading-tight">Your cash-out requests</h2>
-          <ul className="mt-2 divide-y divide-line">
-            {w.withdrawals.map((x) => (
-              <li key={x.id} className="grid items-center gap-x-6 gap-y-3 py-3 last:pb-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,300px)]">
-                <div className="min-w-0">
-                  <p><b className="text-[15px]">{x.credits > 0 ? `${x.credits.toLocaleString()} credit${x.credits === 1 ? "" : "s"}` : usd(x.usd_cents)}</b> <span className="text-gray-700">{x.method_name}</span></p>
-                  <p className="text-[13px] text-gray-500">{x.points.toLocaleString()} points, request #{x.id}</p>
-                  {x.note && <p className="mt-1 text-[13px] text-gray-700">{x.note}</p>}
-                  {x.code && (
-                    <p className="mt-1.5 flex flex-wrap items-center gap-2">
-                      <code className="rounded bg-deep px-2 py-0.5 font-mono font-bold tracking-wider text-amber-200">{x.code}</code>
-                      {x.code_used ? <Link href="/game" className="font-bold text-emerald-400 hover:underline">Redeemed. Play</Link>
-                        : <button type="button" disabled={busy} onClick={() => redeem(x.code!)} className="fd-btn px-4 py-1 text-[13px]">Redeem</button>}
-                    </p>
-                  )}
-                </div>
-                <CashoutSteps status={x.status} created={x.created_at} handled={x.handled_at} />
-              </li>
-            ))}
-          </ul>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-[14px]">
+              <thead className="text-left text-[14px] text-gray-500">
+                <tr><th className="py-2 pr-3 font-medium">#</th><th className="pr-3 font-medium">Date</th><th className="pr-3 font-medium">Option</th><th className="pr-3 font-medium">Points</th><th className="pr-3 font-medium">Amount</th><th className="font-medium">Status</th></tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {w.withdrawals.map((x) => (
+                  <tr key={x.id}>
+                    <td className="whitespace-nowrap py-2 pr-5 text-gray-500">{x.id}</td>
+                    <td className="whitespace-nowrap pr-5">{new Date(x.created_at).toLocaleDateString()}</td>
+                    <td className="whitespace-nowrap pr-5">{x.method_name}</td>
+                    <td className="whitespace-nowrap pr-5">{x.points.toLocaleString()}</td>
+                    <td className="whitespace-nowrap pr-5">{x.credits > 0 ? `${x.credits.toLocaleString()} credit${x.credits === 1 ? "" : "s"}` : usd(x.usd_cents)}</td>
+                    <td>
+                      <span className={`rounded-full px-2 py-0.5 text-[14px] font-semibold ${x.status === "paid" ? "bg-emerald-500/10 text-emerald-400" : x.status === "rejected" ? "bg-red-500/10 text-red-400" : "bg-amber-500/10 text-amber-300"}`}>{x.status}</span>
+                      {x.note && <span className="ml-2 text-[14px] text-gray-500">{x.note}</span>}
+                      {x.code && (
+                        <span className="mt-1.5 flex flex-wrap items-center gap-2">
+                          <code className="rounded bg-black/30 px-2 py-0.5 font-mono text-[14px] font-bold tracking-wider text-amber-200">{x.code}</code>
+                          {x.code_used ? (
+                            <Link href="/game" className="text-[14px] font-bold text-emerald-400 hover:underline">Redeemed. Play</Link>
+                          ) : (
+                            <button type="button" disabled={busy} onClick={() => redeem(x.code!)} className="fd-btn px-4 py-1 text-[13px]">
+                              Redeem
+                            </button>
+                          )}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
 
-      </div>
       <section className={card}>
         <h2 className="text-[17px] leading-tight">Points history</h2>
         {w.history.length === 0 ? (
           <p className="mt-2 text-[14px] text-gray-600">Nothing yet. <Link href="/home" className="text-brand-400 hover:underline">Start earning</Link></p>
         ) : (
-          <ul className="fd-scroll mt-3 divide-y divide-line text-[14px] xl:max-h-[560px] xl:overflow-y-auto xl:pr-2">
+          <ul className="mt-3 divide-y divide-line text-[14px]">
             {w.history.map((h) => (
               <li key={h.id} className="flex items-center justify-between gap-3 py-2">
                 <span className="min-w-0">
@@ -222,7 +239,6 @@ function CashOut() {
           </ul>
         )}
       </section>
-      </div>
     </AppShell>
   );
 }
