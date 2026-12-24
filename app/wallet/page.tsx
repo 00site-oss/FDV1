@@ -1,7 +1,7 @@
 "use client";
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -30,10 +30,11 @@ export default function WalletPage() {
 }
 
 function CashOut() {
+  const router = useRouter();
   const picked = Number(useSearchParams().get("option")) || null; // from the cash-out row
   const { refresh, banned } = useAuth();
   const [w, setW] = useState<Wallet | null>(null);
-  const [methodId, setMethodId] = useState<number | null>(null);
+  const [methodId, setMethodId] = useState<number | null>(null); // the form shows once an option is picked
   const [amount, setAmount] = useState("");
   const [account, setAccount] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -42,10 +43,17 @@ function CashOut() {
   const load = useCallback(async () => {
     const d = await api<Wallet>("/api/wallet");
     setW(d);
-    setMethodId((m) => m ?? d.methods[0]?.id ?? null);
   }, []);
   useEffect(() => { load().catch(() => {}); }, [load]);
   useEffect(() => { if (picked) { setMethodId(picked); setAmount(""); setAccount(""); } }, [picked]);
+
+  /** Open the form for an option, or close it. */
+  const choose = (id: number | null) => {
+    setMethodId(id);
+    setAmount("");
+    setAccount("");
+    if (picked) router.replace("/wallet", { scroll: false }); // so the same option in the cash-out row works again
+  };
 
   if (!w) return <AppShell title="Cash out"><p className="text-[14px] text-gray-500">Loading…</p></AppShell>;
 
@@ -75,10 +83,10 @@ function CashOut() {
       setMsg({
         ok: true,
         text: isCredits
-          ? `Request #${r.id} sent. Once the admin approves it, your FlyDollar Credits code shows below. Press Redeem to add the credits.`
-          : `Request #${r.id} sent. The admin will process it and you'll see the status below.`,
+          ? `Request #${r.id} sent. Once the admin approves it, your code shows under "Your cash-out requests". Press Redeem to add the credits.`
+          : `Request #${r.id} sent. You can follow it under "Your cash-out requests".`,
       });
-      setAmount("");
+      choose(null);
       await Promise.all([load(), refresh()]);
     } catch (e2) {
       setMsg({ ok: false, text: (e2 as Error).message });
@@ -117,6 +125,7 @@ function CashOut() {
 
       <section id="request" className={`scroll-mt-[65px] ${card} mb-3`}>
         <h2 className="text-[17px] leading-tight">Request a cash out</h2>
+        {!m && !banned && w.methods.length > 0 && <p className="mt-1 text-gray-600">Pick an option to start.</p>}
         {banned ? (
           <p className="mt-2 text-[14px] text-red-400">Not available while your account is suspended.</p>
         ) : w.methods.length === 0 ? (
@@ -129,10 +138,10 @@ function CashOut() {
                 return (
                   <button
                     type="button"
-                    aria-pressed={on}
+                    aria-expanded={on}
                     aria-label={x.name}
                     key={x.id}
-                    onClick={() => { setMethodId(x.id); setAmount(""); setAccount(""); }}
+                    onClick={() => { setMsg(null); choose(on ? null : x.id); }}
                     className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 rounded-[8px] border-2 px-2 py-2 transition-colors ${on ? "border-mint-note bg-pine" : "border-line bg-deep hover:border-field"}`}
                   >
                     {on && <svg viewBox="0 0 24 24" aria-hidden className="absolute right-1.5 top-1.5 h-4 w-4 rounded-full bg-mint-note p-0.5 text-mint-ink" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
@@ -156,7 +165,7 @@ function CashOut() {
                 <div className="bg-deep p-3 text-[14px] text-gray-500">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/credits-logo.png" alt="FlyDollar Credits" className="mb-2 h-7 w-auto" />
-                  Use credits to play the FlyDollar game. After the admin approves, a code appears in your requests below. Press <b className="text-ink">Redeem</b> to add the credits.
+                  Use credits to play the FlyDollar game. After the admin approves, a code appears under "Your cash-out requests". Press <b className="text-ink">Redeem</b> to add the credits.
                 </div>
               </div>
             )}
@@ -176,9 +185,11 @@ function CashOut() {
                 </label>
               </div>
             )}
-            <button disabled={busy || !can || !ready} className="fd-btn px-5 py-2.5 text-[15px] disabled:opacity-50">
-              {isCredits ? "Get FlyDollar Credits" : "Request cash out"}
-            </button>
+            {m && (
+              <button disabled={busy || !can || !ready} className="fd-btn px-5 py-2.5 text-[15px] disabled:opacity-50">
+                {isCredits ? "Get FlyDollar Credits" : "Request cash out"}
+              </button>
+            )}
           </form>
         )}
       </section>
