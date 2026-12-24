@@ -68,6 +68,28 @@ CREATE TABLE IF NOT EXISTS guard_settings (
 );
 INSERT INTO guard_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 
+-- Quiz before an account is created (lib/quiz.ts). questions NULL = the built-in ones.
+CREATE TABLE IF NOT EXISTS quiz_settings (
+  id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  enabled    BOOLEAN NOT NULL DEFAULT true,
+  pass_pct   INT NOT NULL DEFAULT 70,
+  points     INT NOT NULL DEFAULT 100,      -- given once, when the account is created
+  wait_hours INT NOT NULL DEFAULT 12,       -- sign-up is locked this long after failing
+  questions  JSONB
+);
+INSERT INTO quiz_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+CREATE TABLE IF NOT EXISTS quiz_attempts (
+  id         SERIAL PRIMARY KEY,
+  passed     BOOLEAN NOT NULL,
+  score      INT NOT NULL,
+  total      INT NOT NULL,
+  email      TEXT NOT NULL DEFAULT '',      -- failed ones only, removed after 30 days
+  device     TEXT NOT NULL DEFAULT '',
+  network    TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS quiz_attempts_at_idx ON quiz_attempts(created_at);
+
 -- Every change to a user's points. Balance = SUM(delta).
 -- kind: offer (offerwall credit), reversal (chargeback), withdrawal, refund (rejected withdrawal), admin
 CREATE TABLE IF NOT EXISTS points_ledger (

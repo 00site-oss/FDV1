@@ -10,7 +10,7 @@ import { usd, useStats, type PublicStats } from "./useStats";
 /* Content kept true to how FlyDollar actually works. */
 
 const steps = (min: string) => [
-  { title: "Join free", text: "It takes under a minute." },
+  { title: "Join free", text: "It's free, no credit card needed." },
   { title: "Earn points", text: "Finish surveys and offers. 1,000 points is $1.00." },
   { title: "Cash out", text: `Pick an option from ${min} points.` },
 ];
@@ -66,7 +66,7 @@ export default function Landing() {
       aside={
         <div className="p-5">
           <h2 className="text-[17px] leading-tight">Create your free account</h2>
-          <p className="mt-1 text-gray-700">Takes under 60 seconds. No credit card needed.</p>
+          <p className="mt-1 text-gray-700">It&apos;s free. No credit card needed.</p>
           <AuthFields mode="signup" />
         </div>
       }
