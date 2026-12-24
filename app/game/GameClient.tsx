@@ -85,7 +85,7 @@ export default function GameClient() {
         )}
 
         {/* the 3 × 9 grid */}
-        <div className="mx-auto mt-4 grid max-w-[560px] grid-cols-9 gap-1.5">
+        <div className="mx-auto mt-4 grid max-w-[560px] grid-cols-9 gap-1 max-sm:-mx-2 sm:gap-1.5">
           {Array.from({ length: g?.tiles ?? 27 }, (_, i) => {
             const s = picked.get(i);
             const win = done && play!.status === "won" && s;

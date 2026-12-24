@@ -30,7 +30,7 @@ export default function Users({ act, tick }: SectionProps) {
           {shown.map((u) => (
             <li key={u.id}>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
-                <div className="min-w-[200px] flex-1">
+                <div className="min-w-0 flex-1 sm:min-w-[200px]">
                   <p className="flex flex-wrap items-center gap-x-2">
                     <Flag code={u.country} className="h-3 w-[18px]" />
                     <b className="font-semibold">{u.name || "No name"}</b>
@@ -42,7 +42,7 @@ export default function Users({ act, tick }: SectionProps) {
                   <p className="break-all text-[13px] text-gray-500">{u.email}, #{u.id}</p>
                   {u.flag && <p className="text-[13px] text-[#FFC76B]">{u.flag_note}</p>}
                 </div>
-                <dl className="grid w-full grid-cols-4 gap-x-4 sm:w-[300px]">
+                <dl className="grid w-full grid-cols-4 gap-x-4 max-sm:order-last sm:w-[300px]">
                   <Figure k="Balance">{num(u.balance)}</Figure>
                   <Figure k="Earned">{num(u.earned)}</Figure>
                   <Figure k="Offers">{num(u.offers)}</Figure>
