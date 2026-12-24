@@ -55,7 +55,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#021216]/80 p-4" onClick={() => setOpen(false)}>
           <div
             role="dialog" aria-modal="true" aria-label="Redeem bonus code"
-            className="relative w-full max-w-sm bg-pop p-6"
+            className="relative w-full max-w-[420px] rounded-[10px] border border-line bg-pop p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 z-10 p-2.5 text-gray-600 hover:text-mint">
@@ -80,22 +80,27 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
               </div>
             ) : (
               <form onSubmit={redeem}>
-                <h2 className="pr-8 text-[20px] leading-tight">Redeem bonus code</h2>
-                <p className="mt-3 text-[14px] text-gray-700">Enter a code from FlyDollar to get free points or FlyDollar Credits.</p>
-                <input
-                  ref={field}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  maxLength={32}
-                  aria-label="Bonus code"
-                  autoComplete="off"
-                  spellCheck={false}
-                  className="mt-4 w-full border border-field bg-deep px-3 py-2 text-[20px] font-bold tracking-[0.08em] text-ink outline-none focus:border-mint"
-                />
-                {err && <p className="mt-3 text-[14px] text-red-300">{err}</p>}
-                <button disabled={busy || !code.trim()} className="fd-btn mt-5 w-full py-2.5 text-[15px] disabled:opacity-50">
-                  {busy ? "Checking…" : "Redeem"}
-                </button>
+                <h2 className="pr-8 text-[17px] leading-tight">Redeem your bonus code</h2>
+                <div className="mt-4 flex h-[52px] items-center rounded-[8px] border border-line bg-deep pl-3.5 focus-within:border-mint">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/mark.svg" alt="" className="h-[22px] w-auto shrink-0" />
+                  <input
+                    ref={field}
+                    value={code}
+                    onChange={(e) => { setCode(e.target.value.toUpperCase()); setErr(""); }}
+                    maxLength={32}
+                    aria-label="Bonus code"
+                    placeholder="Enter code"
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] text-ink outline-none"
+                  />
+                  <button disabled={busy || !code.trim()} className="h-full shrink-0 rounded-r-[8px] px-4 text-[15px] font-semibold text-mint transition-colors hover:text-white disabled:text-gray-500 disabled:opacity-70">
+                    {busy ? "Checking…" : "Redeem"}
+                  </button>
+                </div>
+                {err && <p role="alert" className="mt-3 text-[14px] text-red-300">{err}</p>}
               </form>
             )}
           </div>
