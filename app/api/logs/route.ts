@@ -30,7 +30,7 @@ export const GET = route(async (req, _ctx, user) => {
         WHERE (w.status = 'paid' AND (NOT $2 OR w.user_id = $1)) OR (w.status = 'pending' AND w.user_id = $1)
         ORDER BY COALESCE(w.handled_at, w.created_at) DESC LIMIT 60)
        UNION ALL
-       (SELECT 'b' || l.id, 'earned', l.user_id, CASE l.kind WHEN 'game' THEN 'Game win' ELSE 'Bonus code' END, l.delta::float8, 0, 0, false, l.created_at
+       (SELECT 'b' || l.id, 'earned', l.user_id, CASE l.kind WHEN 'game' THEN 'Game win' ELSE CASE WHEN l.reason LIKE 'Welcome quiz%' THEN 'Welcome quiz' ELSE 'Bonus code' END END, l.delta::float8, 0, 0, false, l.created_at
         FROM points_ledger l WHERE l.user_id = $1 AND l.kind IN ('bonus','game') ORDER BY l.id DESC LIMIT 60)
      )
      SELECT ev.id, ev.type, ev.what, ev.points, ev.cents, ev.credits, ev.pending, ev.at, ev.user_id = $1 AS me,

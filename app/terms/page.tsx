@@ -7,6 +7,7 @@ export const metadata: Metadata = { title: "Terms of Service – FlyDollar" };
 const SECTIONS: LegalSection[] = [
   { title: "Who can join", body: [
     "You must be at least 18 years old and allowed to use a service like this where you live. Joining is free.",
+    "Before your account is created you may have to pass a short quiz about how FlyDollar works. If you don't pass, you have to wait before you can try again. Welcome points for passing are given once per person.",
     "Only one account is allowed per person and per household. Give a real email address, keep your password to yourself, and tell us if you think someone else is using your account.",
   ] },
   { title: "Earning points", body: [

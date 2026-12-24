@@ -39,6 +39,9 @@ export function networkOf(ip: string): string {
   return all.slice(0, 4).map((x) => parseInt(x || "0", 16).toString(16)).join(":") + "::/64";
 }
 
+/** The connection a request comes from ('' = unknown). */
+export const requestNetwork = (req: Request) => networkOf(clientIp(req));
+
 /** Asks proxycheck.io about an address. Returns null when it can't answer; the outcome is shown in the admin panel. */
 async function lookup(ip: string, network: string): Promise<Verdict | null> {
   const known = await one<Verdict>("SELECT vpn, kind FROM ip_checks WHERE network = $1 AND checked_at > now() - interval '1 day'", [network]);

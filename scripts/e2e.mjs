@@ -29,6 +29,67 @@ const pb = async (slug, params, init = {}) => {
 
 const admin = client(), a = client(), b = client();
 ok(await admin("/api/auth/login", { email: process.env.ADMIN_EMAIL ?? "admin@flydollar.test", password: process.env.ADMIN_PASSWORD ?? "admin123" }), "admin login");
+// --- quiz before sign-up ---
+{
+  const start = (await admin("/api/admin/quiz")).settings;
+  const { settings: q0 } = await admin("/api/admin/quiz");
+  const base = { ...q0, enabled: true, pass_pct: 70, points: 100, wait_hours: 12 };
+  ok(await admin("/api/admin/quiz", base, "PUT"), "quiz on");
+  const right = Object.fromEntries(base.questions.map((q) => [q.id, q.correct]));
+  const wrong = (n) => ({ ...right, ...Object.fromEntries(base.questions.slice(0, n).map((q) => [q.id, q.options.find((o) => o.id !== q.correct).id])) });
+  const total = base.questions.length, need = Math.ceil(total * 0.7);
+  const form = (tag) => ({ email: `quiz${tag}${run}@t.co`, password: "secret1" });
+
+  const v = client();
+  assert.equal((await v("/api/admin/quiz")).status, 401);
+  assert.deepEqual((await v("/api/auth/signup")).quiz, { count: total, need, points: 100 });
+  const first = await v("/api/auth/signup", form("p"));
+  assert.equal(first.quiz.questions.length, total);
+  assert.ok(!/correct|explain/.test(JSON.stringify(first)), "right answers aren't sent along");
+  assert.equal((await v("/api/me")).status, 401, "no account yet");
+  assert.ok((await v("/api/auth/signup", { ...form("p"), answers: { nope: "x" } })).changed, "old questions: ask again, no fail");
+  const pass = await v("/api/auth/signup", { ...form("p"), answers: wrong(total - need) }); // just enough
+  assert.deepEqual([pass.ok, pass.passed.score, pass.passed.points], [true, need, 100]);
+  assert.deepEqual([(await v("/api/me")).points, (await v("/api/me")).earned], [100, 0], "welcome points, not counted for chat");
+  assert.equal((await v("/api/logs?show=mine")).logs[0].what, "Welcome quiz");
+  assert.equal((await v("/api/auth/signup", { ...form("p"), answers: right })).status, 409, "only once");
+
+  const f = client();
+  const miss = await f("/api/auth/signup", { ...form("f"), answers: wrong(total - need + 1) }); // one too few
+  assert.equal(miss.failed.score, need - 1); assert.ok(miss.failed.review.every((x) => x.explain !== undefined));
+  assert.ok(Math.abs(Date.parse(miss.lockedUntil) - Date.now() - 12 * 3600e3) < 60000, "12 hours");
+  assert.equal((await f("/api/me")).status, 401);
+  assert.ok((await f("/api/auth/signup")).lockedUntil, "the button is locked");
+  for (const [who, tag] of [[f, "other"], [client(), "f"]]) {
+    const again = await who("/api/auth/signup", { ...form(tag), answers: right });
+    assert.ok(again.lockedUntil && !again.ok, `locked by device and by email (${tag})`);
+  }
+  const n = () => `9.${1 + (run % 250)}.${1 + Math.floor(Math.random() * 250)}.7`, ip = n();
+  for (let i = 0; i < 3; i++) {
+    const c = client({ "x-forwarded-for": ip });
+    assert.equal((await c("/api/auth/signup")).lockedUntil, null, "one or two fails don't lock others there");
+    await c("/api/auth/signup", { ...form(`n${i}`), answers: wrong(total) });
+  }
+  assert.ok((await client({ "x-forwarded-for": ip })("/api/auth/signup")).lockedUntil, "three do");
+  const many = await Promise.all([1, 2, 3, 4].map(() => client()("/api/auth/signup", { ...form("b"), answers: wrong(total) })));
+  assert.equal(many.filter((x) => x.failed).length, 1, "one try at a time");
+
+  const lock = (await admin("/api/admin/quiz")).locked.find((x) => x.email === form("f").email);
+  assert.equal((await v("/api/admin/quiz", { id: lock.id }, "DELETE")).status, 403);
+  ok(await admin("/api/admin/quiz", { id: lock.id }, "DELETE"), "unlock");
+  ok(await f("/api/auth/signup", { ...form("f"), answers: right }), "can try again");
+  assert.equal((await f("/api/me")).points, 100);
+
+  for (const bad of [{ pass_pct: 0 }, { points: -5 }, { points: 1.5 }, { wait_hours: 999 }, { questions: [] }, { questions: [{ text: "x", options: [{ id: "a", text: "1" }], correct: "a" }] }, { questions: [{ text: "x", options: [{ id: "a", text: "1" }, { id: "b", text: "2" }], correct: "c" }] }])
+    assert.equal((await admin("/api/admin/quiz", { ...base, ...bad }, "PUT")).status, 400, JSON.stringify(bad));
+  ok(await admin("/api/admin/quiz", { ...base, points: 0, questions: [{ text: "2 + 2?", options: [{ id: "x", text: "4" }, { id: "y", text: "5" }], correct: "x", explain: "" }] }, "PUT"), "own question");
+  const own = (await admin("/api/admin/quiz")).settings.questions[0], z = client();
+  assert.equal((await z("/api/auth/signup", form("z"))).quiz.questions[0].text, "2 + 2?");
+  ok(await z("/api/auth/signup", { ...form("z"), answers: { [own.id]: own.correct } }), "pass own quiz");
+  assert.equal((await z("/api/me")).points, 0, "0 welcome points");
+  ok(await admin("/api/admin/quiz", { ...start, enabled: false }, "PUT"), "off for the rest of the tests");
+  assert.deepEqual([(await client()("/api/auth/signup")).quiz, (await client()("/api/auth/signup")).lockedUntil], [null, null]);
+}
 ok(await a("/api/auth/signup", { email: `a${run}@t.co`, password: "secret1", name: "Alice" }), "signup a");
 ok(await b("/api/auth/signup", { email: `b${run}@t.co`, password: "secret1" }), "signup b");
 const A = (await a("/api/me")).user.id, B = (await b("/api/me")).user.id;

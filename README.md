@@ -80,6 +80,13 @@ Conversions, Postback log) and **Set-up** (Payout options, Bonus codes, Game). E
 `components/admin`; shared buttons, switches and lists are in `components/admin/ui.tsx`. The open section is in the
 address (`/admin#users`). Admins can also delete chat messages from the Chat page.
 
+## Sign-up quiz
+
+New visitors pass a quiz before their account is created (`lib/quiz.ts`, `app/api/auth/signup`, window in
+`components/SignupQuiz.tsx`). **Admin → Sign-up quiz** sets it on or off, the questions, the passing score, the welcome
+points and the waiting time after failing. A failed quiz locks the device and the email address; three failed ones lock
+the connection. The admin can unlock someone. Right answers are only checked on the server.
+
 ## Automatic account checks
 
 `lib/guard.ts` runs at every sign-up and login. A VPN, proxy or Tor suspends the account. If another member already uses

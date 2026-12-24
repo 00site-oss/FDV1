@@ -14,6 +14,7 @@ const SECTIONS: LegalSection[] = [
       "Cash-outs: the option you choose and the payment details you enter, such as a PayPal email or wallet address.",
       "Messages: what you write in chat and to Support, and when you last had the chat open.",
       "Internet connection: the IP address you use (for IPv6, the first half), kept for up to 90 days, and whether it belongs to a VPN, a home or a mobile network. We use this to find VPNs and second accounts.",
+      "Sign-up quiz: if you don't pass, your email address and connection are kept for up to 30 days so we know when you can try again.",
       "Technical data: our hosting company handles your IP address and browser details to deliver the site and keep it secure.",
     ],
     "We don't ask for your card number. Answers you give in a survey go to the survey partner, not to us.",
@@ -45,7 +46,7 @@ const SECTIONS: LegalSection[] = [
     "These companies may be in other countries than you.",
   ] },
   { title: "Cookies", body: [
-    "We use one cookie. It keeps you logged in for up to 30 days and is removed when you log out. We don't use advertising or analytics cookies. Partner pages can set their own cookies.",
+    "One cookie keeps you logged in for up to 30 days and is removed when you log out. If you don't pass the quiz when signing up, a second one keeps sign-up locked on your device until you can try again. We don't use advertising or analytics cookies. Partner pages can set their own cookies.",
   ] },
   { title: "How long we keep it", body: [
     "We keep your information while you have an account. If you ask us to delete your account, we remove your name, email address, messages, payment details and connections. Points and payments stay in our records without your name.",

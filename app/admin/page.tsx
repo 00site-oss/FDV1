@@ -10,6 +10,7 @@ import Support, { type Thread } from "@/components/admin/Support";
 import PayoutOptions from "@/components/admin/PayoutOptions";
 import BonusCodes from "@/components/admin/BonusCodes";
 import GameAdmin from "@/components/admin/GameAdmin";
+import QuizAdmin from "@/components/admin/QuizAdmin";
 import Users from "@/components/admin/Users";
 import { Conversions, Postbacks } from "@/components/admin/Records";
 
@@ -28,6 +29,7 @@ const MENU: { title: string; items: Section[] }[] = [
     { id: "postbacks", label: "Postback log", View: Postbacks },
   ] },
   { title: "Set-up", items: [
+    { id: "quiz", label: "Sign-up quiz", View: QuizAdmin },
     { id: "payouts", label: "Payout options", View: PayoutOptions },
     { id: "codes", label: "Bonus codes", View: BonusCodes },
     { id: "game", label: "Game", View: GameAdmin },
