@@ -1,12 +1,17 @@
 import { SUSPENDED } from "@/lib/guard";
 import { route, body, HttpError } from "@/lib/api";
 import { tx } from "@/lib/db";
+import { takeCode } from "@/lib/giftcards";
+import { money } from "@/lib/money";
 import { pointsToCents, wallet } from "@/lib/rewards";
 
-/** Request a cash-out. Points are taken right away and given back if the admin rejects it. */
+/**
+ * Request a cash-out. Points are taken right away and given back if the admin rejects it.
+ * Gift cards are instant: the answer holds the claim code, or `declined` with the reason (nothing is taken then).
+ */
 export const POST = route(async (req, _ctx, user) => {
   if (user.role !== "user") throw new HttpError(403, "Only users can cash out.");
-  const b = await body<{ methodId?: number; points?: number; account?: string }>(req);
+  const b = await body<{ methodId?: number; points?: number; account?: string; amount?: number }>(req);
   const points = Number(b.points);
   const account = String(b.account ?? "").trim().slice(0, 200);
   if (!Number.isInteger(points) || points <= 0) throw new HttpError(400, "Enter a whole number of points.");
@@ -34,6 +39,22 @@ export const POST = route(async (req, _ctx, user) => {
         user.id, -cost, `Cash out #${w.id} (${credits} FlyDollar Credit${credits === 1 ? "" : "s"})`,
       ]);
       return { id: w.id, credits, points: cost };
+    }
+    if (m.kind === "giftcard") {
+      const gift = await takeCode(q, m.id, Math.trunc(Number(b.amount)) || 0);
+      if (!gift) return { declined: "This amount just sold out. Choose another amount or try again later." };
+      if (gift.points !== points) return { declined: `The price has changed to ${gift.points.toLocaleString()} points. Please try again.` };
+      const { balance } = await wallet(user.id, q);
+      if (gift.points > balance) return { declined: `This card costs ${gift.points.toLocaleString()} points and you have ${Math.floor(balance).toLocaleString()}.`, short: true };
+      const face = money(Number(b.amount), gift.currency);
+      const [w] = await q(
+        `INSERT INTO withdrawals (user_id, method_id, method_name, points, usd_cents, account, status, handled_at)
+         VALUES ($1,$2,$3,$4,$5,'Instant gift card','paid',now()) RETURNING id`,
+        [user.id, m.id, m.name, points, pointsToCents(points)]
+      );
+      await q("UPDATE gift_codes SET redeemed_at = now(), withdrawal_id = $2 WHERE id = $1", [gift.id, w.id]);
+      await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'withdrawal')", [user.id, -points, `Gift card #${w.id} (${m.name}, ${face})`]);
+      return { id: w.id, code: gift.code, face };
     }
     if (!account) throw new HttpError(400, "Fill in where we should send your payment.");
     const min = m.min_points;

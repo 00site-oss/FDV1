@@ -16,7 +16,9 @@ export const GET = route(async (_req, _ctx, user) => {
         FROM points_ledger WHERE user_id = $1 AND kind IN ('offer','reversal','admin') ORDER BY id DESC LIMIT 20)
        UNION ALL
        (SELECT 'w' || id, status, points::float8, method_name || COALESCE(': ' || note, ''), handled_at
-        FROM withdrawals WHERE user_id = $1 AND status <> 'pending' AND handled_at IS NOT NULL ORDER BY handled_at DESC LIMIT 20)
+        FROM withdrawals WHERE user_id = $1 AND status <> 'pending' AND handled_at IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM gift_codes g WHERE g.withdrawal_id = withdrawals.id) -- instant: they were there
+        ORDER BY handled_at DESC LIMIT 20)
        UNION ALL
        (SELECT 's' || id, 'support', 0, left(body, 140), created_at
         FROM support_messages WHERE user_id = $1 AND from_staff ORDER BY id DESC LIMIT 20)

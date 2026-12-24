@@ -8,7 +8,7 @@ export type PublicStats = {
   paidCents: number;
   offersDone: number;
   minCashout: number;
-  payoutMethods: { id: number; name: string; logo: string; credits: boolean; from: number }[];
+  payoutMethods: { id: number; name: string; logo: string; credits: boolean; countries: string[]; from: number }[];
   partners: { slug: string; name: string; category: "offers" | "surveys"; description: string; logo: string; logo_dark: boolean | null }[];
   recent: { who: string; amountCents: number; method: string; at: string }[];
 };

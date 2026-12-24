@@ -269,6 +269,21 @@ CREATE TABLE IF NOT EXISTS withdrawals (
 );
 ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS credits INT NOT NULL DEFAULT 0;  -- credits cash-outs: how many credits
 ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS code TEXT;                       -- credits cash-outs: the code made on approval
+-- kind 'giftcard' = instant: redeeming hands over one of the claim codes below. points_per_credit is then the price of 1 unit of currency.
+ALTER TABLE payout_methods ADD COLUMN IF NOT EXISTS currency TEXT NOT NULL DEFAULT 'USD';
+ALTER TABLE payout_methods ADD COLUMN IF NOT EXISTS countries TEXT[] NOT NULL DEFAULT '{}';  -- where it can be used, empty = everywhere
+CREATE TABLE IF NOT EXISTS gift_codes (
+  id            SERIAL PRIMARY KEY,
+  method_id     INT REFERENCES payout_methods(id) ON DELETE SET NULL,
+  code          TEXT NOT NULL,
+  amount_cents  INT NOT NULL CHECK (amount_cents > 0),
+  currency      TEXT NOT NULL,
+  redeemed_at   TIMESTAMPTZ,                -- set = used, never handed out again
+  withdrawal_id INT UNIQUE REFERENCES withdrawals(id) ON DELETE SET NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS gift_codes_code_key ON gift_codes (translate(upper(code), ' -', ''));
+CREATE INDEX IF NOT EXISTS gift_codes_free_idx ON gift_codes(method_id, amount_cents, id) WHERE redeemed_at IS NULL;
 -- a code made for one user (credits cash-out) can only be redeemed by that user
 ALTER TABLE bonus_codes ADD COLUMN IF NOT EXISTS user_id INT REFERENCES users(id) ON DELETE CASCADE;
 

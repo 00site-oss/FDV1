@@ -28,3 +28,14 @@ export default function Flag({ code, className = "h-3 w-[18px]" }: { code?: stri
     />
   );
 }
+
+/** The first few flags of a list, "+4" for the rest. */
+export function Flags({ codes, max = 4 }: { codes: string[]; max?: number }) {
+  if (!codes.length) return null;
+  return (
+    <span className="inline-flex items-center gap-1" title={codes.map(countryName).join(", ")}>
+      {codes.slice(0, max).map((c) => <Flag key={c} code={c} />)}
+      {codes.length > max && <span className="text-[12px] text-gray-600">+{codes.length - max}</span>}
+    </span>
+  );
+}

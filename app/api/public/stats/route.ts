@@ -1,5 +1,6 @@
 import { route } from "@/lib/api";
 import { query } from "@/lib/db";
+import { FROM_POINTS } from "@/lib/giftcards";
 import { minCashout } from "@/lib/rewards";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export const GET = route(async () => {
        FROM withdrawals w JOIN users u ON u.id = w.user_id
        WHERE w.status = 'paid' ORDER BY w.handled_at DESC LIMIT 3`
     ),
-    query("SELECT id, name, logo, kind, min_points, points_per_credit FROM payout_methods WHERE enabled ORDER BY sort, id"),
+    query(`SELECT m.id, m.name, m.logo, m.kind, m.countries, ${FROM_POINTS} AS "from" FROM payout_methods m WHERE m.enabled ORDER BY m.sort, m.id`),
     query(`SELECT slug, name, category, description, logo, logo_dark FROM offerwalls
        WHERE enabled AND app_id <> '' ORDER BY (category = 'surveys') DESC, sort, id`),
     minCashout(),
@@ -28,11 +29,12 @@ export const GET = route(async () => {
     paidCents: t.paid_cents,
     offersDone: t.offers_done,
     minCashout: min, // lowest minimum among the enabled cash-out options
-    payoutMethods: methods.map((m) => ({
+    payoutMethods: methods.filter((m) => m.from !== null).map((m) => ({
       id: m.id as number, name: m.name as string, logo: m.logo as string,
       credits: m.kind === "credits", // pays out game credits, not money
-      from: m.kind === "credits" ? Math.max(m.min_points, m.points_per_credit) : (m.min_points as number), // points needed
-    })), // cash-out options the admin has switched on
+      countries: m.countries as string[], // where it can be used, empty = everywhere
+      from: m.from as number, // points needed
+    })), // cash-out options the admin has switched on (gift cards only while there are codes)
     partners, // survey and offer partners shown on the Earn page
     recent: recent.map((r) => ({ who: `${r.initial}***`, amountCents: r.usd_cents, method: r.method_name, at: r.handled_at })),
   };

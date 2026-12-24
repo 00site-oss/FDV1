@@ -6,12 +6,18 @@ import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
+import Dialog from "@/components/Dialog";
+import CopyCode from "@/components/CopyCode";
+import Flag, { Flags, countryName } from "@/components/Flag";
+import { money } from "@/lib/money";
 import PayoutBadge from "@/components/PayoutBadge";
 
-type Method = { id: number; name: string; description: string; field_label: string; min_points: number; logo: string; kind: "payout" | "credits"; points_per_credit: number };
+type Method = { id: number; name: string; description: string; field_label: string; min_points: number; logo: string; kind: "payout" | "credits" | "giftcard"; points_per_credit: number; currency: string; countries: string[]; amounts: { cents: number; points: number }[] };
+type Gift = { id: number; code: string; face: string; declined?: undefined } | { declined: string; short?: boolean };
 type Wallet = {
   balance: number;
   minCashout: number;
+  country: string;
   methods: Method[];
 };
 
@@ -30,6 +36,8 @@ function CashOut() {
   const [methodId, setMethodId] = useState<number | null>(null); // the form shows once an option is picked
   const [amount, setAmount] = useState("");
   const [account, setAccount] = useState("");
+  const [cents, setCents] = useState<number | null>(null); // gift card: the chosen amount
+  const [gift, setGift] = useState<{ m: Method; r: Gift } | null>(null); // gift card: the code, or why it was declined
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -38,13 +46,14 @@ function CashOut() {
     setW(d);
   }, []);
   useEffect(() => { load().catch(() => {}); }, [load]);
-  useEffect(() => { if (picked) { setMethodId(picked); setAmount(""); setAccount(""); } }, [picked]);
+  useEffect(() => { if (picked) { setMethodId(picked); setAmount(""); setAccount(""); setCents(null); } }, [picked]);
 
   /** Open the form for an option, or close it. */
   const choose = (id: number | null) => {
     setMethodId(id);
     setAmount("");
     setAccount("");
+    setCents(null);
     if (picked) router.replace("/wallet", { scroll: false }); // so the same option in the cash-out row works again
   };
 
@@ -53,13 +62,32 @@ function CashOut() {
   const m = w.methods.find((x) => x.id === methodId) ?? null;
   const min = m?.min_points ?? w.minCashout;
   const can = w.balance >= w.minCashout;
+  const isGift = m?.kind === "giftcard";
+  const card = isGift ? m!.amounts.find((x) => x.cents === cents) ?? null : null;
   const isCredits = m?.kind === "credits";
   // for credits the box holds a number of credits; everything else is points
   const n = isCredits ? Number(amount) * (m?.points_per_credit ?? 0) : Number(amount);
   const ready = !!m && n >= min && n <= w.balance && (isCredits ? Number(amount) >= 1 : !!account.trim());
 
+  const redeem = async () => {
+    if (!m || !card) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await api<Gift>("/api/wallet/withdraw", { body: { methodId: m.id, amount: card.cents, points: card.points } });
+      setGift({ m, r });
+      if (!r.declined) choose(null);
+      await Promise.all([load(), refresh()]).catch(() => {});
+    } catch (e) {
+      setMsg({ ok: false, text: `${(e as Error).message} Check your Profile before you try again.` });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isGift) return redeem();
     if (!m) return;
     const ask = isCredits
       ? `Swap ${n.toLocaleString()} points for ${Number(amount).toLocaleString()} FlyDollar Credit${Number(amount) === 1 ? "" : "s"}?`
@@ -102,23 +130,49 @@ function CashOut() {
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {w.methods.map((x) => {
                 const on = x.id === methodId;
+                const out = x.kind === "giftcard" && !x.amounts.length;
+                const from = x.kind === "giftcard" ? Math.min(...x.amounts.map((a) => a.points)) : x.kind === "credits" ? Math.max(x.min_points, x.points_per_credit) : x.min_points;
                 return (
                   <button
                     type="button"
                     aria-expanded={on}
                     aria-label={x.name}
                     key={x.id}
+                    disabled={out}
                     onClick={() => { setMsg(null); choose(on ? null : x.id); }}
-                    className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 rounded-[8px] border-2 px-2 py-2 transition-colors ${on ? "border-mint-note bg-pine" : "border-line bg-deep hover:border-field"}`}
+                    className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 rounded-[8px] border-2 px-2 py-2 transition-colors ${on ? "border-mint-note bg-pine" : "border-line bg-deep enabled:hover:border-field disabled:opacity-60"}`}
                   >
                     {on && <svg viewBox="0 0 24 24" aria-hidden className="absolute right-1.5 top-1.5 h-4 w-4 rounded-full bg-mint-note p-0.5 text-mint-ink" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                     <PayoutBadge name={x.name} logo={x.logo} className="!h-[38px] !w-auto max-w-full !border-0 !bg-transparent !px-0" />
-                    <span className="text-[13px] text-gray-700">From {(x.kind === "credits" ? Math.max(x.min_points, x.points_per_credit) : x.min_points).toLocaleString()} points</span>
+                    <span className="text-[13px] text-gray-700">{out ? "Out of stock" : `From ${from.toLocaleString()} points`}</span>
+                    {(x.countries.length > 0 || x.kind === "giftcard") && (
+                      <span className="mt-0.5 flex items-center gap-2 text-[12px] font-semibold text-mint">{x.kind === "giftcard" && "Instant"}<Flags codes={x.countries} /></span>
+                    )}
                   </button>
                 );
               })}
             </div>
             {m?.description && <p className="text-gray-700">{m.description}</p>}
+            {m && m.countries.length > 0 && (
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-gray-700">
+                Works in
+                {m.countries.map((c) => <span key={c} className="inline-flex items-center gap-1.5"><Flag code={c} />{countryName(c)}</span>)}
+              </p>
+            )}
+            {m && m.countries.length > 0 && w.country && !m.countries.includes(w.country) && (
+              <p className="text-[13px] text-amber-300">Your country is {countryName(w.country)}, so this reward may not work for you.</p>
+            )}
+            {m && isGift && (
+              <div role="radiogroup" aria-label="Amount" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {m.amounts.map((x) => (
+                  <button key={x.cents} type="button" role="radio" aria-checked={x.cents === cents} onClick={() => setCents(x.cents)}
+                    className={`rounded-[6px] border px-3 py-2.5 text-left transition-colors ${x.cents === cents ? "border-mint bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
+                    <span className="block text-[17px] font-bold">{money(x.cents, m.currency)}</span>
+                    <span className="block text-[13px] text-gray-600">{x.points.toLocaleString()} points</span>
+                  </button>
+                ))}
+              </div>
+            )}
             {m && isCredits && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-[14px] font-medium">
@@ -136,7 +190,7 @@ function CashOut() {
                 </div>
               </div>
             )}
-            {m && !isCredits && (
+            {m && !isCredits && !isGift && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-[14px] font-medium">
                   Points to cash out (min {min.toLocaleString()})
@@ -152,8 +206,13 @@ function CashOut() {
                 </label>
               </div>
             )}
-            {m && w.balance < min && <p className="text-[13px] text-amber-300">You need {Math.ceil(min - w.balance).toLocaleString()} more points for {m.name}.</p>}
-            {m && (
+            {m && !isGift && w.balance < min && <p className="text-[13px] text-amber-300">You need {Math.ceil(min - w.balance).toLocaleString()} more points for {m.name}.</p>}
+            {isGift && (
+              <button disabled={busy || !card} className="fd-btn px-5 py-2.5 text-[15px] disabled:opacity-50">
+                {busy ? "One moment…" : card ? `Redeem for ${card.points.toLocaleString()} points` : "Choose an amount"}
+              </button>
+            )}
+            {m && !isGift && (
               <button disabled={busy || !can || !ready} className="fd-btn px-5 py-2.5 text-[15px] disabled:opacity-50">
                 {isCredits ? "Get FlyDollar Credits" : "Request cash out"}
               </button>
@@ -161,6 +220,32 @@ function CashOut() {
           </form>
         )}
       </section>
+      {gift && <GiftResult m={gift.m} r={gift.r} onClose={() => setGift(null)} />}
     </AppShell>
+  );
+}
+
+/** The claim code, or "Declined" like a card payment. */
+function GiftResult({ m, r, onClose }: { m: Method; r: Gift; onClose: () => void }) {
+  const badge = <PayoutBadge name={m.name} logo={m.logo} className="!h-[38px] !w-auto !border-0 !bg-transparent !px-0" />;
+  if (r.declined !== undefined)
+    return (
+      <Dialog label="Declined" onClose={onClose}>
+        <div className="flex">{badge}</div>
+        <h2 className="mt-4 text-[22px] leading-tight text-[#FF8A96]">Declined</h2>
+        <p className="mt-2 text-gray-700">{r.declined} No points were taken.</p>
+        {r.short
+          ? <Link href="/home" className="fd-btn mt-5 block w-full py-2.5 text-center text-[15px]">Earn more points</Link>
+          : <button type="button" onClick={onClose} className="fd-btn mt-5 w-full py-2.5 text-[15px]">Close</button>}
+      </Dialog>
+    );
+  return (
+    <Dialog label="Your gift card" onClose={onClose}>
+      <div className="flex">{badge}</div>
+      <h2 className="mt-4 text-[22px] leading-tight">Your {r.face} gift card is ready</h2>
+      <div className="mt-4"><CopyCode code={r.code} /></div>
+      <p className="mt-3 text-gray-700">The code is also saved in your Profile.</p>
+      <Link href="/profile" className="fd-btn mt-5 block w-full py-2.5 text-center text-[15px]">Open Profile</Link>
+    </Dialog>
   );
 }

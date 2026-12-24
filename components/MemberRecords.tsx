@@ -3,16 +3,20 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/client";
+import CopyCode from "@/components/CopyCode";
+import PayoutBadge from "@/components/PayoutBadge";
+import { money } from "@/lib/money";
 import { useAuth } from "@/components/providers/AuthProvider";
 
 type Data = {
   withdrawals: { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; credits: number; code: string | null; code_used: boolean }[];
+  giftCards: { id: number; method_name: string; logo: string; points: number; created_at: string; code: string; amount_cents: number; currency: string }[];
   history: { id: number; delta: number; reason: string; kind: string; created_at: string }[];
 };
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
 
-/** On Profile: the member's cash-out requests (with codes to redeem) and points history, as two drop-downs. */
+/** On Profile: the member's gift cards with their claim codes, cash-out requests and points history, as drop-downs. */
 export default function MemberRecords() {
   const { refresh } = useAuth();
   const [w, setW] = useState<Data | null>(null);
@@ -46,6 +50,22 @@ export default function MemberRecords() {
   return (
     <div>
       {msg && <p role="status" className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-mint" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>}
+      {w.giftCards.length > 0 && (
+        <Drop title="Your gift cards" open>
+          <ul className="fd-scroll max-h-[420px] divide-y divide-line overflow-y-auto">
+            {w.giftCards.map((g) => (
+              <li key={g.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3 first:pt-0 last:pb-0">
+                <PayoutBadge name={g.method_name} logo={g.logo} className="!h-9 !w-[116px] !justify-start !border-0 !bg-transparent !px-0" />
+                <span className="flex-1">
+                  <b className="block">{money(g.amount_cents, g.currency)}</b>
+                  <span className="block whitespace-nowrap text-[13px] text-gray-600">{g.points.toLocaleString()} points, {new Date(g.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
+                </span>
+                <div className="w-full sm:w-[290px]"><CopyCode code={g.code} /></div>
+              </li>
+            ))}
+          </ul>
+        </Drop>
+      )}
       {w.withdrawals.length > 0 && (
         <Drop title="Your cash-out requests" hint={requestHint}>
           <div className="overflow-x-auto">
@@ -108,10 +128,10 @@ export default function MemberRecords() {
   );
 }
 
-/** A section that stays closed until it's opened. The hint shows what's waiting inside. */
-function Drop({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+/** A section that stays closed until it's opened (unless `open`). The hint shows what's waiting inside. */
+function Drop({ title, hint, open, children }: { title: string; hint?: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details className="group mb-3 bg-panel-dark last:mb-0">
+    <details open={open} className="group mb-3 bg-panel-dark last:mb-0">
       <summary className="flex cursor-pointer list-none items-center gap-3 p-4 transition-colors hover:text-mint [&::-webkit-details-marker]:hidden">
         <h2 className="min-w-0 flex-1 text-[17px] leading-tight">{title}</h2>
         {hint && <span className="text-[13px] font-semibold text-amber-300">{hint}</span>}

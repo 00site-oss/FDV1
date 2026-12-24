@@ -1,17 +1,27 @@
 import { route } from "@/lib/api";
 import { query } from "@/lib/db";
+import { AMOUNTS } from "@/lib/giftcards";
 import { POINTS_PER_USD, minCashout, wallet } from "@/lib/rewards";
 
 export const dynamic = "force-dynamic";
 
 export const GET = route(async (_req, _ctx, user) => {
-  const [w, methods, withdrawals, history] = await Promise.all([
+  const [w, methods, withdrawals, giftCards, history] = await Promise.all([
     wallet(user.id),
-    query("SELECT id, name, description, field_label, min_points, logo, kind, points_per_credit FROM payout_methods WHERE enabled ORDER BY sort, id"),
+    query(
+      `SELECT m.id, m.name, m.description, m.field_label, m.min_points, m.logo, m.kind, m.points_per_credit, m.currency, m.countries, ${AMOUNTS} AS amounts
+       FROM payout_methods m WHERE m.enabled ORDER BY m.sort, m.id`
+    ),
     query(
       `SELECT id, method_name, points, usd_cents, account, status, note, created_at, handled_at, credits, code,
               (code IS NOT NULL AND EXISTS (SELECT 1 FROM bonus_codes c JOIN bonus_redemptions r ON r.code_id = c.id WHERE c.code = withdrawals.code)) AS code_used
-       FROM withdrawals WHERE user_id = $1 ORDER BY id DESC LIMIT 30`,
+       FROM withdrawals WHERE user_id = $1 AND NOT EXISTS (SELECT 1 FROM gift_codes g WHERE g.withdrawal_id = withdrawals.id) ORDER BY id DESC LIMIT 30`,
+      [user.id]
+    ),
+    query(
+      `SELECT w.id, w.method_name, w.points, w.created_at, g.code, g.amount_cents, g.currency, COALESCE(m.logo, '') AS logo
+       FROM withdrawals w JOIN gift_codes g ON g.withdrawal_id = w.id LEFT JOIN payout_methods m ON m.id = w.method_id
+       WHERE w.user_id = $1 ORDER BY w.id DESC LIMIT 200`,
       [user.id]
     ),
     query(
@@ -20,5 +30,5 @@ export const GET = route(async (_req, _ctx, user) => {
       [user.id]
     ),
   ]);
-  return { ...w, minCashout: await minCashout(), pointsPerUsd: POINTS_PER_USD, methods, withdrawals, history };
+  return { ...w, minCashout: await minCashout(), pointsPerUsd: POINTS_PER_USD, methods, withdrawals, giftCards, country: user.country, history };
 });
