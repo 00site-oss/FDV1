@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Things that happened to the member's account that they didn't do themselves: points from partners,
- * chargebacks, changes by the admin, handled cash-outs and support replies. Built from the existing
+ * chargebacks, changes by the admin, handled cash-outs, support replies and chat moderation. Built from the existing
  * tables, so nothing has to be written when these events happen.
  */
 export const GET = route(async (_req, _ctx, user) => {
@@ -20,8 +20,10 @@ export const GET = route(async (_req, _ctx, user) => {
        UNION ALL
        (SELECT 's' || id, 'support', 0, left(body, 140), created_at
         FROM support_messages WHERE user_id = $1 AND from_staff ORDER BY id DESC LIMIT 20)
+       UNION ALL
+       (SELECT 'm' || id, 'chat-' || action, 0, '', created_at FROM chat_mod_log WHERE target_id = $1 ORDER BY id DESC LIMIT 20)
      )
-     SELECT ev.*, ev.at > u.notif_seen_at AS unread FROM ev, users u WHERE u.id = $1 ORDER BY ev.at DESC LIMIT 20`,
+     SELECT ev.*, ev.at > u.notif_seen_at AS unread FROM ev, users u WHERE u.id = $1 ORDER BY ev.at DESC LIMIT 30`,
     [user.id]
   );
   return { items: rows, unread: rows.filter((r) => r.unread).length };

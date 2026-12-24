@@ -19,7 +19,7 @@ export default function GameAdmin({ act, tick }: SectionProps) {
   const total = f.prizes.reduce((t, p) => t + (p.points > 0 ? p.weight : 0), 0);
   const avg = total ? f.prizes.reduce((t, p) => t + (p.points > 0 ? (p.weight / total) * p.points : 0), 0) * (f.win_pct / 100) : 0;
   const setPrize = (i: number, k: "points" | "weight", v: number) => setF({ ...f, prizes: f.prizes.map((p, j) => (j === i ? { ...p, [k]: v } : p)) });
-  const cell = `${input} !w-24 !py-1.5`;
+  const cell = `${input} !w-[68px] !px-2 !py-1.5 sm:!w-24`;
 
   return (
     <>
@@ -37,7 +37,7 @@ export default function GameAdmin({ act, tick }: SectionProps) {
         <input className={cell} type="number" min={0} max={100} value={f.win_pct} onChange={(e) => setF({ ...f, win_pct: Number(e.target.value) })} />
       </label>
       <TableBox>
-        <thead><tr><th>Three of a kind</th><th>Prize (points)</th><th>How often (weight)</th><th className="!text-right">Share of wins</th></tr></thead>
+        <thead><tr><th>Three of a kind</th><th>Prize <span className="max-sm:hidden">(points)</span></th><th>How often <span className="max-sm:hidden">(weight)</span></th><th className="!text-right">Share<span className="max-sm:hidden"> of wins</span></th></tr></thead>
         <tbody>
           {f.prizes.map((p, i) => {
             const name = SYMBOL_NAMES[p.symbol] ?? p.symbol;

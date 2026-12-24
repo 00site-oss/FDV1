@@ -103,6 +103,10 @@ activity log and cash-out options. On phones the menu is fixed to the bottom and
   `lib/chatEmoji.ts`.
 - **Earnings and withdrawals** (`components/EarningsProgress.tsx`, on Earn and Cash out): balance and the next cash-out
   options, points per day (surveys, offers, bonus codes and game wins), and the steps of the latest cash-out.
+- **Points history** (`components/History.tsx`): filters, search and "Show more" on Cash out; the latest few on Profile and in the
+  bell. Pressing a bar in the earnings chart lists that day.
+- **Moderation in chat**: removed messages leave a short notice. Staff see who muted or promoted whom between the messages, and
+  the member concerned gets a notification without the moderator's name.
 - **Chat replies and reactions**: tap a message. The reactions are listed in `lib/chatReactions.ts`.
 - **Support**: members write from the Support side of the chat panel (also when chat is locked or they are
   suspended). Answer in **Admin → Support**; members get a notification.

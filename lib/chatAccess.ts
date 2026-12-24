@@ -1,5 +1,5 @@
 import { SUSPENDED } from "./guard";
-import { one } from "./db";
+import { one, query } from "./db";
 import { CHAT_UNLOCK, wallet } from "./rewards";
 import { FLY_UNLOCK } from "./chatEmoji";
 
@@ -14,6 +14,11 @@ export async function access(user: { id: number; role: string }) {
   ]);
   const myRole: ChatRole = u?.chat_role === "mod" && !u?.banned ? "mod" : "user";
   const unlocked = w.earned >= CHAT_UNLOCK || myRole === "mod";
-  const reason = u?.banned ? SUSPENDED : u?.chat_muted ? "You've been muted." : "";
+  const reason = u?.banned ? SUSPENDED : u?.chat_muted ? "A moderator muted you. You can still read along." : "";
   return { unlocked, canPost: unlocked && !reason, canFly: w.earned >= FLY_UNLOCK, earned: w.earned, reason, myRole, canDeleteOwn: !!u?.chat_can_delete };
 }
+
+export type ModAction = "mute" | "unmute" | "mod" | "unmod" | "delete";
+/** Remember what staff did, for the staff's view of the chat and the member's notifications. */
+export const logMod = (actorId: number, targetId: number, action: ModAction) =>
+  query("INSERT INTO chat_mod_log (actor_id, target_id, action) VALUES ($1,$2,$3)", [actorId, targetId, action]);

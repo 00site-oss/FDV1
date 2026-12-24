@@ -259,6 +259,16 @@ CREATE TABLE IF NOT EXISTS chat_messages (
 );
 
 ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS reply_to INT REFERENCES chat_messages(id) ON DELETE SET NULL;
+ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS deleted_by TEXT; -- 'staff' or 'self' (NULL: before this was recorded)
+-- What staff did in the chat. Staff see it between the messages; the member it concerns gets a notification.
+CREATE TABLE IF NOT EXISTS chat_mod_log (
+  id         SERIAL PRIMARY KEY,
+  actor_id   INT REFERENCES users(id) ON DELETE SET NULL,
+  target_id  INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  action     TEXT NOT NULL,                 -- mute, unmute, mod, unmod, delete
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS chat_mod_log_target_idx ON chat_mod_log(target_id, id);
 CREATE TABLE IF NOT EXISTS chat_reactions (
   message_id INT NOT NULL REFERENCES chat_messages(id) ON DELETE CASCADE,
   user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

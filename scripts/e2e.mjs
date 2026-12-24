@@ -107,7 +107,12 @@ ok(await admin("/api/chat", { body: "Welcome!" }), "admin posts");
 ok(await admin(`/api/chat/${myMsg.id}`, undefined, "DELETE"), "admin deletes");
 assert.notEqual((await a(`/api/chat/${myMsg.id}`, undefined, "DELETE")).status, 200, "users can't delete it");
 ch = await a(`/api/chat?after=${myMsg.id - 1}`);
-assert.ok(ch.removed.includes(myMsg.id) && !ch.messages.some((m) => m.id === myMsg.id), "deleted message removed");
+assert.deepEqual(ch.removed.find((x) => x.id === myMsg.id), { id: myMsg.id, by: "staff" }, "open screens hear about it");
+{
+  const gone = ch.messages.find((m) => m.id === myMsg.id);
+  assert.deepEqual([gone.body, gone.removed], ["", "staff"], "a notice stays, the text doesn't");
+  assert.ok((await a("/api/notifications")).items.some((i) => i.kind === "chat-delete"), "the sender is told");
+}
 ok(await admin(`/api/admin/users/${A}`, { chat_muted: true }, "PATCH"), "mute");
 await new Promise((res) => setTimeout(res, 3100));
 assert.equal((await a("/api/chat", { body: "muted?" })).status, 403, "muted can't post");
@@ -170,7 +175,7 @@ ok(await admin(`/api/admin/withdrawals/${w2.id}`, { status: "paid", note: "txn 1
 assert.equal((await fetch(`${BASE}/api/public/stats`).then((x) => x.json())).paidCents, statsBefore + 200, "public stats");
 w = await a("/api/wallet");
 assert.deepEqual([w.balance, w.withdrawals[0].status, w.withdrawals[0].note], [500, "paid", "txn 123"]);
-assert.ok(w.history.some((h) => h.kind === "refund") && w.history.some((h) => h.kind === "reversal"));
+{ const hist = (await a("/api/history")).items; assert.ok(hist.some((h) => h.kind === "refund") && hist.some((h) => h.kind === "reversal")); }
 
 // ---- security checks ----
 ok(await admin(`/api/admin/offerwalls/${cpx.id}`, { allowed_ips: "203.0.113.9" }, "PATCH"), "ip list");
@@ -207,7 +212,7 @@ const log = (await admin("/api/admin/postbacks")).log;
 assert.ok(log.some((l) => !l.ok && l.result.includes("signature")) && log.some((l) => l.ok));
 assert.ok((await admin("/api/admin/conversions")).conversions.length >= 5);
 const prof = await a("/api/profile");
-assert.ok(prof.activity.some((e) => e.kind === "reversal") && prof.activity.some((e) => e.kind === "offer"));
+{ const hist = (await a("/api/history")).items; assert.ok(hist.some((e) => e.kind === "reversal") && hist.some((e) => e.kind === "offer")); }
 assert.ok(prof.stats.completed >= 1 && prof.user.created_at, "profile stats");
 
 // --- bonus codes ---
@@ -287,6 +292,13 @@ ok(await mo("/api/chat/moderate", { userId: US, action: "mute" }), "MOD mutes us
 assert.equal((await us("/api/chat", { body: "can I?" })).status, 403, "muted");
 assert.equal((await mo("/api/chat")).messages.find((m) => m.user_id === US).muted, true, "staff see muted");
 assert.equal((await us("/api/chat")).messages.find((m) => m.user_id === US).muted, undefined, "users don't");
+{
+  const seen = (await mo("/api/chat")).notes[0];
+  assert.deepEqual([seen.action, seen.actor, seen.target], ["mute", `Mod${run}`, `User${run}`], "staff see who did what");
+  assert.equal((await us("/api/chat")).notes, undefined, "members don't");
+  const told = (await us("/api/notifications")).items;
+  assert.ok(told.some((i) => i.kind === "chat-mute") && !JSON.stringify(told).includes(`Mod${run}`), "told, without the moderator's name");
+}
 ok(await mo("/api/chat/moderate", { userId: US, action: "unmute" }), "MOD unmutes");
 ok(await mo("/api/chat", { body: "mod here" }), "mod posts");
 const roles = (await us("/api/chat")).messages;
@@ -444,6 +456,30 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   ok(await admin(`/api/admin/withdrawals/${w.id}`, { status: "paid" }, "PATCH"), "paid");
   g = await p("/api/progress");
   assert.deepEqual([g.latest.status, g.pendingCents, g.paidCents], ["paid", 0, 100]);
+}
+
+// --- browsing the points history ---
+{
+  const h = client();
+  assert.equal((await h("/api/history")).status, 401);
+  ok(await h("/api/auth/signup", { email: `hi${run}@t.co`, password: "secret1" }), "signup");
+  const H = (await h("/api/me")).user.id;
+  for (let i = 0; i < 24; i++) await pb("cpx", cpxp(H, `hi${i}-${run}`, 10 + i));
+  await pb("cpx", cpxp(H, `hi3-${run}`, 13, "2"));
+  ok(await admin(`/api/admin/users/${H}`, { adjust: 5, reason: "100% extra_gift" }, "PATCH"), "adjust");
+  const p1 = await h("/api/history"); assert.deepEqual([p1.items.length, p1.more, p1.items[0].kind], [20, true, "admin"]);
+  const p2 = await h(`/api/history?before=${p1.items.at(-1).id}`); assert.deepEqual([p2.items.length, p2.more], [6, false]);
+  assert.equal(new Set([...p1.items, ...p2.items].map((x) => x.id)).size, 26, "no gaps or repeats");
+  assert.deepEqual((await h("/api/history?type=back")).items.map((x) => x.delta), [-13]);
+  assert.ok((await h("/api/history?type=earned")).items.every((x) => x.kind === "offer"));
+  assert.equal((await h("/api/history?q=" + encodeURIComponent("0% extra_"))).items.length, 1, "search");
+  assert.equal((await h("/api/history?q=" + encodeURIComponent("%"))).items.length, 1, "% is just a character");
+  const today = (await h("/api/progress")).days.at(-1);
+  const list = await h(`/api/history?type=day&day=${today.day}&tz=UTC`);
+  assert.ok(list.items.length === 20 && !list.items.some((x) => x.kind === "admin"), "same things as the chart counts");
+  assert.equal((await h("/api/history?day=2020-01-01")).items.length, 0);
+  assert.equal((await m0history()).length, 0, "not shared");
+  async function m0history() { const o = client(); await o("/api/auth/signup", { email: `ho${run}@t.co`, password: "secret1" }); return (await o(`/api/history?before=${p1.items[0].id}`)).items; }
 }
 
 // --- support, notifications and the activity log ---
