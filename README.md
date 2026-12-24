@@ -80,6 +80,12 @@ Conversions, Postback log) and **Set-up** (Payout options, Bonus codes, Game). E
 `components/admin`; shared buttons, switches and lists are in `components/admin/ui.tsx`. The open section is in the
 address (`/admin#users`). Admins can also delete chat messages from the Chat page.
 
+## Terms and privacy
+
+`/terms` and `/privacy` (text in `app/terms/page.tsx` and `app/privacy/page.tsx`), linked at the bottom of every member
+and guest page and under the sign-up button. They describe what the site really does, so update the text and its
+date when you change what is stored, shared or allowed.
+
 ## Signed-in pages
 
 `components/Shell.tsx` is the frame around every page. Members see: top bar, page, chat/support panel,

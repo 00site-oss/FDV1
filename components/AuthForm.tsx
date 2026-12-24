@@ -97,6 +97,13 @@ export function AuthFields({ mode, askName = false }: { mode: Mode; askName?: bo
         <button type="submit" disabled={busy} className="fd-btn w-full py-3 text-[15px] disabled:opacity-60">
           {busy ? "Please wait…" : mode === "login" ? "Log in" : "Create your free account"}
         </button>
+        {mode === "signup" && (
+          <p className="text-[13px] text-gray-600">
+            By joining you confirm you&apos;re 18 or over and agree to the{" "}
+            <Link href="/terms" className="text-gray-800 underline hover:text-ink">Terms of Service</Link> and{" "}
+            <Link href="/privacy" className="text-gray-800 underline hover:text-ink">Privacy Policy</Link>.
+          </p>
+        )}
       </form>
       <p className="mt-4 text-gray-700">
         {mode === "login" ? "New here?" : "Already have an account?"}{" "}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import ActivityLog from "./ActivityLog";
 import BottomNav from "./BottomNav";
+import { LegalLinks } from "./Legal";
 import Logo from "./Logo";
 import NavIcon from "./NavIcon";
 import NotificationBell from "./NotificationBell";
@@ -93,7 +94,10 @@ export default function Shell({ children, aside, below }: { children: React.Reac
           <div className={`flex-col gap-px ${onChat ? "hidden md:flex" : "flex"}`}>
             {guest ? below : <ActivityLog />}
             <PayoutRow />
-            {guest && <p className="bg-panel-dark px-4 py-3 text-center text-[13px] text-gray-600">&copy; {new Date().getFullYear()} FlyDollar. All rights reserved.</p>}
+            <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-panel-dark px-4 py-2 text-[13px] text-gray-600">
+              <span>&copy; {new Date().getFullYear()} FlyDollar</span>
+              <LegalLinks className="py-1 hover:text-ink hover:underline" />
+            </footer>
           </div>
         )}
       </div>
