@@ -104,5 +104,5 @@ look (`.fd-app`) and game squares are in `app/globals.css`. Headings use Montser
 loaded in `app/layout.tsx`). The backdrop is `public/lowpoly.svg`. The link preview is `app/opengraph-image.jpg`
 (same file as `app/twitter-image.jpg`).
 
-The homepage is `components/Landing.tsx` and its paper plane is drawn in `components/FlatPlane.tsx`.
+The homepage is `components/Landing.tsx`. The logo mark on its own (homepage, log in, 404) is `public/mark.svg`.
 The logo comes from `public/logo.png` (transparent PNG). Replace that file to change it.
