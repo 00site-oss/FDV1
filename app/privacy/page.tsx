@@ -12,7 +12,7 @@ const SECTIONS: LegalSection[] = [
       "Country: worked out from your internet connection.",
       "Earnings: the surveys and offers you complete, your points, bonus codes and games.",
       "Cash-outs: the option you choose and the payment details you enter, such as a PayPal email or wallet address.",
-      "Messages: what you write in chat and to Support, and when you last had the chat open.",
+      "Messages: what you write in chat and to Support, your reactions, and when you last had the chat open.",
       "Internet connection: the IP address you use (for IPv6, the first half), kept for up to 90 days, and whether it belongs to a VPN, a home or a mobile network. We use this to find VPNs and second accounts.",
       "Technical data: our hosting company handles your IP address and browser details to deliver the site and keep it secure.",
     ],

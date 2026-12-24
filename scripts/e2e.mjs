@@ -399,6 +399,53 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   ok(await admin("/api/chat", { body: ":fly:" }), "the owner always can");
 }
 
+// --- chat replies and reactions ---
+{
+  const c = client(), locked = client();
+  ok(await c("/api/auth/signup", { email: `re${run}@t.co`, password: "secret1", name: "Rea" }), "signup");
+  ok(await locked("/api/auth/signup", { email: `rl${run}@t.co`, password: "secret1" }), "signup");
+  const C = (await c("/api/me")).user.id;
+  await pb("cpx", cpxp(C, `re1-${run}`, 600));
+  const first = await admin("/api/chat", { body: `original ${run}` }); ok(first, "owner posts");
+  const second = await c("/api/chat", { body: "answer", replyTo: first.id }); ok(second, "reply");
+  const find = async (who, id) => (await who("/api/chat")).messages.find((m) => m.id === id);
+  assert.deepEqual([(await find(c, second.id)).reply.id, (await find(c, second.id)).reply.body], [first.id, `original ${run}`]);
+  const react = (who, emoji, id = first.id) => who(`/api/chat/${id}/react`, { emoji });
+  assert.equal((await react(locked, "👍")).status, 403, "locked members can't react");
+  assert.equal((await react(c, "<b>")).status, 400, "only the listed ones");
+  assert.equal((await react(c, "👍", 999999999)).status, 404);
+  ok(await react(c, "👍"), "react"); ok(await react(admin, "👍"), "react too");
+  assert.deepEqual((await c("/api/chat")).reactions[first.id], [{ emoji: "👍", n: 2, me: true }]);
+  ok(await react(c, "👍"), "take it back");
+  assert.deepEqual((await c("/api/chat")).reactions[first.id], [{ emoji: "👍", n: 1, me: false }]);
+  assert.equal((await locked("/api/chat")).reactions, undefined);
+  ok(await admin(`/api/chat/${first.id}`, undefined, "DELETE"), "delete original");
+  assert.equal((await find(c, second.id)).reply, null, "a deleted message isn't quoted");
+}
+
+// --- earnings and withdrawal progress ---
+{
+  const p = client();
+  assert.equal((await p("/api/progress")).status, 401);
+  ok(await p("/api/auth/signup", { email: `pr${run}@t.co`, password: "secret1" }), "signup");
+  const P = (await p("/api/me")).user.id;
+  let g = await p("/api/progress?tz=America/Los_Angeles"); ok(g, "progress");
+  assert.deepEqual([g.days.length, g.balance, g.latest], [30, 0, null]);
+  await pb("cpx", cpxp(P, `pr1-${run}`, 2500));
+  await pb("cpx", { ...cpxp(P, `pr2-${run}`, 300) });
+  ok(await admin(`/api/admin/users/${P}`, { adjust: 50, reason: "gift" }, "PATCH"), "adjust");
+  g = await p("/api/progress?tz=nonsense'--"); ok(g, "bad zone falls back");
+  assert.equal(g.days.at(-1).points, 2800, "adjustments aren't earnings");
+  assert.equal(g.balance, 2850);
+  const pay = await admin("/api/admin/payout-methods", { name: `Prog${run}`, field_label: "Email", min_points: 1000 });
+  const w = await p("/api/wallet/withdraw", { methodId: pay.id, points: 1000, account: "x@y.co" }); ok(w, "cash out");
+  g = await p("/api/progress");
+  assert.deepEqual([g.latest.id, g.latest.status, g.pendingCents, g.paidCents, g.latest.account], [w.id, "pending", 100, 0, undefined]);
+  ok(await admin(`/api/admin/withdrawals/${w.id}`, { status: "paid" }, "PATCH"), "paid");
+  g = await p("/api/progress");
+  assert.deepEqual([g.latest.status, g.pendingCents, g.paidCents], ["paid", 0, 100]);
+}
+
 // --- support, notifications and the activity log ---
 {
   const m1 = client(), m2 = client();

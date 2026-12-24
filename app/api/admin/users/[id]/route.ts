@@ -42,7 +42,7 @@ export const DELETE = route(async (req, ctx) => {
     if (String(email ?? "").trim().toLowerCase() !== u.email) throw new HttpError(400, "Type the member's email address to confirm.");
     if ((await q("SELECT 1 FROM withdrawals WHERE user_id = $1 AND status = 'pending' LIMIT 1", [id])).length)
       throw new HttpError(409, "This member has a cash-out waiting. Pay or reject it first.");
-    for (const t of ["chat_messages", "support_messages", "bonus_attempts", "user_networks"]) await q(`DELETE FROM ${t} WHERE user_id = $1`, [id]);
+    for (const t of ["chat_reactions", "chat_messages", "support_messages", "bonus_attempts", "user_networks"]) await q(`DELETE FROM ${t} WHERE user_id = $1`, [id]);
     await q("UPDATE withdrawals SET account = '', note = NULL WHERE user_id = $1", [id]);
     await q(
       `UPDATE users SET email = 'deleted-' || id || '@deleted.invalid', name = NULL, password_hash = '', country = '', chat_role = '',
