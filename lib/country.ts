@@ -18,6 +18,9 @@ export function countryFromRequest(req: Request): string {
   return "";
 }
 
+/** Where a member or visitor is: the country on the account, else the one of this request. '' = unknown. */
+export const countryOf = (user: { country: string } | null | undefined, req: Request) => user?.country || countryFromRequest(req);
+
 /** Fill in a user's country from the request if we don't know it yet. */
 export async function rememberCountry(userId: number, req: Request) {
   const c = countryFromRequest(req);

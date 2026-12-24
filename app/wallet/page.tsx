@@ -17,7 +17,6 @@ type Gift = { id: number; code: string; face: string; declined?: undefined } | {
 type Wallet = {
   balance: number;
   minCashout: number;
-  country: string;
   methods: Method[];
 };
 
@@ -124,7 +123,7 @@ function CashOut() {
         {banned ? (
           <p className="mt-2 text-[14px] text-red-400">Not available while your account is suspended.</p>
         ) : w.methods.length === 0 ? (
-          <p className="mt-2 text-[14px] text-gray-600">Cash-out options are coming soon. Keep earning — your points are safe.</p>
+          <p className="mt-2 text-[14px] text-gray-600">There are no cash-out options for your country right now. Keep earning, your points are safe.</p>
         ) : (
           <form onSubmit={submit} className="mt-3 space-y-4">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -158,9 +157,6 @@ function CashOut() {
                 Works in
                 {m.countries.map((c) => <span key={c} className="inline-flex items-center gap-1.5"><Flag code={c} />{countryName(c)}</span>)}
               </p>
-            )}
-            {m && m.countries.length > 0 && w.country && !m.countries.includes(w.country) && (
-              <p className="text-[13px] text-amber-300">Your country is {countryName(w.country)}, so this reward may not work for you.</p>
             )}
             {m && isGift && (
               <div role="radiogroup" aria-label="Amount" className="grid grid-cols-2 gap-2 sm:grid-cols-4">

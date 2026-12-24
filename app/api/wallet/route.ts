@@ -1,16 +1,19 @@
 import { route } from "@/lib/api";
 import { query } from "@/lib/db";
-import { AMOUNTS } from "@/lib/giftcards";
+import { countryOf } from "@/lib/country";
+import { AMOUNTS, worksIn } from "@/lib/giftcards";
 import { POINTS_PER_USD, minCashout, wallet } from "@/lib/rewards";
 
 export const dynamic = "force-dynamic";
 
-export const GET = route(async (_req, _ctx, user) => {
+export const GET = route(async (req, _ctx, user) => {
+  const country = countryOf(user, req);
   const [w, methods, withdrawals, giftCards, history] = await Promise.all([
     wallet(user.id),
     query(
       `SELECT m.id, m.name, m.description, m.field_label, m.min_points, m.logo, m.kind, m.points_per_credit, m.currency, m.countries, ${AMOUNTS} AS amounts
-       FROM payout_methods m WHERE m.enabled ORDER BY m.sort, m.id`
+       FROM payout_methods m WHERE m.enabled AND ${worksIn("$1")} ORDER BY m.sort, m.id`,
+      [country]
     ),
     query(
       `SELECT id, method_name, points, usd_cents, account, status, note, created_at, handled_at, credits, code,
@@ -30,5 +33,5 @@ export const GET = route(async (_req, _ctx, user) => {
       [user.id]
     ),
   ]);
-  return { ...w, minCashout: await minCashout(), pointsPerUsd: POINTS_PER_USD, methods, withdrawals, giftCards, country: user.country, history };
+  return { ...w, minCashout: await minCashout(country), pointsPerUsd: POINTS_PER_USD, methods, withdrawals, giftCards, history };
 });

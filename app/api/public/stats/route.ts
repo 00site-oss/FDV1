@@ -1,12 +1,14 @@
 import { route } from "@/lib/api";
 import { query } from "@/lib/db";
-import { FROM_POINTS } from "@/lib/giftcards";
+import { countryOf } from "@/lib/country";
+import { FROM_POINTS, worksIn } from "@/lib/giftcards";
 import { minCashout } from "@/lib/rewards";
 
 export const dynamic = "force-dynamic";
 
 /** Real numbers for the public pages. Names are masked to their first letter. */
-export const GET = route(async () => {
+export const GET = route(async (req, _ctx, user) => {
+  const country = countryOf(user, req);
   const [[t], recent, methods, partners, min] = await Promise.all([
     query(
       `SELECT
@@ -19,10 +21,10 @@ export const GET = route(async () => {
        FROM withdrawals w JOIN users u ON u.id = w.user_id
        WHERE w.status = 'paid' ORDER BY w.handled_at DESC LIMIT 3`
     ),
-    query(`SELECT m.id, m.name, m.logo, m.kind, m.countries, ${FROM_POINTS} AS "from" FROM payout_methods m WHERE m.enabled ORDER BY m.sort, m.id`),
+    query(`SELECT m.id, m.name, m.logo, m.kind, m.countries, ${FROM_POINTS} AS "from" FROM payout_methods m WHERE m.enabled AND ${worksIn("$1")} ORDER BY m.sort, m.id`, [country]),
     query(`SELECT slug, name, category, description, logo, logo_dark FROM offerwalls
        WHERE enabled AND app_id <> '' ORDER BY (category = 'surveys') DESC, sort, id`),
-    minCashout(),
+    minCashout(country),
   ]);
   return {
     members: t.members,
@@ -34,7 +36,7 @@ export const GET = route(async () => {
       credits: m.kind === "credits", // pays out game credits, not money
       countries: m.countries as string[], // where it can be used, empty = everywhere
       from: m.from as number, // points needed
-    })), // cash-out options the admin has switched on (gift cards only while there are codes)
+    })), // cash-out options the admin has switched on for this country (gift cards only while there are codes)
     partners, // survey and offer partners shown on the Earn page
     recent: recent.map((r) => ({ who: `${r.initial}***`, amountCents: r.usd_cents, method: r.method_name, at: r.handled_at })),
   };

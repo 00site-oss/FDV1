@@ -30,7 +30,7 @@ export default function PayoutOptions({ act, tick }: SectionProps) {
           <Form start={BLANK} act={act} submit="Add option" onCancel={() => setOpen(null)} onSave={async (f) => { await api("/api/admin/payout-methods", { body: f }); setOpen(null); return f.kind === "giftcard" ? "Gift card added. Now add its claim codes." : "Cash-out option added."; }} />
         </div>
       )}
-      {!rows ? <Loading /> : !rows.length ? <Empty>No options yet. Members see &quot;Cash-out options are coming soon&quot;.</Empty> : (
+      {!rows ? <Loading /> : !rows.length ? <Empty>No options yet. Members see that there is nothing to cash out yet.</Empty> : (
         <ul className={list}>
           {rows.map((m) => (
             <li key={m.id}>
@@ -131,7 +131,7 @@ function Form({ start, act, submit, saved, onSave, onCancel, onDelete }: {
   );
 }
 
-/** Where the reward works. The flags are shown to members. */
+/** Where the reward works. Everybody else doesn't see it. */
 function Countries({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const rest = COUNTRY_CODES.filter((c) => c !== "xx" && !value.includes(c)).map((c) => [c, countryName(c)]).sort((a, b) => a[1].localeCompare(b[1]));
   return (
@@ -139,10 +139,11 @@ function Countries({ value, onChange }: { value: string[]; onChange: (v: string[
       <label className={label}>
         Countries where it works
         <select className={`${input} mt-1`} value="" onChange={(e) => e.target.value && onChange([...value, e.target.value])}>
-          <option value="">{value.length ? "Add another country" : "All countries. Pick one to limit it"}</option>
+          <option value="">{value.length ? "Add another country" : "All countries. Pick one to hide it from the rest"}</option>
           {rest.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
         </select>
       </label>
+      {value.length > 0 && <p className="mt-1 text-[13px] text-gray-500">Only members from {value.length === 1 ? "this country" : "these countries"} can see and redeem it.</p>}
       {value.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-2">
           {value.map((c) => (
