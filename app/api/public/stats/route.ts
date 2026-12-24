@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 /** Real numbers for the public pages. Names are masked to their first letter. */
 export const GET = route(async () => {
-  const [[t], recent, methods, min] = await Promise.all([
+  const [[t], recent, methods, partners, min] = await Promise.all([
     query(
       `SELECT
          (SELECT count(*)::int FROM users WHERE role = 'user' AND deleted_at IS NULL) AS members,
@@ -19,6 +19,8 @@ export const GET = route(async () => {
        WHERE w.status = 'paid' ORDER BY w.handled_at DESC LIMIT 3`
     ),
     query("SELECT id, name, logo, kind, min_points, points_per_credit FROM payout_methods WHERE enabled ORDER BY sort, id"),
+    query(`SELECT slug, name, category, description, logo, logo_dark FROM offerwalls
+       WHERE enabled AND app_id <> '' ORDER BY (category = 'surveys') DESC, sort, id`),
     minCashout(),
   ]);
   return {
@@ -28,8 +30,10 @@ export const GET = route(async () => {
     minCashout: min, // lowest minimum among the enabled cash-out options
     payoutMethods: methods.map((m) => ({
       id: m.id as number, name: m.name as string, logo: m.logo as string,
+      credits: m.kind === "credits", // pays out game credits, not money
       from: m.kind === "credits" ? Math.max(m.min_points, m.points_per_credit) : (m.min_points as number), // points needed
     })), // cash-out options the admin has switched on
+    partners, // survey and offer partners shown on the Earn page
     recent: recent.map((r) => ({ who: `${r.initial}***`, amountCents: r.usd_cents, method: r.method_name, at: r.handled_at })),
   };
 }, { public: true });

@@ -1,18 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { AuthFields } from "./AuthForm";
 import PayoutBadge from "./PayoutBadge";
 import Shell from "./Shell";
-import { useStats } from "./useStats";
+import { usd, useStats, type PublicStats } from "./useStats";
 
 /* Content kept true to how FlyDollar actually works. */
 
-const STEPS = [
+const steps = (min: string) => [
   { title: "Join free", text: "It takes under a minute." },
-  { title: "Earn points", text: "Finish a survey or offer and the points arrive automatically." },
-  { title: "Cash out", text: "Reach the minimum for your option and request it." },
+  { title: "Earn points", text: "Finish surveys and offers. 1,000 points is $1.00." },
+  { title: "Cash out", text: `Pick an option from ${min} points.` },
 ];
 
 const FAQ = [
@@ -20,41 +20,39 @@ const FAQ = [
   { q: "How do I earn points?", a: "Open a survey or offer wall from the Earn page and complete surveys, app installs, games or tasks. Each partner shows how many points you'll get before you start." },
   { q: "When do points arrive?", a: "Automatically, as soon as the partner confirms you completed it. That's usually within minutes, sometimes longer. If a partner reverses an offer (for example for fraud or false answers), those points are taken back." },
   { q: "How do I cash out?", a: "Go to Cash out, choose one of the available options and enter where to send your payment. Requests are checked and paid by hand." },
-  { q: "Is there a chat?", a: "Yes. The members' chat unlocks once you've earned 500 points from surveys and offers. Support is open to every member from the start." },
 ];
 
-const EARN = [
-  { title: "Surveys", text: "Share your opinion with trusted partners." },
-  { title: "Apps and games", text: "Install, play for a while and get points." },
-  { title: "Quick tasks", text: "Small jobs for a spare moment." },
-];
+const BAND = "scroll-mt-[53px] bg-panel-dark px-5 py-6 md:px-8 md:py-7";
+const LIST = "mt-3 divide-y divide-line rounded-[6px] border border-line bg-deep";
 
-const WORTH = [["1,000", "$1.00"], ["5,000", "$5.00"], ["10,000", "$10.00"]];
-
-const RULE = "border-line"; // hairlines between rows
-
-/** One band of the homepage: heading on the left, content on the right (stacked on phones). */
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+/** A partner's logo, or its name when there is none (or it doesn't load). */
+function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
+  const [broken, setBroken] = useState(false);
+  if (!p.logo || broken) return <span className="truncate font-head text-[15px] font-bold">{p.name}</span>;
   return (
-    <section id={id} className="grid scroll-mt-[53px] gap-x-8 gap-y-4 bg-panel-dark px-5 py-7 md:grid-cols-[170px_minmax(0,1fr)] md:px-8 md:py-9">
-      <h2 className="text-[16px] leading-snug">{title}</h2>
-      <div>{children}</div>
-    </section>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={p.logo} alt={p.name} onError={() => setBroken(true)} className="max-h-[30px] max-w-full object-contain object-left" style={p.logo_dark ? { filter: "invert(1) hue-rotate(180deg)" } : undefined} />
   );
 }
 
-/** Three short texts side by side; a list with hairlines on phones. */
-function Columns({ items, numbered = false }: { items: { title: string; text: string }[]; numbered?: boolean }) {
-  const List = numbered ? "ol" : "ul";
+/** Heading and a list of logos, each with a short text on the right. Every line leads to sign-up. */
+function LogoList({ id, title, items, empty }: { id: string; title: string; items?: { key: string | number; logo: React.ReactNode; text: React.ReactNode }[]; empty: string }) {
   return (
-    <List className="grid gap-x-7 max-md:-mt-1 md:grid-cols-3">
-      {items.map((x, i) => (
-        <li key={x.title} className={`${RULE} max-md:border-b max-md:py-3 max-md:last:border-0 max-md:last:pb-0`}>
-          <h3 className="text-[14px]">{numbered && <span className="mr-2 text-gray-500">{i + 1}</span>}{x.title}</h3>
-          <p className="mt-1 text-gray-600">{x.text}</p>
-        </li>
-      ))}
-    </List>
+    <section id={id} className={BAND}>
+      <h2 className="text-[16px] leading-snug">{title}</h2>
+      {!items ? <div aria-label="Loading" className="mt-3 h-[168px] animate-pulse rounded-[6px] bg-deep" /> : !items.length ? <p className="mt-3 text-gray-600">{empty}</p> : (
+        <ul className={LIST}>
+          {items.map((x) => (
+            <li key={x.key}>
+              <Link href="/signup" className="flex min-h-[56px] items-center justify-between gap-4 px-4 py-2 transition-colors hover:bg-panel">
+                <span className="flex h-9 w-[124px] shrink-0 items-center">{x.logo}</span>
+                <span className="min-w-0 text-right leading-snug text-gray-700">{x.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -62,7 +60,6 @@ function Columns({ items, numbered = false }: { items: { title: string; text: st
 export default function Landing() {
   const stats = useStats();
   const min = (stats?.minCashout ?? 1000).toLocaleString();
-  const methods = stats?.payoutMethods;
 
   return (
     <Shell
@@ -75,37 +72,50 @@ export default function Landing() {
       }
       below={
         <>
-          <Section id="earn" title="Ways to earn">
-            <Columns items={EARN} />
-          </Section>
-
-          <Section id="how" title="How it works">
-            <Columns items={STEPS} numbered />
-          </Section>
-
-          <Section id="rewards" title="What points are worth">
-            <dl>
-              {WORTH.map(([pts, usd]) => (
-                <div key={pts} className={`flex justify-between border-b ${RULE} py-2.5 first:pt-0`}>
-                  <dt className="text-gray-700">{pts} points</dt>
-                  <dd className="font-head font-semibold tabular-nums">{usd}</dd>
-                </div>
+          <section id="how" className={BAND}>
+            <h2 className="sr-only">How it works</h2>
+            <ol className="grid gap-x-6 gap-y-4 md:grid-cols-3">
+              {steps(min).map((x, i) => (
+                <li key={x.title} className="flex gap-3">
+                  <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mint-note font-head text-[13px] font-bold text-mint-ink">{i + 1}</span>
+                  <div>
+                    <h3 className="text-[15px] leading-7">{x.title}</h3>
+                    <p className="text-gray-600">{x.text}</p>
+                  </div>
+                </li>
               ))}
-            </dl>
-            <p className="mt-3 text-gray-600">You can cash out from {min} points. Each option has its own minimum.</p>
-          </Section>
+            </ol>
+          </section>
 
-          <Section id="faq" title="Questions">
-            {FAQ.map((f) => (
-              <details key={f.q} className={`group border-b ${RULE} last:border-0`}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold transition-colors hover:text-mint group-first:pt-0 [&::-webkit-details-marker]:hidden">
-                  {f.q}
-                  <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 text-gray-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-                </summary>
-                <p className="max-w-[62ch] pb-4 text-gray-600">{f.a}</p>
-              </details>
-            ))}
-          </Section>
+          <div className="grid gap-px md:grid-cols-2">
+            <LogoList
+              id="earn" title="Earn with" empty="New partners are coming soon."
+              items={stats?.partners.map((p) => ({ key: p.slug, logo: <PartnerLogo p={p} />, text: p.description || (p.category === "surveys" ? "Surveys" : "Offers") }))}
+            />
+            <LogoList
+              id="rewards" title="Cash out with" empty="Cash-out options are coming soon."
+              items={stats?.payoutMethods.map((m) => ({
+                key: m.id,
+                logo: <PayoutBadge name={m.name} logo={m.logo} className="!h-[34px] !w-auto max-w-full !border-0 !bg-transparent !px-0 [&_img]:!max-h-[30px]" />,
+                text: m.credits ? `From ${m.from.toLocaleString()} points` : <>From <b className="font-semibold text-ink">{usd(Math.round(m.from / 10))}</b><span className="block text-[13px] text-gray-500">{m.from.toLocaleString()} points</span></>,
+              }))}
+            />
+          </div>
+
+          <section id="faq" className={BAND}>
+            <h2 className="text-[16px] leading-snug">Questions</h2>
+            <div className={LIST}>
+              {FAQ.map((f) => (
+                <details key={f.q} className="group">
+                  <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-4 px-4 py-2.5 font-semibold transition-colors hover:text-mint [&::-webkit-details-marker]:hidden">
+                    {f.q}
+                    <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 text-gray-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+                  </summary>
+                  <p className="max-w-[68ch] px-4 pb-4 text-gray-600">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
         </>
       }
     >
@@ -122,14 +132,6 @@ export default function Landing() {
             <a href="#how" className="py-2 font-semibold text-brand-400 hover:underline">How it works</a>
           </div>
         </div>
-        {!!methods?.length && (
-          <div className="relative flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line px-5 py-2.5 md:px-8">
-            <p className="text-[13px] text-gray-700">Cash out with</p>
-            {methods.slice(0, 4).map((m) => (
-              <PayoutBadge key={m.id} name={m.name} logo={m.logo} className="!h-[36px] !w-auto !border-0 !bg-transparent !px-0 [&_img]:!max-h-[30px]" />
-            ))}
-          </div>
-        )}
       </div>
     </Shell>
   );
