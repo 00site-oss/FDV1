@@ -7,12 +7,10 @@ import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import PayoutBadge from "@/components/PayoutBadge";
-import Goal from "@/components/Goal";
 
 type Method = { id: number; name: string; description: string; field_label: string; min_points: number; logo: string; kind: "payout" | "credits"; points_per_credit: number };
 type Wallet = {
   balance: number;
-  earned: number;
   minCashout: number;
   pointsPerUsd: number;
   methods: Method[];
@@ -21,7 +19,6 @@ type Wallet = {
 };
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
-const pts = (n: number) => Math.floor(n).toLocaleString();
 const card = "bg-panel-dark p-4";
 const input = "w-full border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-mint";
 
@@ -111,14 +108,6 @@ function CashOut() {
 
   return (
     <AppShell title="Cash out" subtitle={`1,000 points is $1. You can cash out from ${w.minCashout.toLocaleString()} points.`}>
-      <div className="mb-3 grid gap-2.5 sm:grid-cols-2">
-        <Goal label={usd(Math.floor(w.balance / 10))} have={w.balance} need={min} done="You can cash out!" todo={(x) => `Earn ${x} more points${m ? ` for ${m.name}` : ""}`} href={w.balance >= min ? "#request" : "/home"} />
-        <div className="bg-panel-dark px-4 py-3">
-          <p className="font-head text-[15px] font-bold">Lifetime earned</p>
-          <p className="mt-1.5 text-gray-700">{pts(w.earned)} points from offers and surveys</p>
-        </div>
-      </div>
-
       {msg && (
         <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-mint" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>
       )}
@@ -185,6 +174,7 @@ function CashOut() {
                 </label>
               </div>
             )}
+            {m && w.balance < min && <p className="text-[13px] text-amber-300">You need {Math.ceil(min - w.balance).toLocaleString()} more points for {m.name}.</p>}
             {m && (
               <button disabled={busy || !can || !ready} className="fd-btn px-5 py-2.5 text-[15px] disabled:opacity-50">
                 {isCredits ? "Get FlyDollar Credits" : "Request cash out"}
