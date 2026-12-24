@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { api } from "@/lib/client";
-import OfferwallCard from "@/components/OfferwallCard";
+import EarnRow from "@/components/EarnRow";
 import { Figure, Group, HAIR, Head, Loading, Switch, box, btn, btn2, danger, input, label, list, num, type Act, type SectionProps } from "./ui";
 
 type Wall = {
@@ -154,13 +154,13 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
         {field("sort", "Order", "Lower shows first", "number")}
       </Group>
 
-      <Group title="Earn page card">
+      <Group title="On the Earn page">
         <div className="space-y-3">
           {field("logo", "Logo image link", "An https:// link to a PNG or SVG with a transparent background. Empty shows the name.")}
           {toggle("is_new", "Show the New tag")}
           {toggle("logo_dark", "The logo has black or dark text (show it light)")}
         </div>
-        <OfferwallCard w={f} />
+        <div className="rounded-[6px] sm:col-span-2 border border-line bg-panel-dark"><EarnRow w={f} /></div>
       </Group>
 
       <Group title="Keys">
