@@ -1,3 +1,4 @@
+import { SUSPENDED } from "@/lib/guard";
 import { route, HttpError } from "@/lib/api";
 import { query, one } from "@/lib/db";
 import { wallUrl, type Offerwall } from "@/lib/offerwalls";
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const GET = route(async (_req, ctx, user) => {
   if (user.role !== "user") throw new HttpError(403, "Use a user account to open offerwalls.");
   const u = await one("SELECT banned FROM users WHERE id = $1", [user.id]);
-  if (u?.banned) throw new HttpError(403, "Your account is banned.");
+  if (u?.banned) throw new HttpError(403, SUSPENDED);
   const [w] = (await query("SELECT * FROM offerwalls WHERE slug = $1 AND enabled AND app_id <> ''", [ctx.params.slug])) as Offerwall[];
   if (!w) throw new HttpError(404, "This offerwall isn't available.");
   return { name: w.name, category: w.category, description: w.description, url: wallUrl(w, user) };

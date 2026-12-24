@@ -72,6 +72,7 @@ export default function AdminPage() {
   useEffect(() => {
     const count = () => {
       api<{ withdrawals: { status: string }[] }>("/api/admin/withdrawals").then((d) => setTodo((x) => ({ ...x, "cash-outs": d.withdrawals.filter((w) => w.status === "pending").length }))).catch(() => {});
+      api<{ users: { flag: string; banned: boolean }[] }>("/api/admin/users").then((d) => setTodo((x) => ({ ...x, users: d.users.filter((u) => u.flag && !u.banned).length }))).catch(() => {});
       api<{ threads: Thread[] }>("/api/admin/support").then((d) => setTodo((x) => ({ ...x, support: d.threads.filter((t) => t.waiting).length }))).catch(() => {});
     };
     count();

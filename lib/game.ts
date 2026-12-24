@@ -1,3 +1,4 @@
+import { SUSPENDED } from "./guard";
 import { randomInt } from "crypto";
 import { query } from "@/lib/db";
 
@@ -74,7 +75,7 @@ export async function access(userId: number, q: Q = query) {
   const credits = r?.credits ?? 0;
   const active = !!r?.active_id;
   let reason = "";
-  if (r?.banned) reason = "Your account is banned.";
+  if (r?.banned) reason = SUSPENDED;
   else if (!active) {
     if (!r?.redeemed) reason = "Get FlyDollar Credits on the Cash Out page (swap your points), then redeem your code to unlock the game.";
     else if (credits < 1) reason = "You've used all your FlyDollar Credits. Get more on the Cash Out page to play again.";

@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { route, body, HttpError } from "@/lib/api";
 import { tx, one } from "@/lib/db";
 import { createSession } from "@/lib/auth";
+import { checkAccount } from "@/lib/guard";
 import { countryFromRequest } from "@/lib/country";
 
 export const POST = route(async (req) => {
@@ -22,6 +23,7 @@ export const POST = route(async (req) => {
     );
     return u;
   });
+  await checkAccount(user.id, req);
   await createSession(user.id);
   return { ok: true, role: user.role };
 }, { public: true });

@@ -13,6 +13,7 @@ const SECTIONS: LegalSection[] = [
       "Earnings: the surveys and offers you complete, your points, bonus codes and games.",
       "Cash-outs: the option you choose and the payment details you enter, such as a PayPal email or wallet address.",
       "Messages: what you write in chat and to Support, and when you last had the chat open.",
+      "Internet connection: the IP address you use (for IPv6, the first half), kept for up to 90 days, and whether it belongs to a VPN, a home or a mobile network. We use this to find VPNs and second accounts.",
       "Technical data: our hosting company handles your IP address and browser details to deliver the site and keep it secure.",
     ],
     "We don't ask for your card number. Answers you give in a survey go to the survey partner, not to us.",
@@ -24,6 +25,7 @@ const SECTIONS: LegalSection[] = [
       "To find fraud, extra accounts and abuse, and keep the site safe",
       "To keep the records we need for payments and the law",
     ],
+    "When you sign up or log in, an automatic check can suspend your account if it finds a VPN or proxy, or another account on the same home connection. A person looks at it again if you write to Support.",
     "Where the law asks for a legal basis, we rely on our agreement with you, our legitimate interest in a safe and honest site, and our legal duties. We don't sell your personal information.",
   ] },
   { title: "What other members see", body: [
@@ -34,6 +36,7 @@ const SECTIONS: LegalSection[] = [
   { title: "Who we share it with", body: [
     [
       "Survey and offer partners: when you open a partner, we send it your member number so it can tell us what you completed. Some partners, such as CPX Research, also get your name and email address.",
+      "proxycheck.io: we send it your IP address to learn whether it is a VPN or proxy.",
       "Payment providers: the details needed to send your cash-out.",
       "Hosting companies that run our site and database for us.",
       "Authorities, when the law requires it.",
@@ -45,7 +48,7 @@ const SECTIONS: LegalSection[] = [
     "We use one cookie. It keeps you logged in for up to 30 days and is removed when you log out. We don't use advertising or analytics cookies. Partner pages can set their own cookies.",
   ] },
   { title: "How long we keep it", body: [
-    "We keep your information while you have an account. If you ask us to delete it, we do so, except for records we need to keep for payments, fraud prevention or the law.",
+    "We keep your information while you have an account. If you ask us to delete your account, we remove your name, email address, messages, payment details and connections. Points and payments stay in our records without your name.",
   ] },
   { title: "Your choices and rights", body: [
     "You can ask us for a copy of your information, or to correct or delete it. Depending on where you live, you may also have the right to object to some uses, limit them, or complain to your data protection authority. Write to Support and we'll help.",

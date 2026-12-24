@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Terms of Service – FlyDollar" };
 const SECTIONS: LegalSection[] = [
   { title: "Who can join", body: [
     "You must be at least 18 years old and allowed to use a service like this where you live. Joining is free.",
-    "Each person may have one account. Give a real email address, keep your password to yourself, and tell us if you think someone else is using your account.",
+    "Only one account is allowed per person and per household. Give a real email address, keep your password to yourself, and tell us if you think someone else is using your account.",
   ] },
   { title: "Earning points", body: [
     "You earn points by completing surveys, offers and tasks from our partners. Each partner sets its own rules and decides who qualifies and whether something was completed. You may not qualify for every survey.",
@@ -30,7 +30,7 @@ const SECTIONS: LegalSection[] = [
   ] },
   { title: "What isn't allowed", body: [
     [
-      "Having more than one account, or using someone else's",
+      "Having a second account in the same household, or using someone else's",
       "False or careless survey answers",
       "Hiding or faking your location, for example with a VPN or proxy",
       "Bots, scripts, emulators or anything else that completes offers for you",
@@ -42,7 +42,8 @@ const SECTIONS: LegalSection[] = [
     "Be decent to other members. Don't post threats, hate, sexual content, scams, advertising or anyone's private information. Moderators can delete messages and mute members.",
   ] },
   { title: "Breaking the rules", body: [
-    "If you break these terms, we may remove the points involved, reject cash-outs, mute you or ban your account. A banned account can't open surveys and offers, chat or cash out. You can still write to Support if you think we got it wrong.",
+    "If you break these terms, we may remove the points involved, reject cash-outs, mute you or suspend your account. A suspended account can't open surveys and offers, chat or cash out. You can still write to Support if you think we got it wrong.",
+    "We check for VPNs, proxies and second accounts automatically when you sign up or log in, and suspend the account if we find one. If several people in your home want to use FlyDollar, ask Support first.",
     "You can stop using FlyDollar at any time and ask us through Support to close your account. Cash out first: points in a closed account are lost.",
   ] },
   { title: "Partner sites", body: [

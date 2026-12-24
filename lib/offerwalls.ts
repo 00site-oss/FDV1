@@ -149,7 +149,7 @@ async function processPostback(w: Offerwall | undefined, p: Record<string, strin
   }
 
   return tx(async (q) => {
-    const [u] = await q("SELECT id FROM users WHERE id = $1 AND role = 'user'", [userId]);
+    const [u] = await q("SELECT id FROM users WHERE id = $1 AND role = 'user' AND deleted_at IS NULL", [userId]);
     if (!u) return fail(404, `user ${userId} not found`);
 
     if (!isReversal) {

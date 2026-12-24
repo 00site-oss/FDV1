@@ -5,7 +5,7 @@ import { api } from "@/lib/client";
 import PayoutBadge from "@/components/PayoutBadge";
 import { Empty, Head, Loading, Status, Tabs, btn, btn2, danger, input, list, num, usd, when, type SectionProps } from "./ui";
 
-type Withdrawal = { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; email: string; name: string | null; credits: number; code: string | null; logo: string };
+type Withdrawal = { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; email: string; name: string | null; credits: number; code: string | null; logo: string; banned: boolean };
 
 /** Requests from members: send the money, mark it paid. */
 export default function CashOuts({ act, tick }: SectionProps) {
@@ -40,6 +40,7 @@ export default function CashOuts({ act, tick }: SectionProps) {
                 <div className="min-w-[180px] flex-1">
                   <p><b>{w.credits > 0 ? `${num(w.credits)} credit${w.credits === 1 ? "" : "s"}` : usd(w.usd_cents)}</b> <span className="text-gray-500">{num(w.points)} points, #{w.id}</span></p>
                   <p className="break-all text-gray-600">{w.name ? `${w.name}, ` : ""}{w.email}</p>
+                  {w.banned && w.status === "pending" && <Status tone="bad">Suspended member</Status>}
                 </div>
                 <p className="min-w-[150px] flex-1 break-all">
                   {w.credits > 0 ? (w.code ? <span className="font-mono text-[13px]">{w.code}</span> : <span className="text-gray-500">Code made when paid</span>) : (
