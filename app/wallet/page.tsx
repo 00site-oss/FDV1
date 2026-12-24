@@ -49,6 +49,10 @@ function CashOut() {
 
   if (!w) return <AppShell title="Cash out"><p className="text-[14px] text-gray-500">Loading…</p></AppShell>;
 
+  // shown on the closed drop-down, so a code or an open request isn't overlooked
+  const codes = w.withdrawals.filter((x) => x.code && !x.code_used).length;
+  const waiting = w.withdrawals.filter((x) => x.status === "pending").length;
+  const requestHint = codes ? `${codes} code${codes === 1 ? "" : "s"} to redeem` : waiting ? `${waiting} pending` : undefined;
   const m = w.methods.find((x) => x.id === methodId) ?? null;
   const min = m?.min_points ?? w.minCashout;
   const can = w.balance >= w.minCashout;
@@ -180,9 +184,8 @@ function CashOut() {
       </section>
 
       {w.withdrawals.length > 0 && (
-        <section className={`${card} mb-3`}>
-          <h2 className="text-[17px] leading-tight">Your cash-out requests</h2>
-          <div className="mt-3 overflow-x-auto">
+        <Drop title="Your cash-out requests" hint={requestHint}>
+          <div className="overflow-x-auto">
             <table className="w-full text-[14px]">
               <thead className="text-left text-[14px] text-gray-500">
                 <tr><th className="py-2 pr-3 font-medium">#</th><th className="pr-3 font-medium">Date</th><th className="pr-3 font-medium">Option</th><th className="pr-3 font-medium">Points</th><th className="pr-3 font-medium">Amount</th><th className="font-medium">Status</th></tr>
@@ -216,15 +219,14 @@ function CashOut() {
               </tbody>
             </table>
           </div>
-        </section>
+        </Drop>
       )}
 
-      <section className={card}>
-        <h2 className="text-[17px] leading-tight">Points history</h2>
+      <Drop title="Points history">
         {w.history.length === 0 ? (
-          <p className="mt-2 text-[14px] text-gray-600">Nothing yet. <Link href="/home" className="text-brand-400 hover:underline">Start earning</Link></p>
+          <p className="text-[14px] text-gray-600">Nothing yet. <Link href="/home" className="text-brand-400 hover:underline">Start earning</Link></p>
         ) : (
-          <ul className="mt-3 divide-y divide-line text-[14px]">
+          <ul className="divide-y divide-line text-[14px]">
             {w.history.map((h) => (
               <li key={h.id} className="flex items-center justify-between gap-3 py-2">
                 <span className="min-w-0">
@@ -238,7 +240,21 @@ function CashOut() {
             ))}
           </ul>
         )}
-      </section>
+      </Drop>
     </AppShell>
+  );
+}
+
+/** A section that stays closed until it's opened. The hint shows what's waiting inside. */
+function Drop({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <details className="group mb-3 bg-panel-dark last:mb-0">
+      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 transition-colors hover:text-mint [&::-webkit-details-marker]:hidden">
+        <h2 className="min-w-0 flex-1 text-[17px] leading-tight">{title}</h2>
+        {hint && <span className="text-[13px] font-semibold text-amber-300">{hint}</span>}
+        <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0 text-gray-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+      </summary>
+      <div className="px-4 pb-4">{children}</div>
+    </details>
   );
 }
