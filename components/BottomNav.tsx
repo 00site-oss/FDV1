@@ -15,6 +15,7 @@ export default function BottomNav() {
   const pathname = usePathname();
   const { user, loading, gameOpen } = useAuth();
   if (loading) return null;
+  const member = user?.role === "user"; // members get the FlyDollar mark on every tab, like in the top bar
   const items = !user ? GUEST : user.role === "admin" ? ADMIN_NAV : userNav(gameOpen);
 
   return (
@@ -35,7 +36,10 @@ export default function BottomNav() {
                 active ? "border-brand-500 text-ink" : "border-transparent text-gray-600"
               }`}
             >
-              <NavIcon name={it.icon} className="h-[22px] w-[22px]" />
+              {member ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/mark.svg" alt="" className={`h-[20px] w-auto ${active ? "" : "opacity-60"}`} />
+              ) : <NavIcon name={it.icon} className="h-[22px] w-[22px]" />}
               <span className="w-full truncate text-center">{it.label}</span>
             </Link>
           );
