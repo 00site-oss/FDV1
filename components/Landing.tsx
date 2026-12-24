@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { AuthFields } from "./AuthForm";
-import OfferwallCard from "./OfferwallCard";
 import PayoutBadge from "./PayoutBadge";
 import Shell from "./Shell";
 import { useStats } from "./useStats";
@@ -11,22 +10,53 @@ import { useStats } from "./useStats";
 /* Content kept true to how FlyDollar actually works. */
 
 const STEPS = [
-  { title: "Join free", text: "Create your free account in under a minute." },
-  { title: "Earn points", text: "Take surveys and complete offers. Points arrive automatically when the partner confirms." },
-  { title: "Cash out", text: "Once you reach the minimum for your cash-out option, request it from your account." },
+  { title: "Join free", text: "It takes under a minute." },
+  { title: "Earn points", text: "Finish a survey or offer and the points arrive automatically." },
+  { title: "Cash out", text: "Reach the minimum for your option and request it." },
 ];
 
 const FAQ = [
   { q: "Is FlyDollar free?", a: "Yes. Joining, taking surveys and completing offers is free." },
   { q: "How do I earn points?", a: "Open a survey or offer wall from the Earn page and complete surveys, app installs, games or tasks. Each partner shows how many points you'll get before you start." },
-  { q: "What are points worth?", a: "1,000 points is $1. Each cash-out option shows its own minimum on the Cash out page." },
   { q: "When do points arrive?", a: "Automatically, as soon as the partner confirms you completed it. That's usually within minutes, sometimes longer. If a partner reverses an offer (for example for fraud or false answers), those points are taken back." },
   { q: "How do I cash out?", a: "Go to Cash out, choose one of the available options and enter where to send your payment. Requests are checked and paid by hand." },
   { q: "Is there a chat?", a: "Yes. The members' chat unlocks once you've earned 500 points from surveys and offers. Support is open to every member from the start." },
 ];
 
-const H2 = "text-[18px] leading-tight";
-const BAND = "scroll-mt-[53px] px-4 py-6 md:px-5";
+const EARN = [
+  { title: "Surveys", text: "Share your opinion with trusted partners." },
+  { title: "Apps and games", text: "Install, play for a while and get points." },
+  { title: "Quick tasks", text: "Small jobs for a spare moment." },
+];
+
+const WORTH = [["1,000", "$1.00"], ["5,000", "$5.00"], ["10,000", "$10.00"]];
+
+const RULE = "border-[#38121B]"; // hairlines between rows
+
+/** One band of the homepage: heading on the left, content on the right (stacked on phones). */
+function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="grid scroll-mt-[53px] gap-x-8 gap-y-4 bg-panel-dark px-5 py-7 md:grid-cols-[170px_minmax(0,1fr)] md:px-8 md:py-9">
+      <h2 className="text-[16px] leading-snug">{title}</h2>
+      <div>{children}</div>
+    </section>
+  );
+}
+
+/** Three short texts side by side; a list with hairlines on phones. */
+function Columns({ items, numbered = false }: { items: { title: string; text: string }[]; numbered?: boolean }) {
+  const List = numbered ? "ol" : "ul";
+  return (
+    <List className="grid gap-x-7 max-md:-mt-1 md:grid-cols-3">
+      {items.map((x, i) => (
+        <li key={x.title} className={`${RULE} max-md:border-b max-md:py-3 max-md:last:border-0 max-md:last:pb-0`}>
+          <h3 className="text-[14px]">{numbered && <span className="mr-2 text-gray-500">{i + 1}</span>}{x.title}</h3>
+          <p className="mt-1 text-gray-600">{x.text}</p>
+        </li>
+      ))}
+    </List>
+  );
+}
 
 /** Public homepage, in the same frame as the rest of the site. */
 export default function Landing() {
@@ -45,54 +75,37 @@ export default function Landing() {
       }
       below={
         <>
-          <section id="earn" className={`${BAND} bg-panel`}>
-            <h2 className={`${H2} mb-3`}>Three ways to earn</h2>
-            <div className="grid gap-2.5 sm:grid-cols-3">
-              <OfferwallCard w={{ slug: "surveys", name: "Surveys", category: "surveys" }} icon="surveys" text="Share your opinion with trusted partners" href="/signup" action="Start" />
-              <OfferwallCard w={{ slug: "apps", name: "Apps and games", category: "offers" }} icon="offers" text="Install, play for a while and get points" href="/signup" action="Start" />
-              <OfferwallCard w={{ slug: "tasks", name: "Quick tasks", category: "bonus" }} icon="tasks" text="Small jobs for a spare moment" href="/signup" action="Start" />
-            </div>
-          </section>
+          <Section id="earn" title="Ways to earn">
+            <Columns items={EARN} />
+          </Section>
 
-          <section id="how" className={`${BAND} bg-[#17686D]`}>
-            <h2 className={`${H2} mb-4`}>How it works</h2>
-            <ol className="grid gap-5 md:grid-cols-3">
-              {STEPS.map((s, i) => (
-                <li key={s.title} className="flex gap-3">
-                  <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white font-head text-[17px] font-bold">{i + 1}</span>
-                  <div>
-                    <h3 className="text-[15px]">{s.title}</h3>
-                    <p className="mt-0.5">{s.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
+          <Section id="how" title="How it works">
+            <Columns items={STEPS} numbered />
+          </Section>
 
-          <section id="rewards" className={`${BAND} bg-panel`}>
-            <h2 className={H2}>What points are worth</h2>
-            <p className="mb-3 mt-1 text-gray-700">You can cash out from {min} points. Each option shows its own minimum.</p>
-            <div className="grid grid-cols-3 gap-2.5 text-center">
-              {[["1,000", "$1", "bg-panel-on"], ["5,000", "$5", "bg-brand-600"], ["10,000", "$10", "bg-mint-note text-mint-ink"]].map(([pts, usd, tone]) => (
-                <div key={pts} className={`px-2 py-4 shadow-[0_2px_5px_rgba(0,0,0,.35)] ${tone}`}>
-                  <p className="font-head text-[30px] font-bold leading-tight">{usd}</p>
-                  <p>{pts} points</p>
+          <Section id="rewards" title="What points are worth">
+            <dl>
+              {WORTH.map(([pts, usd]) => (
+                <div key={pts} className={`flex justify-between border-b ${RULE} py-2.5 first:pt-0`}>
+                  <dt className="text-gray-700">{pts} points</dt>
+                  <dd className="font-head font-semibold tabular-nums">{usd}</dd>
                 </div>
               ))}
-            </div>
-          </section>
+            </dl>
+            <p className="mt-3 text-gray-600">You can cash out from {min} points. Each option has its own minimum.</p>
+          </Section>
 
-          <section id="faq" className={`${BAND} bg-panel-dark`}>
-            <h2 className={`${H2} mb-3`}>Questions</h2>
-            <div className="grid items-start gap-2 md:grid-cols-2">
-              {FAQ.map((f, i) => (
-                <details key={f.q} open={i === 0} className="bg-panel">
-                  <summary className="cursor-pointer px-3.5 py-3 font-semibold hover:bg-panel-on">{f.q}</summary>
-                  <p className="px-3.5 pb-3 text-gray-700">{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </section>
+          <Section id="faq" title="Questions">
+            {FAQ.map((f) => (
+              <details key={f.q} className={`group border-b ${RULE} last:border-0`}>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold transition-colors hover:text-mint group-first:pt-0 [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 text-gray-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+                </summary>
+                <p className="max-w-[62ch] pb-4 text-gray-600">{f.a}</p>
+              </details>
+            ))}
+          </Section>
         </>
       }
     >

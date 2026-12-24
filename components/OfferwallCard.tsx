@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import NavIcon from "./NavIcon";
 
 export type WallCardData = {
   slug: string; name: string; category: "offers" | "surveys" | "bonus"; logo?: string; is_new?: boolean;
@@ -15,25 +14,19 @@ const KIND = {
   bonus: { label: "Bonus", accent: "#BFE8D0" },
 };
 
-/**
- * Dark card for a way to earn. With a logo: the partner's (or our own) logo in the middle.
- * With `icon` (homepage): a line icon and the name instead.
- */
+/** Dark card for a way to earn, with the partner's (or our own) logo in the middle. */
 export default function OfferwallCard({
-  w, href, onClick, action = "Open", text, icon,
-}: { w: WallCardData; href?: string; onClick?: () => void; action?: string; text?: string; icon?: string }) {
+  w, href, onClick, action = "Open", text,
+}: { w: WallCardData; href?: string; onClick?: () => void; action?: string; text?: string }) {
   const [broken, setBroken] = useState("");
   const k = KIND[w.category];
   const inner = (
     <>
-      {!icon && (
-        <span className="flex w-full items-center justify-between gap-2 text-[13px] font-semibold">
+      <span className="flex w-full items-center justify-between gap-2 text-[13px] font-semibold">
           <span className="text-gray-600">{w.slug === "game" ? "Game" : w.slug === "bonus" ? "Bonus code" : k.label}</span>
           {w.is_new && <span className="rounded-[3px] bg-mint-note px-1.5 text-[12px] leading-[18px] text-mint-ink">New</span>}
-        </span>
-      )}
+      </span>
       <span className="flex w-full flex-1 flex-col items-center justify-center gap-2 text-center">
-        {icon && <span style={{ color: k.accent }}><NavIcon name={icon} className="h-9 w-9" /></span>}
         {w.logo && broken !== w.logo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
