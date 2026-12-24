@@ -62,7 +62,7 @@ The wall link is signed with `md5(user_id-securehash)`; postbacks are checked wi
 
 ### Adding another network
 
-Admin → Offerwalls → "Add another offerwall", then fill in its settings from the network's integration page
+Admin → Offerwalls → **Add offerwall**, then fill in its settings from the network's integration page
 (link format, postback parameter names, signature) and switch it on. A wall without a signature or IP list is
 flagged, because anyone who learns its postback address could add points.
 
@@ -75,8 +75,10 @@ reject it (the points go back to the user).
 
 ## Admin
 
-Offerwalls · Cash-outs · Support · Payout options · Users (adjust points with a reason, mute in chat, ban) ·
-Conversions · Postback log. Admins can also delete chat messages from the Chat page.
+`/admin` has a side menu (a drop-down on phones): **Members** (Cash-outs, Support, Users), **Earnings** (Offerwalls,
+Conversions, Postback log) and **Set-up** (Payout options, Bonus codes, Game). Each section is a file in
+`components/admin`; shared buttons, switches and lists are in `components/admin/ui.tsx`. The open section is in the
+address (`/admin#users`). Admins can also delete chat messages from the Chat page.
 
 ## Signed-in pages
 
