@@ -258,15 +258,6 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS reply_to INT REFERENCES chat_messages(id) ON DELETE SET NULL;
-CREATE TABLE IF NOT EXISTS chat_reactions (
-  message_id INT NOT NULL REFERENCES chat_messages(id) ON DELETE CASCADE,
-  user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  emoji      TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (message_id, user_id, emoji)
-);
-
 -- Private messages between a member and the site team (Support side of the chat panel).
 CREATE TABLE IF NOT EXISTS support_messages (
   id         SERIAL PRIMARY KEY,
