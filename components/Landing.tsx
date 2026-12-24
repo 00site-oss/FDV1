@@ -3,8 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { AuthFields } from "./AuthForm";
-import FlatPlane from "./FlatPlane";
 import OfferwallCard from "./OfferwallCard";
+import PayoutBadge from "./PayoutBadge";
 import Shell from "./Shell";
 import { useStats } from "./useStats";
 
@@ -30,7 +30,9 @@ const BAND = "scroll-mt-[53px] px-4 py-6 md:px-5";
 
 /** Public homepage, in the same frame as the rest of the site. */
 export default function Landing() {
-  const min = (useStats()?.minCashout ?? 1000).toLocaleString();
+  const stats = useStats();
+  const min = (stats?.minCashout ?? 1000).toLocaleString();
+  const methods = stats?.payoutMethods;
 
   return (
     <Shell
@@ -94,16 +96,27 @@ export default function Landing() {
         </>
       }
     >
-      <div className="flex h-full flex-col items-center justify-center py-3 text-center">
-        <FlatPlane className="w-[150px] md:w-[170px]" />
-        <h1 className="mt-5 text-[28px] leading-tight md:text-[34px]">Your spare minutes, paid</h1>
-        <p className="mt-2 max-w-[46ch] text-[15px] text-gray-700">
-          Take surveys, try apps and games, and finish quick tasks. Points are added automatically, and you can cash out from {min} points.
-        </p>
-        <div className="mt-5 flex flex-wrap justify-center gap-2.5 text-[15px]">
-          <Link href="/signup" className="fd-btn border-2 border-transparent px-6 py-2.5">Join free</Link>
-          <a href="#how" className="fd-btn-line px-6 py-2.5">How it works</a>
+      {/* intro: covers the whole panel, with the logo mark large and faint behind the text */}
+      <div className="relative -m-4 flex min-h-[calc(100%+32px)] flex-col overflow-hidden bg-[#16050A] md:-m-5 md:min-h-[calc(100%+40px)]">
+        <div aria-hidden className="absolute -right-16 top-6 h-[230px] w-[280px] bg-[url(/mark.svg)] bg-contain bg-no-repeat opacity-[.16] md:-right-20 md:top-4 md:h-[330px] md:w-[402px]" />
+        <div className="relative flex flex-1 flex-col items-start justify-center px-5 py-9 md:px-8">
+          <h1 className="text-[34px] leading-[1.1] tracking-[-0.02em] md:text-[46px]">Your spare<br />minutes, paid</h1>
+          <p className="mt-3 max-w-[40ch] text-[15px] text-gray-700">
+            Take surveys, try apps and games, and finish quick tasks. Points are added automatically, and you can cash out from {min} points.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px]">
+            <Link href="/signup" className="fd-btn px-7 py-3">Join free</Link>
+            <a href="#how" className="py-2 font-semibold text-brand-400 hover:underline">How it works</a>
+          </div>
         </div>
+        {!!methods?.length && (
+          <div className="relative flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line px-5 py-2.5 md:px-8">
+            <p className="text-[13px] text-gray-700">Cash out with</p>
+            {methods.slice(0, 4).map((m) => (
+              <PayoutBadge key={m.id} name={m.name} logo={m.logo} className="!h-[36px] !w-auto !border-0 !bg-transparent !px-0 [&_img]:!max-h-[30px]" />
+            ))}
+          </div>
+        )}
       </div>
     </Shell>
   );

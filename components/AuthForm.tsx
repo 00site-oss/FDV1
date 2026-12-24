@@ -4,7 +4,6 @@ import React, { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Shell from "./Shell";
-import FlatPlane from "./FlatPlane";
 import { useAuth } from "./providers/AuthProvider";
 import { api } from "@/lib/client";
 
@@ -22,7 +21,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           </p>
           <AuthFields mode={mode} askName />
         </div>
-        <FlatPlane className="mx-auto hidden w-[280px] md:block" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mark.svg" alt="" className="mx-auto hidden w-[200px] md:block" />
       </div>
     </Shell>
   );
