@@ -71,7 +71,7 @@ export default function NotificationBell({ className }: { className: string }) {
     if (i.kind === "support") {
       openSupport();
       if (window.matchMedia("(max-width: 767px)").matches) router.push("/chat");
-    } else router.push(i.kind === "paid" || i.kind === "rejected" ? "/wallet" : "/profile");
+    } else router.push("/wallet"); // cash-outs and the points history
   };
 
   return (
@@ -83,18 +83,20 @@ export default function NotificationBell({ className }: { className: string }) {
         </span>
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-px w-[300px] max-w-full bg-white text-[14px] text-[#0B2B30] shadow-[0_12px_28px_rgba(0,0,0,.5)]">
-          <h2 className="bg-brand-600 px-4 py-2.5 text-[14px] text-white">Notifications</h2>
+        <div className="absolute right-0 top-full z-30 mt-px w-[320px] max-w-full border border-line bg-pop text-[14px] text-ink shadow-[0_12px_28px_rgba(0,0,0,.45)]">
+          <h2 className="border-b border-line px-4 py-2.5 text-[14px]">Notifications</h2>
           {items.length === 0 ? (
-            <p className="px-4 py-5">Nothing yet. Points, cash-outs and support replies will show here.</p>
+            <p className="px-4 py-5 text-gray-700">Nothing yet. Points, cash-outs and support replies will show here.</p>
           ) : (
-            <ul className="max-h-[340px] divide-y divide-[#D5E3E4] overflow-y-auto">
+            <ul className="fd-scroll max-h-[320px] divide-y divide-line overflow-y-auto">
               {items.map((i) => (
                 <li key={i.id}>
-                  <button type="button" onClick={() => go(i)} className={`block w-full px-4 py-2.5 text-left hover:bg-[#E6F0F0] ${i.unread ? "bg-[#F0F8F8]" : ""}`}>
-                    <b className="block">{title(i)}</b>
-                    <span className="line-clamp-2 break-words">{i.text}</span>
-                    <span className="text-[13px] text-[#4E6B6E]">{timeAgo(i.at)}</span>
+                  <button type="button" onClick={() => go(i)} className={`block w-full px-4 py-2.5 text-left transition-colors hover:bg-panel-on ${i.unread ? "bg-gray-100" : ""}`}>
+                    <span className="flex items-baseline justify-between gap-3">
+                      <b className="font-semibold">{title(i)}</b>
+                      <span className="shrink-0 text-[12px] text-gray-500">{timeAgo(i.at)}</span>
+                    </span>
+                    {i.text && <span className="line-clamp-2 break-words text-[13px] text-gray-600">{i.text}</span>}
                   </button>
                 </li>
               ))}
