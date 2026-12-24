@@ -1,10 +1,9 @@
 import { route, body, toId, HttpError } from "@/lib/api";
 import { one, query, tx } from "@/lib/db";
-import { logMod } from "@/lib/chatAccess";
 import { cleanCountry } from "@/lib/country";
 
 /** Ban / mute a user, or adjust their points with a reason. */
-export const PATCH = route(async (req, ctx, user) => {
+export const PATCH = route(async (req, ctx) => {
   const id = toId(ctx.params.id);
   const b = await body<{ banned?: boolean; trusted?: boolean; chat_muted?: boolean; chat_mod?: boolean; chat_can_delete?: boolean; country?: string; adjust?: number; reason?: string }>(req);
   if (!(await one("SELECT 1 FROM users WHERE id = $1 AND role = 'user' AND deleted_at IS NULL", [id]))) throw new HttpError(404, "User not found.");
@@ -12,14 +11,8 @@ export const PATCH = route(async (req, ctx, user) => {
   if (typeof b.banned === "boolean")
     await query("UPDATE users SET banned = $2, trusted = trusted OR (NOT $2 AND flag <> ''), flag = CASE WHEN $2 THEN flag ELSE '' END WHERE id = $1", [id, b.banned]);
   if (typeof b.trusted === "boolean") await query("UPDATE users SET trusted = $2, flag = CASE WHEN $2 AND NOT banned THEN '' ELSE flag END WHERE id = $1", [id, b.trusted]);
-  if (typeof b.chat_muted === "boolean") {
-    await query("UPDATE users SET chat_muted = $2 WHERE id = $1", [id, b.chat_muted]);
-    await logMod(user.id, id, b.chat_muted ? "mute" : "unmute");
-  }
-  if (typeof b.chat_mod === "boolean") {
-    await query("UPDATE users SET chat_role = $2 WHERE id = $1", [id, b.chat_mod ? "mod" : ""]);
-    await logMod(user.id, id, b.chat_mod ? "mod" : "unmod");
-  }
+  if (typeof b.chat_muted === "boolean") await query("UPDATE users SET chat_muted = $2 WHERE id = $1", [id, b.chat_muted]);
+  if (typeof b.chat_mod === "boolean") await query("UPDATE users SET chat_role = $2 WHERE id = $1", [id, b.chat_mod ? "mod" : ""]);
   if (typeof b.chat_can_delete === "boolean") await query("UPDATE users SET chat_can_delete = $2 WHERE id = $1", [id, b.chat_can_delete]);
   if (b.country !== undefined) {
     const c = cleanCountry(b.country);
@@ -49,7 +42,6 @@ export const DELETE = route(async (req, ctx) => {
     if (String(email ?? "").trim().toLowerCase() !== u.email) throw new HttpError(400, "Type the member's email address to confirm.");
     if ((await q("SELECT 1 FROM withdrawals WHERE user_id = $1 AND status = 'pending' LIMIT 1", [id])).length)
       throw new HttpError(409, "This member has a cash-out waiting. Pay or reject it first.");
-    await q("DELETE FROM chat_mod_log WHERE target_id = $1", [id]);
     for (const t of ["chat_reactions", "chat_messages", "support_messages", "bonus_attempts", "user_networks"]) await q(`DELETE FROM ${t} WHERE user_id = $1`, [id]);
     await q("UPDATE withdrawals SET account = '', note = NULL WHERE user_id = $1", [id]);
     await q(

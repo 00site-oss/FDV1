@@ -7,8 +7,6 @@ import { Empty, Head, Loading, Status, TableBox, Tabs, btn2, list, when, type Se
 type Conv = { id: number; wall: string; txn_id: string; kind: string; points: number; usd: number | null; offer_name: string | null; reversed: boolean; ip: string | null; created_at: string; email: string };
 type Log = { id: number; slug: string; ip: string | null; query: string; ok: boolean; result: string; created_at: string; retried_at: string | null };
 
-const tone = (c: Conv) => (c.points < 0 ? "text-[#FF8A96]" : c.reversed ? "text-gray-500 line-through" : "text-mint");
-
 /** Every completed survey or offer. */
 export function Conversions({ tick }: SectionProps) {
   const [rows, setRows] = useState<Conv[] | null>(null);
@@ -17,21 +15,6 @@ export function Conversions({ tick }: SectionProps) {
     <>
       <Head title="Conversions">Every completed survey and offer. Points taken back by a partner are red.</Head>
       {!rows ? <Loading /> : !rows.length ? <Empty>No conversions yet.</Empty> : (
-        <>
-          {/* phones: a list instead of a wide table */}
-          <ul className={`${list} sm:hidden`}>
-            {rows.map((c) => (
-              <li key={c.id} className="flex items-start gap-3 px-4 py-2.5">
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{c.wall}{c.offer_name && <span className="font-normal text-gray-600">, {c.offer_name}</span>}</p>
-                  <p className="break-all text-[13px] text-gray-600">{c.email}</p>
-                  <p className="break-all text-[13px] text-gray-500">{when(c.created_at)}, {c.txn_id}</p>
-                </div>
-                <p className="text-right"><b className={tone(c)}>{c.points > 0 ? "+" : ""}{c.points.toLocaleString()}</b><span className="block text-[13px] text-gray-600">{c.usd !== null ? `$${c.usd.toFixed(2)}` : "–"}</span></p>
-              </li>
-            ))}
-          </ul>
-          <div className="max-sm:hidden">
         <TableBox>
           <thead><tr><th>When</th><th>Partner</th><th>Member</th><th>Transaction</th><th className="!text-right">Points</th><th className="!text-right">Revenue</th></tr></thead>
           <tbody>
@@ -41,14 +24,12 @@ export function Conversions({ tick }: SectionProps) {
                 <td className="whitespace-nowrap">{c.wall}</td>
                 <td>{c.email}</td>
                 <td className="text-[13px] text-gray-600">{c.offer_name && <span className="block text-ink">{c.offer_name}</span>}{c.txn_id}</td>
-                <td className={`text-right font-semibold ${tone(c)}`}>{c.points > 0 ? "+" : ""}{c.points.toLocaleString()}</td>
+                <td className={`text-right font-semibold ${c.points < 0 ? "text-[#FF8A96]" : c.reversed ? "text-gray-500 line-through" : "text-mint"}`}>{c.points > 0 ? "+" : ""}{c.points.toLocaleString()}</td>
                 <td className="text-right">{c.usd !== null ? `$${c.usd.toFixed(2)}` : "–"}</td>
               </tr>
             ))}
           </tbody>
         </TableBox>
-          </div>
-        </>
       )}
     </>
   );

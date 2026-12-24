@@ -62,7 +62,7 @@ export function Tabs<T extends string>({ value, options, onChange }: { value: T;
   return (
     <div className={`inline-flex rounded-[4px] border ${HAIR} bg-deep p-0.5`}>
       {options.map(([v, l]) => (
-        <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className={`rounded-[3px] px-3 py-1 text-[13px] font-medium max-md:min-h-[34px] ${value === v ? "bg-panel-on text-ink" : "text-gray-600 hover:text-ink"}`}>
+        <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className={`rounded-[3px] px-3 py-1 text-[13px] font-medium ${value === v ? "bg-panel-on text-ink" : "text-gray-600 hover:text-ink"}`}>
           {l}
         </button>
       ))}
@@ -91,7 +91,7 @@ export function Figure({ k, children }: { k: string; children: React.ReactNode }
 
 export const TableBox = ({ children }: { children: React.ReactNode }) => (
   <div className={`${box} overflow-x-auto`}>
-    <table className="w-full text-left tabular-nums [&_td]:px-2.5 sm:[&_td]:px-4 [&_td]:py-2.5 [&_tbody_tr]:border-t [&_tbody_tr]:border-line [&_th]:whitespace-nowrap [&_th]:px-2.5 sm:[&_th]:px-4 [&_th]:py-2.5 [&_th]:text-[12px] [&_th]:font-medium [&_th]:text-gray-500">
+    <table className="w-full text-left tabular-nums [&_td]:px-4 [&_td]:py-2.5 [&_tbody_tr]:border-t [&_tbody_tr]:border-line [&_th]:whitespace-nowrap [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-[12px] [&_th]:font-medium [&_th]:text-gray-500">
       {children}
     </table>
   </div>

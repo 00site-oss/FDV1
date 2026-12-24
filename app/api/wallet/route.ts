@@ -5,7 +5,7 @@ import { POINTS_PER_USD, minCashout, wallet } from "@/lib/rewards";
 export const dynamic = "force-dynamic";
 
 export const GET = route(async (_req, _ctx, user) => {
-  const [w, methods, withdrawals] = await Promise.all([
+  const [w, methods, withdrawals, history] = await Promise.all([
     wallet(user.id),
     query("SELECT id, name, description, field_label, min_points, logo, kind, points_per_credit FROM payout_methods WHERE enabled ORDER BY sort, id"),
     query(
@@ -14,6 +14,11 @@ export const GET = route(async (_req, _ctx, user) => {
        FROM withdrawals WHERE user_id = $1 ORDER BY id DESC LIMIT 30`,
       [user.id]
     ),
+    query(
+      `SELECT id, delta::float8 AS delta, reason, kind, created_at FROM points_ledger
+       WHERE user_id = $1 ORDER BY id DESC LIMIT 40`,
+      [user.id]
+    ),
   ]);
-  return { ...w, minCashout: await minCashout(), pointsPerUsd: POINTS_PER_USD, methods, withdrawals };
+  return { ...w, minCashout: await minCashout(), pointsPerUsd: POINTS_PER_USD, methods, withdrawals, history };
 });
