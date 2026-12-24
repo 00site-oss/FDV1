@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
+import MemberRecords from "@/components/MemberRecords";
 import Flag, { countryName } from "@/components/Flag";
 
 type Profile = {
@@ -59,7 +59,7 @@ function Body({ p }: { p: Profile }) {
         <Row k="Cashed out" v={usd(p.stats.cashedOut)} />
       </dl>
 
-      <Link href="/wallet" className="inline-block py-1 font-semibold text-brand-400 hover:underline">Cash out and points history</Link>
+      <MemberRecords />
 
       <button type="button" onClick={async () => { await logout(); router.push("/"); }} className="fd-btn-line w-full py-2.5 text-[15px] md:hidden">Log out</button>
     </div>
