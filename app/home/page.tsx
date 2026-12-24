@@ -6,17 +6,17 @@ import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import { useStats } from "@/components/useStats";
-import OfferwallCard, { type WallCardData } from "@/components/OfferwallCard";
+import EarnRow, { type EarnItem } from "@/components/EarnRow";
 import BonusCode from "@/components/BonusCode";
 
 export default function EarnPage() {
   const { points, banned, refresh, gameOpen, credits } = useAuth();
   const min = useStats()?.minCashout;
-  const [walls, setWalls] = useState<WallCardData[] | null>(null);
+  const [walls, setWalls] = useState<EarnItem[] | null>(null);
 
   useEffect(() => {
     refresh();
-    api<{ offerwalls: WallCardData[] }>("/api/offerwalls").then((d) => setWalls(d.offerwalls)).catch(() => setWalls([]));
+    api<{ offerwalls: EarnItem[] }>("/api/offerwalls").then((d) => setWalls(d.offerwalls)).catch(() => setWalls([]));
   }, [refresh]);
 
   const sorted = [...(walls ?? [])].sort((a, b) => Number(b.category === "surveys") - Number(a.category === "surveys"));
@@ -33,10 +33,10 @@ export default function EarnPage() {
       ) : (
         <>
           {walls.length === 0 && <p className="mb-4 bg-panel-dark px-4 py-3 text-gray-700">No surveys or offers are available yet. Check back soon.</p>}
-          <div className="grid grid-cols-2 gap-2.5 [&>:last-child:nth-child(odd)]:col-span-2">
-            {sorted.map((w) => <OfferwallCard key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
+          <div className="divide-y divide-line rounded-[6px] border border-line bg-panel-dark">
+            {sorted.map((w) => <EarnRow key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
             {gameOpen && !banned && (
-              <OfferwallCard w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", logo: "/credits-logo.png", is_new: credits > 0 }} text="Flip 3 squares and match them." href="/game" action="Play" />
+              <EarnRow w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", description: "Flip 3 squares and match them", logo: "/credits-logo.png", is_new: credits > 0 }} href="/game" action="Play" />
             )}
             <BonusCode disabled={banned} />
           </div>
