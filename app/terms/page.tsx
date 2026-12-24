@@ -24,7 +24,7 @@ const SECTIONS: LegalSection[] = [
     "Gift cards marked Instant give you a claim code right away. Once you have the code, it can't be exchanged or returned for points. Check that the card works in your country before you redeem it.",
     "We check and pay all other requests by hand, so they are not instant. If we reject a request, the points go back to your balance and we may add a note with the reason.",
     "Make sure the payment details you enter are correct. We may not be able to recover a payment sent to the wrong address you gave us. Payment providers can charge their own fees.",
-    "Cash-out options and their minimums can change. You are responsible for any tax on what you earn.",
+    "Cash-out options and their minimums can change. Some are only offered in certain countries, and you see the ones for yours. You are responsible for any tax on what you earn.",
   ] },
   { title: "Bonus codes, credits and the game", body: [
     "Each member can use a bonus code once. Codes can run out or expire. Bonus points can be cashed out but don't count toward unlocking chat.",

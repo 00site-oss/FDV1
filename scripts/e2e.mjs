@@ -614,7 +614,7 @@ if (process.env.VPN_MOCK) {
 
 // ---- instant gift cards ----
 {
-  const g = client(), h = client(), P = "/api/admin/payout-methods";
+  const GB = { "x-vercel-ip-country": "GB" }, g = client(GB), h = client(GB), P = "/api/admin/payout-methods";
   for (const [c, n] of [[g, "g"], [h, "h"]]) ok(await c("/api/auth/signup", { email: `gift${n}${run}@t.co`, password: "secret1" }), "join");
   const [gid, hid] = [(await g("/api/me")).user.id, (await h("/api/me")).user.id];
   const give = (id, n) => admin(`/api/admin/users/${id}`, { adjust: n, reason: "x" }, "PATCH");
@@ -633,6 +633,20 @@ if (process.env.VPN_MOCK) {
   assert.deepEqual((({ added, skipped }) => [added, skipped])(await admin(C, { amount: 10, codes: `${code(1).toLowerCase()}\n${code(3)}` })), [1, 1], "a code can't be loaded twice");
   const m = await opt(g);
   assert.deepEqual([m.amounts, m.countries], [[{ cents: 200, points: 2500 }, { cents: 1000, points: 12500 }], ["gb"]]);
+  // other countries don't see it and can't redeem it; the account's country counts, not today's connection
+  const us = { "x-vercel-ip-country": "US" }, o = client(us);
+  ok(await o("/api/auth/signup", { email: `gifto${run}@t.co`, password: "secret1" }), "join");
+  const oid = (await o("/api/me")).user.id; ok(await give(oid, 20000), "points");
+  for (const c of [o, client(us), client()]) assert.ok(!(await c("/api/public/stats")).payoutMethods.some((x) => x.id === id), "hidden elsewhere");
+  assert.ok((await client(GB)("/api/public/stats")).payoutMethods.some((x) => x.id === id), "shown to visitors there");
+  assert.equal(await opt(o), undefined);
+  assert.equal((await buy(o, 200, 2500)).status, 403);
+  assert.equal((await o("/api/me")).points, 20000);
+  ok(await admin(`/api/admin/users/${oid}`, { country: "gb" }, "PATCH"), "admin corrects the country");
+  assert.equal((await opt(o)).id, id);
+  ok(await admin(`${P}/${id}`, { countries: [] }, "PATCH"), "everywhere");
+  assert.ok((await client()("/api/public/stats")).payoutMethods.some((x) => x.id === id), "no countries = everybody");
+  ok(await admin(`${P}/${id}`, { countries: ["gb"] }, "PATCH"), "limit again");
   assert.ok(!JSON.stringify(await g("/api/wallet")).includes(code(1)), "codes aren't sent before redeeming");
   assert.equal((await g("/api/public/stats")).payoutMethods.find((x) => x.id === id).from, 2500);
 
@@ -655,7 +669,7 @@ if (process.env.VPN_MOCK) {
   assert.equal((await g("/api/me")).points + (await h("/api/me")).points, 38000, "paid once");
   // enough for one, two in stock
   ok(await admin(C, { amount: 1, codes: `${code(5)}\n${code(6)}` }), "add");
-  const k = client(); ok(await k("/api/auth/signup", { email: `giftk${run}@t.co`, password: "secret1" }), "join"); ok(await give((await k("/api/me")).user.id, 1300), "points");
+  const k = client(GB); ok(await k("/api/auth/signup", { email: `giftk${run}@t.co`, password: "secret1" }), "join"); ok(await give((await k("/api/me")).user.id, 1300), "points");
   assert.equal((await Promise.all([buy(k, 100, 1250), buy(k, 100, 1250)])).filter((x) => x.code).length, 1, "can't overspend");
   assert.equal((await k("/api/me")).points, 50);
 

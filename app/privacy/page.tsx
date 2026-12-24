@@ -9,7 +9,7 @@ const SECTIONS: LegalSection[] = [
   { title: "What we collect", body: [
     [
       "Account: your email address, your name if you give one, and your password. The password is stored only in a scrambled (hashed) form that we can't read.",
-      "Country: worked out from your internet connection.",
+      "Country: worked out from your internet connection. It decides which cash-out options you see.",
       "Earnings: the surveys and offers you complete, your points, bonus codes and games.",
       "Cash-outs: the option you choose and the payment details you enter, such as a PayPal email or wallet address. For instant gift cards, which claim code you received.",
       "Messages: what you write in chat and to Support, and when you last had the chat open.",

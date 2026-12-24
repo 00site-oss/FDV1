@@ -1,7 +1,8 @@
 import { SUSPENDED } from "@/lib/guard";
 import { route, body, HttpError } from "@/lib/api";
 import { tx } from "@/lib/db";
-import { takeCode } from "@/lib/giftcards";
+import { countryOf } from "@/lib/country";
+import { takeCode, worksIn } from "@/lib/giftcards";
 import { money } from "@/lib/money";
 import { pointsToCents, wallet } from "@/lib/rewards";
 
@@ -19,8 +20,9 @@ export const POST = route(async (req, _ctx, user) => {
   return tx(async (q) => {
     const [u] = await q("SELECT banned FROM users WHERE id = $1 FOR UPDATE", [user.id]);
     if (u?.banned) throw new HttpError(403, SUSPENDED);
-    const [m] = await q("SELECT id, name, min_points, kind, points_per_credit FROM payout_methods WHERE id = $1 AND enabled", [Number(b.methodId)]);
+    const [m] = await q(`SELECT m.id, m.name, m.min_points, m.kind, m.points_per_credit, ${worksIn("$2")} AS here FROM payout_methods m WHERE m.id = $1 AND m.enabled`, [Number(b.methodId), countryOf(user, req)]);
     if (!m) throw new HttpError(400, "Choose a cash-out option.");
+    if (!m.here) throw new HttpError(403, `${m.name} is not available in your country.`);
     if (m.kind === "credits") {
       // swap points for FlyDollar Credits: whole credits only, the admin approves and a personal code is made
       const credits = Math.floor(points / m.points_per_credit);

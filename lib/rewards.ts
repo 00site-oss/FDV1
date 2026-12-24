@@ -1,5 +1,5 @@
 import { query as defaultQuery } from "./db";
-import { FROM_POINTS } from "./giftcards";
+import { FROM_POINTS, worksIn } from "./giftcards";
 
 /** Points rules. 1,000 points = $1. */
 export const POINTS_PER_USD = 1000;
@@ -22,8 +22,8 @@ export async function wallet(userId: number, q: Q = defaultQuery) {
   return { balance: round2(r.balance), earned: round2(r.earned) };
 }
 
-/** Points needed to cash out = the lowest minimum among the admin's enabled options (1,000 if none yet). */
-export async function minCashout(q: Q = defaultQuery): Promise<number> {
-  const [r] = await q(`SELECT min(${FROM_POINTS}) AS m FROM payout_methods m WHERE m.enabled`);
+/** Points needed to cash out = the lowest minimum among the enabled options that work in the country (1,000 if none yet). */
+export async function minCashout(country: string, q: Q = defaultQuery): Promise<number> {
+  const [r] = await q(`SELECT min(${FROM_POINTS}) AS m FROM payout_methods m WHERE m.enabled AND ${worksIn("$1")}`, [country]);
   return r?.m ?? MIN_CASHOUT;
 }

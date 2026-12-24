@@ -69,12 +69,12 @@ flagged, because anyone who learns its postback address could add points.
 ## Cash out
 
 Admin → **Payout options**: add the ways users can be paid (e.g. PayPal → asks for "PayPal email"), each with
-its own minimum. Until one exists, users see "Cash-out options are coming soon".
+its own minimum. Until one exists, users see that there are none.
 A request takes the points right away; **Admin → Cash-outs**: send the payment yourself and mark it paid, or
 reject it (the points go back to the user).
 
 **Instant gift cards** (option type "Instant gift card"): the admin sets the currency, the price in points per unit and
-the countries (flags), then loads claim codes with their amount under **Claim codes**. Members pick one of the amounts in
+the countries (flags; members from elsewhere don't see the option and can't redeem it, based on the country on their account), then loads claim codes with their amount under **Claim codes**. Members pick one of the amounts in
 stock; redeeming takes the points, hands over the oldest free code of that amount and locks it, all in one transaction
 (`lib/giftcards.ts`). Too few points or no code left shows "Declined" and takes nothing. The codes stay in the Profile.
 

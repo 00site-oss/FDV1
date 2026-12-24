@@ -21,6 +21,9 @@ export const FROM_POINTS = `(CASE m.kind
 export const AMOUNTS = `(SELECT COALESCE(json_agg(json_build_object('cents', x.amount_cents, 'points', x.points) ORDER BY x.amount_cents), '[]')
   FROM (SELECT DISTINCT g.amount_cents, ${COST} AS points FROM gift_codes g WHERE g.method_id = m.id AND g.redeemed_at IS NULL) x)`;
 
+/** Options that work in a country. Limited ones stay hidden when the country is unknown. p = the parameter holding it, m = payout_methods. */
+export const worksIn = (p: string) => `(m.countries = '{}' OR ${p}::text = ANY(m.countries))`;
+
 /** Takes the next free code of an amount and locks it. null = none left. Call inside a transaction. */
 export async function takeCode(q: Run, methodId: number, cents: number) {
   const [g] = await q(
