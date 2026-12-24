@@ -71,7 +71,7 @@ export default function NotificationBell({ className }: { className: string }) {
     if (i.kind === "support") {
       openSupport();
       if (window.matchMedia("(max-width: 767px)").matches) router.push("/chat");
-    } else router.push("/wallet"); // cash-outs and the points history
+    } else router.push("/profile"); // cash-out requests and the points history
   };
 
   return (

@@ -12,14 +12,10 @@ type Method = { id: number; name: string; description: string; field_label: stri
 type Wallet = {
   balance: number;
   minCashout: number;
-  pointsPerUsd: number;
   methods: Method[];
-  withdrawals: { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; credits: number; code: string | null; code_used: boolean }[];
-  history: { id: number; delta: number; reason: string; kind: string; created_at: string }[];
 };
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
-const card = "bg-panel-dark p-4";
 const input = "w-full border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-mint";
 
 export default function WalletPage() {
@@ -54,10 +50,6 @@ function CashOut() {
 
   if (!w) return <AppShell title="Cash out"><p className="text-[14px] text-gray-500">Loading…</p></AppShell>;
 
-  // shown on the closed drop-down, so a code or an open request isn't overlooked
-  const codes = w.withdrawals.filter((x) => x.code && !x.code_used).length;
-  const waiting = w.withdrawals.filter((x) => x.status === "pending").length;
-  const requestHint = codes ? `${codes} code${codes === 1 ? "" : "s"} to redeem` : waiting ? `${waiting} pending` : undefined;
   const m = w.methods.find((x) => x.id === methodId) ?? null;
   const min = m?.min_points ?? w.minCashout;
   const can = w.balance >= w.minCashout;
@@ -80,8 +72,8 @@ function CashOut() {
       setMsg({
         ok: true,
         text: isCredits
-          ? `Request #${r.id} sent. Once the admin approves it, your code shows under "Your cash-out requests". Press Redeem to add the credits.`
-          : `Request #${r.id} sent. You can follow it under "Your cash-out requests".`,
+          ? `Request #${r.id} sent. Once the admin approves it, your code shows in your Profile. Press Redeem there to add the credits.`
+          : `Request #${r.id} sent. You can follow it in your Profile.`,
       });
       choose(null);
       await Promise.all([load(), refresh()]);
@@ -92,27 +84,13 @@ function CashOut() {
     }
   };
 
-  const redeem = async (code: string) => {
-    setBusy(true);
-    setMsg(null);
-    try {
-      const r = await api<{ credits: number }>("/api/bonus", { body: { code } });
-      setMsg({ ok: true, text: `+${r.credits.toLocaleString()} FlyDollar Credits added. The game is ready.` });
-      await Promise.all([load(), refresh()]);
-    } catch (e) {
-      setMsg({ ok: false, text: (e as Error).message });
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <AppShell title="Cash out" subtitle={`1,000 points is $1. You can cash out from ${w.minCashout.toLocaleString()} points.`}>
       {msg && (
-        <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-mint" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>
+        <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-mint" : "bg-red-500/15 text-red-300"}`}>{msg.text} {msg.ok && <Link href="/profile" className="font-semibold underline">Open Profile</Link>}</p>
       )}
 
-      <section id="request" className={`scroll-mt-[65px] ${card} mb-3`}>
+      <section id="request" className="scroll-mt-[65px] bg-panel-dark p-4">
         <h2 className="text-[17px] leading-tight">Request a cash out</h2>
         {!m && !banned && w.methods.length > 0 && <p className="mt-1 text-gray-600">Pick an option to start.</p>}
         {banned ? (
@@ -154,7 +132,7 @@ function CashOut() {
                 <div className="bg-deep p-3 text-[14px] text-gray-500">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/credits-logo.png" alt="FlyDollar Credits" className="mb-2 h-7 w-auto" />
-                  Use credits to play the FlyDollar game. After the admin approves, a code appears under "Your cash-out requests". Press <b className="text-ink">Redeem</b> to add the credits.
+                  Use credits to play the FlyDollar game. After the admin approves, a code appears in your Profile. Press <b className="text-ink">Redeem</b> there to add the credits.
                 </div>
               </div>
             )}
@@ -183,79 +161,6 @@ function CashOut() {
           </form>
         )}
       </section>
-
-      {w.withdrawals.length > 0 && (
-        <Drop title="Your cash-out requests" hint={requestHint}>
-          <div className="overflow-x-auto">
-            <table className="w-full text-[14px]">
-              <thead className="text-left text-[14px] text-gray-500">
-                <tr><th className="py-2 pr-3 font-medium">#</th><th className="pr-3 font-medium">Date</th><th className="pr-3 font-medium">Option</th><th className="pr-3 font-medium">Points</th><th className="pr-3 font-medium">Amount</th><th className="font-medium">Status</th></tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {w.withdrawals.map((x) => (
-                  <tr key={x.id}>
-                    <td className="whitespace-nowrap py-2 pr-5 text-gray-500">{x.id}</td>
-                    <td className="whitespace-nowrap pr-5">{new Date(x.created_at).toLocaleDateString()}</td>
-                    <td className="whitespace-nowrap pr-5">{x.method_name}</td>
-                    <td className="whitespace-nowrap pr-5">{x.points.toLocaleString()}</td>
-                    <td className="whitespace-nowrap pr-5">{x.credits > 0 ? `${x.credits.toLocaleString()} credit${x.credits === 1 ? "" : "s"}` : usd(x.usd_cents)}</td>
-                    <td>
-                      <span className={`rounded-full px-2 py-0.5 text-[14px] font-semibold ${x.status === "paid" ? "bg-emerald-500/10 text-emerald-400" : x.status === "rejected" ? "bg-red-500/10 text-red-400" : "bg-amber-500/10 text-amber-300"}`}>{x.status}</span>
-                      {x.note && <span className="ml-2 text-[14px] text-gray-500">{x.note}</span>}
-                      {x.code && (
-                        <span className="mt-1.5 flex flex-wrap items-center gap-2">
-                          <code className="rounded bg-black/30 px-2 py-0.5 font-mono text-[14px] font-bold tracking-wider text-amber-200">{x.code}</code>
-                          {x.code_used ? (
-                            <Link href="/game" className="text-[14px] font-bold text-emerald-400 hover:underline">Redeemed. Play</Link>
-                          ) : (
-                            <button type="button" disabled={busy} onClick={() => redeem(x.code!)} className="fd-btn px-4 py-1 text-[13px]">
-                              Redeem
-                            </button>
-                          )}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Drop>
-      )}
-
-      <Drop title="Points history">
-        {w.history.length === 0 ? (
-          <p className="text-[14px] text-gray-600">Nothing yet. <Link href="/home" className="text-brand-400 hover:underline">Start earning</Link></p>
-        ) : (
-          <ul className="divide-y divide-line text-[14px]">
-            {w.history.map((h) => (
-              <li key={h.id} className="flex items-center justify-between gap-3 py-2">
-                <span className="min-w-0">
-                  <span className="block truncate text-ink">{h.reason}</span>
-                  <span className="text-[14px] text-gray-500">{new Date(h.created_at).toLocaleString()}</span>
-                </span>
-                <span className={`shrink-0 font-semibold ${h.delta >= 0 ? "text-emerald-400" : "text-red-400"}`}>
-                  {h.delta >= 0 ? "+" : ""}{h.delta.toLocaleString()}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Drop>
     </AppShell>
-  );
-}
-
-/** A section that stays closed until it's opened. The hint shows what's waiting inside. */
-function Drop({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <details className="group mb-3 bg-panel-dark last:mb-0">
-      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 transition-colors hover:text-mint [&::-webkit-details-marker]:hidden">
-        <h2 className="min-w-0 flex-1 text-[17px] leading-tight">{title}</h2>
-        {hint && <span className="text-[13px] font-semibold text-amber-300">{hint}</span>}
-        <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0 text-gray-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-      </summary>
-      <div className="px-4 pb-4">{children}</div>
-    </details>
   );
 }
