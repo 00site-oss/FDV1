@@ -258,6 +258,10 @@ assert.equal((await a(`/api/admin/postbacks/${refused.id}/retry`, {})).status, 4
 const cheap = await admin("/api/admin/payout-methods", { name: "Gift card", field_label: "Email", min_points: 300 });
 ok(cheap, "min 300 allowed");
 assert.equal((await client()("/api/public/stats")).minCashout, 300, "lowest minimum shown publicly");
+{
+  const { partners } = await client()("/api/public/stats");
+  assert.ok(partners.some((p) => p.slug === "cpx") && !/secret|app_id|iframe/.test(JSON.stringify(partners)), "partners are public, their settings aren't");
+}
 const cu = client(); ok(await cu("/api/auth/signup", { email: `cu${run}@t.co`, password: "secret1" }), "signup cu");
 const CU = (await cu("/api/me")).user.id;
 ok(await admin(`/api/admin/users/${CU}`, { adjust: 400, reason: "test" }, "PATCH"), "give 400");

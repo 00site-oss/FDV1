@@ -9,7 +9,7 @@ import { useStats } from "./useStats";
 
 /**
  * One slim bar under every page: the cash-out options the admin has switched on (each opens Cash out with that
- * option picked, guests go to sign up) and the legal links. `payouts` is off on the homepage, which shows them on top.
+ * option picked, guests go to sign up) and the legal links. `payouts` is off on the homepage, which has its own list.
  */
 export default function Footer({ payouts = true }: { payouts?: boolean }) {
   const { user } = useAuth();
