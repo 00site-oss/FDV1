@@ -5,11 +5,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import ActivityLog from "./ActivityLog";
 import BottomNav from "./BottomNav";
-import { LegalLinks } from "./Legal";
+import Footer from "./Footer";
 import Logo from "./Logo";
 import NavIcon from "./NavIcon";
 import NotificationBell from "./NotificationBell";
-import PayoutRow from "./PayoutRow";
 import SidePanel, { openSupport } from "./chat/SidePanel";
 import { useAuth } from "./providers/AuthProvider";
 import { ADMIN_NAV, GUEST_NAV, isActive, userNav } from "./nav";
@@ -19,7 +18,7 @@ const cell = "flex min-h-[52px] items-center justify-center bg-panel px-3 font-h
 
 /**
  * Frame for every page of the site. Members: top bar, page + chat/support side by side, activity log,
- * cash-out options. On phones the menu moves to the bottom of the screen and chat gets its own page (/chat).
+ * footer with the cash-out options. On phones the menu moves to the bottom of the screen and chat gets its own page (/chat).
  * Admins get the bar and the page only. Guests get the public menu; `aside` and `below` fill the side panel
  * and the bands under the page (homepage).
  */
@@ -102,11 +101,7 @@ export default function Shell({ children, aside, below }: { children: React.Reac
         {!admin && (
           <div className={`flex-col gap-px ${onChat ? "hidden md:flex" : "flex"}`}>
             {guest ? below : <ActivityLog />}
-            <PayoutRow />
-            <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-panel-dark px-4 py-2 text-[13px] text-gray-600">
-              <span>&copy; {new Date().getFullYear()} FlyDollar</span>
-              <LegalLinks className="py-1 hover:text-ink hover:underline" />
-            </footer>
+            <Footer payouts={!below} />
           </div>
         )}
       </div>

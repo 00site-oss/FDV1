@@ -48,10 +48,5 @@ select option { background: #0B2F36; color: #F3FBFB; }
   .fd-flip, .animate-fadeUp { animation: none; }
 }
 
-/* Cash-out options under every member page: 2 across on phones, up to 5 on larger screens */
-.fd-payouts { display: grid; gap: 1px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.fd-payouts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-@media (min-width: 768px) {
-  .fd-payouts { display: flex; flex-wrap: wrap; }
-  .fd-payouts > * { flex: 1 1 calc(100% / var(--cols) - 1px); min-width: 0; } /* a shorter last row stretches */
-}
+/* Activity line: fades out at the end instead of cutting a word in half */
+.fd-fade { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
