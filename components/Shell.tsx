@@ -52,6 +52,8 @@ export default function Shell({ children, aside, below }: { children: React.Reac
               const on = isActive(n.href, pathname);
               return (
                 <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`${cell} flex-1 whitespace-nowrap border-b-[3px] pt-[3px] ${on ? "border-brand-600 !bg-panel-on" : "border-transparent"}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {user?.role === "user" && <img src="/mark.svg" alt="" className="mr-2 hidden h-[15px] w-auto shrink-0 lg:block" />}
                   {n.label}
                 </Link>
               );
