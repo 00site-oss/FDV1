@@ -55,3 +55,8 @@ select option { background: #0B2F36; color: #F3FBFB; }
   .fd-payouts { display: flex; flex-wrap: wrap; }
   .fd-payouts > * { flex: 1 1 calc(100% / var(--cols) - 1px); min-width: 0; } /* a shorter last row stretches */
 }
+
+/* Ways to earn: 2 across, one row or two even rows on wide screens; the last card fills what's left */
+.fd-ways { display: flex; flex-wrap: wrap; gap: 10px; }
+.fd-ways > * { flex: 1 1 calc(50% - 10px); min-width: 0; }
+@media (min-width: 1280px) { .fd-ways > * { flex-basis: calc(100% / var(--cols) - 10px); } }
