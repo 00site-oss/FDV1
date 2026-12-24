@@ -8,7 +8,6 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import PayoutBadge from "@/components/PayoutBadge";
 import CashoutSteps from "@/components/CashoutSteps";
-import History from "@/components/History";
 import EarningsProgress from "@/components/EarningsProgress";
 
 type Method = { id: number; name: string; description: string; field_label: string; min_points: number; logo: string; kind: "payout" | "credits"; points_per_credit: number };
@@ -19,6 +18,7 @@ type Wallet = {
   pointsPerUsd: number;
   methods: Method[];
   withdrawals: { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; handled_at: string | null; credits: number; code: string | null; code_used: boolean }[];
+  history: { id: number; delta: number; reason: string; kind: string; created_at: string }[];
 };
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
@@ -39,22 +39,14 @@ function CashOut() {
   const [account, setAccount] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [historyKey, setHistoryKey] = useState(0); // reloads the history after a cash-out
 
   const load = useCallback(async () => {
     const d = await api<Wallet>("/api/wallet");
     setW(d);
-    setHistoryKey((k) => k + 1);
     setMethodId((m) => m ?? d.methods[0]?.id ?? null);
   }, []);
   useEffect(() => { load().catch(() => {}); }, [load]);
   useEffect(() => { if (picked) { setMethodId(picked); setAmount(""); setAccount(""); } }, [picked]);
-
-  // the page fills in after loading, so jump to #history or #request once it's there
-  const [progressReady, setProgressReady] = useState(false);
-  const onReady = useCallback(() => setProgressReady(true), []);
-  const loaded = !!w && progressReady;
-  useEffect(() => { if (loaded && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); }, [loaded]);
 
   if (!w) return <AppShell title="Cash out"><p className="text-[14px] text-gray-500">Loading…</p></AppShell>;
 
@@ -108,13 +100,13 @@ function CashOut() {
 
   return (
     <AppShell title="Cash out" subtitle={`1,000 points is $1. You can cash out from ${w.minCashout.toLocaleString()} points.`}>
-      <EarningsProgress refreshKey={w} onReady={onReady} />
+      <EarningsProgress refreshKey={w} />
 
       {msg && (
         <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-mint" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>
       )}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-2.5 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-2.5 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 space-y-2.5">
       <section id="request" className={`scroll-mt-[65px] ${card}`}>
         <h2 className="text-[17px] leading-tight">Request a cash out</h2>
@@ -151,7 +143,7 @@ function CashOut() {
                   <input className={`${input} mt-1`} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="1" />
                   <span className="mt-1 block text-[14px] text-gray-500">
                     {Number(amount) > 0 ? `Costs ${n.toLocaleString()} points` : `1 credit = ${m.points_per_credit.toLocaleString()} points`}
-                    <button type="button" className="ml-1 px-1.5 py-1.5 font-semibold text-brand-400 hover:underline" onClick={() => setAmount(String(Math.min(1000, Math.floor(w.balance / m.points_per_credit))))}>Max</button>
+                    <button type="button" className="ml-2 text-brand-400 hover:underline" onClick={() => setAmount(String(Math.min(1000, Math.floor(w.balance / m.points_per_credit))))}>Max</button>
                   </span>
                 </label>
                 <div className="bg-deep p-3 text-[14px] text-gray-500">
@@ -168,7 +160,7 @@ function CashOut() {
                   <input className={`${input} mt-1`} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} placeholder={String(min)} />
                   <span className="mt-1 block text-[14px] text-gray-500">
                     {n > 0 ? `= ${usd(Math.round(n / 10))}` : " "}
-                    <button type="button" className="ml-1 px-1.5 py-1.5 font-semibold text-brand-400 hover:underline" onClick={() => setAmount(String(Math.floor(w.balance)))}>Use all</button>
+                    <button type="button" className="ml-2 text-brand-400 hover:underline" onClick={() => setAmount(String(Math.floor(w.balance)))}>Use all</button>
                   </span>
                 </label>
                 <label className="block text-[14px] font-medium">
@@ -210,9 +202,25 @@ function CashOut() {
       )}
 
       </div>
-      <section id="history" className={`scroll-mt-[65px] min-w-0 ${card}`}>
-        <h2 className="mb-3 text-[17px] leading-tight">Points history</h2>
-        <History key={historyKey} browse />
+      <section className={card}>
+        <h2 className="text-[17px] leading-tight">Points history</h2>
+        {w.history.length === 0 ? (
+          <p className="mt-2 text-[14px] text-gray-600">Nothing yet. <Link href="/home" className="text-brand-400 hover:underline">Start earning</Link></p>
+        ) : (
+          <ul className="fd-scroll mt-3 divide-y divide-line text-[14px] xl:max-h-[560px] xl:overflow-y-auto xl:pr-2">
+            {w.history.map((h) => (
+              <li key={h.id} className="flex items-center justify-between gap-3 py-2">
+                <span className="min-w-0">
+                  <span className="block truncate text-ink">{h.reason}</span>
+                  <span className="text-[14px] text-gray-500">{new Date(h.created_at).toLocaleString()}</span>
+                </span>
+                <span className={`shrink-0 font-semibold ${h.delta >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+                  {h.delta >= 0 ? "+" : ""}{h.delta.toLocaleString()}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
       </div>
     </AppShell>

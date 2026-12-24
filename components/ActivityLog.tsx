@@ -34,7 +34,7 @@ export default function ActivityLog() {
     <section aria-label="Activity log" className="flex h-10 bg-panel-dark">
       <label className="flex shrink-0 items-center border-r border-line pl-4 font-head text-[14px] font-bold">
         Logs
-        <select value={show} onChange={(e) => setShow(e.target.value)} aria-label="Which logs to show" className="ml-1.5 h-10 max-w-[118px] cursor-pointer bg-transparent px-1.5 text-[16px] font-semibold text-gray-700 md:text-[13px] outline-none focus-visible:text-mint">
+        <select value={show} onChange={(e) => setShow(e.target.value)} aria-label="Which logs to show" className="ml-1.5 h-10 max-w-[118px] cursor-pointer bg-transparent px-1.5 text-[13px] font-semibold text-gray-700 outline-none focus-visible:text-mint">
           {SHOW.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </label>

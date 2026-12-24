@@ -1,5 +1,4 @@
 import { route, body, HttpError } from "@/lib/api";
-import { logMod } from "@/lib/chatAccess";
 import { one, query } from "@/lib/db";
 
 type Action = "mute" | "unmute" | "mod" | "unmod";
@@ -25,7 +24,7 @@ export const POST = route(async (req, _ctx, user) => {
   if (!owner && !mod) throw new HttpError(403, "Only the owner and MODs can do that.");
   if ((action === "mod" || action === "unmod") && !owner) throw new HttpError(403, "Only the owner can choose MODs.");
 
-  const t = await one("SELECT id, role, chat_role FROM users WHERE id = $1 AND deleted_at IS NULL", [targetId]);
+  const t = await one("SELECT id, role, chat_role FROM users WHERE id = $1", [targetId]);
   if (!t) throw new HttpError(404, "User not found.");
   if (t.role === "admin") throw new HttpError(403, "The owner can't be muted or changed.");
   if (targetId === user.id) throw new HttpError(400, "You can't do that to yourself.");
@@ -34,6 +33,5 @@ export const POST = route(async (req, _ctx, user) => {
   if (action === "mute" || action === "unmute")
     await query("UPDATE users SET chat_muted = $2 WHERE id = $1", [targetId, action === "mute"]);
   else await query("UPDATE users SET chat_role = $2 WHERE id = $1", [targetId, action === "mod" ? "mod" : ""]);
-  await logMod(user.id, targetId, action);
   return { ok: true };
 });

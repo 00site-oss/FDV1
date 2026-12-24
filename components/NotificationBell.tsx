@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/client";
 import { timeAgo } from "@/lib/format";
 import { useAuth } from "./providers/AuthProvider";
-import { openSupport } from "./chat/openSupport";
-import History, { RoundIcon } from "./History";
+import { openSupport } from "./chat/SidePanel";
 
 type Item = { id: string; kind: string; amount: number; text: string; at: string; unread: boolean };
 
@@ -18,38 +17,17 @@ function title(i: Item) {
     case "admin": return `${n(i.amount)} points ${i.amount < 0 ? "removed" : "added"} by FlyDollar`;
     case "paid": return "Cash-out paid";
     case "rejected": return `Cash-out rejected, ${n(i.amount)} points returned`;
-    case "chat-mute": return "You were muted in chat";
-    case "chat-unmute": return "You can write in chat again";
-    case "chat-mod": return "You're now a chat moderator";
-    case "chat-unmod": return "You're no longer a chat moderator";
-    case "chat-delete": return "A moderator removed your message";
     default: return "Support replied";
   }
 }
 
-const GOOD = "bg-emerald-400/15 text-emerald-400", BAD = "bg-red-500/15 text-[#FF8A96]", INFO = "bg-gray-100 text-gray-800";
-const CHAT = "M4 5h16v11H9l-5 4z";
-/** Icon and colour per kind of notification. */
-function look(i: Item): [string, string] {
-  switch (i.kind) {
-    case "offer": return ["M5 12.5l4.5 4.5L19 7.5", GOOD];
-    case "reversal": return ["M9 14l-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3", BAD];
-    case "admin": return ["M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", INFO];
-    case "paid": return ["M3 7h18v12H3zM16 13h2M3 7l3-3h12l3 3", GOOD];
-    case "rejected": return ["M6 6l12 12M18 6L6 18", BAD];
-    case "chat-mute": case "chat-delete": return [CHAT, BAD];
-    default: return [CHAT, INFO];
-  }
-}
-
-/** Bell in the top bar: a red dot when something new happened. Opens the notifications and the member's points activity. */
+/** Bell in the top bar: a red dot when something new happened, and the list. */
 export default function NotificationBell({ className }: { className: string }) {
   const { refresh } = useAuth();
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<"news" | "activity">("news");
   const newest = useRef<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
@@ -86,15 +64,14 @@ export default function NotificationBell({ className }: { className: string }) {
       setUnread(0);
       api("/api/notifications", { method: "POST", body: {} }).catch(() => {});
     }
-    setTab("news");
     setOpen(!open);
   };
   const go = (i: Item) => {
     setOpen(false);
-    if (i.kind === "support" || i.kind.startsWith("chat-")) {
-      if (i.kind === "support") openSupport();
+    if (i.kind === "support") {
+      openSupport();
       if (window.matchMedia("(max-width: 767px)").matches) router.push("/chat");
-    } else router.push(i.kind === "paid" || i.kind === "rejected" ? "/wallet#request" : "/wallet#history");
+    } else router.push(i.kind === "paid" || i.kind === "rejected" ? "/wallet" : "/profile");
   };
 
   return (
@@ -106,37 +83,23 @@ export default function NotificationBell({ className }: { className: string }) {
         </span>
       </button>
       {open && (
-        <div role="dialog" aria-label="Notifications" className="absolute right-0 top-full z-30 mt-px flex max-h-[min(70vh,520px)] w-full flex-col border border-line bg-pop text-[14px] shadow-[0_12px_28px_rgba(0,0,0,.5)] sm:w-[380px] md:rounded-b-[8px]">
-          <div className="flex gap-5 border-b border-line px-4">
-            {([["news", "Notifications"], ["activity", "Points activity"]] as const).map(([v, l]) => (
-              <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} className={`-mb-px min-h-[44px] border-b-2 font-head text-[13px] font-bold ${tab === v ? "border-brand-500 text-ink" : "border-transparent text-gray-600 hover:text-ink"}`}>{l}</button>
-            ))}
-          </div>
-          <div className="fd-scroll min-h-0 flex-1 overflow-y-auto">
-            {tab === "activity" ? <div className="px-4 py-3"><History limit={12} onLink={() => setOpen(false)} /></div> : items.length === 0 ? (
-              <p className="px-4 py-5 text-gray-700">Nothing yet. Points, cash-outs and support replies will show here.</p>
-            ) : (
-              <ul className="divide-y divide-line">
-                {items.map((i) => {
-                  const [d, tone] = look(i);
-                  return (
-                    <li key={i.id}>
-                      <button type="button" onClick={() => go(i)} className={`flex w-full gap-3 px-4 py-3 text-left hover:bg-gray-100 ${i.unread ? "bg-gray-50" : ""}`}>
-                        <RoundIcon d={d} tone={tone} />
-                        <span className="min-w-0 flex-1">
-                          <b className="block leading-snug">{title(i)}</b>
-                          {i.text && <span className="line-clamp-2 break-words text-gray-700">{i.text}</span>}
-                          <span className="text-[13px] text-gray-500">{timeAgo(i.at)}</span>
-                        </span>
-                        {i.unread && <span aria-label="New" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#FF3B52]" />}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-          <button type="button" onClick={() => { setOpen(false); router.push("/wallet#history"); if (location.pathname === "/wallet") document.getElementById("history")?.scrollIntoView(); }} className="min-h-[44px] border-t border-line text-[13px] font-semibold text-brand-400 hover:underline">See all history</button>
+        <div className="absolute right-0 top-full z-30 mt-px w-[300px] max-w-full bg-white text-[14px] text-[#0B2B30] shadow-[0_12px_28px_rgba(0,0,0,.5)]">
+          <h2 className="bg-brand-600 px-4 py-2.5 text-[14px] text-white">Notifications</h2>
+          {items.length === 0 ? (
+            <p className="px-4 py-5">Nothing yet. Points, cash-outs and support replies will show here.</p>
+          ) : (
+            <ul className="max-h-[340px] divide-y divide-[#D5E3E4] overflow-y-auto">
+              {items.map((i) => (
+                <li key={i.id}>
+                  <button type="button" onClick={() => go(i)} className={`block w-full px-4 py-2.5 text-left hover:bg-[#E6F0F0] ${i.unread ? "bg-[#F0F8F8]" : ""}`}>
+                    <b className="block">{title(i)}</b>
+                    <span className="line-clamp-2 break-words">{i.text}</span>
+                    <span className="text-[13px] text-[#4E6B6E]">{timeAgo(i.at)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </div>

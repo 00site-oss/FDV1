@@ -55,17 +55,17 @@ export default function Offerwalls({ act, tick }: SectionProps) {
               <li key={w.id}>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3">
                   <WallLogo w={w} />
-                  <div className="min-w-[130px] flex-1 max-sm:order-1 max-sm:w-full max-sm:flex-none">
+                  <div className="min-w-[130px] flex-1">
                     <p className="font-semibold">{w.name}</p>
                     <p className="text-[13px] text-gray-500">{w.category === "surveys" ? "Surveys" : "Offers"}</p>
                   </div>
-                  <dl className="grid w-full grid-cols-2 gap-x-4 gap-y-2 max-sm:order-2 min-[420px]:grid-cols-4 sm:w-[340px]">
+                  <dl className="grid w-full grid-cols-4 gap-x-4 sm:w-[340px]">
                     <Figure k="Completed">{num(w.stats?.credits ?? 0)}</Figure>
                     <Figure k="Reversed">{num(w.stats?.reversals ?? 0)}</Figure>
                     <Figure k="Points paid">{num(Math.round(w.stats?.net_points ?? 0))}</Figure>
                     <Figure k="Revenue">${(w.stats?.revenue_usd ?? 0).toFixed(2)}</Figure>
                   </dl>
-                  <div className="flex items-center gap-3 max-sm:ml-auto sm:w-[128px] sm:justify-end">
+                  <div className="flex items-center gap-3 sm:w-[128px] sm:justify-end">
                     <Switch on={w.enabled} name={`${w.name} on the site`} onChange={(enabled) => act(async () => {
                       const r = await api<{ warning?: string }>(`/api/admin/offerwalls/${w.id}`, { method: "PATCH", body: { enabled } });
                       return r.warning ?? (enabled ? `${w.name} is live.` : `${w.name} is switched off.`);
@@ -73,7 +73,7 @@ export default function Offerwalls({ act, tick }: SectionProps) {
                     <button type="button" className={btn2} aria-expanded={open === w.id} onClick={() => setOpen(open === w.id ? null : w.id)}>{open === w.id ? "Close" : "Settings"}</button>
                   </div>
                   {(noSecret || !w.app_id) && (
-                    <p className="w-full text-[13px] text-[#FFC76B] max-sm:order-3">
+                    <p className="w-full text-[13px] text-[#FFC76B]">
                       {noSecret ? "Secret key missing: points from this partner are refused until you add it in Settings." : "App id missing: add it in Settings."}
                     </p>
                   )}

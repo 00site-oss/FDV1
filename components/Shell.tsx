@@ -10,8 +10,7 @@ import Logo from "./Logo";
 import NavIcon from "./NavIcon";
 import NotificationBell from "./NotificationBell";
 import PayoutRow from "./PayoutRow";
-import SidePanel from "./chat/SidePanel";
-import { openSupport } from "./chat/openSupport";
+import SidePanel, { openSupport } from "./chat/SidePanel";
 import { useAuth } from "./providers/AuthProvider";
 import { ADMIN_NAV, GUEST_NAV, isActive, userNav } from "./nav";
 
@@ -104,7 +103,7 @@ export default function Shell({ children, aside, below }: { children: React.Reac
           <div className={`flex-col gap-px ${onChat ? "hidden md:flex" : "flex"}`}>
             {guest ? below : <ActivityLog />}
             <PayoutRow />
-            <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-panel-dark px-4 py-2 text-[13px] text-gray-600 max-md:[&>a]:py-2.5 max-md:[&>span]:w-full max-md:[&>span]:text-center">
+            <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-panel-dark px-4 py-2 text-[13px] text-gray-600">
               <span>&copy; {new Date().getFullYear()} FlyDollar</span>
               <LegalLinks className="py-1 hover:text-ink hover:underline" />
             </footer>
