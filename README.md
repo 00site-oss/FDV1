@@ -117,7 +117,9 @@ activity log and cash-out options. On phones the menu is fixed to the bottom and
 
 Every page uses the same frame, `components/Shell.tsx`. Colours are named in `tailwind.config.ts`; buttons, the page
 look (`.fd-app`) and game squares are in `app/globals.css`. Headings use Montserrat and text uses Open Sans (`app/fonts`,
-loaded in `app/layout.tsx`). The backdrop is `public/lowpoly.svg`. The link preview is `app/opengraph-image.jpg`
+loaded in `app/layout.tsx`). The teal picture
+`public/lowpoly.svg` fills the whole screen and every panel is a see-through shade of it, so change a panel's `rgba` in
+`tailwind.config.ts` to make it lighter or darker. The link preview is `app/opengraph-image.jpg`
 (same file as `app/twitter-image.jpg`).
 
 The homepage is `components/Landing.tsx`. The logo mark on its own (homepage, log in, 404) is `public/mark.svg`.

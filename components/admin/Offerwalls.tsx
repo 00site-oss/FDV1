@@ -134,7 +134,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
   });
 
   return (
-    <div className={`space-y-5 border-t ${HAIR} bg-[#19050A] px-4 py-4`}>
+    <div className={`space-y-5 border-t ${HAIR} bg-deep px-4 py-4`}>
       <div>
         <p className="font-semibold">Postback URL</p>
         <p className="mt-0.5 text-[13px] text-gray-600">Paste this in the {w.name} dashboard, and set its currency to 1,000 points per $1.</p>

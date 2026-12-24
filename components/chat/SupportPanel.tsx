@@ -71,7 +71,7 @@ export function Bubbles({ msgs, staff = false, name = "Member" }: { msgs: Suppor
       {msgs.map((m) => {
         const mine = m.from_staff === staff;
         return (
-          <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end bg-[#17686D]" : "self-start bg-panel-on"}`}>
+          <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end bg-[#1B777C]" : "self-start bg-panel-on"}`}>
             <b className="block text-[13px]">{mine ? "You" : staff ? name : "FlyDollar support"}</b>
             {m.body}
           </div>

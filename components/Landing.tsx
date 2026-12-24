@@ -31,7 +31,7 @@ const EARN = [
 
 const WORTH = [["1,000", "$1.00"], ["5,000", "$5.00"], ["10,000", "$10.00"]];
 
-const RULE = "border-[#38121B]"; // hairlines between rows
+const RULE = "border-line"; // hairlines between rows
 
 /** One band of the homepage: heading on the left, content on the right (stacked on phones). */
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -110,7 +110,7 @@ export default function Landing() {
       }
     >
       {/* intro: covers the whole panel, with the logo mark large and faint behind the text */}
-      <div className="relative -m-4 flex min-h-[calc(100%+32px)] flex-col overflow-hidden bg-[#16050A] md:-m-5 md:min-h-[calc(100%+40px)]">
+      <div className="relative -m-4 flex min-h-[calc(100%+32px)] flex-col overflow-hidden md:-m-5 md:min-h-[calc(100%+40px)]">
         <div aria-hidden className="absolute -right-16 top-6 h-[230px] w-[280px] bg-[url(/mark.svg)] bg-contain bg-no-repeat opacity-[.16] md:-right-20 md:top-4 md:h-[330px] md:w-[402px]" />
         <div className="relative flex flex-1 flex-col items-start justify-center px-5 py-9 md:px-8">
           <h1 className="text-[34px] leading-[1.1] tracking-[-0.02em] md:text-[46px]">Your spare<br />minutes, paid</h1>

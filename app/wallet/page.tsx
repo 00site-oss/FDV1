@@ -129,7 +129,7 @@ function CashOut() {
                     aria-label={x.name}
                     key={x.id}
                     onClick={() => { setMethodId(x.id); setAmount(""); setAccount(""); }}
-                    className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 rounded-[8px] border-2 px-2 py-2 transition-colors ${on ? "border-mint-note bg-pine" : "border-line bg-[#16050A] hover:border-[#8A3444]"}`}
+                    className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 rounded-[8px] border-2 px-2 py-2 transition-colors ${on ? "border-mint-note bg-pine" : "border-line bg-deep hover:border-field"}`}
                   >
                     {on && <svg viewBox="0 0 24 24" aria-hidden className="absolute right-1.5 top-1.5 h-4 w-4 rounded-full bg-mint-note p-0.5 text-mint-ink" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                     <PayoutBadge name={x.name} logo={x.logo} className="!h-[38px] !w-auto max-w-full !border-0 !bg-transparent !px-0" />

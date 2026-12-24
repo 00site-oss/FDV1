@@ -20,7 +20,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel-dark md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-pop md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="flex">

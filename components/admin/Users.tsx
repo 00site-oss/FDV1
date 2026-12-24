@@ -70,7 +70,7 @@ function Manage({ u, act }: { u: AUser; act: SectionProps["act"] }) {
   );
   const row = "flex items-center justify-between gap-3";
   return (
-    <div className={`grid gap-x-8 gap-y-5 border-t ${HAIR} bg-[#19050A] px-4 py-4 lg:grid-cols-2`}>
+    <div className={`grid gap-x-8 gap-y-5 border-t ${HAIR} bg-deep px-4 py-4 lg:grid-cols-2`}>
       <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await patch({ adjust: Number(points), reason }, "Points adjusted.")) { setPoints(""); setReason(""); } }}>
         <p className="font-semibold">Adjust points</p>
         <div className="grid grid-cols-[110px_minmax(0,1fr)] gap-2">

@@ -45,7 +45,7 @@ export default function OfferwallCard({
     </>
   );
   const cls =
-    "group flex min-h-[172px] w-full flex-col items-center gap-3 rounded-[8px] border border-line border-t-[3px] bg-[#16050A] p-3 text-[14px] transition-colors hover:border-[#8A3444] hover:bg-[#1C070D] md:p-3.5";
+    "group flex min-h-[172px] w-full flex-col items-center gap-3 rounded-[8px] border border-line border-t-[3px] bg-deep p-3 text-[14px] transition-colors hover:border-field hover:bg-pine md:p-3.5";
   const style = { borderTopColor: k.accent };
   const label = `${action} ${w.name}`;
   if (href) return <Link href={href} className={cls} style={style} aria-label={label}>{inner}</Link>;
