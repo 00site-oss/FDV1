@@ -53,7 +53,7 @@ export default function Shell({ children, aside, below }: { children: React.Reac
               return (
                 <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`${cell} flex-1 whitespace-nowrap border-b-[3px] pt-[3px] ${on ? "border-brand-600 !bg-panel-on" : "border-transparent"}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {user?.role === "user" && <img src="/mark.svg" alt="" className="mr-2 hidden h-[15px] w-auto shrink-0 lg:block" />}
+                  {!admin && <img src="/mark.svg" alt="" className="mr-2 hidden h-[15px] w-auto shrink-0 min-[960px]:block" />}
                   {n.label}
                 </Link>
               );

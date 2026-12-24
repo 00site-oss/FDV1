@@ -17,7 +17,10 @@ export default function Footer({ payouts = true }: { payouts?: boolean }) {
   const methods = payouts ? all : [];
   return (
     <footer className="flex flex-col gap-x-8 gap-y-3 border-t border-line bg-panel-dark px-4 py-3 text-[13px] text-gray-600 md:flex-row md:items-center md:justify-between md:px-5">
-      {methods.length > 0 && (
+      {methods.length === 0 ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/mark.svg" alt="FlyDollar" className="h-6 w-auto self-start md:self-center" />
+      ) : (
         <section aria-label="Cash-out options" className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2">
           <span className="max-md:w-full">Cash out with</span>
           {methods.map((m) => (
