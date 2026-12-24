@@ -146,7 +146,7 @@ export default function ChatPanel() {
             Rules
           </button>
           {menu && (
-            <div className="absolute right-0 top-10 z-20 w-64 border border-line bg-panel-on p-4 text-[13px]" onMouseLeave={() => setMenu(false)}>
+            <div className="absolute right-0 top-10 z-20 w-64 border border-line bg-pop p-4 text-[13px]" onMouseLeave={() => setMenu(false)}>
               <p className="font-bold text-ink">Chat rules</p>
               <ol className="mt-2 list-decimal space-y-1 pl-5 text-gray-700">
                 <li>Be nice to each other.</li>
@@ -231,7 +231,7 @@ export default function ChatPanel() {
                 <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji} className="bg-deep px-2.5 text-[20px] leading-none text-gray-700 hover:text-mint">☺</button>
                 <button disabled={busy || !text.trim()} className="bg-brand-600 px-4 font-head text-[13px] font-bold transition-colors hover:bg-brand-700 disabled:opacity-60">Send</button>
                 {emoji && (
-                  <div className="absolute bottom-[48px] right-1 z-20 grid w-[232px] grid-cols-6 border border-line bg-panel-on p-1.5">
+                  <div className="absolute bottom-[48px] right-1 z-20 grid w-[232px] grid-cols-6 border border-line bg-pop p-1.5">
                     <button
                       type="button"
                       disabled={!state.canFly}
@@ -272,7 +272,7 @@ function Row({
   const pingsMe = !!meName && !mine && m.body.toLowerCase().includes(`@${meName.toLowerCase()}`);
   const admin = m.chatRole === "owner";
   return (
-    <div className={`group relative max-w-[92%] px-2.5 py-1.5 ${mine ? "self-end bg-[#17686D]" : "self-start bg-panel-on"} ${pingsMe ? "outline outline-1 outline-mint-note" : ""}`}>
+    <div className={`group relative max-w-[92%] px-2.5 py-1.5 ${mine ? "self-end bg-[#1B777C]" : "self-start bg-panel-on"} ${pingsMe ? "outline outline-1 outline-mint-note" : ""}`}>
       <div className="flex flex-wrap items-center gap-x-1.5 text-[13px]" title={new Date(m.created_at).toLocaleString()}>
         <Flag code={m.country} className="h-[11px] w-4" />
         <button type="button" onClick={onName} title="Options" className={`max-w-[130px] truncate font-bold hover:underline ${mine ? "text-white" : admin ? "text-brand-500" : nameColor(m.user_id)}`}>
@@ -319,7 +319,7 @@ function Locked({ earned, unlockAt }: { earned: number; unlockAt: number }) {
     <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center px-5 py-6 text-center">
       <div className={`relative h-24 w-24`}>
         <svg viewBox="0 0 108 108" className="h-full w-full -rotate-90">
-          <circle cx="54" cy="54" r={R} fill="none" stroke="#3A101A" strokeWidth="8" />
+          <circle cx="54" cy="54" r={R} fill="none" stroke="#17525A" strokeWidth="8" />
           <circle cx="54" cy="54" r={R} fill="none" stroke="#FF5468" strokeWidth="8" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -355,7 +355,7 @@ function UserMenu({
     <>
       <div className="fixed inset-0 z-20" onClick={onClose} />
       <div
-        className="absolute z-30 w-40 border border-line bg-panel-on py-1 text-[14px]"
+        className="absolute z-30 w-40 border border-line bg-pop py-1 text-[14px]"
         style={{ left: Math.max(4, Math.min(x, 80)), top: y + 2 }}
       >
         <p className="truncate border-b border-line px-4 py-1.5 text-[13px] text-gray-500">{m.name}</p>

@@ -43,7 +43,7 @@ export default function PayoutOptions({ act, tick }: SectionProps) {
                 </div>
               </div>
               {open === m.id && (
-                <div className={`border-t ${HAIR} bg-[#19050A] px-4 py-4`}>
+                <div className={`border-t ${HAIR} bg-deep px-4 py-4`}>
                   <Form
                     start={m} act={act} submit="Save" saved
                     onSave={async ({ name, description, field_label, min_points, logo, points_per_credit }) => {

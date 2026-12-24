@@ -7,15 +7,15 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // Dark wine frame on teal, red for actions, banknote mint for money and links.
+      // One teal low-poly picture behind everything. Panels are see-through shades of it; red for actions, mint for money and links.
       colors: {
         bg: "#0F3C44", // behind everything
-        deep: "#120306", // darker bands, table heads, inputs
-        surface: "#2A0B12", // cards
-        panel: { DEFAULT: "#260A11", dark: "#1F070D", on: "#3D111C" }, // the frame: main, side/logs, selected
-        line: "#5A1620", // borders and dividers
-        field: "#9A5562", // text field borders
-        ink: "#FBEFF1", // main text
+        deep: "rgba(2,18,22,.55)", // inputs, opened settings
+        panel: { DEFAULT: "rgba(3,24,29,.28)", dark: "rgba(3,24,29,.42)", on: "#17525A" }, // main, side and cards, selected
+        pop: "#0B2F36", // menus and windows that lie over the page (solid)
+        line: "rgba(190,232,234,.17)", // borders and dividers
+        field: "#6A9EA2", // text field borders
+        ink: "#F3FBFB", // main text
         mint: { DEFAULT: "#C9F0DC", note: "#BFE8D0", ink: "#06282C" }, // the banknote
         pine: { DEFAULT: "#06282C", card: "#0B3A3E", line: "#2C7A78" }, // deep green panels
         brand: {
@@ -28,18 +28,18 @@ const config: Config = {
           600: "#D9172F", // primary buttons
           700: "#B80F26", // primary buttons, hover
         },
-        // Neutrals tinted to the wine: low = subtle fills, high = light text.
+        // Neutrals tinted to the teal: low = subtle fills, high = light text.
         gray: {
-          50: "rgba(255,226,230,.04)",
-          100: "rgba(255,226,230,.09)",
-          200: "#5A1620",
-          300: "#6E2230",
-          400: "#C09AA0",
-          500: "#CBA8AE",
-          600: "#DCC1C5",
-          700: "#E6CDD1",
-          800: "#F3E1E4",
-          900: "#FBEFF1",
+          50: "rgba(214,244,245,.05)",
+          100: "rgba(214,244,245,.11)",
+          200: "rgba(190,232,234,.17)",
+          300: "#43797F",
+          400: "#93B5B8",
+          500: "#ABC8CA",
+          600: "#C2D9DA",
+          700: "#D3E5E6",
+          800: "#E6F2F2",
+          900: "#F3FBFB",
         },
         // "Good news" green, matched to the banknote.
         emerald: { 300: "#C9F0DC", 400: "#8FE0B8", 500: "#4FB98A", 600: "#17686D" },

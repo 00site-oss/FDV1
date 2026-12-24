@@ -17,7 +17,7 @@ function Mono({ icon, color, size = 26 }: { icon: string; color: string; size?: 
 /** Logo card for a cash-out option (footer row, Cash Out page, admin). */
 export default function PayoutBadge({ name, logo, className = "" }: { name: string; logo?: string | null; className?: string }) {
   const d = resolveLogo(name, logo);
-  const box = `flex h-[52px] w-[136px] items-center justify-center gap-2 overflow-hidden border border-white/20 bg-[#1C0509] px-2.5 ${className}`;
+  const box = `flex h-[52px] w-[136px] items-center justify-center gap-2 overflow-hidden border border-white/20 bg-pine px-2.5 ${className}`;
 
   if (!d) return <span className={box}><span className="truncate text-[15px] font-extrabold text-ink">{name}</span></span>;
 

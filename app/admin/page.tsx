@@ -107,7 +107,7 @@ export default function AdminPage() {
           </div>
         </nav>
 
-        <select aria-label="Admin section" value={id} onChange={(e) => open(e.target.value)} className="mb-4 h-11 w-full rounded-[4px] border border-[#6B3541] bg-deep px-3 text-[16px] font-semibold md:hidden">
+        <select aria-label="Admin section" value={id} onChange={(e) => open(e.target.value)} className="mb-4 h-11 w-full rounded-[4px] border border-field bg-deep px-3 text-[16px] font-semibold md:hidden">
           {MENU.map((g) => (
             <optgroup key={g.title} label={g.title}>
               {g.items.map((s) => <option key={s.id} value={s.id}>{s.label}{todo[s.id] ? ` (${todo[s.id]})` : ""}</option>)}

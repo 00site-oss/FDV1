@@ -65,7 +65,7 @@ function Body({ p }: { p: Profile }) {
       </section>
 
       <dl className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        <Figure k="Points earned" v={pts(p.earned)} tone="bg-[#17686D]" />
+        <Figure k="Points earned" v={pts(p.earned)} tone="bg-[#1B777C]" />
         <Figure k="Completed" v={p.stats.completed.toLocaleString()} tone="bg-brand-600" />
         <Figure k="Bonus points" v={pts(p.stats.bonus)} tone="bg-[#5A1F6B]" />
         <Figure k="Cashed out" v={usd(p.stats.cashedOut)} tone="bg-mint-note text-mint-ink" />

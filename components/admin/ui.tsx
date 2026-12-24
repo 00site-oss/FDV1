@@ -6,14 +6,14 @@ import React from "react";
 export type Act = (fn: () => Promise<string | void>) => Promise<boolean>;
 export type SectionProps = { act: Act; tick: number };
 
-export const HAIR = "border-[#38121B]"; // hairlines
-export const input = "w-full rounded-[4px] border border-[#6B3541] bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-mint";
+export const HAIR = "border-line"; // hairlines
+export const input = "w-full rounded-[4px] border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-mint";
 export const btn = "fd-btn !rounded-[4px] px-4 py-2 text-[13px] disabled:opacity-50";
-export const btn2 = "rounded-[4px] border border-[#56222E] px-3 py-1.5 text-[13px] font-medium text-gray-800 transition-colors hover:border-gray-500 hover:text-white disabled:opacity-50";
+export const btn2 = "rounded-[4px] border border-gray-300 px-3 py-1.5 text-[13px] font-medium text-gray-800 transition-colors hover:border-gray-500 hover:text-white disabled:opacity-50";
 export const danger = "rounded-[4px] px-3 py-1.5 text-[13px] font-medium text-[#FF8A96] transition-colors hover:bg-red-500/15";
 export const label = "block text-[13px] text-gray-700";
 export const box = `rounded-[6px] border ${HAIR} bg-panel-dark`;
-export const list = `${box} divide-y divide-[#38121B]`;
+export const list = `${box} divide-y divide-line`;
 
 export const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 export const num = (n: number) => Math.floor(n).toLocaleString();
@@ -39,7 +39,7 @@ export const Empty = ({ children }: { children: React.ReactNode }) => <p classNa
 export function Switch({ on, onChange, name }: { on: boolean; onChange: (v: boolean) => void; name: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={name} onClick={() => onChange(!on)} className="flex h-8 shrink-0 items-center">
-      <span className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${on ? "bg-[#2F8F6B]" : "bg-[#56222E]"}`}>
+      <span className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${on ? "bg-[#2F8F6B]" : "bg-gray-300"}`}>
         <span className={`h-4 w-4 rounded-full bg-white transition-transform ${on ? "translate-x-4" : ""}`} />
       </span>
     </button>
@@ -91,7 +91,7 @@ export function Figure({ k, children }: { k: string; children: React.ReactNode }
 
 export const TableBox = ({ children }: { children: React.ReactNode }) => (
   <div className={`${box} overflow-x-auto`}>
-    <table className="w-full text-left tabular-nums [&_td]:px-4 [&_td]:py-2.5 [&_tbody_tr]:border-t [&_tbody_tr]:border-[#38121B] [&_th]:whitespace-nowrap [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-[12px] [&_th]:font-medium [&_th]:text-gray-500">
+    <table className="w-full text-left tabular-nums [&_td]:px-4 [&_td]:py-2.5 [&_tbody_tr]:border-t [&_tbody_tr]:border-line [&_th]:whitespace-nowrap [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-[12px] [&_th]:font-medium [&_th]:text-gray-500">
       {children}
     </table>
   </div>

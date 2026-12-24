@@ -83,18 +83,18 @@ export default function NotificationBell({ className }: { className: string }) {
         </span>
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-px w-[300px] max-w-full bg-white text-[14px] text-[#33191F] shadow-[0_12px_28px_rgba(0,0,0,.5)]">
+        <div className="absolute right-0 top-full z-30 mt-px w-[300px] max-w-full bg-white text-[14px] text-[#0B2B30] shadow-[0_12px_28px_rgba(0,0,0,.5)]">
           <h2 className="bg-brand-600 px-4 py-2.5 text-[14px] text-white">Notifications</h2>
           {items.length === 0 ? (
             <p className="px-4 py-5">Nothing yet. Points, cash-outs and support replies will show here.</p>
           ) : (
-            <ul className="max-h-[340px] divide-y divide-[#E2D6D8] overflow-y-auto">
+            <ul className="max-h-[340px] divide-y divide-[#D5E3E4] overflow-y-auto">
               {items.map((i) => (
                 <li key={i.id}>
-                  <button type="button" onClick={() => go(i)} className={`block w-full px-4 py-2.5 text-left hover:bg-[#F1E9EA] ${i.unread ? "bg-[#FDF1F2]" : ""}`}>
+                  <button type="button" onClick={() => go(i)} className={`block w-full px-4 py-2.5 text-left hover:bg-[#E6F0F0] ${i.unread ? "bg-[#F0F8F8]" : ""}`}>
                     <b className="block">{title(i)}</b>
                     <span className="line-clamp-2 break-words">{i.text}</span>
-                    <span className="text-[13px] text-[#6E5359]">{timeAgo(i.at)}</span>
+                    <span className="text-[13px] text-[#4E6B6E]">{timeAgo(i.at)}</span>
                   </button>
                 </li>
               ))}

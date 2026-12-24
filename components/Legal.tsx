@@ -19,7 +19,7 @@ export const LegalLinks = ({ className = "" }: { className?: string }) => (
 export default function Legal({ href, updated, intro, sections }: { href: string; updated: string; intro: string; sections: LegalSection[] }) {
   return (
     <Shell>
-      <nav aria-label="Legal" className="mb-5 flex gap-5 border-b border-[#38121B]">
+      <nav aria-label="Legal" className="mb-5 flex gap-5 border-b border-line">
         {PAGES.map((p) => (
           <Link key={p.href} href={p.href} aria-current={p.href === href ? "page" : undefined} className={`-mb-px border-b-2 pb-2.5 font-semibold ${p.href === href ? "border-brand-500 text-ink" : "border-transparent text-gray-600 hover:text-ink"}`}>
             {p.label}
