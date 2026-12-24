@@ -612,4 +612,72 @@ if (process.env.VPN_MOCK) {
   ok(await client()("/api/auth/signup", { email, password: "secret1" }), "the email is free again");
 }
 
+// ---- instant gift cards ----
+{
+  const g = client(), h = client(), P = "/api/admin/payout-methods";
+  for (const [c, n] of [[g, "g"], [h, "h"]]) ok(await c("/api/auth/signup", { email: `gift${n}${run}@t.co`, password: "secret1" }), "join");
+  const [gid, hid] = [(await g("/api/me")).user.id, (await h("/api/me")).user.id];
+  const give = (id, n) => admin(`/api/admin/users/${id}`, { adjust: n, reason: "x" }, "PATCH");
+  ok(await give(gid, 3000), "points");
+  for (const bad of [{ currency: "XXX" }, { countries: ["zz"] }, { countries: "gb" }, { points_per_credit: 0 }])
+    assert.equal((await admin(P, { name: "x", kind: "giftcard", ...bad })).status, 400, JSON.stringify(bad));
+  const { id } = await admin(P, { name: `Amazon GBP`, kind: "giftcard", currency: "GBP", points_per_credit: 1250, countries: ["gb"] });
+  const C = `${P}/${id}/codes`, opt = async (c) => (await c("/api/wallet")).methods.find((m) => m.id === id);
+  const buy = (c, amount, points) => c("/api/wallet/withdraw", { methodId: id, amount, points });
+  const code = (n) => `AMZ${run}-${n}`;
+  assert.deepEqual((await opt(g)).amounts, [], "out of stock");
+  assert.ok(!(await g("/api/public/stats")).payoutMethods.some((m) => m.id === id), "not advertised without codes");
+  assert.equal((await g(C)).status, 403); assert.equal((await g(C, { amount: 1, codes: "x" })).status, 403);
+  for (const bad of [{ amount: 0, codes: "a" }, { amount: "x", codes: "a" }, { amount: 5, codes: " \n " }]) assert.equal((await admin(C, bad)).status, 400);
+  assert.deepEqual((({ added, skipped }) => [added, skipped])(await admin(C, { amount: 2, codes: `${code(1)}\n${code(2)}\n\n${code(1)}` })), [2, 0]);
+  assert.deepEqual((({ added, skipped }) => [added, skipped])(await admin(C, { amount: 10, codes: `${code(1).toLowerCase()}\n${code(3)}` })), [1, 1], "a code can't be loaded twice");
+  const m = await opt(g);
+  assert.deepEqual([m.amounts, m.countries], [[{ cents: 200, points: 2500 }, { cents: 1000, points: 12500 }], ["gb"]]);
+  assert.ok(!JSON.stringify(await g("/api/wallet")).includes(code(1)), "codes aren't sent before redeeming");
+  assert.equal((await g("/api/public/stats")).payoutMethods.find((x) => x.id === id).from, 2500);
+
+  const no = async (r, re) => { ok(r, "answer"); assert.match(r.declined, re); assert.equal(r.code, undefined); };
+  await no(await buy(g, 1000, 12500), /costs 12,500/);
+  await no(await buy(g, 1000, 1), /price/); // can't choose your own price
+  await no(await buy(g, 700, 100), /sold out/);
+  assert.equal((await g("/api/me")).points, 3000, "declined takes nothing");
+  const got = await buy(g, 200, 2500);
+  assert.deepEqual([got.code, got.face], [code(1), "£2.00"], "oldest code first");
+  const gw = await g("/api/wallet");
+  assert.deepEqual([gw.balance, gw.giftCards.length, gw.giftCards[0].code, gw.giftCards[0].amount_cents], [500, 1, code(1), 200]);
+  assert.ok(!gw.withdrawals.some((x) => x.id === got.id) && !(await h("/api/wallet")).giftCards.length, "shown once, only to its owner");
+  assert.equal((await g("/api/notifications")).items.filter((x) => x.id === `w${got.id}`).length, 0);
+
+  // one code left, several taps and two members at once: exactly one gets it
+  ok(await give(gid, 20000), "points"); ok(await give(hid, 20000), "points");
+  const race = await Promise.all([g, h, g, h, g, h].map((c) => buy(c, 200, 2500)));
+  assert.deepEqual([race.filter((x) => x.code).length, race.find((x) => x.code).code, race.filter((x) => x.declined).length], [1, code(2), 5]);
+  assert.equal((await g("/api/me")).points + (await h("/api/me")).points, 38000, "paid once");
+  // enough for one, two in stock
+  ok(await admin(C, { amount: 1, codes: `${code(5)}\n${code(6)}` }), "add");
+  const k = client(); ok(await k("/api/auth/signup", { email: `giftk${run}@t.co`, password: "secret1" }), "join"); ok(await give((await k("/api/me")).user.id, 1300), "points");
+  assert.equal((await Promise.all([buy(k, 100, 1250), buy(k, 100, 1250)])).filter((x) => x.code).length, 1, "can't overspend");
+  assert.equal((await k("/api/me")).points, 50);
+
+  const list = await admin(C);
+  assert.equal(list.codes.find((x) => x.code === code(1)).email, `giftg${run}@t.co`);
+  const free = list.codes.filter((x) => !x.redeemed_at);
+  assert.equal((await admin(C, { codeId: list.codes.find((x) => x.redeemed_at).id }, "DELETE")).status, 409, "used codes stay");
+  assert.equal((await admin(`${P}/${id}`, { kind: "payout" }, "PATCH")).status, 409);
+  assert.equal((await admin(`${P}/${id}`, { currency: "USD" }, "PATCH")).status, 409);
+  assert.equal((await admin(`${P}/${id}`, undefined, "DELETE")).status, 409, "unused codes aren't lost");
+  ok(await admin(`${P}/${id}`, { points_per_credit: 2000, countries: ["gb", "ie"] }, "PATCH"), "edit");
+  await no(await buy(h, 1000, 12500), /20,000/);
+  ok(await admin(`/api/admin/users/${hid}`, { banned: true }, "PATCH"), "suspend");
+  assert.equal((await buy(h, 1000, 20000)).status, 403);
+  for (const x of free) ok(await admin(C, { codeId: x.id }, "DELETE"), "remove");
+  const aw = (await admin("/api/admin/withdrawals")).withdrawals.find((x) => x.id === got.id);
+  assert.deepEqual([aw.status, aw.code, aw.amount_cents, aw.currency], ["paid", code(1), 200, "GBP"]);
+  ok(await admin(`${P}/${id}`, undefined, "DELETE"), "delete");
+  assert.ok((await g("/api/wallet")).giftCards.some((x) => x.code === code(1)), "members keep their codes");
+  const conv = await admin(P, { name: "Steam", field_label: "Email", min_points: 1000 });
+  ok(await admin(`${P}/${conv.id}`, { kind: "giftcard", currency: "EUR", points_per_credit: 1000 }, "PATCH"), "existing option becomes instant");
+  ok(await admin(`${P}/${conv.id}`, undefined, "DELETE"), "clean up");
+}
+
 console.log("E2E OK — all assertions passed");

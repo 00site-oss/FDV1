@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AuthFields } from "./AuthForm";
+import { Flags } from "./Flag";
 import PayoutBadge from "./PayoutBadge";
 import Shell from "./Shell";
 import { usd, useStats, type PublicStats } from "./useStats";
@@ -19,7 +20,7 @@ const FAQ = [
   { q: "Is FlyDollar free?", a: "Yes. Joining, taking surveys and completing offers is free." },
   { q: "How do I earn points?", a: "Open a survey or offer wall from the Earn page and complete surveys, app installs, games or tasks. Each partner shows how many points you'll get before you start." },
   { q: "When do points arrive?", a: "Automatically, as soon as the partner confirms you completed it. That's usually within minutes, sometimes longer. If a partner reverses an offer (for example for fraud or false answers), those points are taken back." },
-  { q: "How do I cash out?", a: "Go to Cash out, choose one of the available options and enter where to send your payment. Requests are checked and paid by hand." },
+  { q: "How do I cash out?", a: "Go to Cash out, choose one of the available options and enter where to send your payment. Gift cards marked Instant give you the code right away. Other requests are checked and paid by hand." },
 ];
 
 const BAND = "scroll-mt-[53px] bg-panel-dark px-5 py-6 md:px-8 md:py-7";
@@ -97,7 +98,7 @@ export default function Landing() {
               items={stats?.payoutMethods.map((m) => ({
                 key: m.id,
                 logo: <PayoutBadge name={m.name} logo={m.logo} className="!h-[34px] !w-auto max-w-full !border-0 !bg-transparent !px-0 [&_img]:!max-h-[30px]" />,
-                text: m.credits ? `From ${m.from.toLocaleString()} points` : <>From <b className="font-semibold text-ink">{usd(Math.round(m.from / 10))}</b><span className="block text-[13px] text-gray-500">{m.from.toLocaleString()} points</span></>,
+                text: m.credits ? `From ${m.from.toLocaleString()} points` : <>From <b className="font-semibold text-ink">{usd(Math.round(m.from / 10))}</b><span className="block text-[13px] text-gray-500">{m.from.toLocaleString()} points</span>{m.countries.length > 0 && <Flags codes={m.countries} />}</>,
               }))}
             />
           </div>

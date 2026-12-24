@@ -21,7 +21,8 @@ const SECTIONS: LegalSection[] = [
   ] },
   { title: "Cashing out", body: [
     "Once you reach the minimum for a cash-out option, you can request a payment on the Cash out page. The points leave your balance when you ask.",
-    "We check and pay every request by hand, so it is not instant. If we reject a request, the points go back to your balance and we may add a note with the reason.",
+    "Gift cards marked Instant give you a claim code right away. Once you have the code, it can't be exchanged or returned for points. Check that the card works in your country before you redeem it.",
+    "We check and pay all other requests by hand, so they are not instant. If we reject a request, the points go back to your balance and we may add a note with the reason.",
     "Make sure the payment details you enter are correct. We may not be able to recover a payment sent to the wrong address you gave us. Payment providers can charge their own fees.",
     "Cash-out options and their minimums can change. You are responsible for any tax on what you earn.",
   ] },
@@ -61,5 +62,5 @@ const SECTIONS: LegalSection[] = [
 ];
 
 export default function Page() {
-  return <Legal href="/terms" updated="December 23, 2026" intro="These are the rules for using FlyDollar. By creating an account or using the site, you agree to them." sections={SECTIONS} />;
+  return <Legal href="/terms" updated="December 24, 2026" intro="These are the rules for using FlyDollar. By creating an account or using the site, you agree to them." sections={SECTIONS} />;
 }

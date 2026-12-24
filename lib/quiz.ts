@@ -30,8 +30,8 @@ const DEFAULT_QUESTIONS: Question[] = [
     "Points are added automatically as soon as the partner confirms completion. Sometimes it can take longer. Partners can reverse points in cases of fraud or invalid answers."),
   Q("quizwho", "Who can join FlyDollar?", ["Anyone of any age", "Users 18 years or older", "Only people in the USA", "Only users with a bank account"], 1,
     "By joining you confirm you are 18 or over and agree to the Terms of Service and Privacy Policy."),
-  Q("quizpaid", "How are cash-out requests handled?", ["Instantly and automatically", "They are checked and paid by hand", "Only once a year", "Through a third-party app only"], 1,
-    "Go to the Cash out section, choose an available option, enter the payment details, and the request is checked and paid manually."),
+  Q("quizpaid", "How are cash-outs handled, other than instant gift cards?", ["Instantly and automatically", "They are checked and paid by hand", "Only once a year", "Through a third-party app only"], 1,
+    "Go to the Cash out section, choose an available option, enter the payment details, and the request is checked and paid manually. Only gift cards marked Instant give you the code right away."),
 ];
 
 export async function quizSettings(): Promise<QuizSettings> {

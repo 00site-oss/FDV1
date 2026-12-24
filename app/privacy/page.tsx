@@ -11,7 +11,7 @@ const SECTIONS: LegalSection[] = [
       "Account: your email address, your name if you give one, and your password. The password is stored only in a scrambled (hashed) form that we can't read.",
       "Country: worked out from your internet connection.",
       "Earnings: the surveys and offers you complete, your points, bonus codes and games.",
-      "Cash-outs: the option you choose and the payment details you enter, such as a PayPal email or wallet address.",
+      "Cash-outs: the option you choose and the payment details you enter, such as a PayPal email or wallet address. For instant gift cards, which claim code you received.",
       "Messages: what you write in chat and to Support, and when you last had the chat open.",
       "Internet connection: the IP address you use (for IPv6, the first half), kept for up to 90 days, and whether it belongs to a VPN, a home or a mobile network. We use this to find VPNs and second accounts.",
       "Sign-up quiz: if you don't pass, your email address and connection are kept for up to 30 days so we know when you can try again.",
@@ -63,5 +63,5 @@ const SECTIONS: LegalSection[] = [
 ];
 
 export default function Page() {
-  return <Legal href="/privacy" updated="December 23, 2026" intro="This page explains what FlyDollar knows about you, why, and who else sees it." sections={SECTIONS} />;
+  return <Legal href="/privacy" updated="December 24, 2026" intro="This page explains what FlyDollar knows about you, why, and who else sees it." sections={SECTIONS} />;
 }
