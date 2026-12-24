@@ -10,7 +10,7 @@ import Logo from "./Logo";
 import NavIcon from "./NavIcon";
 import NotificationBell from "./NotificationBell";
 import PayoutRow from "./PayoutRow";
-import SidePanel from "./chat/SidePanel";
+import SidePanel, { openSupport } from "./chat/SidePanel";
 import { useAuth } from "./providers/AuthProvider";
 import { ADMIN_NAV, GUEST_NAV, isActive, userNav } from "./nav";
 
@@ -26,7 +26,7 @@ const cell = "flex min-h-[52px] items-center justify-center bg-panel px-3 font-h
 export default function Shell({ children, aside, below }: { children: React.ReactNode; aside?: React.ReactNode; below?: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, points, logout, gameOpen } = useAuth();
+  const { user, points, logout, gameOpen, banned, flag } = useAuth();
   const admin = user?.role === "admin";
   const guest = !user;
   const onChat = pathname === "/chat";
@@ -79,6 +79,15 @@ export default function Shell({ children, aside, below }: { children: React.Reac
             </button>
           )}
         </header>
+
+        {banned && (
+          <div role="alert" className="bg-[#FFD9DD] px-4 py-3 text-[#5A0A16] md:px-5">
+            <b>Your account is suspended.</b>{" "}
+            {flag === "vpn" ? "We noticed a VPN or proxy when you logged in. " : flag === "household" ? "Another account already uses your home internet connection. " : ""}
+            You can&apos;t earn, chat or cash out. If this is a mistake,{" "}
+            <button type="button" onClick={() => { openSupport(); if (window.innerWidth < 768) router.push("/chat"); }} className="font-semibold underline">write to Support</button>.
+          </div>
+        )}
 
         <div className={`flex gap-px ${onChat ? "min-h-0 flex-1" : ""}`}>
           {!onChat && <main className="min-w-0 flex-1 bg-panel p-4 md:min-h-[434px] md:p-5">{children}</main>}

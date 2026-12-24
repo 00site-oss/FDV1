@@ -9,7 +9,7 @@ export const GET = route(async () => {
   const [[t], recent, methods, min] = await Promise.all([
     query(
       `SELECT
-         (SELECT count(*)::int FROM users WHERE role = 'user') AS members,
+         (SELECT count(*)::int FROM users WHERE role = 'user' AND deleted_at IS NULL) AS members,
          (SELECT COALESCE(sum(usd_cents),0)::int FROM withdrawals WHERE status = 'paid') AS paid_cents,
          (SELECT count(*)::int FROM offer_conversions WHERE kind = 'credit' AND NOT reversed) AS offers_done`
     ),

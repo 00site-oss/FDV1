@@ -114,7 +114,7 @@ function CashOut() {
       <section id="request" className={`scroll-mt-[65px] ${card} mb-3`}>
         <h2 className="text-[17px] leading-tight">Request a cash out</h2>
         {banned ? (
-          <p className="mt-2 text-[14px] text-red-400">Your account is banned, so cash outs are not available.</p>
+          <p className="mt-2 text-[14px] text-red-400">Not available while your account is suspended.</p>
         ) : w.methods.length === 0 ? (
           <p className="mt-2 text-[14px] text-gray-600">Cash-out options are coming soon. Keep earning — your points are safe.</p>
         ) : (

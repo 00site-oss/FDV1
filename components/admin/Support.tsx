@@ -55,7 +55,7 @@ export default function Support({ act, tick }: SectionProps) {
           </ul>
           {t ? (
             <div className={`${box} p-4`}>
-              <p className="break-all font-semibold">{t.name || "No name"} <span className="font-normal text-gray-500">{t.email}, #{t.user_id}{t.banned && ", banned"}</span></p>
+              <p className="break-all font-semibold">{t.name || "No name"} <span className="font-normal text-gray-500">{t.email}, #{t.user_id}{t.banned && ", suspended"}</span></p>
               <div className="max-h-[360px] overflow-y-auto"><Bubbles msgs={msgs} staff name={t.name || t.email} /></div>
               <form className="mt-3 flex items-end gap-2" onSubmit={send}>
                 <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} rows={2} aria-label="Your reply" placeholder="Your reply" className={input} />

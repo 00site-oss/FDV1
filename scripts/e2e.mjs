@@ -462,4 +462,90 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   assert.equal(await cash(m1), undefined, "banned members are hidden");
 }
 
+// --- automatic checks: needs the server started with PROXYCHECK_URL=http://127.0.0.1:3999 ---
+if (process.env.VPN_MOCK) {
+  const { createServer } = await import("node:http");
+  const seen = [];
+  const mock = createServer((req, res) => {
+    const ip = decodeURIComponent(req.url.slice(1).split("?")[0]);
+    seen.push(req.url);
+    const n = Number(ip.split(".")[0]);
+    const type = { 81: "Wireless", 82: "Business" }[n] ?? "Residential";
+    const vpn = n === 85;
+    if (n === 86) return res.writeHead(429).end(JSON.stringify({ status: "denied", message: "quota used up" }));
+    const ok = { network: { asn: n === 84 ? "AS36183" : "AS100", type }, device_estimate: { address: n === 83 ? 500 : 3 }, detections: { vpn: vpn || n === 84, proxy: false, tor: false, anonymous: vpn || n === 84 } };
+    res.end(JSON.stringify({ status: "ok", [ip.includes(":") ? "2a01:0:0:1::9" : ip]: ok }));
+  }).listen(3999);
+  const r = () => Math.floor(Math.random() * 254) + 1;
+  const tail = `${r()}.${r()}.${r()}`;
+  const join = async (ip, tag) => {
+    const c = client({ "x-forwarded-for": ip });
+    const email = `g${tag}${run}@t.co`;
+    ok(await c("/api/auth/signup", { email, password: "secret1", name: tag }), `join ${tag}`);
+    const me = await c("/api/me");
+    const row = (await admin("/api/admin/users")).users.find((u) => u.email === email);
+    return { c, email, me, row, id: me.user.id };
+  };
+  const state = (x) => [x.me.banned, x.row.flag];
+
+  assert.deepEqual(state(await join(`85.${tail}`, "vpn")), [true, "vpn"], "vpn is suspended");
+  const h1 = await join(`90.${tail}`, "h1"), h2 = await join(`90.${tail}`, "h2");
+  assert.deepEqual([state(h1), state(h2)], [[false, ""], [true, "household"]], "second account at home is suspended, first is not");
+  assert.match(h2.row.flag_note, new RegExp(`#${h1.id}$`));
+  for (const n of [81, 82, 83, 84, 86]) {
+    assert.deepEqual(state(await join(`${n}.${tail}`, `a${n}`)), [false, ""], `${n}: first account fine`);
+    assert.deepEqual(state(await join(`${n}.${tail}`, `b${n}`)), [false, "household"], `${n}: shared connection only flagged`);
+  }
+  assert.equal((await admin("/api/admin/guard")).last_status, "quota used up", "problems are shown to the admin");
+  const net = `2a01:${r().toString(16)}:${r().toString(16)}:${r().toString(16)}`;
+  const v1 = await join(`${net}::1`, "v1"), v2 = await join(`${net}:9:8:7:6`, "v2");
+  assert.deepEqual([state(v1), state(v2)], [[false, ""], [true, "household"]], "same IPv6 home");
+
+  // login counts too: an account made elsewhere is caught when it logs in at the same home
+  const away = await join(`91.${tail}`, "away");
+  const at = client({ "x-forwarded-for": `90.${tail}` });
+  ok(await at("/api/auth/login", { email: away.email, password: "secret1" }), "suspended members can still log in");
+  assert.equal((await at("/api/me")).flag, "household");
+  assert.equal((await at("/api/offerwalls/cpx")).status, 403, "no offers while suspended");
+  ok(await at("/api/support", { body: "It's my sister's account" }), "and write to support");
+  // the admin reopens it: the next login leaves it alone
+  ok(await admin(`/api/admin/users/${away.id}`, { banned: false }, "PATCH"), "reopen");
+  ok(await at("/api/auth/login", { email: away.email, password: "secret1" }), "login again");
+  assert.equal((await at("/api/me")).banned, false, "stays open");
+
+  // the key is used but never shown
+  ok(await admin("/api/admin/guard", { key: "test-key" }, "PUT"), "key");
+  assert.equal((await a("/api/admin/guard")).status, 403);
+  await join(`92.${tail}`, "k");
+  assert.ok(seen.at(-1).includes("key=test-key"));
+  const g = await admin("/api/admin/guard");
+  assert.deepEqual([g.has_key, g.last_status, JSON.stringify(g).includes("test-key")], [true, "ok", false]);
+  ok(await admin("/api/admin/guard", { key: "" }, "PUT"), "key removed");
+  mock.close();
+}
+
+// --- deleting a member ---
+{
+  const d = client();
+  const email = `del${run}@t.co`;
+  ok(await d("/api/auth/signup", { email, password: "secret1", name: "Dee" }), "join");
+  const id = (await d("/api/me")).user.id;
+  ok(await d("/api/support", { body: "please delete me" }), "support");
+  ok(await admin(`/api/admin/users/${id}`, { adjust: 3000, reason: "x" }, "PATCH"), "points");
+  const pay = await admin("/api/admin/payout-methods", { name: `Del${run}`, field_label: "Email", min_points: 1000 });
+  const w = await d("/api/wallet/withdraw", { methodId: pay.id, points: 1000, account: "dee@pay.co" }); ok(w, "cash out");
+  const del = (e) => admin(`/api/admin/users/${id}`, { email: e }, "DELETE");
+  assert.equal((await d(`/api/admin/users/${id}`, { email }, "DELETE")).status, 403, "members can't delete");
+  assert.equal((await del("other@t.co")).status, 400, "email must match");
+  assert.equal((await del(email)).status, 409, "not while a cash-out waits");
+  ok(await admin(`/api/admin/withdrawals/${w.id}`, { status: "paid" }, "PATCH"), "pay");
+  ok(await del(email), "delete");
+  assert.equal((await d("/api/me")).status, 401, "signed out everywhere");
+  assert.equal((await d("/api/auth/login", { email, password: "secret1" })).status, 401);
+  const all = JSON.stringify([await admin("/api/admin/users"), await admin("/api/admin/withdrawals"), await admin("/api/admin/support"), await admin("/api/logs")]);
+  assert.ok(!all.includes(email) && !all.includes("dee@pay.co") && !all.includes('"Dee"'), "no personal data left");
+  assert.ok((await admin("/api/admin/withdrawals")).withdrawals.some((x) => x.id === w.id), "payment record stays");
+  ok(await client()("/api/auth/signup", { email, password: "secret1" }), "the email is free again");
+}
+
 console.log("E2E OK — all assertions passed");

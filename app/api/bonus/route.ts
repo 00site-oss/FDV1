@@ -1,3 +1,4 @@
+import { SUSPENDED } from "@/lib/guard";
 import { route, body, HttpError } from "@/lib/api";
 import { one, query, tx } from "@/lib/db";
 import { BONUS_MAX_WRONG_PER_HOUR, CODE_RE, normCode } from "@/lib/bonus";
@@ -40,7 +41,7 @@ export const POST = route(async (req, _ctx, user) => {
   try {
     return await tx(async (q) => {
       const [u] = await q("SELECT banned FROM users WHERE id = $1 FOR UPDATE", [user.id]);
-      if (u?.banned) throw new HttpError(403, "Your account is banned.");
+      if (u?.banned) throw new HttpError(403, SUSPENDED);
       const [c] = await q("SELECT * FROM bonus_codes WHERE code = $1 FOR UPDATE", [code]);
       if (!c || !c.enabled || (c.user_id && c.user_id !== user.id)) throw new HttpError(404, "That code doesn't exist.");
       if (c.expires_at && new Date(c.expires_at) <= new Date()) throw new HttpError(410, "That code has expired.");

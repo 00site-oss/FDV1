@@ -1,3 +1,4 @@
+import { SUSPENDED } from "@/lib/guard";
 import { route, body, HttpError } from "@/lib/api";
 import { tx } from "@/lib/db";
 import { pointsToCents, wallet } from "@/lib/rewards";
@@ -12,7 +13,7 @@ export const POST = route(async (req, _ctx, user) => {
 
   return tx(async (q) => {
     const [u] = await q("SELECT banned FROM users WHERE id = $1 FOR UPDATE", [user.id]);
-    if (u?.banned) throw new HttpError(403, "Your account is banned.");
+    if (u?.banned) throw new HttpError(403, SUSPENDED);
     const [m] = await q("SELECT id, name, min_points, kind, points_per_credit FROM payout_methods WHERE id = $1 AND enabled", [Number(b.methodId)]);
     if (!m) throw new HttpError(400, "Choose a cash-out option.");
     if (m.kind === "credits") {

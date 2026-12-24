@@ -1,3 +1,4 @@
+import { SUSPENDED } from "@/lib/guard";
 import { route, body, HttpError } from "@/lib/api";
 import { one, query } from "@/lib/db";
 import { CHAT_UNLOCK, wallet } from "@/lib/rewards";
@@ -18,7 +19,7 @@ async function access(user: { id: number; role: string }) {
   ]);
   const myRole: ChatRole = u?.chat_role === "mod" && !u?.banned ? "mod" : "user";
   const unlocked = w.earned >= CHAT_UNLOCK || myRole === "mod";
-  const reason = u?.banned ? "Your account is banned." : u?.chat_muted ? "You've been muted." : "";
+  const reason = u?.banned ? SUSPENDED : u?.chat_muted ? "You've been muted." : "";
   return { unlocked, canPost: unlocked && !reason, canFly: w.earned >= FLY_UNLOCK, earned: w.earned, reason, myRole, canDeleteOwn: !!u?.chat_can_delete };
 }
 

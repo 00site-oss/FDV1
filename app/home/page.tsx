@@ -28,7 +28,6 @@ export default function EarnPage() {
         1,000 points is $1.{" "}
         {min !== undefined && (left > 0 ? `You need ${left.toLocaleString()} more to cash out.` : <Link href="/wallet" className="font-semibold text-brand-400 hover:underline">You can cash out now.</Link>)}
       </p>
-      {banned && <p className="mb-4 bg-red-500/15 px-4 py-3 text-red-300">Your account is banned, so offerwalls are not available.</p>}
       {walls === null ? (
         <p className="text-gray-500">Loading…</p>
       ) : (

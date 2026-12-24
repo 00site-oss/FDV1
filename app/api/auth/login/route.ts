@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { route, body, HttpError } from "@/lib/api";
 import { one } from "@/lib/db";
 import { createSession } from "@/lib/auth";
+import { checkAccount } from "@/lib/guard";
 
 export const POST = route(async (req) => {
   const b = await body<{ email?: string; password?: string }>(req);
@@ -12,6 +13,7 @@ export const POST = route(async (req) => {
   );
   if (!u || !(await bcrypt.compare(b.password ?? "", u.password_hash)))
     throw new HttpError(401, "Incorrect email or password.");
+  await checkAccount(u.id, req);
   await createSession(u.id);
   return { ok: true, role: u.role };
 }, { public: true });

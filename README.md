@@ -80,6 +80,14 @@ Conversions, Postback log) and **Set-up** (Payout options, Bonus codes, Game). E
 `components/admin`; shared buttons, switches and lists are in `components/admin/ui.tsx`. The open section is in the
 address (`/admin#users`). Admins can also delete chat messages from the Chat page.
 
+## Automatic account checks
+
+`lib/guard.ts` runs at every sign-up and login. A VPN, proxy or Tor suspends the account. If another member already uses
+the same home connection, the newer account is suspended. On connections strangers can share (mobile data, offices,
+Apple Private Relay, unknown) it is only flagged. Everything shows in **Admin → Users**; reopening an account also turns
+its checks off. The IP lookup is proxycheck.io (1,000 a day free with a key): add the key in Admin → Users. If the
+service is down, nobody is suspended. Members can be deleted there too (personal data goes, payment records stay).
+
 ## Terms and privacy
 
 `/terms` and `/privacy` (text in `app/terms/page.tsx` and `app/privacy/page.tsx`), linked at the bottom of every member
@@ -94,7 +102,7 @@ activity log and cash-out options. On phones the menu is fixed to the bottom and
 - **Chat**: the FlyDollar emoji (`public/emoji-fly.svg`) unlocks at 1,000 points from surveys and offers. Change it in
   `lib/chatEmoji.ts`.
 - **Support**: members write from the Support side of the chat panel (also when chat is locked or they are
-  banned). Answer in **Admin → Support**; members get a notification.
+  suspended). Answer in **Admin → Support**; members get a notification.
 - **Notifications** (bell): points from partners, chargebacks, admin adjustments, handled cash-outs and
   support replies. Built from the existing tables in `app/api/notifications/route.ts`.
 - **Logs**: everyone sees who earned and who was paid. Chargebacks and pending cash-outs are shown only to the

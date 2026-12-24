@@ -40,6 +40,34 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS chat_can_delete BOOLEAN NOT NULL DEFA
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS notif_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(); -- newer events count as unread notifications
 
+-- Automatic checks (lib/guard.ts). flag: '' | 'vpn' | 'household'. banned + flag = suspended by a check;
+-- flag alone = waiting for the admin to look at it. trusted = cleared by the admin, checks are skipped.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS flag       TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS flag_note  TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS flagged_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS trusted    BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ; -- personal data removed, only points and payment records stay
+CREATE TABLE IF NOT EXISTS user_networks (
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  network TEXT NOT NULL,                     -- IPv4 address or IPv6 /64
+  last_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, network)
+);
+CREATE INDEX IF NOT EXISTS user_networks_network_idx ON user_networks(network);
+CREATE TABLE IF NOT EXISTS ip_checks (
+  network    TEXT PRIMARY KEY,
+  vpn        BOOLEAN NOT NULL,
+  kind       TEXT NOT NULL DEFAULT '',
+  checked_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS guard_settings (
+  id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  vpn_key     TEXT NOT NULL DEFAULT '',      -- proxycheck.io API key
+  last_status TEXT NOT NULL DEFAULT '',
+  last_at     TIMESTAMPTZ
+);
+INSERT INTO guard_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
 -- Every change to a user's points. Balance = SUM(delta).
 -- kind: offer (offerwall credit), reversal (chargeback), withdrawal, refund (rejected withdrawal), admin
 CREATE TABLE IF NOT EXISTS points_ledger (

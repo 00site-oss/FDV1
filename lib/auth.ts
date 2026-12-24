@@ -45,7 +45,7 @@ export async function currentUser(): Promise<SessionUser | null> {
   try {
     const { payload } = await jwtVerify(token, secret());
     return await one<SessionUser>(
-      "SELECT id, email, name, role, country FROM users WHERE id = $1",
+      "SELECT id, email, name, role, country FROM users WHERE id = $1 AND deleted_at IS NULL",
       [payload.uid as number]
     );
   } catch {
