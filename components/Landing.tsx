@@ -64,50 +64,42 @@ function Step({ n, id, title, text, items, empty }: { n: number; id: string; tit
   );
 }
 
-const LINE = { fill: "none", stroke: "currentColor", strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round", vectorEffect: "non-scaling-stroke" } as const;
+/** A line across that turns up at both ends. */
+const UpLine = () => <span aria-hidden className="absolute inset-x-0 bottom-0 h-2.5 border-x-2 border-b-2 border-seam" />;
 
-/** Three short strokes flying off one side of the headline. */
-const Rays = ({ className }: { className: string }) => (
-  <svg viewBox="0 0 30 60" aria-hidden className={`absolute top-1/2 h-[46px] w-[23px] -translate-y-1/2 md:h-[60px] md:w-[30px] ${className}`}><path {...LINE} d="M26 17L15 3M22 30H3M26 43L12 55" /></svg>
-);
-
-/** Half a frame: a line that folds back at both ends and leaves the middle open for what's inside. */
-const Bracket = ({ flip, children }: { flip?: boolean; children: React.ReactNode }) => (
-  <div className="relative flex h-[34px] items-center justify-center text-seam">
-    <svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden className={`absolute inset-0 h-full w-full overflow-visible ${flip ? "-scale-y-100" : ""}`}><path {...LINE} d="M24 6H0L4 32H96L100 6H76" /></svg>
-    {children}
+/** One row under the headline: a question on the left, where to go on the right. */
+const WayIn = ({ ask, children }: { ask: string; children: React.ReactNode }) => (
+  <div className="grid grid-cols-[2fr_3fr] items-center gap-x-2.5 px-[18px] py-4 md:px-[26px] md:py-5">
+    <p className="pr-1 leading-snug text-gray-700 md:text-[15px]">{ask}</p>
+    <div className="pl-3 md:pl-5">{children}</div>
   </div>
 );
 
-/** Letters made of bars, as high as the capitals around them. */
-const Bars = ({ w, d }: { w: number; d: string }) => (
-  <svg viewBox={`0 0 ${w} 35`} className="ml-[.12em] inline-block h-[.7em] w-auto align-baseline" fill="currentColor"><path d={d} /></svg>
-);
-
-/** Top of the homepage: the headline in its frame, and the way in. */
+/** Top of the homepage: logo, the headline in a box, and under it two rows split by a double line. */
 function Intro() {
   return (
-    <div className="flex flex-col items-center py-4 text-center md:min-h-[332px] md:justify-center md:py-2">
-      <div className="mx-9 md:mx-12">
-        <Bracket>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/mark.svg" alt="" className="relative -top-3 h-[34px] w-auto" />
-        </Bracket>
-        <div className="relative px-1 py-3 md:px-3">
-          <Rays className="right-full mr-2.5 text-seam md:mr-3" />
-          <h1 className="text-[28px] leading-[1.15] tracking-[-0.02em] md:whitespace-nowrap md:text-[34px]">Your spare <br className="md:hidden" />minutes, paid</h1>
-          <Rays className="left-full ml-2.5 -scale-x-100 text-seam md:ml-3" />
-        </div>
-        <Bracket flip><span className="relative top-2 font-head text-[16px] font-bold text-ink md:text-[18px]">since 2026</span></Bracket>
+    <div className="mx-auto max-w-[620px] md:py-3">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/mark.svg" alt="" className="h-8 w-auto" />
+      <div className="mt-3 border-2 border-seam bg-panel-dark px-4 py-6 md:px-6 md:py-8">
+        <h1 className="[text-wrap:balance] text-[28px] leading-[1.15] tracking-[-0.02em] md:text-[36px]">Your spare minutes, paid</h1>
+        <p className="mt-2 [text-wrap:balance] text-gray-700 md:text-[15px]">Surveys, apps, games and quick tasks. Since 2026.</p>
       </div>
-      <span aria-hidden className="mt-6 h-3 w-full max-w-[540px] rounded-t-[2px] border-x-[3px] border-t-[3px] border-seam" />
-      <svg viewBox="0 0 24 34" aria-hidden className="mt-1 h-7 w-5 text-seam"><path {...LINE} d="M12 2v29M3 22l9 9 9-9" /></svg>
-      <Link href="/signup" aria-label="Join free" className="mt-1 whitespace-nowrap rounded-[4px] px-3 py-1 font-head text-[34px] font-extrabold leading-[1.15] transition-colors hover:text-mint md:text-[38px]">
-        JOIN{" "}
-        <span aria-hidden className="text-brand-600">
-          <Bars w={25} d="M0 0h25v8H0zM0 13.5h22v8H0zM0 27h8v8H0z" /><span className="ml-[.1em]">R</span><Bars w={25} d="M0 0h25v8H0zM0 13.5h25v8H0zM0 27h25v8H0z" /><Bars w={36} d="M0 0h22v8H0zM6 13.5h22v8H6zM12 27h24v8H12z" />
-        </span>
-      </Link>
+      <div className="relative h-2.5"><UpLine /></div>
+      <div className="relative">
+        {/* the double line between the two columns */}
+        <span aria-hidden className="absolute inset-0 grid grid-cols-[2fr_3fr] gap-x-2.5"><span className="border-r-2 border-seam" /><span className="border-l-2 border-seam" /></span>
+        <div className="relative">
+          <WayIn ask="New here?"><Link href="/signup" className="fd-btn inline-block px-6 py-2.5 text-[15px]">Join free</Link></WayIn>
+          <UpLine />
+        </div>
+        <div className="relative">
+          <WayIn ask="Already a member?"><Link href="/login" className="font-head text-[15px] font-bold text-brand-400 hover:underline">Log in</Link></WayIn>
+          <span aria-hidden className="absolute inset-0 grid grid-cols-[2fr_3fr] items-end gap-x-2.5 pointer-events-none">
+            <span className="h-2.5 border-b-2 border-l-2 border-seam" /><span className="h-2.5 border-b-2 border-r-2 border-seam" />
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

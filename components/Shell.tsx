@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import ActivityLog from "./ActivityLog";
@@ -18,15 +18,33 @@ const PUBLIC_NAV = GUEST_NAV.filter((n) => !n.href.includes("?"));
 const cell = "flex items-center justify-center font-head text-[14px] font-semibold transition-colors hover:bg-panel-on";
 const EDGE = "border-seam md:border-x-2"; // the sides of the page frame
 
-/** Log in / Sign up: the word on a line that ends in a slash. */
-const GuestLink = ({ href, on, className = "", children }: { href: string; on: boolean; className?: string; children: string }) => (
-  <Link href={href} aria-current={on ? "page" : undefined} className={`group flex shrink-0 items-center font-head text-[13px] font-semibold uppercase tracking-[.02em] transition-colors hover:text-mint min-[400px]:text-[14px] ${on ? "text-mint" : ""} ${className}`}>
-    <span className="relative flex h-[30px] items-center whitespace-nowrap border-b-[3px] border-seam pl-4 pr-1.5">
-      {children}
-      <svg viewBox="0 0 14 30" aria-hidden className="absolute -bottom-[3px] left-full h-[30px] w-[14px] overflow-visible text-seam"><path d="M0 28.5L13 3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
-    </span>
-  </Link>
-);
+/**
+ * Log in and Sign up as two icons on one stepped line. The first press shows the word to the right of the icon,
+ * the next one opens the page. With the keyboard the word shows on focus.
+ */
+function GuestButtons() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState<string | null>(null);
+  useEffect(() => setOpen(pathname), [pathname]); // on the page itself its word stays visible
+  return (
+    <div className="flex items-center px-3 md:px-4">
+      {[["/login", "Log in", "login", "border-x-2 border-t-2"], ["/signup", "Sign up", "signup", "border-b-2 border-r-2"]].map(([href, label, icon, line]) => {
+        const on = open === href;
+        return (
+          <Link
+            key={href} href={href} aria-label={label} title={label} aria-current={pathname === href ? "page" : undefined}
+            onClick={(e) => { if (!on) { e.preventDefault(); setOpen(href); } }}
+            onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setOpen(href); }}
+            className={`flex h-[36px] items-center border-[#3A8A8C] px-3 font-head text-[13px] font-semibold uppercase tracking-[.02em] transition-colors hover:text-mint ${line} ${on ? "text-mint" : ""}`}
+          >
+            <NavIcon name={icon} className="h-[21px] w-[21px] shrink-0" />
+            <span aria-hidden className={`overflow-hidden whitespace-nowrap transition-[max-width,padding] duration-200 motion-reduce:transition-none ${on ? "max-w-[80px] pl-2" : "max-w-0"}`}>{label}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
 
 /** Bottom of a frame: three lines with a dot between them. */
 const DotLine = () => (
@@ -90,10 +108,7 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
               </>
             )}
             {guest ? (
-              <div className="flex pl-1 pr-[22px] md:pr-6">
-                <GuestLink href="/login" on={pathname === "/login"}>Log in</GuestLink>
-                <GuestLink href="/signup" on={pathname === "/signup"}>Sign up</GuestLink>
-              </div>
+              <GuestButtons />
             ) : (
               <button type="button" onClick={out} title="Log out" aria-label="Log out" className={`${cell} w-11 md:w-12`}><NavIcon name="logout" className="h-[21px] w-[21px]" /></button>
             )}
