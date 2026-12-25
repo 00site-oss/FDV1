@@ -95,11 +95,12 @@ function CashOut() {
     setBusy(true);
     setMsg(null);
     try {
-      const r = await api<{ id: number }>("/api/wallet/withdraw", { body: { methodId: m.id, points: n, account } });
+      const r = await api<{ id: number; sent?: { ltc: string } }>("/api/wallet/withdraw", { body: { methodId: m.id, points: n, account } });
       setMsg({
         ok: true,
         text: isCredits
           ? `Request #${r.id} sent. Once the admin approves it, your code shows in your Profile. Press Redeem there to add the credits.`
+          : r.sent ? `${r.sent.ltc} LTC is on its way to your wallet. It can take a few minutes to arrive.`
           : `Request #${r.id} sent. You can follow it in your Profile.`,
       });
       choose(null);

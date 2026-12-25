@@ -6,7 +6,9 @@ import PayoutBadge from "@/components/PayoutBadge";
 import { money } from "@/lib/money";
 import { Empty, Head, Loading, Status, Tabs, btn, btn2, danger, input, list, num, usd, when, type SectionProps } from "./ui";
 
-type Withdrawal = { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; email: string; name: string | null; credits: number; code: string | null; amount_cents: number | null; currency: string | null; logo: string; banned: boolean };
+type Withdrawal = { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; email: string; name: string | null; credits: number; code: string | null; amount_cents: number | null; currency: string | null; logo: string; banned: boolean; auto_note: string; auto_state: string; tx_url: string; ltc: boolean | null };
+
+const confirmBox = (text: string) => window.confirm(text);
 
 /** Requests from members: send the money, mark it paid. */
 export default function CashOuts({ act, tick }: SectionProps) {
@@ -25,12 +27,15 @@ export default function CashOuts({ act, tick }: SectionProps) {
     });
     if (ok) setAsk(null);
   };
+  const send = (w: Withdrawal, again = false) =>
+    confirmBox(again ? `Only go on if your Plisio account shows that #${w.id} did NOT go out. Send ${usd(w.usd_cents)} in LTC now?` : `Send ${usd(w.usd_cents)} in LTC to ${w.account}? This can't be undone.`) &&
+    act(async () => { const r = await api<{ ltc: string }>(`/api/admin/withdrawals/${w.id}/send`, { body: { again } }); return `#${w.id}: ${r.ltc} LTC sent.`; });
   const shown = rows?.filter((w) => show === "all" || w.status === "pending");
 
   return (
     <>
       <Head title="Cash-outs" action={<Tabs value={show} onChange={setShow} options={[["todo", "To do"], ["all", "All"]]} />}>
-        Send the payment yourself, then mark it paid. For FlyDollar Credits there is nothing to send: a code is made for the member. Instant gift cards are delivered by themselves and listed under All.
+        Send the payment yourself, then mark it paid. For FlyDollar Credits there is nothing to send: a code is made for the member. Instant gift cards are delivered by themselves and listed under All. LTC can go out by itself: see Crypto payouts.
       </Head>
       {!shown ? <Loading /> : !shown.length ? <Empty>{show === "todo" ? "Nothing to pay right now." : "No cash-out requests yet."}</Empty> : (
         <ul className={list}>
@@ -50,13 +55,18 @@ export default function CashOuts({ act, tick }: SectionProps) {
                   <span className="block text-[13px] text-gray-500">{when(w.created_at)}</span>
                 </p>
                 {w.status === "pending" ? (
-                  <div className="flex gap-1">
+                  <div className="flex flex-wrap gap-1">
+                    {w.ltc && !w.auto_state && <button type="button" className={btn} onClick={() => send(w)}>Send LTC</button>}
+                    {w.ltc && w.auto_state === "check" && <button type="button" className={btn2} onClick={() => send(w, true)}>Send again</button>}
                     <button type="button" className={btn2} onClick={() => setAsk({ id: w.id, status: "paid", note: "" })}>Mark paid</button>
                     <button type="button" className={danger} onClick={() => setAsk({ id: w.id, status: "rejected", note: "" })}>Reject</button>
                   </div>
                 ) : <Status tone={w.status === "paid" ? "good" : "bad"}>{w.amount_cents ? "Delivered" : w.status === "paid" ? "Paid" : "Rejected"}</Status>}
               </div>
-              {w.note && <p className="mt-1 text-[13px] text-gray-500">Note: {w.note}</p>}
+              {w.status === "pending" && w.auto_state === "check" && <p className="mt-2 rounded-[4px] bg-red-500/15 px-3 py-2 text-[13px] text-red-300">Look in your Plisio account first: this may already be sent. {w.auto_note} If it is there, press Mark paid.</p>}
+              {w.status === "pending" && w.auto_state === "sending" && <p className="mt-1 text-[13px] text-amber-300">LTC is being sent now.</p>}
+              {w.status === "pending" && !w.auto_state && w.auto_note && <p className="mt-1 text-[13px] text-amber-300">Waits for you: {w.auto_note}</p>}
+              {w.note && <p className="mt-1 text-[13px] text-gray-500">Note: {w.note}{w.tx_url && <> <a href={w.tx_url} target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:underline">Transaction</a></>}</p>}
               {ask?.id === w.id && w.status === "pending" && (
                 <form onSubmit={(e) => { e.preventDefault(); confirm(w); }} className="mt-3 flex flex-wrap gap-2">
                   <input autoFocus value={ask.note} onChange={(e) => setAsk({ ...ask, note: e.target.value })} className={`${input} min-w-[200px] flex-1`}

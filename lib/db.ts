@@ -269,6 +269,23 @@ CREATE TABLE IF NOT EXISTS withdrawals (
 );
 ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS credits INT NOT NULL DEFAULT 0;  -- credits cash-outs: how many credits
 ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS code TEXT;                       -- credits cash-outs: the code made on approval
+-- Automatic LTC cash-outs through Plisio (lib/cryptopay.ts). auto_state: '' not tried | sending | sent | check (unclear, the admin looks)
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS auto_state TEXT NOT NULL DEFAULT '';
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS auto_note  TEXT NOT NULL DEFAULT '';  -- for the admin: why it waits
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS auto_at    TIMESTAMPTZ;
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS payout_id  TEXT NOT NULL DEFAULT '';
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS tx_url     TEXT NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS crypto_settings (
+  id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  enabled     BOOLEAN NOT NULL DEFAULT false,
+  method_id   INT REFERENCES payout_methods(id) ON DELETE SET NULL,
+  key_enc     TEXT NOT NULL DEFAULT '',      -- encrypted
+  proxy_enc   TEXT NOT NULL DEFAULT '',      -- encrypted
+  max_cents   INT NOT NULL DEFAULT 500,
+  day_cents   INT NOT NULL DEFAULT 2500,
+  first_waits BOOLEAN NOT NULL DEFAULT true
+);
+INSERT INTO crypto_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 -- kind 'giftcard' = instant: redeeming hands over one of the claim codes below. points_per_credit is then the price of 1 unit of currency.
 ALTER TABLE payout_methods ADD COLUMN IF NOT EXISTS currency TEXT NOT NULL DEFAULT 'USD';
 ALTER TABLE payout_methods ADD COLUMN IF NOT EXISTS countries TEXT[] NOT NULL DEFAULT '{}';  -- where it can be used, empty = everywhere

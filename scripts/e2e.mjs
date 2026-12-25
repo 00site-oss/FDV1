@@ -697,4 +697,76 @@ if (process.env.VPN_MOCK) {
   ok(await admin(`${P}/${conv.id}`, undefined, "DELETE"), "clean up");
 }
 
+// ---- automatic LTC cash-outs (stand-in for Plisio) ----
+if (process.env.PLISIO_MOCK) {
+  const { createServer } = await import("node:http"), net = await import("node:net");
+  const sends = []; let mode = "ok", balance = "5", price = "100", viaProxy = 0;
+  const mock = createServer(async (q, a) => {
+    const u = new URL(q.url, "http://x"), p = Object.fromEntries(u.searchParams);
+    const out = (c, d) => { a.writeHead(c, { "Content-Type": "application/json" }); a.end(JSON.stringify(d)); };
+    if (p.api_key !== "test-plisio-key") return out(401, { status: "error", data: { message: "Wrong key " + p.api_key, code: 1 } });
+    if (u.pathname === "/balances/LTC") return out(200, { status: "success", data: { psys_cid: "LTC", currency: "LTC", balance } });
+    if (u.pathname === "/currencies/USD") return out(200, { status: "success", data: [{ cid: "BTC", price_usd: "60000" }, { cid: "LTC", price_usd: price }] });
+    sends.push(p);
+    await new Promise((r) => setTimeout(r, 60));
+    if (mode === "refuse") return out(422, { status: "error", data: { message: '{"to":["Bad things"]}', code: 115 } });
+    if (mode === "lost") return a.destroy();
+    if (mode === "500") return out(500, { status: "error", data: { message: "oops" } });
+    out(200, { status: "success", data: { id: "op" + sends.length, status: "completed", tx_url: "https://example.org/tx/" + sends.length } });
+  }).listen(3998);
+  const proxy = createServer().on("connect", (q, sock) => { viaProxy++; const [h, p] = q.url.split(":"); const o = net.connect(+p, h, () => { sock.write("HTTP/1.1 200 OK\r\n\r\n"); o.pipe(sock); sock.pipe(o); }); for (const x of [o, sock]) x.on("error", () => {}); }).listen(3997);
+  const C = "/api/admin/crypto", put = (b) => admin(C, b, "PUT");
+  const B = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  const { createHash, randomBytes } = await import("node:crypto"), sha = (x) => createHash("sha256").update(x).digest();
+  const addr = (v = 0x30) => { const b = Buffer.concat([Buffer.from([v]), randomBytes(20)]); let n = BigInt("0x" + Buffer.concat([b, sha(sha(b)).subarray(0, 4)]).toString("hex")), s = ""; while (n) { s = B[Number(n % 58n)] + s; n /= 58n; } return (v ? "" : "1") + s; };
+  const { id: mid } = await admin("/api/admin/payout-methods", { name: `LTC${run}`, field_label: "LTC address", min_points: 250 });
+  const mk = async (n, pts = 30000) => { const c = client(); ok(await c("/api/auth/signup", { email: `ltc${n}${run}@t.co`, password: "secret1" }), "join"); c.id = (await c("/api/me")).user.id; ok(await admin(`/api/admin/users/${c.id}`, { adjust: pts, reason: "x" }, "PATCH"), "pts"); c.addr = addr(); return c; };
+  const ask = (c, points = 1000, account = c.addr) => c("/api/wallet/withdraw", { methodId: mid, points, account });
+  const row = async (id) => (await admin("/api/admin/withdrawals")).withdrawals.find((w) => w.id === id);
+  const m = await mk("m", 90000);
+  assert.equal((await m(C)).status, 403); assert.equal((await m("/api/admin/withdrawals/1/send", {})).status, 403);
+  ok(await put({ enabled: false, key: "", proxy: "", method_id: null }), "start clean");
+  assert.equal((await put({ enabled: true })).status, 400, "needs key and option");
+  ok(await put({ key: "bad-secret", method_id: mid }), "wrong key saved");
+  const no = await put({ enabled: true }); assert.equal(no.status, 400); assert.ok(!JSON.stringify(no).includes("bad-secret"), "key never shown");
+  ok(await put({ key: "test-plisio-key", proxy: "http://u:p@127.0.0.1:3997", max_cents: 500, day_cents: 1000, first_waits: true }), "set up");
+  let r = await ask(m); assert.ok(r.id && !r.sent); assert.equal(sends.length, 0, "off: by hand");
+  ok(await put({ enabled: true }), "on");
+  const see = await admin(C + "?balance=1"); assert.deepEqual([see.balance, see.hasKey, see.hasProxy], [5, true, true]); assert.ok(!/test-plisio|3997/.test(JSON.stringify(see)), "secrets stay on the server"); assert.ok(viaProxy > 0, "goes through the relay");
+  for (const bad of ["me@x.co", "LQ" + "1".repeat(30), addr(0), addr(5), m.addr.slice(0, -1) + (m.addr.endsWith("a") ? "b" : "a"), "ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n8"]) assert.equal((await ask(m, 1000, bad)).status, 400, bad);
+  // first cash-out waits, the admin sends it, the next one goes by itself
+  r = await ask(m); assert.ok(r.id && !r.sent); assert.match((await row(r.id)).auto_note, /First/);
+  let s1 = await admin(`/api/admin/withdrawals/${r.id}/send`, {}); assert.equal(s1.ltc, "0.01000000"); assert.equal((await row(r.id)).status, "paid");
+  assert.equal((await admin(`/api/admin/withdrawals/${r.id}/send`, {})).status, 409, "once"); assert.equal(sends.length, 1);
+  assert.deepEqual([sends[0].to, sends[0].amount, sends[0].currency, sends[0].type], [m.addr, "0.01000000", "LTC", "cash_out"]);
+  assert.equal((await ask(m, 9e6, "ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9")).status, 409, "ltc1 is accepted (only the balance is too low)");
+  r = await ask(m, 2000, addr(0x32)); assert.equal(r.sent.ltc, "0.02000000"); let w = await row(r.id);
+  assert.deepEqual([w.status, w.auto_state, w.note], ["paid", "sent", "0.02000000 LTC sent"]); assert.equal((await m("/api/wallet")).withdrawals[0].tx_url, "https://example.org/tx/2");
+  // limits
+  const held = async (why, pts = 1000, c = m, a) => { const n = sends.length, x = await ask(c, pts, a); assert.ok(x.id && !x.sent, JSON.stringify(x)); const y = await row(x.id); assert.equal(y.status, "pending"); assert.match(y.auto_note, why); assert.equal(sends.length, n); return x.id; };
+  await held(/per payout/, 6000);
+  const o = await mk("o"); await held(/address first/, 1000, o, m.addr);
+  // 24 hours: $3 used of $10; five $4 requests at once → only one fits
+  const many = await Promise.all([1, 2, 3, 4, 5].map(() => ask(m, 4000))); assert.equal(many.filter((x) => x.sent).length, 1, "daily limit holds under a rush");
+  ok(await put({ day_cents: 500000, max_cents: 50000 }), "raise");
+  // problems before sending: nothing goes out and the points stay in the request
+  balance = "0.001"; await held(/Not enough/); balance = "5"; price = "0.5"; await held(/price/); price = "100";
+  mode = "refuse"; r = await ask(m); w = await row(r.id); assert.deepEqual([w.status, w.auto_state], ["pending", ""]); assert.match(w.auto_note, /Bad things/);
+  mode = "ok"; ok(await admin(`/api/admin/withdrawals/${r.id}/send`, {}), "send after a refusal");
+  // unclear answer: never sent again by itself
+  for (const bad of ["lost", "500"]) {
+    mode = bad; r = await ask(m); w = await row(r.id); assert.deepEqual([w.status, w.auto_state], ["pending", "check"], bad); const n = sends.length;
+    mode = "ok"; assert.equal((await admin(`/api/admin/withdrawals/${r.id}/send`, {})).status, 409); assert.equal(sends.length, n, "not twice");
+    if (bad === "lost") { ok(await admin(`/api/admin/withdrawals/${r.id}/send`, { again: true }), "admin says it didn't go out"); assert.equal(sends.length, n + 1); }
+    else ok(await admin(`/api/admin/withdrawals/${r.id}`, { status: "paid" }, "PATCH"), "admin found it");
+  }
+  // two presses at once
+  await put({ enabled: false }); r = await ask(m); const c0 = sends.length;
+  const two = await Promise.all([1, 2, 3].map(() => admin(`/api/admin/withdrawals/${r.id}/send`, {}))); assert.equal(two.filter((x) => x.ltc).length, 1); assert.equal(sends.length, c0 + 1);
+  for (const x of (await admin("/api/admin/withdrawals")).withdrawals.filter((x) => x.method_name === `LTC${run}` && x.status === "pending")) ok(await admin(`/api/admin/withdrawals/${x.id}`, { status: "rejected" }, "PATCH"), "tidy");
+  const spent = sends.length; assert.ok(spent > 5);
+  ok(await put({ key: "", proxy: "", method_id: null }), "reset"); ok(await admin(`/api/admin/payout-methods/${mid}`, undefined, "DELETE"), "gone");
+  mock.close(); proxy.close(); mock.closeAllConnections();
+}
+
 console.log("E2E OK — all assertions passed");

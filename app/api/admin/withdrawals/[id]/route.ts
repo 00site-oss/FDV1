@@ -12,9 +12,10 @@ export const PATCH = route(async (req, ctx) => {
   if (b.status !== "paid" && b.status !== "rejected") throw new HttpError(400, "Choose paid or rejected.");
   const note = String(b.note ?? "").trim().slice(0, 300) || null;
   return tx(async (q) => {
-    const [w] = await q("SELECT id, user_id, points, status, credits FROM withdrawals WHERE id = $1 FOR UPDATE", [id]);
+    const [w] = await q("SELECT id, user_id, points, status, credits, auto_state = 'sending' AND auto_at > now() - interval '3 minutes' AS busy FROM withdrawals WHERE id = $1 FOR UPDATE", [id]);
     if (!w) throw new HttpError(404, "Request not found.");
     if (w.status !== "pending") throw new HttpError(409, "This request was already handled.");
+    if (w.busy) throw new HttpError(409, "LTC is being sent for this request right now. Look again in a few minutes.");
     if (b.status === "paid" && w.credits > 0) {
       // credits cash-out: make a one-time code only this user can redeem
       let code = newCode();

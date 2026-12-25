@@ -16,7 +16,7 @@ export const GET = route(async (req, _ctx, user) => {
       [country]
     ),
     query(
-      `SELECT id, method_name, points, usd_cents, account, status, note, created_at, handled_at, credits, code,
+      `SELECT id, method_name, points, usd_cents, account, status, note, created_at, handled_at, credits, code, tx_url,
               (code IS NOT NULL AND EXISTS (SELECT 1 FROM bonus_codes c JOIN bonus_redemptions r ON r.code_id = c.id WHERE c.code = withdrawals.code)) AS code_used
        FROM withdrawals WHERE user_id = $1 AND NOT EXISTS (SELECT 1 FROM gift_codes g WHERE g.withdrawal_id = withdrawals.id) ORDER BY id DESC LIMIT 30`,
       [user.id]

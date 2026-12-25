@@ -11,6 +11,7 @@ import PayoutOptions from "@/components/admin/PayoutOptions";
 import BonusCodes from "@/components/admin/BonusCodes";
 import GameAdmin from "@/components/admin/GameAdmin";
 import QuizAdmin from "@/components/admin/QuizAdmin";
+import CryptoPay from "@/components/admin/CryptoPay";
 import Users from "@/components/admin/Users";
 import { Conversions, Postbacks } from "@/components/admin/Records";
 
@@ -31,6 +32,7 @@ const MENU: { title: string; items: Section[] }[] = [
   { title: "Set-up", items: [
     { id: "quiz", label: "Sign-up quiz", View: QuizAdmin },
     { id: "payouts", label: "Payout options", View: PayoutOptions },
+    { id: "crypto", label: "Crypto payouts", View: CryptoPay },
     { id: "codes", label: "Bonus codes", View: BonusCodes },
     { id: "game", label: "Game", View: GameAdmin },
   ] },
