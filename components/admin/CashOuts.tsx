@@ -35,7 +35,7 @@ export default function CashOuts({ act, tick }: SectionProps) {
   return (
     <>
       <Head title="Cash-outs" action={<Tabs value={show} onChange={setShow} options={[["todo", "To do"], ["all", "All"]]} />}>
-        Send the payment yourself, then mark it paid. For FlyDollar Credits there is nothing to send: a code is made for the member. Instant gift cards are delivered by themselves and listed under All. LTC can go out by itself: see Crypto payouts.
+        Send the payment yourself, then mark it paid. For FlyDollar Credits there is nothing to send: a code is made for the member. Instant gift cards are delivered by themselves and listed under All.
       </Head>
       {!shown ? <Loading /> : !shown.length ? <Empty>{show === "todo" ? "Nothing to pay right now." : "No cash-out requests yet."}</Empty> : (
         <ul className={list}>
