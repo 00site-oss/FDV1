@@ -49,7 +49,7 @@ export default function MemberRecords() {
 
   return (
     <div>
-      {msg && <p role="status" className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-mint" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>}
       {w.giftCards.length > 0 && (
         <Drop title="Your gift cards" open>
           <ul className="fd-scroll max-h-[420px] divide-y divide-line overflow-y-auto">
@@ -132,7 +132,7 @@ export default function MemberRecords() {
 function Drop({ title, hint, open, children }: { title: string; hint?: string; open?: boolean; children: React.ReactNode }) {
   return (
     <details open={open} className="group mb-3 bg-panel-dark last:mb-0">
-      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 transition-colors hover:text-mint [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 transition-colors hover:text-gold [&::-webkit-details-marker]:hidden">
         <h2 className="min-w-0 flex-1 text-[17px] leading-tight">{title}</h2>
         {hint && <span className="text-[13px] font-semibold text-amber-300">{hint}</span>}
         <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0 text-gray-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>

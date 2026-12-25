@@ -77,7 +77,7 @@ export default function QuizAdmin({ act, tick }: SectionProps) {
                 <span className="w-5 shrink-0 text-gray-500">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{q.text || "New question"}</p>
-                  <p className="truncate text-[13px] text-mint">{q.options.find((o) => o.id === q.correct)?.text || "No answer yet"}</p>
+                  <p className="truncate text-[13px] text-gold">{q.options.find((o) => o.id === q.correct)?.text || "No answer yet"}</p>
                 </div>
                 <button type="button" className={btn2} aria-expanded={open === q.id} onClick={() => setOpen(open === q.id ? null : q.id)}>{open === q.id ? "Close" : "Edit"}</button>
               </div>
@@ -89,7 +89,7 @@ export default function QuizAdmin({ act, tick }: SectionProps) {
                     <div className="mt-1 space-y-2">
                       {q.options.map((o, j) => (
                         <div key={o.id} className="flex items-center gap-2.5">
-                          <input type="radio" name={`right-${q.id}`} aria-label={`Answer ${j + 1} is right`} checked={q.correct === o.id} onChange={() => setQ(q.id, { correct: o.id })} className="h-4 w-4 shrink-0 accent-[#8FE0B8]" />
+                          <input type="radio" name={`right-${q.id}`} aria-label={`Answer ${j + 1} is right`} checked={q.correct === o.id} onChange={() => setQ(q.id, { correct: o.id })} className="h-4 w-4 shrink-0 accent-[#E8CB85]" />
                           <input aria-label={`Answer ${j + 1}`} className={input} maxLength={200} value={o.text} onChange={(e) => setQ(q.id, { options: q.options.map((x) => (x.id === o.id ? { ...x, text: e.target.value } : x)) })} />
                           <button type="button" aria-label={`Remove answer ${j + 1}`} disabled={q.options.length <= 2 || q.correct === o.id} title={q.correct === o.id ? "Mark another answer as right first" : undefined} className={`${danger} !px-2 disabled:opacity-30`} onClick={() => setQ(q.id, { options: q.options.filter((x) => x.id !== o.id) })}>Remove</button>
                         </div>

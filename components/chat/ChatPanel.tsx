@@ -228,7 +228,7 @@ export default function ChatPanel() {
                   placeholder="Write a message"
                   className="h-11 min-w-0 flex-1 bg-deep pl-3.5 text-[16px] text-ink outline-none focus:bg-panel-on md:text-[14px]"
                 />
-                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji} className="bg-deep px-2.5 text-[20px] leading-none text-gray-700 hover:text-mint">☺</button>
+                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji} className="bg-deep px-2.5 text-[20px] leading-none text-gray-700 hover:text-gold">☺</button>
                 <button disabled={busy || !text.trim()} className="bg-brand-600 px-4 font-head text-[13px] font-bold transition-colors hover:bg-brand-700 disabled:opacity-60">Send</button>
                 {emoji && (
                   <div className="absolute bottom-[48px] right-1 z-20 grid w-[232px] grid-cols-6 border border-line bg-pop p-1.5">
@@ -241,7 +241,7 @@ export default function ChatPanel() {
                     >
                       <FlyEmoji className={state.canFly ? "" : "opacity-40"} />
                       {!state.canFly && (
-                        <svg viewBox="0 0 24 24" aria-hidden className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 text-mint" fill="currentColor"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v11H5V10zm3 0h6V8a3 3 0 0 0-6 0z" /></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 text-gold" fill="currentColor"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v11H5V10zm3 0h6V8a3 3 0 0 0-6 0z" /></svg>
                       )}
                     </button>
                     {EMOJI.map((e) => (
@@ -272,7 +272,7 @@ function Row({
   const pingsMe = !!meName && !mine && m.body.toLowerCase().includes(`@${meName.toLowerCase()}`);
   const admin = m.chatRole === "owner";
   return (
-    <div className={`group relative max-w-[92%] px-2.5 py-1.5 ${mine ? "self-end bg-[#1B777C]" : "self-start bg-panel-on"} ${pingsMe ? "outline outline-1 outline-mint-note" : ""}`}>
+    <div className={`group relative max-w-[92%] px-2.5 py-1.5 ${mine ? "self-end bg-[#2F4A8C]" : "self-start bg-panel-on"} ${pingsMe ? "outline outline-1 outline-gold-note" : ""}`}>
       <div className="flex flex-wrap items-center gap-x-1.5 text-[13px]" title={new Date(m.created_at).toLocaleString()}>
         <Flag code={m.country} className="h-[11px] w-4" />
         <button type="button" onClick={onName} title="Options" className={`max-w-[130px] truncate font-bold hover:underline ${mine ? "text-white" : admin ? "text-brand-500" : nameColor(m.user_id)}`}>
@@ -281,7 +281,7 @@ function Row({
         {admin ? (
           <span className="bg-brand-600 px-1 text-[12px] font-semibold text-white">Owner</span>
         ) : m.chatRole === "mod" ? (
-          <span className="bg-mint-note px-1 text-[12px] font-semibold text-mint-ink">Mod</span>
+          <span className="bg-gold-note px-1 text-[12px] font-semibold text-gold-ink">Mod</span>
         ) : (
           <span className="text-[12px] text-gray-600" title={`Level ${m.level}`}>Lv {m.level}</span>
         )}
@@ -319,11 +319,11 @@ function Locked({ earned, unlockAt }: { earned: number; unlockAt: number }) {
     <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center px-5 py-6 text-center">
       <div className={`relative h-24 w-24`}>
         <svg viewBox="0 0 108 108" className="h-full w-full -rotate-90">
-          <circle cx="54" cy="54" r={R} fill="none" stroke="#17525A" strokeWidth="8" />
+          <circle cx="54" cy="54" r={R} fill="none" stroke="#24365F" strokeWidth="8" />
           <circle cx="54" cy="54" r={R} fill="none" stroke="#FF5468" strokeWidth="8" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <svg viewBox="0 0 24 24" className="h-6 w-6 text-mint" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <svg viewBox="0 0 24 24" className="h-6 w-6 text-gold" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
           </svg>
           <span className="mt-0.5 text-[13px] font-bold">{Math.round(pct * 100)}%</span>
@@ -368,7 +368,7 @@ function UserMenu({
         {canMod && (m.chatRole === "mod" ? (
           <button type="button" className={item} onClick={() => onAction("unmod")}>Remove MOD</button>
         ) : (
-          <button type="button" className={`${item} text-mint`} onClick={() => onAction("mod")}>Make MOD</button>
+          <button type="button" className={`${item} text-gold`} onClick={() => onAction("mod")}>Make MOD</button>
         ))}
       </div>
     </>

@@ -49,7 +49,7 @@ export default function SupportPanel() {
     <>
       <div className="flex items-center justify-between gap-2 border-b border-line px-3.5 py-2">
         <h2 className="text-[15px]">Support</h2>
-        <span className="text-[13px] text-mint-note">Only you and our team</span>
+        <span className="text-[13px] text-gold-note">Only you and our team</span>
       </div>
       <div ref={box} aria-live="polite" className="fd-scroll min-h-[220px] flex-[1_1_0px] overflow-y-auto px-3.5 py-3">
         <p className="text-gray-700">Missing points or a cash-out question? Tell us what happened and we&apos;ll answer here.</p>
@@ -71,7 +71,7 @@ export function Bubbles({ msgs, staff = false, name = "Member" }: { msgs: Suppor
       {msgs.map((m) => {
         const mine = m.from_staff === staff;
         return (
-          <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end bg-[#1B777C]" : "self-start bg-panel-on"}`}>
+          <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end bg-[#2F4A8C]" : "self-start bg-panel-on"}`}>
             <b className="block text-[13px]">{mine ? "You" : staff ? name : "FlyDollar support"}</b>
             {m.body}
           </div>

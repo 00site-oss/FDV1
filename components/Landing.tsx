@@ -30,7 +30,7 @@ function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
   );
 }
 
-const CHECK = <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 text-mint" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+const CHECK = <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 
 /** A logo on the left, a short text on the right. */
 const LogoRow = ({ logo, text }: { logo: React.ReactNode; text: React.ReactNode }) => (
@@ -70,8 +70,8 @@ const UpLine = () => <span aria-hidden className="absolute inset-x-0 bottom-0 h-
 /** One row under the headline: what you do on the left, with what on the right. */
 const Way = ({ act, what, href }: { act: string; what: string; href: string }) => (
   <Link href={href} className="group grid grid-cols-[2fr_3fr] items-center gap-x-2.5 px-[18px] py-[18px] font-head text-[16px] font-bold leading-snug md:px-[26px] md:py-[22px] md:text-[19px]">
-    <span className="text-mint">{act}</span>
-    <span className="pl-3 transition-colors group-hover:text-mint md:pl-5">{what}</span>
+    <span className="text-gold">{act}</span>
+    <span className="pl-3 transition-colors group-hover:text-gold md:pl-5">{what}</span>
   </Link>
 );
 
@@ -153,7 +153,7 @@ export default function Landing() {
               <span aria-hidden className="absolute left-0 top-0 h-px w-[calc(var(--logo)+var(--arrow))] bg-seam" />
               {FAQ.map((f) => (
                 <details key={f.q} className="group relative border-b border-seam">
-                  <summary className="grid min-h-[56px] cursor-pointer list-none grid-cols-[var(--logo)_var(--arrow)_minmax(0,1fr)] items-center font-semibold transition-colors hover:text-mint [&::-webkit-details-marker]:hidden">
+                  <summary className="grid min-h-[56px] cursor-pointer list-none grid-cols-[var(--logo)_var(--arrow)_minmax(0,1fr)] items-center font-semibold transition-colors hover:text-gold [&::-webkit-details-marker]:hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src="/mark.svg" alt="" className="h-[22px] w-auto justify-self-start md:h-[26px]" />
                     <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 justify-self-center transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>

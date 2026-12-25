@@ -176,7 +176,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
       </Group>
 
       <details open={!w.iframe_url} className={`border-t ${HAIR} pt-4`}>
-        <summary className="cursor-pointer font-semibold hover:text-mint">Technical settings</summary>
+        <summary className="cursor-pointer font-semibold hover:text-gold">Technical settings</summary>
         <div className="mt-4 space-y-5">
           <Group title="Wall link">
             <div className="sm:col-span-2">{field("iframe_url", "Link members open", "Use {user_id}, {app_id}, {username}, {email} and {sig}.")}</div>

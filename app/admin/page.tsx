@@ -121,7 +121,7 @@ export default function AdminPage() {
       </div>
 
       {msg && (
-        <div role={msg.ok ? "status" : "alert"} className={`fixed bottom-[76px] left-4 right-4 z-40 flex items-start gap-3 rounded-[6px] px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,.5)] md:bottom-6 md:left-auto md:right-6 md:max-w-[420px] ${msg.ok ? "bg-mint-note text-mint-ink" : "bg-[#FFD9DD] text-[#5A0A16]"}`}>
+        <div role={msg.ok ? "status" : "alert"} className={`fixed bottom-[76px] left-4 right-4 z-40 flex items-start gap-3 rounded-[6px] px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,.5)] md:bottom-6 md:left-auto md:right-6 md:max-w-[420px] ${msg.ok ? "bg-gold-note text-gold-ink" : "bg-[#FFD9DD] text-[#5A0A16]"}`}>
           <p className="min-w-0 flex-1 break-words font-medium">{msg.text}</p>
           <button type="button" onClick={() => setMsg(null)} className="font-semibold underline">Close</button>
         </div>

@@ -7,43 +7,43 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // One teal low-poly picture behind everything. Panels are see-through shades of it; red for actions, mint for money and links.
+      // One navy picture with red and gold ribbons behind everything. Panels are see-through navy; red for actions, gold for money and links.
       colors: {
-        bg: "#0F3C44", // behind everything
-        deep: "rgba(2,18,22,.55)", // inputs, opened settings
-        panel: { DEFAULT: "rgba(3,24,29,.28)", dark: "rgba(3,24,29,.42)", on: "#17525A" }, // main, side and cards, selected
-        pop: "#0B2F36", // menus and windows that lie over the page (solid)
-        line: "rgba(190,232,234,.17)", // borders and dividers
-        seam: "#1F666B", // drawn lines and frames: a light facet of the teal picture
-        field: "#6A9EA2", // text field borders
-        ink: "#F3FBFB", // main text
-        mint: { DEFAULT: "#C9F0DC", note: "#BFE8D0", ink: "#06282C" }, // the banknote
-        pine: { DEFAULT: "#06282C", card: "#0B3A3E", line: "#2C7A78" }, // deep green panels
+        bg: "#0C1630", // behind everything
+        deep: "rgba(4,9,24,.5)", // inputs, opened settings
+        panel: { DEFAULT: "rgba(9,16,38,.82)", dark: "rgba(8,14,34,.88)", on: "#24365F" }, // main, side and cards, selected
+        pop: "#101C3B", // menus and windows that lie over the page (solid)
+        line: "rgba(200,212,245,.16)", // borders and dividers
+        seam: "#3B5184", // drawn lines and frames
+        field: "#7C8DB8", // text field borders
+        ink: "#F5F7FD", // main text
+        gold: { DEFAULT: "#F3DFA8", note: "#E8CB85", ink: "#1C1503" }, // money, links and highlights
+        pine: { DEFAULT: "#0A1228", card: "#122045", line: "#3B5184" }, // deep panels
         brand: {
           50: "rgba(255,84,104,.07)",
           100: "rgba(255,84,104,.14)",
           200: "rgba(255,84,104,.26)",
-          300: "#C9F0DC", // card headings
-          400: "#9FE3C1", // links
+          300: "#F3DFA8", // card headings
+          400: "#EBCB82", // links
           500: "#FF5468", // progress, focus
           600: "#D9172F", // primary buttons
           700: "#B80F26", // primary buttons, hover
         },
-        // Neutrals tinted to the teal: low = subtle fills, high = light text.
+        // Neutrals tinted to the navy: low = subtle fills, high = light text.
         gray: {
-          50: "rgba(214,244,245,.05)",
-          100: "rgba(214,244,245,.11)",
-          200: "rgba(190,232,234,.17)",
-          300: "#43797F",
-          400: "#93B5B8",
-          500: "#ABC8CA",
-          600: "#C2D9DA",
-          700: "#D3E5E6",
-          800: "#E6F2F2",
-          900: "#F3FBFB",
+          50: "rgba(214,224,250,.05)",
+          100: "rgba(214,224,250,.11)",
+          200: "rgba(200,212,245,.16)",
+          300: "#55668F",
+          400: "#98A5C4",
+          500: "#AEBAD6",
+          600: "#C4CDE3",
+          700: "#D5DCED",
+          800: "#E7EBF6",
+          900: "#F5F7FD",
         },
-        // "Good news" green, matched to the banknote.
-        emerald: { 300: "#C9F0DC", 400: "#8FE0B8", 500: "#4FB98A", 600: "#17686D" },
+        // "Good news" green.
+        emerald: { 300: "#C9F0DC", 400: "#8FE0B8", 500: "#4FB98A", 600: "#2F8F6B" },
       },
       fontFamily: {
         sans: ["var(--font-text)", "system-ui", "sans-serif"],

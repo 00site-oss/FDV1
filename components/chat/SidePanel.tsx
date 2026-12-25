@@ -34,7 +34,7 @@ export default function SidePanel() {
       {member && (
         <div className="grid grid-cols-2 gap-px border-t border-line bg-line">
           <button type="button" aria-pressed={side === "chat"} onClick={() => pick("chat")} className={`${tab} ${side === "chat" ? "bg-brand-600" : "bg-panel hover:bg-panel-on"}`}>Chat</button>
-          <button type="button" aria-pressed={side === "support"} onClick={() => pick("support")} className={`${tab} ${side === "support" ? "bg-mint-note text-mint-ink" : "bg-panel hover:bg-panel-on"}`}>Support</button>
+          <button type="button" aria-pressed={side === "support"} onClick={() => pick("support")} className={`${tab} ${side === "support" ? "bg-gold-note text-gold-ink" : "bg-panel hover:bg-panel-on"}`}>Support</button>
         </div>
       )}
     </div>

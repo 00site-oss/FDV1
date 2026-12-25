@@ -62,7 +62,7 @@ export default function GameClient() {
         <p className="mt-3 text-[14px] text-gray-700">Flip 3 squares. Match all 3 to win points.</p>
 
         {g && (
-          <div className="mt-3 inline-flex items-center gap-2 bg-mint-note px-3 py-1 text-[15px] text-mint-ink">
+          <div className="mt-3 inline-flex items-center gap-2 bg-gold-note px-3 py-1 text-[15px] text-gold-ink">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/credit-mark.png" alt="" className="h-5 w-5" />
             <span className="font-extrabold">{g.credits.toLocaleString()}</span>
@@ -78,7 +78,7 @@ export default function GameClient() {
                 <span className="flex items-center gap-0.5">
                   <Symbol s={p.symbol} size="text-base" /><Symbol s={p.symbol} size="text-base" /><Symbol s={p.symbol} size="text-base" />
                 </span>
-                <span className="text-[14px] font-bold text-mint">{p.points.toLocaleString()} pts</span>
+                <span className="text-[14px] font-bold text-gold">{p.points.toLocaleString()} pts</span>
               </div>
             ))}
           </div>
@@ -97,7 +97,7 @@ export default function GameClient() {
                 onClick={() => send({ action: "pick", tile: i })}
                 aria-label={s ? NAMES[s] : `Square ${i + 1}`}
                 className={`fd-tile group relative aspect-square ${s ? "fd-tile-open" : ""} ${win ? "fd-tile-win" : ""} ${
-                  playing && !s ? "cursor-pointer hover:-translate-y-0.5 hover:border-mint" : ""
+                  playing && !s ? "cursor-pointer hover:-translate-y-0.5 hover:border-gold" : ""
                 } ${!playing && !s ? "opacity-60" : ""}`}
               >
                 {s ? (
@@ -118,13 +118,13 @@ export default function GameClient() {
             <p className="text-[14px] text-gray-500">Loading…</p>
           ) : playing ? (
             <p className="text-[17px] font-bold">
-              Flip <span className="text-mint">{left}</span> more square{left === 1 ? "" : "s"}
+              Flip <span className="text-gold">{left}</span> more square{left === 1 ? "" : "s"}
             </p>
           ) : done ? (
             <div>
               {play!.status === "won" ? (
                 <>
-                  <p className="font-head text-[30px] font-bold leading-tight text-mint">+{play!.prize.toLocaleString()} points!</p>
+                  <p className="font-head text-[30px] font-bold leading-tight text-gold">+{play!.prize.toLocaleString()} points!</p>
                   <p className="mt-2 text-[14px] text-gray-700">Three of a kind. The points are in your balance.</p>
                 </>
               ) : (
