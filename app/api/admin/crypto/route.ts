@@ -43,6 +43,7 @@ export const PUT = route(async (req) => {
     next.proxy_enc = lock(p);
   }
   if (next.method_id !== null && !(await one("SELECT 1 FROM payout_methods WHERE id = $1 AND kind = 'payout'", [next.method_id]))) throw new HttpError(400, "Choose your LTC option from the list.");
+  if (b.enabled) throw new HttpError(400, "Plisio is offline, so automatic payouts can't be switched on.");
   if (next.enabled && (!next.method_id || !next.key_enc)) {
     if (b.enabled) throw new HttpError(400, "Add the Plisio key and choose your LTC option first.");
     next.enabled = false; // the key or the option was taken out

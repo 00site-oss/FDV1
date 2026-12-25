@@ -4,6 +4,7 @@ import { one, query, tx } from "./db";
 import { isLtcAddress } from "./ltc";
 
 /**
+ * NOT IN USE: Plisio went offline in November 2026, so the admin section is taken out until another sender replaces it.
  * Automatic LTC cash-outs through the owner's Plisio account (Admin → Crypto payouts).
  * Money can't be called back, so: every request is claimed in the database before anything is sent, it is sent at most
  * once, and when the answer is unclear it is left for the admin ("check") instead of being tried again.

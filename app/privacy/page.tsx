@@ -35,7 +35,6 @@ const SECTIONS: LegalSection[] = [
     "Other members never see your full email address, payment details, chargebacks or Support messages.",
   ] },
   { title: "Who we share it with", body: [
-    "Plisio, when a Litecoin cash-out is sent automatically: your Litecoin address and the amount. Payments on the Litecoin network are public.",
     [
       "Survey and offer partners: when you open a partner, we send it your member number so it can tell us what you completed. Some partners, such as CPX Research, also get your name and email address.",
       "proxycheck.io: we send it your IP address to learn whether it is a VPN or proxy.",

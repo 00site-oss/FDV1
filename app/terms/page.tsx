@@ -22,7 +22,7 @@ const SECTIONS: LegalSection[] = [
   { title: "Cashing out", body: [
     "Once you reach the minimum for a cash-out option, you can request a payment on the Cash out page. The points leave your balance when you ask.",
     "Gift cards marked Instant give you a claim code right away. Once you have the code, it can't be exchanged or returned for points. Check that the card works in your country before you redeem it.",
-    "We check all other requests before paying, so they are usually not instant. Some crypto payments may be sent automatically. Crypto that was sent can't be called back, so check your address before you send a request. If we reject a request, the points go back to your balance and we may add a note with the reason.",
+    "We check all other requests before paying, so they are usually not instant. Crypto that was sent can't be called back, so check your address before you send a request. If we reject a request, the points go back to your balance and we may add a note with the reason.",
     "Make sure the payment details you enter are correct. We may not be able to recover a payment sent to the wrong address you gave us. Payment providers can charge their own fees.",
     "Cash-out options and their minimums can change. Some are only offered in certain countries, and you see the ones for yours. You are responsible for any tax on what you earn.",
   ] },
