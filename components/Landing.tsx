@@ -10,12 +10,6 @@ import { usd, useStats, type PublicStats } from "./useStats";
 
 /* Content kept true to how FlyDollar actually works. */
 
-const steps = (min: string) => [
-  { title: "Join free", text: "It's free, no credit card needed." },
-  { title: "Earn points", text: "Finish surveys and offers. 1,000 points is $1.00." },
-  { title: "Cash out", text: `Pick an option from ${min} points.` },
-];
-
 const FAQ = [
   { q: "Is FlyDollar free?", a: "Yes. Joining, taking surveys and completing offers is free." },
   { q: "How do I earn points?", a: "Open a survey or offer wall from the Earn page and complete surveys, app installs, games or tasks. Each partner shows how many points you'll get before you start." },
@@ -24,7 +18,6 @@ const FAQ = [
 ];
 
 const BAND = "scroll-mt-[53px] bg-panel-dark px-5 py-6 md:px-8 md:py-7";
-const LIST = "mt-3 divide-y divide-line rounded-[6px] border border-line bg-deep";
 
 /** A partner's logo, or its name when there is none (or it doesn't load). */
 function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
@@ -36,24 +29,37 @@ function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
   );
 }
 
-/** Heading and a list of logos, each with a short text on the right. Every line leads to sign-up. */
-function LogoList({ id, title, items, empty }: { id: string; title: string; items?: { key: string | number; logo: React.ReactNode; text: React.ReactNode }[]; empty: string }) {
+const CHECK = <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 text-mint" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+
+/** A logo on the left, a short text on the right. */
+const LogoRow = ({ logo, text }: { logo: React.ReactNode; text: React.ReactNode }) => (
+  <>
+    <span className="flex h-9 w-[112px] shrink-0 items-center">{logo}</span>
+    <span className="min-w-0 flex-1 text-right leading-snug text-gray-700 md:max-[920px]:basis-full md:max-[920px]:text-left">{text}</span>
+  </>
+);
+
+/** One step: number, name and a card with what's in it. Steps are joined by a line (down on phones, across on desktop). */
+function Step({ n, id, title, text, items, empty }: { n: number; id: string; title: string; text: string; items?: { key: string | number; row: React.ReactNode }[]; empty: string }) {
   return (
-    <section id={id} className={BAND}>
-      <h2 className="text-[16px] leading-snug">{title}</h2>
-      {!items ? <div aria-label="Loading" className="mt-3 h-[168px] animate-pulse rounded-[6px] bg-deep" /> : !items.length ? <p className="mt-3 text-gray-600">{empty}</p> : (
-        <ul className={LIST}>
+    <li id={id} className="relative flex scroll-mt-[65px] flex-col text-center">
+      {n > 1 && (
+        <>
+          <span aria-hidden className="mx-auto mb-3 h-7 w-[3px] rounded-full bg-brand-600 md:absolute md:-left-3 md:top-[22px] md:mb-0 md:h-[3px] md:w-14 md:-translate-x-1/2" />
+          <span aria-hidden className="absolute -left-3 top-[132px] hidden h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-brand-600 md:block" />
+        </>
+      )}
+      <span aria-hidden className="mx-auto flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full border-[3px] border-brand-600 bg-deep font-head text-[19px] font-bold">{n}</span>
+      <h3 className="mt-2.5 text-[16px] uppercase leading-snug tracking-[.02em]">{title}</h3>
+      <p className="text-gray-600">{text}</p>
+      {!items ? <div aria-label="Loading" className="mt-4 h-[170px] animate-pulse rounded-[6px] bg-deep" /> : !items.length ? <p className="mt-4 flex-1 rounded-[6px] border border-line bg-deep px-4 py-5 text-gray-600">{empty}</p> : (
+        <ul className="mt-4 flex-1 divide-y divide-line rounded-[6px] border border-line bg-deep text-left">
           {items.map((x) => (
-            <li key={x.key}>
-              <Link href="/signup" className="flex min-h-[56px] items-center justify-between gap-4 px-4 py-2 transition-colors hover:bg-panel">
-                <span className="flex h-9 w-[124px] shrink-0 items-center">{x.logo}</span>
-                <span className="min-w-0 text-right leading-snug text-gray-700">{x.text}</span>
-              </Link>
-            </li>
+            <li key={x.key}><Link href="/signup" className="flex min-h-[58px] items-center gap-3 px-4 py-2 transition-colors hover:bg-panel md:max-[920px]:flex-wrap md:max-[920px]:gap-y-0.5">{x.row}</Link></li>
           ))}
         </ul>
       )}
-    </section>
+    </li>
   );
 }
 
@@ -75,37 +81,34 @@ export default function Landing() {
         <>
           <section id="how" className={BAND}>
             <h2 className="sr-only">How it works</h2>
-            <ol className="grid gap-x-6 gap-y-4 md:grid-cols-3">
-              {steps(min).map((x, i) => (
-                <li key={x.title} className="flex gap-3">
-                  <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mint-note font-head text-[13px] font-bold text-mint-ink">{i + 1}</span>
-                  <div>
-                    <h3 className="text-[15px] leading-7">{x.title}</h3>
-                    <p className="text-gray-600">{x.text}</p>
-                  </div>
-                </li>
-              ))}
+            <ol className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 md:grid-cols-3">
+              <Step
+                n={1} id="join" title="Join free" text="It takes no money to start." empty=""
+                items={stats ? ["No credit card needed", "For ages 18 and over", ...(stats.welcomePoints ? [`${stats.welcomePoints.toLocaleString()} free points for passing a short quiz`] : [])].map((t) => ({ key: t, row: <>{CHECK}<span className="min-w-0 flex-1 leading-snug text-gray-700">{t}</span></> })) : undefined}
+              />
+              <Step
+                n={2} id="earn" title="Earn points" text="1,000 points is $1.00." empty="New partners are coming soon."
+                items={stats?.partners.map((p) => ({ key: p.slug, row: <LogoRow logo={<PartnerLogo p={p} />} text={p.description || (p.category === "surveys" ? "Surveys" : "Offers")} /> }))}
+              />
+              <Step
+                n={3} id="rewards" title="Cash out" text={`Start from ${min} points.`} empty="Cash-out options are coming soon."
+                items={stats?.payoutMethods.map((m) => ({
+                  key: m.id,
+                  row: (
+                    <LogoRow
+                      logo={<PayoutBadge name={m.name} logo={m.logo} className="!h-[34px] !w-auto max-w-full !border-0 !bg-transparent !px-0 [&_img]:!max-h-[30px]" />}
+                      text={m.credits ? `From ${m.from.toLocaleString()} points` : <>From <b className="font-semibold text-ink">{usd(Math.round(m.from / 10))}</b><span className="block text-[13px] text-gray-500">{m.from.toLocaleString()} points</span>{m.countries.length > 0 && <Flags codes={m.countries} />}</>}
+                    />
+                  ),
+                }))}
+              />
             </ol>
+            <span aria-hidden className="mx-auto mt-7 hidden h-[3px] w-3/4 rounded-full bg-brand-600 md:block" />
           </section>
-
-          <div className="grid gap-px md:grid-cols-2">
-            <LogoList
-              id="earn" title="Earn with" empty="New partners are coming soon."
-              items={stats?.partners.map((p) => ({ key: p.slug, logo: <PartnerLogo p={p} />, text: p.description || (p.category === "surveys" ? "Surveys" : "Offers") }))}
-            />
-            <LogoList
-              id="rewards" title="Cash out with" empty="Cash-out options are coming soon."
-              items={stats?.payoutMethods.map((m) => ({
-                key: m.id,
-                logo: <PayoutBadge name={m.name} logo={m.logo} className="!h-[34px] !w-auto max-w-full !border-0 !bg-transparent !px-0 [&_img]:!max-h-[30px]" />,
-                text: m.credits ? `From ${m.from.toLocaleString()} points` : <>From <b className="font-semibold text-ink">{usd(Math.round(m.from / 10))}</b><span className="block text-[13px] text-gray-500">{m.from.toLocaleString()} points</span>{m.countries.length > 0 && <Flags codes={m.countries} />}</>,
-              }))}
-            />
-          </div>
 
           <section id="faq" className={BAND}>
             <h2 className="text-[16px] leading-snug">Questions</h2>
-            <div className={LIST}>
+            <div className="mt-3 divide-y divide-line rounded-[6px] border border-line bg-deep">
               {FAQ.map((f) => (
                 <details key={f.q} className="group">
                   <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-4 px-4 py-2.5 font-semibold transition-colors hover:text-mint [&::-webkit-details-marker]:hidden">
