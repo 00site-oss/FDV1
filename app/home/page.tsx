@@ -30,16 +30,16 @@ export default function EarnPage() {
   return (
     <AppShell>
       <header className="flex items-stretch">
-        <h1 className="w-2/3 pb-3 pr-3 text-[15px] uppercase leading-snug tracking-[.02em] md:text-[19px]">Complete offers <span className="text-brand-600">/</span> surveys</h1>
-        <div className="flex w-1/3 items-center border-l-2 border-brand-600 pb-3 pl-3 md:pl-3.5">
+        <h1 className="w-2/3 pb-3 pr-3 text-[15px] uppercase leading-snug tracking-[.02em] md:text-[19px]">Complete offers <span className="text-gray-500">/</span> surveys</h1>
+        <div className="flex w-1/3 items-center border-l-2 border-seam pb-3 pl-3 md:pl-3.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mark.svg" alt="FlyDollar" className="h-[26px] w-auto" />
         </div>
       </header>
       {walls === null ? (
-        <div aria-label="Loading" className="h-[268px] animate-pulse border-2 border-brand-600 bg-panel-dark" />
+        <div aria-label="Loading" className="h-[268px] animate-pulse border-2 border-seam bg-panel-dark" />
       ) : (
-        <div className="grid grid-cols-2 border-l-2 border-t-2 border-brand-600 md:grid-cols-3">
+        <div className="grid grid-cols-2 border-l-2 border-t-2 border-seam md:grid-cols-3">
           {sorted.map((w) => <EarnTile key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
           {game && (
             <EarnTile w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", description: "Flip 3 squares and match them", logo: "/credits-logo.png", is_new: credits > 0 }} href="/game" action="Play" />

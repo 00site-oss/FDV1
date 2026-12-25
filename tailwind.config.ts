@@ -14,6 +14,7 @@ const config: Config = {
         panel: { DEFAULT: "rgba(3,24,29,.28)", dark: "rgba(3,24,29,.42)", on: "#17525A" }, // main, side and cards, selected
         pop: "#0B2F36", // menus and windows that lie over the page (solid)
         line: "rgba(190,232,234,.17)", // borders and dividers
+        seam: "#1F666B", // drawn lines and frames: a light facet of the teal picture
         field: "#6A9EA2", // text field borders
         ink: "#F3FBFB", // main text
         mint: { DEFAULT: "#C9F0DC", note: "#BFE8D0", ink: "#06282C" }, // the banknote

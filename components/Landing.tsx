@@ -46,11 +46,11 @@ function Step({ n, id, title, text, items, empty }: { n: number; id: string; tit
     <li id={id} className="relative flex scroll-mt-[65px] flex-col text-center">
       {n > 1 && (
         <>
-          <span aria-hidden className="mx-auto mb-3 h-7 w-[3px] rounded-full bg-brand-600 md:absolute md:-left-3 md:top-[22px] md:mb-0 md:h-[3px] md:w-14 md:-translate-x-1/2" />
-          <span aria-hidden className="absolute -left-3 top-[132px] hidden h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-brand-600 md:block" />
+          <span aria-hidden className="mx-auto mb-3 h-7 w-[3px] rounded-full bg-seam md:absolute md:-left-3 md:top-[22px] md:mb-0 md:h-[3px] md:w-14 md:-translate-x-1/2" />
+          <span aria-hidden className="absolute -left-3 top-[132px] hidden h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-seam md:block" />
         </>
       )}
-      <span aria-hidden className="mx-auto flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full border-[3px] border-brand-600 bg-deep font-head text-[19px] font-bold">{n}</span>
+      <span aria-hidden className="mx-auto flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full border-[3px] border-seam bg-deep font-head text-[19px] font-bold">{n}</span>
       <h3 className="mt-2.5 text-[16px] uppercase leading-snug tracking-[.02em]">{title}</h3>
       <p className="text-gray-600">{text}</p>
       {!items ? <div aria-label="Loading" className="mt-4 h-[170px] animate-pulse rounded-[6px] bg-deep" /> : !items.length ? <p className="mt-4 flex-1 rounded-[6px] border border-line bg-deep px-4 py-5 text-gray-600">{empty}</p> : (
@@ -73,7 +73,7 @@ const Rays = ({ className }: { className: string }) => (
 
 /** Half a frame: a line that folds back at both ends and leaves the middle open for what's inside. */
 const Bracket = ({ flip, children }: { flip?: boolean; children: React.ReactNode }) => (
-  <div className="relative flex h-[34px] items-center justify-center text-brand-600">
+  <div className="relative flex h-[34px] items-center justify-center text-seam">
     <svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden className={`absolute inset-0 h-full w-full overflow-visible ${flip ? "-scale-y-100" : ""}`}><path {...LINE} d="M24 6H0L4 32H96L100 6H76" /></svg>
     {children}
   </div>
@@ -94,14 +94,14 @@ function Intro() {
           <img src="/mark.svg" alt="" className="relative -top-3 h-[34px] w-auto" />
         </Bracket>
         <div className="relative px-1 py-4 md:px-3">
-          <Rays className="right-full mr-2.5 text-brand-600 md:mr-3" />
+          <Rays className="right-full mr-2.5 text-seam md:mr-3" />
           <h1 className="text-[32px] leading-[1.12] tracking-[-0.02em] md:whitespace-nowrap md:text-[42px]">Your spare <br className="md:hidden" />minutes, paid</h1>
-          <Rays className="left-full ml-2.5 -scale-x-100 text-brand-600 md:ml-3" />
+          <Rays className="left-full ml-2.5 -scale-x-100 text-seam md:ml-3" />
         </div>
         <Bracket flip><span className="relative top-2 font-head text-[16px] font-bold text-ink md:text-[18px]">since 2026</span></Bracket>
       </div>
-      <span aria-hidden className="mt-7 h-3.5 w-full max-w-[640px] rounded-t-[2px] border-x-[3px] border-t-[3px] border-brand-600" />
-      <svg viewBox="0 0 24 34" aria-hidden className="mt-1 h-[34px] w-6 text-brand-600"><path {...LINE} d="M12 2v29M3 22l9 9 9-9" /></svg>
+      <span aria-hidden className="mt-7 h-3.5 w-full max-w-[640px] rounded-t-[2px] border-x-[3px] border-t-[3px] border-seam" />
+      <svg viewBox="0 0 24 34" aria-hidden className="mt-1 h-[34px] w-6 text-seam"><path {...LINE} d="M12 2v29M3 22l9 9 9-9" /></svg>
       <Link href="/signup" aria-label="Join free" className="mt-2 whitespace-nowrap rounded-[4px] px-3 py-1 font-head text-[42px] font-extrabold leading-[1.15] transition-colors hover:text-mint md:text-[52px]">
         JOIN{" "}
         <span aria-hidden className="text-brand-600">
@@ -150,17 +150,17 @@ export default function Landing() {
                 }))}
               />
             </ol>
-            <span aria-hidden className="mx-auto mt-7 hidden h-[3px] w-3/4 rounded-full bg-brand-600 md:block" />
+            <span aria-hidden className="mx-auto mt-7 hidden h-[3px] w-3/4 rounded-full bg-seam md:block" />
           </section>
 
           <section id="faq" className={BAND}>
             <h2 className="text-[20px] leading-snug">FAQ</h2>
             {/* logo, arrow and question; the arrow column runs through all rows */}
             <div className="relative mt-3 [--arrow:44px] [--logo:46px] md:[--arrow:64px] md:[--logo:60px]">
-              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[var(--logo)] w-[var(--arrow)] border-x border-brand-600 bg-deep" />
-              <span aria-hidden className="absolute left-0 top-0 h-px w-[calc(var(--logo)+var(--arrow))] bg-brand-600" />
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[var(--logo)] w-[var(--arrow)] border-x border-seam bg-deep" />
+              <span aria-hidden className="absolute left-0 top-0 h-px w-[calc(var(--logo)+var(--arrow))] bg-seam" />
               {FAQ.map((f) => (
-                <details key={f.q} className="group relative border-b border-brand-600">
+                <details key={f.q} className="group relative border-b border-seam">
                   <summary className="grid min-h-[56px] cursor-pointer list-none grid-cols-[var(--logo)_var(--arrow)_minmax(0,1fr)] items-center font-semibold transition-colors hover:text-mint [&::-webkit-details-marker]:hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src="/mark.svg" alt="" className="h-[22px] w-auto justify-self-start md:h-[26px]" />

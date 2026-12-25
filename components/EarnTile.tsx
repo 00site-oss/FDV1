@@ -9,7 +9,7 @@ export type EarnItem = {
 };
 
 /** A box of the table; the table itself draws the left and top lines. */
-export const EARN_CELL = "relative min-h-[132px] min-w-0 border-b-2 border-r-2 border-brand-600 bg-panel-dark transition-colors";
+export const EARN_CELL = "relative min-h-[132px] min-w-0 border-b-2 border-r-2 border-seam bg-panel-dark transition-colors";
 const KIND = { surveys: "Surveys", offers: "Offers", bonus: "" };
 
 /** One box in the table of ways to earn: logo at the top, what it is, and a button tab in the corner. The whole box can be pressed. */
@@ -35,7 +35,7 @@ export default function EarnTile({ w, href, onClick, action = "Open" }: { w: Ear
         {w.description || KIND[w.category]}
         {w.is_new && <span className="ml-2 text-[12px] font-semibold text-mint">New</span>}
       </span>
-      <span className="absolute bottom-0 right-0 min-w-[84px] rounded-tl-[8px] border-l-2 border-t-2 border-[#2C7A78] bg-panel-on px-3 py-1.5 text-center text-[13px] font-semibold transition-colors group-hover:border-brand-600 group-hover:bg-brand-600">{action}</span>
+      <span className="absolute bottom-0 right-0 min-w-[84px] rounded-tl-[8px] border-l-2 border-t-2 border-seam bg-panel-on px-3 py-1.5 text-center text-[13px] font-semibold transition-colors group-hover:border-brand-600 group-hover:bg-brand-600">{action}</span>
     </>
   );
   const cls = `${EARN_CELL} group flex flex-col items-start p-3 pb-12 text-left md:p-3.5 md:pb-12`;
