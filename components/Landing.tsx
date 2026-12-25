@@ -67,12 +67,12 @@ function Step({ n, id, title, text, items, empty }: { n: number; id: string; tit
 /** A line across that turns up at both ends. */
 const UpLine = () => <span aria-hidden className="absolute inset-x-0 bottom-0 h-2.5 border-x-2 border-b-2 border-seam" />;
 
-/** One row under the headline: a question on the left, where to go on the right. */
-const WayIn = ({ ask, children }: { ask: string; children: React.ReactNode }) => (
-  <div className="grid grid-cols-[2fr_3fr] items-center gap-x-2.5 px-[18px] py-4 md:px-[26px] md:py-5">
-    <p className="pr-1 leading-snug text-gray-700 md:text-[15px]">{ask}</p>
-    <div className="pl-3 md:pl-5">{children}</div>
-  </div>
+/** One row under the headline: what you do on the left, with what on the right. */
+const Way = ({ act, what, href }: { act: string; what: string; href: string }) => (
+  <Link href={href} className="group grid grid-cols-[2fr_3fr] items-center gap-x-2.5 px-[18px] py-[18px] font-head text-[16px] font-bold leading-snug md:px-[26px] md:py-[22px] md:text-[19px]">
+    <span className="text-mint">{act}</span>
+    <span className="pl-3 transition-colors group-hover:text-mint md:pl-5">{what}</span>
+  </Link>
 );
 
 /** Top of the homepage: logo, the headline in a box, and under it two rows split by a double line. */
@@ -90,11 +90,11 @@ function Intro() {
         {/* the double line between the two columns */}
         <span aria-hidden className="absolute inset-0 grid grid-cols-[2fr_3fr] gap-x-2.5"><span className="border-r-2 border-seam" /><span className="border-l-2 border-seam" /></span>
         <div className="relative">
-          <WayIn ask="New here?"><Link href="/signup" className="fd-btn inline-block px-6 py-2.5 text-[15px]">Join free</Link></WayIn>
+          <Way act="Complete" what="offers and surveys" href="/signup" />
           <UpLine />
         </div>
         <div className="relative">
-          <WayIn ask="Already a member?"><Link href="/login" className="font-head text-[15px] font-bold text-brand-400 hover:underline">Log in</Link></WayIn>
+          <Way act="Redeem" what="for rewards" href="/#rewards" />
           <span aria-hidden className="absolute inset-0 grid grid-cols-[2fr_3fr] items-end gap-x-2.5 pointer-events-none">
             <span className="h-2.5 border-b-2 border-l-2 border-seam" /><span className="h-2.5 border-b-2 border-r-2 border-seam" />
           </span>
