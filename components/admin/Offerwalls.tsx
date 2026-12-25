@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { api } from "@/lib/client";
-import EarnRow from "@/components/EarnRow";
+import EarnTile from "@/components/EarnTile";
 import { Figure, Group, HAIR, Head, Loading, Switch, box, btn, btn2, danger, input, label, list, num, type Act, type SectionProps } from "./ui";
 
 type Wall = {
@@ -160,7 +160,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
           {toggle("is_new", "Show the New tag")}
           {toggle("logo_dark", "The logo has black or dark text (show it light)")}
         </div>
-        <div className="rounded-[6px] sm:col-span-2 border border-line bg-panel-dark"><EarnRow w={f} /></div>
+        <div className="grid w-[210px] border-l-2 border-t-2 border-brand-600 sm:col-span-2"><EarnTile w={f} /></div>
       </Group>
 
       <Group title="Keys">
