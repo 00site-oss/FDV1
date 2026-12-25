@@ -19,12 +19,12 @@ const cell = "flex min-h-[52px] items-center justify-center bg-panel px-3 font-h
 // desktop: plain links right of the boxes
 const textLink = "md:px-1.5 md:uppercase md:tracking-[.02em] md:hover:!bg-transparent md:hover:text-mint";
 
-/** Log in / Sign up: the word on a red line that ends in a slash. */
+/** Log in / Sign up: the word on a line that ends in a slash. */
 const GuestLink = ({ href, on, className = "", children }: { href: string; on: boolean; className?: string; children: string }) => (
   <Link href={href} aria-current={on ? "page" : undefined} className={`group flex shrink-0 items-center font-head text-[13px] font-semibold uppercase tracking-[.02em] transition-colors hover:text-mint min-[400px]:text-[14px] ${on ? "text-mint" : ""} ${className}`}>
-    <span className="relative flex h-[30px] items-center whitespace-nowrap border-b-[3px] border-brand-600 pl-4 pr-1.5">
+    <span className="relative flex h-[30px] items-center whitespace-nowrap border-b-[3px] border-seam pl-4 pr-1.5">
       {children}
-      <svg viewBox="0 0 14 30" aria-hidden className="absolute -bottom-[3px] left-full h-[30px] w-[14px] overflow-visible text-brand-600"><path d="M0 28.5L13 3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
+      <svg viewBox="0 0 14 30" aria-hidden className="absolute -bottom-[3px] left-full h-[30px] w-[14px] overflow-visible text-seam"><path d="M0 28.5L13 3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
     </span>
   </Link>
 );
@@ -57,12 +57,12 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
         } ${onChat ? "max-md:h-full" : ""}`}
       >
         <header className="sticky top-0 z-30 flex gap-px fd-bar md:h-[60px] md:items-stretch md:gap-0 md:py-2.5 md:pr-3 lg:pr-4 border-b border-line shadow-[0_2px_8px_rgba(0,0,0,.25)]">
-          {/* desktop: a red line steps down, runs under the logo and into the row of boxes */}
-          <span aria-hidden className="hidden w-5 shrink-0 border-r-2 border-t-2 border-brand-600 md:block lg:w-7" />
-          <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-h-[52px] min-w-0 flex-1 items-center bg-[#041A1F]/70 px-3 min-[400px]:px-4 md:min-h-0 md:flex-none md:border-b-2 md:border-brand-600 md:px-3.5 lg:px-5">
+          {/* desktop: a line steps down, runs under the logo and into the row of boxes */}
+          <span aria-hidden className="hidden w-5 shrink-0 border-r-2 border-t-2 border-seam md:block lg:w-7" />
+          <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-h-[52px] min-w-0 flex-1 items-center bg-[#041A1F]/70 px-3 min-[400px]:px-4 md:min-h-0 md:flex-none md:border-b-2 md:border-seam md:px-3.5 lg:px-5">
             <Logo className="w-[104px] min-[400px]:w-[128px]" />
           </Link>
-          <nav aria-label="Main" className="hidden flex-1 divide-x-2 divide-brand-600 border-2 border-brand-600 md:mr-3 md:flex lg:mr-4">
+          <nav aria-label="Main" className="hidden flex-1 divide-x-2 divide-seam border-2 border-seam md:mr-3 md:flex lg:mr-4">
             {nav.map((n) => {
               const on = isActive(n.href, pathname);
               return (

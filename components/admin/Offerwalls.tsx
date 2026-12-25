@@ -160,7 +160,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
           {toggle("is_new", "Show the New tag")}
           {toggle("logo_dark", "The logo has black or dark text (show it light)")}
         </div>
-        <div className="grid w-[210px] border-l-2 border-t-2 border-brand-600 sm:col-span-2"><EarnTile w={f} /></div>
+        <div className="grid w-[210px] border-l-2 border-t-2 border-seam sm:col-span-2"><EarnTile w={f} /></div>
       </Group>
 
       <Group title="Keys">
