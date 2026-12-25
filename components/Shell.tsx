@@ -22,10 +22,10 @@ const textLink = "md:px-1.5 md:uppercase md:tracking-[.02em] md:hover:!bg-transp
 /**
  * Frame for every page of the site. Members: top bar, page + chat/support side by side, activity log,
  * footer with the cash-out options. On phones the menu moves to the bottom of the screen and chat gets its own page (/chat).
- * Admins get the bar and the page only. Guests get the public menu; `aside` and `below` fill the side panel
- * and the bands under the page (homepage).
+ * Admins get the bar and the page only. Guests get the public menu; `below` fills the bands
+ * under the page (homepage).
  */
-export default function Shell({ children, aside, below }: { children: React.ReactNode; aside?: React.ReactNode; below?: React.ReactNode }) {
+export default function Shell({ children, below }: { children: React.ReactNode; below?: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, points, logout, gameOpen, banned, flag } = useAuth();
@@ -98,7 +98,6 @@ export default function Shell({ children, aside, below }: { children: React.Reac
 
         <div className={`flex gap-px ${onChat ? "min-h-0 flex-1" : ""}`}>
           {!onChat && <main className="min-w-0 flex-1 bg-panel p-4 md:min-h-[434px] md:p-5">{children}</main>}
-          {guest && aside && <aside aria-label="Join" className="hidden w-[290px] shrink-0 bg-panel-dark md:block">{aside}</aside>}
           {!guest && (onChat || !admin) && (
             <aside aria-label={admin ? "Chat" : "Chat and support"} className={`min-w-0 flex-col bg-panel-dark ${onChat ? "flex flex-1 md:h-[560px]" : "hidden w-[250px] shrink-0 md:flex lg:w-[262px]"}`}>
               <SidePanel wide={onChat} />
