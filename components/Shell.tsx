@@ -19,6 +19,16 @@ const cell = "flex min-h-[52px] items-center justify-center bg-panel px-3 font-h
 // desktop: plain links right of the boxes
 const textLink = "md:px-1.5 md:uppercase md:tracking-[.02em] md:hover:!bg-transparent md:hover:text-mint";
 
+/** Log in / Sign up: the word on a red line that ends in a slash. */
+const GuestLink = ({ href, on, className = "", children }: { href: string; on: boolean; className?: string; children: string }) => (
+  <Link href={href} aria-current={on ? "page" : undefined} className={`group flex shrink-0 items-center font-head text-[13px] font-semibold uppercase tracking-[.02em] transition-colors hover:text-mint min-[400px]:text-[14px] ${on ? "text-mint" : ""} ${className}`}>
+    <span className="relative flex h-[30px] items-center whitespace-nowrap border-b-[3px] border-brand-600 pl-4 pr-1.5">
+      {children}
+      <svg viewBox="0 0 14 30" aria-hidden className="absolute -bottom-[3px] left-full h-[30px] w-[14px] overflow-visible text-brand-600"><path d="M0 28.5L13 3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
+    </span>
+  </Link>
+);
+
 /**
  * Frame for every page of the site. Members: top bar, page + chat/support side by side, activity log,
  * footer with the cash-out options. On phones the menu moves to the bottom of the screen and chat gets its own page (/chat).
@@ -74,9 +84,8 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
           )}
           {guest ? (
             <>
-              <Link href="/login" aria-current={pathname === "/login" ? "page" : undefined} className={`${cell} ${textLink} whitespace-nowrap px-4`}>Log in</Link>
-              <span aria-hidden className="hidden items-center font-head text-[18px] font-bold text-brand-600 md:flex">/</span>
-              <Link href="/signup" aria-current={pathname === "/signup" ? "page" : undefined} className={`${cell} ${textLink} whitespace-nowrap px-4 max-md:!bg-brand-600 max-md:hover:!bg-brand-700`}><span className="md:hidden">Join free</span><span className="hidden md:inline">Sign up</span></Link>
+              <GuestLink href="/login" on={pathname === "/login"} className="ml-2.5 md:ml-0">Log in</GuestLink>
+              <GuestLink href="/signup" on={pathname === "/signup"} className="mr-[22px] md:mr-2">Sign up</GuestLink>
             </>
           ) : (
             <button type="button" onClick={out} className={`${cell} ${textLink} whitespace-nowrap ${admin ? "" : "w-12 !px-0 md:w-auto md:!px-1.5"}`}>
