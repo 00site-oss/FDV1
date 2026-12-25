@@ -35,7 +35,7 @@ function GuestButtons() {
             key={href} href={href} aria-label={label} title={label} aria-current={pathname === href ? "page" : undefined}
             onClick={(e) => { if (!on) { e.preventDefault(); setOpen(href); } }}
             onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setOpen(href); }}
-            className={`flex h-[36px] items-center border-[#3A8A8C] px-3 font-head text-[13px] font-semibold uppercase tracking-[.02em] transition-colors hover:text-mint ${line} ${on ? "text-mint" : ""}`}
+            className={`flex h-[36px] items-center border-[#6379B0] px-3 font-head text-[13px] font-semibold uppercase tracking-[.02em] transition-colors hover:text-gold ${line} ${on ? "text-gold" : ""}`}
           >
             <NavIcon name={icon} className="h-[21px] w-[21px] shrink-0" />
             <span aria-hidden className={`overflow-hidden whitespace-nowrap transition-[max-width,padding] duration-200 motion-reduce:transition-none ${on ? "max-w-[80px] pl-2" : "max-w-0"}`}>{label}</span>
@@ -48,7 +48,7 @@ function GuestButtons() {
 
 /** Bottom of a frame: three lines with a dot between them. */
 const DotLine = () => (
-  <div aria-hidden className="flex items-center gap-5 md:gap-8">
+  <div aria-hidden className="flex items-center gap-5 bg-panel md:gap-8">
     {[0, 1, 2].map((i) => (
       <React.Fragment key={i}>
         {i > 0 && <span className="h-1 w-1 shrink-0 rounded-full bg-seam" />}
@@ -86,12 +86,12 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
           <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4 md:flex-none md:pl-1 md:pr-5">
             <Logo className="w-[104px] min-[400px]:w-[128px] lg:w-[140px]" />
           </Link>
-          <div className="flex divide-x-2 divide-seam border-seam bg-[#041A1F]/70 md:flex-1 md:border-x-2 md:border-t-2">
+          <div className="flex divide-x-2 divide-seam border-seam bg-[#081024]/85 md:flex-1 md:border-x-2 md:border-t-2">
             <nav aria-label="Main" className="hidden flex-1 divide-x-2 divide-seam md:flex">
               {nav.map((n) => {
                 const on = isActive(n.href, pathname);
                 return (
-                  <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`${cell} flex-1 whitespace-nowrap px-2 ${on ? "!bg-[#1B6A72]" : ""}`}>
+                  <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`${cell} flex-1 whitespace-nowrap px-2 ${on ? "!bg-[#2A4076]" : ""}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {!admin && <img src="/mark.svg" alt="" className="mr-2 hidden h-[15px] w-auto shrink-0 min-[960px]:block" />}
                     {n.label}
@@ -102,7 +102,7 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
             {member && (
               <>
                 <NotificationBell className={`${cell} w-11 md:w-12`} />
-                <Link href="/profile" title="Your profile" aria-label="Your profile" className={`${cell} hidden w-[52px] md:flex ${isActive("/profile", pathname) ? "!bg-[#1B6A72]" : ""}`}>
+                <Link href="/profile" title="Your profile" aria-label="Your profile" className={`${cell} hidden w-[52px] md:flex ${isActive("/profile", pathname) ? "!bg-[#2A4076]" : ""}`}>
                   <span aria-hidden className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-brand-600 text-[15px] font-bold text-white">{(user.name || user.email).trim().charAt(0).toUpperCase()}</span>
                 </Link>
               </>
@@ -113,7 +113,7 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
               <button type="button" onClick={out} title="Log out" aria-label="Log out" className={`${cell} w-11 md:w-12`}><NavIcon name="logout" className="h-[21px] w-[21px]" /></button>
             )}
             {member && (
-              <Link href="/wallet" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap bg-mint-note px-3 font-head text-[16px] font-bold text-mint-ink transition-colors hover:bg-white md:px-4">
+              <Link href="/wallet" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap bg-gold-note px-3 font-head text-[16px] font-bold text-gold-ink transition-colors hover:bg-white md:px-4">
                 {Math.floor(points).toLocaleString()} <span className="text-[13px] font-semibold">pts</span>
               </Link>
             )}
@@ -143,7 +143,7 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
 
         {!admin && (
           <div className={onChat ? "max-md:hidden" : ""}>
-            <div className={`px-3 pt-6 md:px-5 md:pt-8 ${EDGE}`}><Footer payouts={!below} /></div>
+            <div className={`bg-panel px-3 pt-6 md:px-5 md:pt-8 ${EDGE}`}><Footer payouts={!below} /></div>
             <DotLine />
           </div>
         )}

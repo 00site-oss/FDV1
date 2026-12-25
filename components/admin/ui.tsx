@@ -7,7 +7,7 @@ export type Act = (fn: () => Promise<string | void>) => Promise<boolean>;
 export type SectionProps = { act: Act; tick: number };
 
 export const HAIR = "border-line"; // hairlines
-export const input = "w-full rounded-[4px] border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-mint";
+export const input = "w-full rounded-[4px] border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-gold";
 export const btn = "fd-btn !rounded-[4px] px-4 py-2 text-[13px] disabled:opacity-50";
 export const btn2 = "rounded-[4px] border border-gray-300 px-3 py-1.5 text-[13px] font-medium text-gray-800 transition-colors hover:border-gray-500 hover:text-white disabled:opacity-50";
 export const danger = "rounded-[4px] px-3 py-1.5 text-[13px] font-medium text-[#FF8A96] transition-colors hover:bg-red-500/15";

@@ -33,7 +33,7 @@ export default function EarnTile({ w, href, onClick, action = "Open" }: { w: Ear
       </span>
       <span className="mt-2 text-[13px] leading-snug text-gray-700">
         {w.description || KIND[w.category]}
-        {w.is_new && <span className="ml-2 text-[12px] font-semibold text-mint">New</span>}
+        {w.is_new && <span className="ml-2 text-[12px] font-semibold text-gold">New</span>}
       </span>
       <span className="absolute bottom-0 right-0 min-w-[84px] rounded-tl-[8px] border-l-2 border-t-2 border-seam bg-panel-on px-3 py-1.5 text-center text-[13px] font-semibold transition-colors group-hover:border-brand-600 group-hover:bg-brand-600">{action}</span>
     </>

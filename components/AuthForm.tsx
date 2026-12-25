@@ -97,7 +97,7 @@ function AuthFields({ mode }: { mode: Mode }) {
   };
 
   const label = "block font-semibold";
-  const field = "mt-1 h-11 w-full border border-field bg-deep px-3 text-[16px] font-normal text-ink outline-none focus:border-mint md:text-[14px]";
+  const field = "mt-1 h-11 w-full border border-field bg-deep px-3 text-[16px] font-normal text-ink outline-none focus:border-gold md:text-[14px]";
 
   return (
     <>
@@ -132,7 +132,7 @@ function AuthFields({ mode }: { mode: Mode }) {
         </div>
         {mode === "signup" && info && !wait && (
           <p className="text-[13px] text-gray-600">
-            Next is a short quiz: {info.need} of {info.count} right and you&apos;re in{info.points > 0 && <>, with <b className="font-semibold text-mint">{info.points.toLocaleString()} free points</b></>}.
+            Next is a short quiz: {info.need} of {info.count} right and you&apos;re in{info.points > 0 && <>, with <b className="font-semibold text-gold">{info.points.toLocaleString()} free points</b></>}.
           </p>
         )}
         {wait && <p role="status" className="bg-amber-300/10 px-3 py-2 text-amber-300">You didn&apos;t pass the welcome quiz. You can sign up again in {wait}.</p>}

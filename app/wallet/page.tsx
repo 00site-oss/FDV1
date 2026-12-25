@@ -21,7 +21,7 @@ type Wallet = {
 };
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
-const input = "w-full border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-mint";
+const input = "w-full border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-gold";
 
 export default function WalletPage() {
   return <Suspense><CashOut /></Suspense>; // useSearchParams needs it
@@ -114,7 +114,7 @@ function CashOut() {
   return (
     <AppShell title="Cash out" subtitle={`1,000 points is $1. You can cash out from ${w.minCashout.toLocaleString()} points.`}>
       {msg && (
-        <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-mint" : "bg-red-500/15 text-red-300"}`}>{msg.text} {msg.ok && <Link href="/profile" className="font-semibold underline">Open Profile</Link>}</p>
+        <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-red-500/15 text-red-300"}`}>{msg.text} {msg.ok && <Link href="/profile" className="font-semibold underline">Open Profile</Link>}</p>
       )}
 
       <section id="request" className="scroll-mt-[65px] bg-panel-dark p-4">
@@ -139,13 +139,13 @@ function CashOut() {
                     key={x.id}
                     disabled={out}
                     onClick={() => { setMsg(null); choose(on ? null : x.id); }}
-                    className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 rounded-[8px] border-2 px-2 py-2 transition-colors ${on ? "border-mint-note bg-pine" : "border-line bg-deep enabled:hover:border-field disabled:opacity-60"}`}
+                    className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 rounded-[8px] border-2 px-2 py-2 transition-colors ${on ? "border-gold-note bg-pine" : "border-line bg-deep enabled:hover:border-field disabled:opacity-60"}`}
                   >
-                    {on && <svg viewBox="0 0 24 24" aria-hidden className="absolute right-1.5 top-1.5 h-4 w-4 rounded-full bg-mint-note p-0.5 text-mint-ink" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+                    {on && <svg viewBox="0 0 24 24" aria-hidden className="absolute right-1.5 top-1.5 h-4 w-4 rounded-full bg-gold-note p-0.5 text-gold-ink" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                     <PayoutBadge name={x.name} logo={x.logo} className="!h-[38px] !w-auto max-w-full !border-0 !bg-transparent !px-0" />
                     <span className="text-[13px] text-gray-700">{out ? "Out of stock" : `From ${from.toLocaleString()} points`}</span>
                     {(x.countries.length > 0 || x.kind === "giftcard") && (
-                      <span className="mt-0.5 flex items-center gap-2 text-[12px] font-semibold text-mint">{x.kind === "giftcard" && "Instant"}<Flags codes={x.countries} /></span>
+                      <span className="mt-0.5 flex items-center gap-2 text-[12px] font-semibold text-gold">{x.kind === "giftcard" && "Instant"}<Flags codes={x.countries} /></span>
                     )}
                   </button>
                 );
@@ -162,7 +162,7 @@ function CashOut() {
               <div role="radiogroup" aria-label="Amount" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {m.amounts.map((x) => (
                   <button key={x.cents} type="button" role="radio" aria-checked={x.cents === cents} onClick={() => setCents(x.cents)}
-                    className={`rounded-[6px] border px-3 py-2.5 text-left transition-colors ${x.cents === cents ? "border-mint bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
+                    className={`rounded-[6px] border px-3 py-2.5 text-left transition-colors ${x.cents === cents ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
                     <span className="block text-[17px] font-bold">{money(x.cents, m.currency)}</span>
                     <span className="block text-[13px] text-gray-600">{x.points.toLocaleString()} points</span>
                   </button>
