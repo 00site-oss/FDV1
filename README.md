@@ -85,6 +85,15 @@ Conversions, Postback log) and **Set-up** (Payout options, Bonus codes, Game). E
 `components/admin`; shared buttons, switches and lists are in `components/admin/ui.tsx`. The open section is in the
 address (`/admin#users`). Admins can also delete chat messages from the Chat page.
 
+## Automatic LTC cash-outs
+
+**Admin → Crypto payouts** (off by default) sends LTC from the owner's own Plisio account (`lib/cryptopay.ts`). It needs
+the Plisio secret key and, because Plisio only accepts payouts from listed addresses and Vercel's change, the link of a
+static IP relay (an HTTP proxy). Both are stored encrypted with a key made from `SESSION_SECRET`: after changing that,
+enter them again. A request goes out by itself only within the limits, for members who were paid before, aren't flagged
+and use an address that no other member used first. Everything else waits in Cash-outs with the reason and a **Send LTC** button. Each request is
+claimed before sending and sent at most once; when Plisio's answer is unclear it is marked for the admin to check.
+
 ## Sign-up quiz
 
 New visitors pass a quiz before their account is created (`lib/quiz.ts`, `app/api/auth/signup`, window in

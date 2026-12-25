@@ -9,7 +9,7 @@ import { money } from "@/lib/money";
 import { useAuth } from "@/components/providers/AuthProvider";
 
 type Data = {
-  withdrawals: { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; credits: number; code: string | null; code_used: boolean }[];
+  withdrawals: { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; credits: number; code: string | null; code_used: boolean; tx_url: string }[];
   giftCards: { id: number; method_name: string; logo: string; points: number; created_at: string; code: string; amount_cents: number; currency: string }[];
   history: { id: number; delta: number; reason: string; kind: string; created_at: string }[];
 };
@@ -83,7 +83,7 @@ export default function MemberRecords() {
                     <td className="whitespace-nowrap py-2 pr-3 sm:pr-5">{x.credits > 0 ? `${x.credits.toLocaleString()} credit${x.credits === 1 ? "" : "s"}` : usd(x.usd_cents)}</td>
                     <td className="py-2">
                       <span className={`rounded-full px-2 py-0.5 text-[14px] font-semibold ${x.status === "paid" ? "bg-emerald-500/10 text-emerald-400" : x.status === "rejected" ? "bg-red-500/10 text-red-400" : "bg-amber-500/10 text-amber-300"}`}>{x.status}</span>
-                      {x.note && <span className="break-words text-[13px] text-gray-500 max-sm:mt-1 max-sm:block sm:ml-2">{x.note}</span>}
+                      {x.note && <span className="break-words text-[13px] text-gray-500 max-sm:mt-1 max-sm:block sm:ml-2">{x.note}{x.tx_url && <> <a href={x.tx_url} target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:underline">Transaction</a></>}</span>}
                       {x.code && (
                         <span className="mt-1.5 flex flex-wrap items-center gap-2">
                           <code className="rounded bg-black/30 px-1.5 py-0.5 break-all sm:px-2 font-mono text-[11px] font-bold text-amber-200 sm:text-[14px]">{x.code}</code>

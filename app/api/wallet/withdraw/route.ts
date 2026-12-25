@@ -4,11 +4,16 @@ import { tx } from "@/lib/db";
 import { countryOf } from "@/lib/country";
 import { takeCode, worksIn } from "@/lib/giftcards";
 import { money } from "@/lib/money";
+import { payLtc } from "@/lib/cryptopay";
+import { isLtcAddress } from "@/lib/ltc";
 import { pointsToCents, wallet } from "@/lib/rewards";
+
+export const maxDuration = 45;
 
 /**
  * Request a cash-out. Points are taken right away and given back if the admin rejects it.
  * Gift cards are instant: the answer holds the claim code, or `declined` with the reason (nothing is taken then).
+ * LTC can go out by itself (lib/cryptopay.ts); the answer then holds `sent`.
  */
 export const POST = route(async (req, _ctx, user) => {
   if (user.role !== "user") throw new HttpError(403, "Only users can cash out.");
@@ -17,7 +22,7 @@ export const POST = route(async (req, _ctx, user) => {
   const account = String(b.account ?? "").trim().slice(0, 200);
   if (!Number.isInteger(points) || points <= 0) throw new HttpError(400, "Enter a whole number of points.");
 
-  return tx(async (q) => {
+  const done = await tx(async (q): Promise<Record<string, unknown>> => {
     const [u] = await q("SELECT banned FROM users WHERE id = $1 FOR UPDATE", [user.id]);
     if (u?.banned) throw new HttpError(403, SUSPENDED);
     const [m] = await q(`SELECT m.id, m.name, m.min_points, m.kind, m.points_per_credit, ${worksIn("$2")} AS here FROM payout_methods m WHERE m.id = $1 AND m.enabled`, [Number(b.methodId), countryOf(user, req)]);
@@ -59,6 +64,8 @@ export const POST = route(async (req, _ctx, user) => {
       return { id: w.id, code: gift.code, face };
     }
     if (!account) throw new HttpError(400, "Fill in where we should send your payment.");
+    const [auto] = await q("SELECT 1 FROM crypto_settings WHERE method_id = $1", [m.id]);
+    if (auto && !isLtcAddress(account)) throw new HttpError(400, "That isn't a valid Litecoin address. It starts with ltc1, L or M.");
     const min = m.min_points;
     if (points < min) throw new HttpError(400, `The minimum for ${m.name} is ${min.toLocaleString()} points.`);
     const { balance } = await wallet(user.id, q);
@@ -71,6 +78,10 @@ export const POST = route(async (req, _ctx, user) => {
     await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'withdrawal')", [
       user.id, -points, `Cash out #${w.id} (${m.name})`,
     ]);
-    return { id: w.id };
+    return { id: w.id, auto: !!auto };
   });
+  if (!done.auto) return done;
+  // the request is safely stored; whatever happens now, it is either sent once or waits for the admin
+  const pay = await payLtc(done.id as number).catch((e) => { console.error("LTC payout", done.id, (e as Error).message); return {} as Awaited<ReturnType<typeof payLtc>>; });
+  return { id: done.id, sent: pay.sent };
 });
