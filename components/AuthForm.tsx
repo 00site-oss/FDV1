@@ -30,7 +30,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           <p className="mt-1 text-gray-700">
             {mode === "login" ? "Log in to earn points and cash out." : "Take surveys, complete offers and cash out. No credit card needed."}
           </p>
-          <AuthFields mode={mode} askName />
+          <AuthFields mode={mode} />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/mark.svg" alt="" className="mx-auto hidden w-[200px] md:block" />
@@ -39,8 +39,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   );
 }
 
-/** The form itself, also used in the side panel of the homepage. Sends signed-in visitors to their own page. */
-export function AuthFields({ mode, askName = false }: { mode: Mode; askName?: boolean }) {
+/** The form itself. Sends signed-in visitors to their own page. */
+function AuthFields({ mode }: { mode: Mode }) {
   const router = useRouter();
   const { user, loading, refresh } = useAuth();
   const [name, setName] = useState("");
@@ -102,7 +102,7 @@ export function AuthFields({ mode, askName = false }: { mode: Mode; askName?: bo
   return (
     <>
       <form onSubmit={submit} className="mt-4 space-y-3">
-        {mode === "signup" && askName && (
+        {mode === "signup" && (
           <label className={label}>
             Name (optional)
             <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={field} />

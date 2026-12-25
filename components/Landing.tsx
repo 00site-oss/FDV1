@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { AuthFields } from "./AuthForm";
+import { useRouter } from "next/navigation";
 import { Flags } from "./Flag";
 import PayoutBadge from "./PayoutBadge";
+import { useAuth } from "./providers/AuthProvider";
 import Shell from "./Shell";
 import { usd, useStats, type PublicStats } from "./useStats";
 
@@ -63,20 +64,18 @@ function Step({ n, id, title, text, items, empty }: { n: number; id: string; tit
   );
 }
 
-/** Public homepage, in the same frame as the rest of the site. */
+/** Public homepage, in the same frame as the rest of the site. Sends signed-in visitors to their own page. */
 export default function Landing() {
+  const router = useRouter();
+  const { user, loading } = useAuth();
+  useEffect(() => {
+    if (!loading && user) router.replace(user.role === "admin" ? "/admin" : "/home");
+  }, [loading, user, router]);
   const stats = useStats();
   const min = (stats?.minCashout ?? 1000).toLocaleString();
 
   return (
     <Shell
-      aside={
-        <div className="p-5">
-          <h2 className="text-[17px] leading-tight">Create your free account</h2>
-          <p className="mt-1 text-gray-700">It&apos;s free. No credit card needed.</p>
-          <AuthFields mode="signup" />
-        </div>
-      }
       below={
         <>
           <section id="how" className={BAND}>
@@ -130,7 +129,7 @@ export default function Landing() {
     >
       {/* intro: covers the whole panel, with the logo mark large and faint behind the text */}
       <div className="relative -m-4 flex min-h-[calc(100%+32px)] flex-col overflow-hidden md:-m-5 md:min-h-[calc(100%+40px)]">
-        <div aria-hidden className="absolute -right-16 top-6 h-[230px] w-[280px] bg-[url(/mark.svg)] bg-contain bg-no-repeat opacity-[.16] md:-right-20 md:top-4 md:h-[330px] md:w-[402px]" />
+        <div aria-hidden className="absolute -right-16 top-6 h-[230px] w-[280px] bg-[url(/mark.svg)] bg-contain bg-no-repeat opacity-[.16] md:right-[9%] md:top-1/2 md:h-[180px] md:w-[220px] md:-translate-y-1/2 md:opacity-100" />
         <div className="relative flex flex-1 flex-col items-start justify-center px-5 py-9 md:px-8">
           <h1 className="text-[34px] leading-[1.1] tracking-[-0.02em] md:text-[46px]">Your spare<br />minutes, paid</h1>
           <p className="mt-3 max-w-[40ch] text-[15px] text-gray-700">
