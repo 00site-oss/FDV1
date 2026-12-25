@@ -29,7 +29,7 @@ export default function SidePanel({ wide }: { wide: boolean }) {
   const tab = "min-h-[44px] font-head text-[14px] font-bold transition-colors";
 
   return (
-    <div className={`flex min-h-0 flex-1 flex-col ${wide ? "" : "sticky top-[53px] max-h-[min(calc(100vh-53px),640px)]"}`}>
+    <div className={`flex min-h-0 flex-1 flex-col ${wide ? "" : "sticky top-[60px] max-h-[min(calc(100vh-60px),640px)]"}`}>
       {member && side === "support" ? <SupportPanel /> : <ChatPanel />}
       {member && (
         <div className="grid grid-cols-2 gap-px border-t border-line bg-line">
