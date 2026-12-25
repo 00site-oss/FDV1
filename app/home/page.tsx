@@ -7,7 +7,6 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import { useStats } from "@/components/useStats";
 import EarnTile, { EARN_CELL, type EarnItem } from "@/components/EarnTile";
-import Logo from "@/components/Logo";
 import BonusCode from "@/components/BonusCode";
 
 export default function EarnPage() {
@@ -32,7 +31,10 @@ export default function EarnPage() {
     <AppShell>
       <header className="flex items-stretch">
         <h1 className="w-2/3 pb-3 pr-3 text-[15px] uppercase leading-snug tracking-[.02em] md:text-[19px]">Complete offers <span className="text-brand-600">/</span> surveys</h1>
-        <div className="flex w-1/3 items-start border-l-2 border-brand-600 pl-3"><Logo className="w-full max-w-[128px]" /></div>
+        <div className="flex w-1/3 items-center border-l-2 border-brand-600 pb-3 pl-3 md:pl-3.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mark.svg" alt="FlyDollar" className="h-[26px] w-auto" />
+        </div>
       </header>
       {walls === null ? (
         <div aria-label="Loading" className="h-[268px] animate-pulse border-2 border-brand-600 bg-panel-dark" />
