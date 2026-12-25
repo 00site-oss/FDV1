@@ -17,7 +17,7 @@ const FAQ = [
   { q: "How do I cash out?", a: "Go to Cash out, choose one of the available options and enter where to send your payment. Gift cards marked Instant give you the code right away. Other requests are checked and paid by hand." },
 ];
 
-const BAND = "scroll-mt-[53px] bg-panel-dark px-5 py-6 md:px-8 md:py-7";
+const BAND = "scroll-mt-[53px] md:scroll-mt-[60px] bg-panel-dark px-5 py-6 md:px-8 md:py-7";
 
 /** A partner's logo, or its name when there is none (or it doesn't load). */
 function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
