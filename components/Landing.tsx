@@ -107,15 +107,20 @@ export default function Landing() {
           </section>
 
           <section id="faq" className={BAND}>
-            <h2 className="text-[16px] leading-snug">Questions</h2>
-            <div className="mt-3 divide-y divide-line rounded-[6px] border border-line bg-deep">
+            <h2 className="text-[20px] leading-snug">FAQ</h2>
+            {/* logo, arrow and question; the arrow column runs through all rows */}
+            <div className="relative mt-3 [--arrow:44px] [--logo:46px] md:[--arrow:64px] md:[--logo:60px]">
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[var(--logo)] w-[var(--arrow)] border-x border-brand-600 bg-deep" />
+              <span aria-hidden className="absolute left-0 top-0 h-px w-[calc(var(--logo)+var(--arrow))] bg-brand-600" />
               {FAQ.map((f) => (
-                <details key={f.q} className="group">
-                  <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-4 px-4 py-2.5 font-semibold transition-colors hover:text-mint [&::-webkit-details-marker]:hidden">
-                    {f.q}
-                    <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 text-gray-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+                <details key={f.q} className="group relative border-b border-brand-600">
+                  <summary className="grid min-h-[56px] cursor-pointer list-none grid-cols-[var(--logo)_var(--arrow)_minmax(0,1fr)] items-center font-semibold transition-colors hover:text-mint [&::-webkit-details-marker]:hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/mark.svg" alt="" className="h-[22px] w-auto justify-self-start md:h-[26px]" />
+                    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 justify-self-center transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+                    <span className="py-2.5 pl-4 md:pl-5 md:text-[15px]">{f.q}</span>
                   </summary>
-                  <p className="max-w-[68ch] px-4 pb-4 text-gray-600">{f.a}</p>
+                  <p className="ml-[calc(var(--logo)+var(--arrow))] max-w-[68ch] pb-4 pl-4 text-gray-600 md:pl-5">{f.a}</p>
                 </details>
               ))}
             </div>
