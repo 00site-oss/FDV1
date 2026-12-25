@@ -64,6 +64,54 @@ function Step({ n, id, title, text, items, empty }: { n: number; id: string; tit
   );
 }
 
+const LINE = { fill: "none", stroke: "currentColor", strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round", vectorEffect: "non-scaling-stroke" } as const;
+
+/** Three short strokes flying off one side of the headline. */
+const Rays = ({ className }: { className: string }) => (
+  <svg viewBox="0 0 30 60" aria-hidden className={`absolute top-1/2 h-[46px] w-[23px] -translate-y-1/2 md:h-[60px] md:w-[30px] ${className}`}><path {...LINE} d="M26 17L15 3M22 30H3M26 43L12 55" /></svg>
+);
+
+/** Half a frame: a line that folds back at both ends and leaves the middle open for what's inside. */
+const Bracket = ({ flip, children }: { flip?: boolean; children: React.ReactNode }) => (
+  <div className="relative flex h-[34px] items-center justify-center text-brand-600">
+    <svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden className={`absolute inset-0 h-full w-full overflow-visible ${flip ? "-scale-y-100" : ""}`}><path {...LINE} d="M24 6H0L4 32H96L100 6H76" /></svg>
+    {children}
+  </div>
+);
+
+/** Letters made of bars, as high as the capitals around them. */
+const Bars = ({ w, d }: { w: number; d: string }) => (
+  <svg viewBox={`0 0 ${w} 35`} className="ml-[.12em] inline-block h-[.7em] w-auto align-baseline" fill="currentColor"><path d={d} /></svg>
+);
+
+/** Top of the homepage: the headline in its frame, and the way in. */
+function Intro() {
+  return (
+    <div className="flex flex-col items-center py-6 text-center md:min-h-[394px] md:justify-center md:py-4">
+      <div className="mx-9 md:mx-12">
+        <Bracket>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mark.svg" alt="" className="relative -top-3 h-[34px] w-auto" />
+        </Bracket>
+        <div className="relative px-1 py-4 md:px-3">
+          <Rays className="right-full mr-2.5 text-brand-600 md:mr-3" />
+          <h1 className="text-[32px] leading-[1.12] tracking-[-0.02em] md:whitespace-nowrap md:text-[42px]">Your spare <br className="md:hidden" />minutes, paid</h1>
+          <Rays className="left-full ml-2.5 -scale-x-100 text-brand-600 md:ml-3" />
+        </div>
+        <Bracket flip><span className="relative top-2 font-head text-[16px] font-bold text-ink md:text-[18px]">since 2026</span></Bracket>
+      </div>
+      <span aria-hidden className="mt-7 h-3.5 w-full max-w-[640px] rounded-t-[2px] border-x-[3px] border-t-[3px] border-brand-600" />
+      <svg viewBox="0 0 24 34" aria-hidden className="mt-1 h-[34px] w-6 text-brand-600"><path {...LINE} d="M12 2v29M3 22l9 9 9-9" /></svg>
+      <Link href="/signup" aria-label="Join free" className="mt-2 whitespace-nowrap rounded-[4px] px-3 py-1 font-head text-[42px] font-extrabold leading-[1.15] transition-colors hover:text-mint md:text-[52px]">
+        JOIN{" "}
+        <span aria-hidden className="text-brand-600">
+          <Bars w={25} d="M0 0h25v8H0zM0 13.5h22v8H0zM0 27h8v8H0z" /><span className="ml-[.1em]">R</span><Bars w={25} d="M0 0h25v8H0zM0 13.5h25v8H0zM0 27h25v8H0z" /><Bars w={36} d="M0 0h22v8H0zM6 13.5h22v8H6zM12 27h24v8H12z" />
+        </span>
+      </Link>
+    </div>
+  );
+}
+
 /** Public homepage, in the same frame as the rest of the site. Sends signed-in visitors to their own page. */
 export default function Landing() {
   const router = useRouter();
@@ -127,20 +175,7 @@ export default function Landing() {
         </>
       }
     >
-      {/* intro: covers the whole panel, with the logo mark large and faint behind the text */}
-      <div className="relative -m-4 flex min-h-[calc(100%+32px)] flex-col overflow-hidden md:-m-5 md:min-h-[calc(100%+40px)]">
-        <div aria-hidden className="absolute -right-16 top-6 h-[230px] w-[280px] bg-[url(/mark.svg)] bg-contain bg-no-repeat opacity-[.16] md:right-[9%] md:top-1/2 md:h-[180px] md:w-[220px] md:-translate-y-1/2 md:opacity-100" />
-        <div className="relative flex flex-1 flex-col items-start justify-center px-5 py-9 md:px-8">
-          <h1 className="text-[34px] leading-[1.1] tracking-[-0.02em] md:text-[46px]">Your spare<br />minutes, paid</h1>
-          <p className="mt-3 max-w-[40ch] text-[15px] text-gray-700">
-            Take surveys, try apps and games, and finish quick tasks. Points are added automatically, and you can cash out from {min} points.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px]">
-            <Link href="/signup" className="fd-btn px-7 py-3">Join free</Link>
-            <a href="#how" className="py-2 font-semibold text-brand-400 hover:underline">How it works</a>
-          </div>
-        </div>
-      </div>
+      <Intro />
     </Shell>
   );
 }
