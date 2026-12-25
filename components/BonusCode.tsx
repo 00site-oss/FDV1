@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import EarnRow from "@/components/EarnRow";
+import EarnTile from "@/components/EarnTile";
 import { api } from "@/lib/client";
 import { useAuth } from "@/components/providers/AuthProvider";
 
-/** Earn page line + window for redeeming a bonus code. */
+/** Earn page box + window for redeeming a bonus code. */
 export default function BonusCode({ disabled = false }: { disabled?: boolean }) {
   const { refresh } = useAuth();
   const [open, setOpen] = useState(false);
@@ -45,7 +45,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
 
   return (
     <>
-      <EarnRow
+      <EarnTile
         w={{ slug: "bonus", name: "Bonus code", category: "bonus", description: "Got a bonus code?", logo: "/logo.png", is_new: available && !disabled }}
         action="Redeem"
         onClick={disabled ? undefined : start}

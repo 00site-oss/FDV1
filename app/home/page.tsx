@@ -6,7 +6,8 @@ import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import { useStats } from "@/components/useStats";
-import EarnRow, { type EarnItem } from "@/components/EarnRow";
+import EarnTile, { EARN_CELL, type EarnItem } from "@/components/EarnTile";
+import Logo from "@/components/Logo";
 import BonusCode from "@/components/BonusCode";
 
 export default function EarnPage() {
@@ -22,27 +23,40 @@ export default function EarnPage() {
   const sorted = [...(walls ?? [])].sort((a, b) => Number(b.category === "surveys") - Number(a.category === "surveys"));
   const left = min === undefined ? 0 : Math.ceil(min - points);
 
+  const game = gameOpen && !banned;
+  const count = sorted.length + (game ? 1 : 0) + 1; // the last one is the bonus code
+  // empty boxes that fill up the last row: 2 in a row on phones, 3 on larger screens
+  const phone = count % 2, desktop = (3 - (count % 3)) % 3;
+
   return (
-    <AppShell title="Earn points">
-      <p className="-mt-3 mb-4 text-gray-700">
+    <AppShell>
+      <header className="flex items-stretch">
+        <h1 className="w-2/3 pb-3 pr-3 text-[15px] uppercase leading-snug tracking-[.02em] md:text-[19px]">Complete offers <span className="text-brand-600">/</span> surveys</h1>
+        <div className="flex w-1/3 items-start border-l-2 border-brand-600 pl-3"><Logo className="w-full max-w-[128px]" /></div>
+      </header>
+      {walls === null ? (
+        <div aria-label="Loading" className="h-[268px] animate-pulse border-2 border-brand-600 bg-panel-dark" />
+      ) : (
+        <div className="grid grid-cols-2 border-l-2 border-t-2 border-brand-600 md:grid-cols-3">
+          {sorted.map((w) => <EarnTile key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
+          {game && (
+            <EarnTile w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", description: "Flip 3 squares and match them", logo: "/credits-logo.png", is_new: credits > 0 }} href="/game" action="Play" />
+          )}
+          <BonusCode disabled={banned} />
+          {Array.from({ length: Math.max(phone, desktop) }, (_, i) => (
+            <div key={i} aria-hidden className={`${EARN_CELL} items-center justify-center ${i < phone ? "flex" : "hidden"} ${i < desktop ? "md:flex" : "md:hidden"}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/mark.svg" alt="" className="h-9 w-auto opacity-20" />
+            </div>
+          ))}
+        </div>
+      )}
+      {walls?.length === 0 && <p className="mt-4 text-gray-700">No surveys or offers are available yet. Check back soon.</p>}
+      <p className="mt-4 text-gray-700">
         1,000 points is $1.{" "}
         {min !== undefined && (left > 0 ? `You need ${left.toLocaleString()} more to cash out.` : <Link href="/wallet" className="font-semibold text-brand-400 hover:underline">You can cash out now.</Link>)}
       </p>
-      {walls === null ? (
-        <p className="text-gray-500">Loading…</p>
-      ) : (
-        <>
-          {walls.length === 0 && <p className="mb-4 bg-panel-dark px-4 py-3 text-gray-700">No surveys or offers are available yet. Check back soon.</p>}
-          <div className="divide-y divide-line rounded-[6px] border border-line bg-panel-dark">
-            {sorted.map((w) => <EarnRow key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
-            {gameOpen && !banned && (
-              <EarnRow w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", description: "Flip 3 squares and match them", logo: "/credits-logo.png", is_new: credits > 0 }} href="/game" action="Play" />
-            )}
-            <BonusCode disabled={banned} />
-          </div>
-        </>
-      )}
-      <p className="mt-4 text-[13px] text-gray-500">
+      <p className="mt-1 text-[13px] text-gray-500">
         Some partners take a few minutes or longer to confirm. Points can be taken back if a partner reverses an offer.
       </p>
     </AppShell>
