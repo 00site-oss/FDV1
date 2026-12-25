@@ -500,7 +500,10 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   // log: earnings are shared, chargebacks only with their owner and the admin
   const of = (r, name) => r.logs.filter((l) => l.name === name).map((l) => l.type).sort();
   const name = `Sue${run}`;
-  assert.equal((await client()("/api/logs")).status, 401, "log needs sign-in");
+  for (const q of ["", "?show=mine", "?show=chargeback"]) {
+    const open = (await client()(`/api/logs${q}`)).logs;
+    assert.ok(open.every((l) => l.name === "A member" && !l.me && !l.pending && l.type !== "chargeback"), "visitors get no names and nothing private");
+  }
   assert.deepEqual(of(await m1("/api/logs"), name), ["chargeback", "earned", "earned"], "own chargeback visible");
   assert.deepEqual(of(await m2("/api/logs"), name), ["earned", "earned"], "others don't see it");
   assert.deepEqual((await m2("/api/logs?show=chargeback")).logs, [], "nor with the filter");

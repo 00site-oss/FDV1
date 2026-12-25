@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import { timeAgo } from "@/lib/format";
+import { useAuth } from "./providers/AuthProvider";
 
 type Log = { id: string; type: "earned" | "cashout" | "chargeback"; what: string; points: number; cents: number; credits: number; pending: boolean; at: string; me: boolean; name: string };
 
@@ -17,8 +18,9 @@ const what = (l: Log) =>
   l.type === "chargeback" ? `Chargeback, ${l.what}` : l.type === "cashout" ? `${l.pending ? "Cash-out pending" : "Cash-out"}, ${l.what}` : l.what;
 const TONE = { earned: "text-mint-note", cashout: "text-ink", chargeback: "text-[#FF8A96]" };
 
-/** One slim line of what's happening on the site, newest first. Scrolls sideways. */
+/** LIVE: one slim line of what's happening on the site, newest first. Scrolls sideways. Visitors see it without names. */
 export default function ActivityLog() {
+  const { user } = useAuth();
   const [show, setShow] = useState("all");
   const [logs, setLogs] = useState<Log[] | null>(null);
 
@@ -31,8 +33,8 @@ export default function ActivityLog() {
   }, [show]);
 
   return (
-    <section aria-label="Activity log" className="flex h-11 items-center gap-4 border-t border-line bg-panel-dark px-4 text-[13px] md:px-5">
-      <h2 className="shrink-0 text-[13px]">Logs</h2>
+    <section aria-label="Activity log" className="flex h-10 items-center gap-4 border-b-2 border-seam bg-panel-dark pr-4 text-[13px] md:border-x-2">
+      <h2 className="flex shrink-0 items-center self-stretch border-r-2 border-seam px-3 text-[13px] uppercase tracking-[.02em] md:px-4">Live:</h2>
       <div tabIndex={0} role="region" aria-label="Recent activity" className="fd-fade no-scrollbar min-w-0 flex-1 overflow-x-auto">
         {logs && logs.length === 0 && <p className="text-gray-600">{EMPTY[show] ?? "Nothing here yet."}</p>}
         <ul className="flex gap-7 whitespace-nowrap pr-14">
@@ -45,12 +47,12 @@ export default function ActivityLog() {
           ))}
         </ul>
       </div>
-      <span className="relative shrink-0 text-gray-600 hover:text-ink">
+      {user && <span className="relative shrink-0 text-gray-600 hover:text-ink">
         <select value={show} onChange={(e) => setShow(e.target.value)} aria-label="Which logs to show" style={{ width: `calc(${SHOW.find(([v]) => v === show)![1].length}ch + 26px)` }} className="h-9 cursor-pointer appearance-none bg-transparent pr-5 text-right text-[13px] outline-none focus-visible:text-mint max-md:text-[16px]">
           {SHOW.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
         <svg viewBox="0 0 24 24" aria-hidden className="pointer-events-none absolute right-0 top-1/2 h-3.5 w-3.5 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-      </span>
+      </span>}
     </section>
   );
 }
