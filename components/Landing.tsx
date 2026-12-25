@@ -18,7 +18,7 @@ const FAQ = [
   { q: "How do I cash out?", a: "Go to Cash out, choose one of the available options and enter where to send your payment. Gift cards marked Instant give you the code right away. Other requests are checked and paid by hand." },
 ];
 
-const BAND = "scroll-mt-[53px] md:scroll-mt-[60px] bg-panel-dark px-5 py-6 md:px-8 md:py-7";
+const BAND = "scroll-mt-[52px] border-t-2 border-seam px-4 py-6 md:px-6 md:py-7";
 
 /** A partner's logo, or its name when there is none (or it doesn't load). */
 function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
@@ -87,22 +87,22 @@ const Bars = ({ w, d }: { w: number; d: string }) => (
 /** Top of the homepage: the headline in its frame, and the way in. */
 function Intro() {
   return (
-    <div className="flex flex-col items-center py-6 text-center md:min-h-[394px] md:justify-center md:py-4">
+    <div className="flex flex-col items-center py-4 text-center md:min-h-[332px] md:justify-center md:py-2">
       <div className="mx-9 md:mx-12">
         <Bracket>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mark.svg" alt="" className="relative -top-3 h-[34px] w-auto" />
         </Bracket>
-        <div className="relative px-1 py-4 md:px-3">
+        <div className="relative px-1 py-3 md:px-3">
           <Rays className="right-full mr-2.5 text-seam md:mr-3" />
-          <h1 className="text-[32px] leading-[1.12] tracking-[-0.02em] md:whitespace-nowrap md:text-[42px]">Your spare <br className="md:hidden" />minutes, paid</h1>
+          <h1 className="text-[28px] leading-[1.15] tracking-[-0.02em] md:whitespace-nowrap md:text-[34px]">Your spare <br className="md:hidden" />minutes, paid</h1>
           <Rays className="left-full ml-2.5 -scale-x-100 text-seam md:ml-3" />
         </div>
         <Bracket flip><span className="relative top-2 font-head text-[16px] font-bold text-ink md:text-[18px]">since 2026</span></Bracket>
       </div>
-      <span aria-hidden className="mt-7 h-3.5 w-full max-w-[640px] rounded-t-[2px] border-x-[3px] border-t-[3px] border-seam" />
-      <svg viewBox="0 0 24 34" aria-hidden className="mt-1 h-[34px] w-6 text-seam"><path {...LINE} d="M12 2v29M3 22l9 9 9-9" /></svg>
-      <Link href="/signup" aria-label="Join free" className="mt-2 whitespace-nowrap rounded-[4px] px-3 py-1 font-head text-[42px] font-extrabold leading-[1.15] transition-colors hover:text-mint md:text-[52px]">
+      <span aria-hidden className="mt-6 h-3 w-full max-w-[540px] rounded-t-[2px] border-x-[3px] border-t-[3px] border-seam" />
+      <svg viewBox="0 0 24 34" aria-hidden className="mt-1 h-7 w-5 text-seam"><path {...LINE} d="M12 2v29M3 22l9 9 9-9" /></svg>
+      <Link href="/signup" aria-label="Join free" className="mt-1 whitespace-nowrap rounded-[4px] px-3 py-1 font-head text-[34px] font-extrabold leading-[1.15] transition-colors hover:text-mint md:text-[38px]">
         JOIN{" "}
         <span aria-hidden className="text-brand-600">
           <Bars w={25} d="M0 0h25v8H0zM0 13.5h22v8H0zM0 27h8v8H0z" /><span className="ml-[.1em]">R</span><Bars w={25} d="M0 0h25v8H0zM0 13.5h25v8H0zM0 27h25v8H0z" /><Bars w={36} d="M0 0h22v8H0zM6 13.5h22v8H6zM12 27h24v8H12z" />

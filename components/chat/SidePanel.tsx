@@ -15,8 +15,8 @@ export function openSupport() {
   window.dispatchEvent(new Event(EVENT));
 }
 
-/** Beside every member page: the chat room, or a private conversation with the site team. */
-export default function SidePanel({ wide }: { wide: boolean }) {
+/** The Chat page: the chat room, or a private conversation with the site team. */
+export default function SidePanel() {
   const { user } = useAuth();
   const [side, setSide] = useState<Side>(remembered);
   const pick = (s: Side) => { remembered = s; setSide(s); };
@@ -29,7 +29,7 @@ export default function SidePanel({ wide }: { wide: boolean }) {
   const tab = "min-h-[44px] font-head text-[14px] font-bold transition-colors";
 
   return (
-    <div className={`flex min-h-0 flex-1 flex-col ${wide ? "" : "sticky top-[60px] max-h-[min(calc(100vh-60px),640px)]"}`}>
+    <div className="flex min-h-0 flex-1 flex-col">
       {member && side === "support" ? <SupportPanel /> : <ChatPanel />}
       {member && (
         <div className="grid grid-cols-2 gap-px border-t border-line bg-line">

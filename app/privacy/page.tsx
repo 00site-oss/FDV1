@@ -29,9 +29,9 @@ const SECTIONS: LegalSection[] = [
     "When you sign up or log in, an automatic check can suspend your account if it finds a VPN or proxy, or another account on the same home connection. A person looks at it again if you write to Support.",
     "Where the law asks for a legal basis, we rely on our agreement with you, our legitimate interest in a safe and honest site, and our legal duties. We don't sell your personal information.",
   ] },
-  { title: "What other members see", body: [
+  { title: "What other people see", body: [
     "Chat shows your name, country flag, level and messages. If you haven't given a name, chat shows the part of your email address before the @.",
-    "The activity log shows members who earned points or were paid, with their name, the partner or payout option and the amount. If you haven't given a name, it shows a member number.",
+    "The Live line shows members who earned points or were paid, with their name, the partner or payout option and the amount. If you haven't given a name, it shows a member number. People who aren't logged in see it without names.",
     "Other members never see your full email address, payment details, chargebacks or Support messages.",
   ] },
   { title: "Who we share it with", body: [
@@ -63,5 +63,5 @@ const SECTIONS: LegalSection[] = [
 ];
 
 export default function Page() {
-  return <Legal href="/privacy" updated="December 24, 2026" intro="This page explains what FlyDollar knows about you, why, and who else sees it." sections={SECTIONS} />;
+  return <Legal href="/privacy" updated="December 25, 2026" intro="This page explains what FlyDollar knows about you, why, and who else sees it." sections={SECTIONS} />;
 }

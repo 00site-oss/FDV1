@@ -6,14 +6,15 @@ export const dynamic = "force-dynamic";
 const TYPES = ["earned", "cashout", "chargeback"];
 
 /**
- * The activity line under every member page: who earned, who was paid, and chargebacks.
+ * The activity LIVE line on every page: who earned, who was paid, and chargebacks.
  * ?show=all | earned | cashout | chargeback | mine
  * Private: chargebacks, unfinished cash-outs and bonus/game points are only returned to the member they
  * belong to (the admin sees all chargebacks). Members without a name show as "Member 12", never by email.
+ * Visitors only get points earned with partners and paid cash-outs, without names.
  */
 export const GET = route(async (req, _ctx, user) => {
   const show = new URL(req.url).searchParams.get("show") ?? "all";
-  const mine = show === "mine";
+  const mine = !!user && show === "mine";
   const type = TYPES.includes(show) ? show : null;
   const rows = await query(
     `WITH ev AS (
@@ -38,7 +39,7 @@ export const GET = route(async (req, _ctx, user) => {
      FROM ev JOIN users u ON u.id = ev.user_id
      WHERE (NOT u.banned OR u.id = $1) AND ($4::text IS NULL OR ev.type = $4)
      ORDER BY ev.at DESC LIMIT 30`,
-    [user.id, mine, user.role === "admin", type]
+    [user?.id ?? 0, mine, user?.role === "admin", type]
   );
-  return { logs: rows };
-});
+  return { logs: user ? rows : rows.map((r, i) => ({ ...r, id: `v${i}`, name: "A member" })) };
+}, { public: true });

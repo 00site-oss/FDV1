@@ -108,8 +108,8 @@ date when you change what is stored, shared or allowed.
 
 ## Signed-in pages
 
-`components/Shell.tsx` is the frame around every page. Members see: top bar, page, chat/support panel,
-activity log and cash-out options. On phones the menu is fixed to the bottom and chat has its own page.
+`components/Shell.tsx` is the frame around every page. Members see: header with menu, avatar,
+log out and balance, the LIVE activity line, the page, and a footer with the cash-out options. On phones the menu is fixed to the bottom. Chat and support have their own page.
 
 - **Chat**: the FlyDollar emoji (`public/emoji-fly.svg`) unlocks at 1,000 points from surveys and offers. Change it in
   `lib/chatEmoji.ts`.
@@ -117,8 +117,8 @@ activity log and cash-out options. On phones the menu is fixed to the bottom and
   suspended). Answer in **Admin → Support**; members get a notification.
 - **Notifications** (bell): points from partners, chargebacks, admin adjustments, handled cash-outs and
   support replies. Built from the existing tables in `app/api/notifications/route.ts`.
-- **Logs**: everyone sees who earned and who was paid. Chargebacks and pending cash-outs are shown only to the
-  member they belong to (the admin sees all chargebacks). Members without a name appear as "Member 12".
+- **LIVE line**: members see who earned and who was paid. Chargebacks and pending cash-outs are shown only to the
+  member they belong to (the admin sees all chargebacks). Members without a name appear as "Member 12", and visitors see no names at all.
   The rules are in `app/api/logs/route.ts`.
 
 ## Tests

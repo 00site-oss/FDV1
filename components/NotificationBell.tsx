@@ -70,7 +70,7 @@ export default function NotificationBell({ className }: { className: string }) {
     setOpen(false);
     if (i.kind === "support") {
       openSupport();
-      if (window.matchMedia("(max-width: 767px)").matches) router.push("/chat");
+      router.push("/chat");
     } else router.push("/profile"); // cash-out requests and the points history
   };
 
