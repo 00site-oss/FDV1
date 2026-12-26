@@ -6,7 +6,7 @@ import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import { useStats } from "@/components/useStats";
-import EarnTile, { EARN_CELL, type EarnItem } from "@/components/EarnTile";
+import EarnTile, { type EarnItem } from "@/components/EarnTile";
 import BonusCode from "@/components/BonusCode";
 
 export default function EarnPage() {
@@ -23,34 +23,26 @@ export default function EarnPage() {
   const left = min === undefined ? 0 : Math.ceil(min - points);
 
   const game = gameOpen && !banned;
-  const count = sorted.length + (game ? 1 : 0) + 1; // the last one is the bonus code
-  // empty boxes that fill up the last row: 2 in a row on phones, 3 on larger screens
-  const phone = count % 2, desktop = (3 - (count % 3)) % 3;
 
   return (
     <AppShell>
-      <header className="flex items-stretch">
-        <h1 className="w-2/3 pb-3 pr-3 text-[15px] uppercase leading-snug tracking-[.02em] md:text-[19px]">Complete offers <span className="text-gray-500">/</span> surveys</h1>
-        <div className="flex w-1/3 items-center border-l-2 border-seam pb-3 pl-3 md:pl-3.5">
+      <header className="mb-4 flex items-stretch">
+        <h1 className="w-2/3 py-1 pr-3 text-[15px] uppercase leading-snug tracking-[.02em] md:text-[19px]">Complete offers <span className="text-gray-500">/</span> surveys</h1>
+        <div className="flex w-1/3 items-center border-l-2 border-seam pl-3 md:pl-3.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mark.svg" alt="FlyDollar" className="h-[26px] w-auto" />
         </div>
       </header>
       {walls === null ? (
-        <div aria-label="Loading" className="h-[268px] animate-pulse border-2 border-seam bg-panel-dark" />
+        <div aria-label="Loading" className="h-[260px] animate-pulse rounded-[12px] bg-deep" />
       ) : (
-        <div className="grid grid-cols-2 border-l-2 border-t-2 border-seam md:grid-cols-3">
-          {sorted.map((w) => <EarnTile key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3">
+          {sorted.filter((w) => !w.paused).map((w) => <EarnTile key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
           {game && (
-            <EarnTile w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", description: "Flip 3 squares and match them", logo: "/credits-logo.png", is_new: credits > 0 }} href="/game" action="Play" />
+            <EarnTile w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", logo: "/credits-logo.png", is_new: credits > 0 }} href="/game" caption="Play the game" />
           )}
           <BonusCode disabled={banned} />
-          {Array.from({ length: Math.max(phone, desktop) }, (_, i) => (
-            <div key={i} aria-hidden className={`${EARN_CELL} items-center justify-center ${i < phone ? "flex" : "hidden"} ${i < desktop ? "md:flex" : "md:hidden"}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/mark.svg" alt="" className="h-9 w-auto opacity-20" />
-            </div>
-          ))}
+          {sorted.filter((w) => w.paused).map((w) => <EarnTile key={w.slug} w={w} />)}
         </div>
       )}
       {walls?.length === 0 && <p className="mt-4 text-gray-700">No surveys or offers are available yet. Check back soon.</p>}

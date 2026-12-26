@@ -5,7 +5,7 @@ import EarnTile from "@/components/EarnTile";
 import { api } from "@/lib/client";
 import { useAuth } from "@/components/providers/AuthProvider";
 
-/** Earn page box + window for redeeming a bonus code. */
+/** Earn page card + window for redeeming a bonus code. */
 export default function BonusCode({ disabled = false }: { disabled?: boolean }) {
   const { refresh } = useAuth();
   const [open, setOpen] = useState(false);
@@ -46,8 +46,8 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
   return (
     <>
       <EarnTile
-        w={{ slug: "bonus", name: "Bonus code", category: "bonus", description: "Got a bonus code?", logo: "/logo.png", is_new: available && !disabled }}
-        action="Redeem"
+        w={{ slug: "bonus", name: "Bonus code", category: "bonus", logo: "/logo.png", is_new: available && !disabled }}
+        caption="Bonus code"
         onClick={disabled ? undefined : start}
       />
 

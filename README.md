@@ -28,6 +28,9 @@ Change the numbers in `lib/rewards.ts`.
 
 ## Offerwalls
 
+Each network is **On**, **Temporarily disabled** (stays on the Earn page with a lock and can't be opened; offers members
+already finished are still paid if it was on) or **Hidden**.
+
 Each network is a row of settings (Admin → Offerwalls → Settings), so new networks can be added without code:
 
 - **Wall link** users open, with `{user_id}`, `{app_id}`, `{username}`, `{email}` and an optional signed `{sig}`.
