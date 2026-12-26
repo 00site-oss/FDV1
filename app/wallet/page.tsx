@@ -113,14 +113,14 @@ function CashOut() {
   };
 
   return (
-    <AppShell title="Cash out" subtitle={`1,000 points is $1. You can cash out from ${w.minCashout.toLocaleString()} points.`}>
+    <AppShell title="Cash out">
       {msg && (
         <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-red-500/15 text-red-300"}`}>{msg.text} {msg.ok && <Link href="/profile" className="font-semibold underline">Open Profile</Link>}</p>
       )}
 
       <section id="request" className="scroll-mt-[65px] bg-panel-dark p-4">
         <h2 className="text-[17px] leading-tight">Request a cash out</h2>
-        {!m && !banned && w.methods.length > 0 && <p className="mt-1 text-gray-600">Pick an option to start.</p>}
+        {!m && !banned && w.methods.length > 0 && <p className="mt-1 text-gray-600">1,000 points is $1. You can cash out from {w.minCashout.toLocaleString()} points. Pick an option to start.</p>}
         {banned ? (
           <p className="mt-2 text-[14px] text-red-400">Not available while your account is suspended.</p>
         ) : w.methods.length === 0 ? (

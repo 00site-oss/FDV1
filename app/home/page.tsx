@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
+import PageTitle from "@/components/PageTitle";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import { useStats } from "@/components/useStats";
@@ -26,11 +27,7 @@ export default function EarnPage() {
 
   return (
     <AppShell>
-      <header className="mb-5 flex items-end gap-3 md:gap-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/mark.svg" alt="FlyDollar" className="h-[30px] w-auto shrink-0 md:h-[34px]" />
-        <h1 className="min-w-0 flex-1 border-b-2 border-l-2 border-seam pb-2.5 pl-3 pt-1.5 text-[14px] uppercase leading-snug tracking-[.02em] md:pl-4 md:text-[18px]">Complete offers <span className="text-gray-500">/</span> surveys</h1>
-      </header>
+      <PageTitle>Complete offers <span className="text-gray-500">/</span> surveys</PageTitle>
       {walls === null ? (
         <div aria-label="Loading" className="h-[260px] animate-pulse rounded-[12px] bg-deep" />
       ) : (

@@ -3,7 +3,7 @@ import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-/** Walls for the Earn page (no secrets, no links). `paused` ones are shown as temporarily disabled. */
+/** Walls for the Earn page (no secrets, no links). `paused` ones are shown as disabled. */
 export const GET = route(async () => ({
   offerwalls: await query(
     `SELECT slug, name, category, description, logo, logo_dark, is_new, paused FROM offerwalls

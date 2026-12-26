@@ -32,7 +32,7 @@ export default function Offerwalls({ act, tick }: SectionProps) {
   return (
     <>
       <Head title="Offerwalls" action={name === null && <button type="button" className={btn} onClick={() => setName("")}>Add offerwall</button>}>
-        The survey and offer partners on your Earn page. Disabled ones stay visible with a lock.
+        The survey and offer partners on your Earn page. Disabled ones stay visible with a faded logo.
       </Head>
       {name !== null && (
         <form onSubmit={add} className={`${box} mb-3 p-4`}>
@@ -74,11 +74,11 @@ export default function Offerwalls({ act, tick }: SectionProps) {
                         const v = e.target.value;
                         act(async () => {
                           const r = await api<{ warning?: string }>(`/api/admin/offerwalls/${w.id}`, { method: "PATCH", body: v === "on" ? { enabled: true, paused: false } : v === "paused" ? { paused: true } : { enabled: false, paused: false } });
-                          return r.warning ?? (v === "on" ? `${w.name} is live.` : v === "paused" ? `${w.name} is shown as temporarily disabled.` : `${w.name} is hidden.`);
+                          return r.warning ?? (v === "on" ? `${w.name} is live.` : v === "paused" ? `${w.name} is shown as disabled.` : `${w.name} is hidden.`);
                         });
                       }}
                     >
-                      <option value="on">On</option><option value="paused">Temporarily disabled</option><option value="off">Hidden</option>
+                      <option value="on">On</option><option value="paused">Disabled</option><option value="off">Hidden</option>
                     </select>
                     <button type="button" className={btn2} aria-expanded={open === w.id} onClick={() => setOpen(open === w.id ? null : w.id)}>{open === w.id ? "Close" : "Settings"}</button>
                   </div>
