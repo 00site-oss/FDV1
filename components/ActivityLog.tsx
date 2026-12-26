@@ -15,10 +15,10 @@ const amount = (l: Log) =>
   : l.type === "chargeback" ? `−${Math.floor(l.points).toLocaleString()}`
   : l.credits > 0 ? `${l.credits.toLocaleString()} credit${l.credits === 1 ? "" : "s"}` : `$${(l.cents / 100).toFixed(2)}`;
 const what = (l: Log) =>
-  l.type === "chargeback" ? `Chargeback, ${l.what}` : l.type === "cashout" ? `${l.pending ? "Cash-out pending" : "Cash-out"}, ${l.what}` : l.what;
+  l.type === "chargeback" ? `${l.what} chargeback` : l.type === "cashout" ? `${l.what} ${l.pending ? "pending" : "cash-out"}` : l.what;
 const TONE = { earned: "text-gold-note", cashout: "text-ink", chargeback: "text-[#FF8A96]" };
 
-/** LIVE: one slim line of what's happening on the site, newest first. Scrolls sideways. Visitors see it without names. */
+/** LIVE: a slim row of cards with what's happening on the site, newest first: avatar, partner, member and amount. Scrolls sideways. Visitors see it without names. */
 export default function ActivityLog() {
   const { user } = useAuth();
   const [show, setShow] = useState("all");
@@ -33,16 +33,23 @@ export default function ActivityLog() {
   }, [show]);
 
   return (
-    <section aria-label="Activity log" className="flex h-10 items-center gap-4 border-b-2 border-seam bg-panel-dark pr-4 text-[13px] md:border-x-2">
+    <section aria-label="Activity log" className="flex h-[54px] items-center gap-2.5 border-b-2 border-seam bg-panel-dark pr-4 text-[13px] md:border-x-2">
       <h2 className="flex shrink-0 items-center self-stretch border-r-2 border-seam px-3 text-[13px] uppercase tracking-[.02em] md:px-4">Live:</h2>
       <div tabIndex={0} role="region" aria-label="Recent activity" className="fd-fade no-scrollbar min-w-0 flex-1 overflow-x-auto">
         {logs && logs.length === 0 && <p className="text-gray-600">{EMPTY[show] ?? "Nothing here yet."}</p>}
-        <ul className="flex gap-7 whitespace-nowrap pr-14">
+        <ul className="flex gap-2 whitespace-nowrap pr-14">
           {logs?.map((l) => (
-            <li key={l.id} title={timeAgo(l.at)} className="flex items-center gap-1.5">
-              <span className="max-w-[140px] truncate font-semibold">{l.me ? "You" : l.name}</span>
-              <span className="text-gray-600">{what(l)}</span>
-              <span className={`font-semibold tabular-nums ${TONE[l.type]}`}>{amount(l)}</span>
+            <li key={l.id} title={timeAgo(l.at)} className="relative flex h-10 shrink-0 items-center gap-2 overflow-hidden rounded-[8px] border border-[#D9172F]/25 bg-gradient-to-r from-[#3A1020]/90 to-[#1D1128]/90 p-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/mark.svg" alt="" className="pointer-events-none absolute -bottom-2 left-[42%] h-[46px] w-auto -rotate-12 opacity-[.16]" />
+              <span aria-hidden className="relative flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[6px] bg-gradient-to-br from-[#EF3048] to-[#A80F22] font-head text-[14px] font-bold text-white">
+                {user ? l.name.trim().charAt(0).toUpperCase() : <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="currentColor"><circle cx="12" cy="8" r="4.2" /><path d="M4 20.500a8 8 0 0 1 16 0z" /></svg>}
+              </span>
+              <span className="relative">
+                <span className="block max-w-[150px] truncate text-[11px] leading-[15px] text-gray-600">{what(l)}</span>
+                <span className="block max-w-[130px] truncate text-[13px] font-semibold leading-[17px]">{l.me ? "You" : l.name}</span>
+              </span>
+              <span className={`relative ml-1 flex h-[30px] items-center rounded-[6px] bg-black/35 px-2 font-head text-[13px] font-bold tabular-nums ${TONE[l.type]}`}>{amount(l)}</span>
             </li>
           ))}
         </ul>

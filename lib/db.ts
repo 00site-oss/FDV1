@@ -202,7 +202,7 @@ CREATE TABLE IF NOT EXISTS offerwalls (
 );
 ALTER TABLE offerwalls ADD COLUMN IF NOT EXISTS logo TEXT NOT NULL DEFAULT '';
 ALTER TABLE offerwalls ADD COLUMN IF NOT EXISTS is_new BOOLEAN NOT NULL DEFAULT false;
-ALTER TABLE offerwalls ADD COLUMN IF NOT EXISTS paused BOOLEAN NOT NULL DEFAULT false; -- shown with a lock as temporarily disabled; finished offers are still paid while enabled
+ALTER TABLE offerwalls ADD COLUMN IF NOT EXISTS paused BOOLEAN NOT NULL DEFAULT false; -- shown as disabled; finished offers are still paid while enabled
 ALTER TABLE offerwalls ADD COLUMN IF NOT EXISTS logo_dark BOOLEAN; -- dark lettering: the site shows the logo light (NULL = not set yet)
 
 -- One row per credited transaction and one per reversal (kind), so repeats are ignored.

@@ -5,7 +5,7 @@ import Link from "next/link";
 
 export type EarnItem = {
   slug: string; name: string; category: "offers" | "surveys" | "bonus"; description?: string; logo?: string; is_new?: boolean;
-  paused?: boolean; // shown with a lock, can't be opened
+  paused?: boolean; // shown faded as disabled, can't be opened
   logo_dark?: boolean | null; // the logo has dark lettering: shown light so it can be read here
 };
 
@@ -29,10 +29,9 @@ export default function EarnTile({ w, href, onClick, caption }: { w: EarnItem; h
 
   if (w.paused)
     return (
-      <div role="group" aria-label={`${w.name}, temporarily disabled`} className={CARD}>
-        <span aria-hidden className="absolute inset-0 flex items-center justify-center px-4 opacity-30 blur-[2px] grayscale">{logo}</span>
-        <svg viewBox="0 0 24 24" aria-hidden className="relative h-6 w-6 text-gray-500" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2" /><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2" /></svg>
-        <span className="relative mt-1.5 text-[12px] font-bold uppercase leading-tight tracking-[.02em] text-gray-800 md:text-[13px]">Temporarily disabled</span>
+      <div role="group" aria-label={`${w.name}, disabled`} className={CARD}>
+        <span aria-hidden className="flex w-full items-center justify-center opacity-35 grayscale">{logo}</span>
+        <span className="mt-2.5 text-[12px] font-bold uppercase leading-none tracking-[.06em] text-gray-700">Disabled</span>
       </div>
     );
 

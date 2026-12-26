@@ -2,26 +2,23 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
+import PageTitle from "./PageTitle";
 import Shell from "./Shell";
 import { ArrowLeft } from "./Icons";
 import { useAuth } from "./providers/AuthProvider";
 
 type Props = {
   title?: string;
-  subtitle?: string;
   backHref?: string;
   backLabel?: string;
-  right?: React.ReactNode;
   admin?: boolean;
   children: React.ReactNode;
 };
 
 export default function AppShell({
   title,
-  subtitle,
   backHref,
   backLabel,
-  right,
   admin,
   children,
 }: Props) {
@@ -51,35 +48,7 @@ export default function AppShell({
         </button>
       )}
 
-      {(title || subtitle) && (
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-2">
-            {backHref && !backLabel && (
-              <button
-                onClick={() => router.push(backHref)}
-                className="rounded-full p-1.5 text-ink hover:bg-gray-100"
-                aria-label="Back"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </button>
-            )}
-            <div>
-              {title && <h1 className="text-[22px] leading-tight">{title}</h1>}
-              {subtitle && <p className="mt-1 text-gray-700">{subtitle}</p>}
-            </div>
-          </div>
-          {right}
-        </div>
-      )}
-      {!title && !subtitle && backHref && !backLabel && (
-        <button
-          onClick={() => router.push(backHref)}
-          className="mb-3 rounded-full p-1.5 text-ink hover:bg-gray-100"
-          aria-label="Back"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-      )}
+      {title && <PageTitle>{title}</PageTitle>}
 
       <div className="animate-fadeUp">{children}</div>
     </Shell>

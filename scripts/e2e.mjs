@@ -247,7 +247,7 @@ ok(await admin(`/api/admin/offerwalls/${cpx.id}`, { allowed_ips: "" }, "PATCH"),
 const warn = await admin(`/api/admin/offerwalls/${cpx.id}`, { hash_algo: "none" }, "PATCH");
 assert.ok(warn.warning?.includes("no signature"), "warns about unsigned wall");
 ok(await admin(`/api/admin/offerwalls/${cpx.id}`, { hash_algo: "md5" }, "PATCH"), "restore");
-// temporarily disabled: still listed, can't be opened, not on the homepage
+// disabled: still listed, can't be opened, not on the homepage
 ok(await admin(`/api/admin/offerwalls/${cpx.id}`, { paused: true }, "PATCH"), "pause");
 assert.equal((await a("/api/offerwalls")).offerwalls.find((w) => w.slug === "cpx").paused, true);
 assert.equal((await a("/api/offerwalls/cpx")).status, 404);
