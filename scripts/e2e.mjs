@@ -207,6 +207,40 @@ r = await pb("timewall", twp(A, `t1-${run}`, "0.3", "-300", "chargeback"));
 assert.equal(r.status, 200);
 assert.equal((await a("/api/me")).points, 0);
 
+// ---- rank ----
+{
+  const k = client(), o = client();
+  ok(await k("/api/auth/signup", { email: `rank${run}@t.co`, password: "secret1" }), "signup rank");
+  ok(await o("/api/auth/signup", { email: `rank2${run}@t.co`, password: "secret1" }), "signup rank 2");
+  const K = (await k("/api/me")).user.id;
+  const rank = async () => { const x = (await k("/api/profile")).rank; return [x.score, x.credited.rate, x.credited.points, x.completion.rate, x.completion.points, x.quality.rate, x.quality.points]; };
+  const visit = (c, slug, id, closed) => c(`/api/offerwalls/${slug}/visit`, { id, closed });
+  const v1 = `visit-${run}-1`, v2 = `visit-${run}-2`;
+  assert.deepEqual(await rank(), [10, 0, 0, 100, 0, 100, 10], "new member");
+  ok(await visit(k, "cpx", v1), "opens cpx");
+  await pb("cpx", cpxp(K, `k1-${run}`, 10));
+  assert.deepEqual(await rank(), [12, 1, 1, 100, 1, 100, 10], "credited while inside");
+  await pb("cpx", cpxp(K, `k1-${run}`, 10));
+  await pb("timewall", twp(K, `k2-${run}`, "0.01", "10", "credit"));
+  assert.deepEqual(await rank(), [13, 2, 2, 50, 1, 100, 10], "another offerwall than the open one; repeats don't count");
+  ok(await visit(o, "cpx", v1, true), "someone else can't close it");
+  await pb("cpx", cpxp(K, `k3-${run}`, 10));
+  assert.deepEqual((await rank())[4], 2);
+  ok(await visit(k, "cpx", v2), "second tab"); ok(await visit(k, "cpx", v1, true), "closes one");
+  await pb("cpx", cpxp(K, `k4-${run}`, 10));
+  assert.deepEqual((await rank())[4], 3, "still open in the other tab");
+  ok(await visit(k, "cpx", v2, true), "closes the last");
+  await pb("cpx", cpxp(K, `k5-${run}`, 10));
+  assert.deepEqual(await rank(), [18, 5, 5, 60, 3, 100, 10], "closed: no completion point, Silver");
+  await pb("cpx", cpxp(K, `k5-${run}`, 10, "2"));
+  assert.deepEqual(await rank(), [17, 5, 5, 60, 3, 99, 9], "chargeback");
+  assert.equal((await visit(k, "cpx", "x")).status, 400);
+  assert.equal((await visit(client(), "cpx", v1)).status, 401);
+  ok(await visit(k, "cpx", v1), "opens again");
+  for (let i = 0; i < 40; i++) await pb("cpx", cpxp(K, `kk${i}-${run}`, 1));
+  assert.deepEqual(await rank(), [54, 45, 30, 96, 15, 99, 9], "each part has its maximum");
+}
+
 // ---- cash out ----
 for (const m of (await admin("/api/admin/payout-methods")).methods) ok(await admin(`/api/admin/payout-methods/${m.id}`, undefined, "DELETE"), "reset methods");
 let w = await a("/api/wallet");

@@ -5,12 +5,15 @@ import { useRouter } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
+import RankCard from "@/components/RankCard";
+import type { Rank } from "@/lib/rank";
 import MemberRecords from "@/components/MemberRecords";
 import Flag, { countryName } from "@/components/Flag";
 
 type Profile = {
   user: { name: string | null; email: string; created_at: string | null; country: string };
   level: number;
+  rank: Rank;
   earned: number;
   stats: { completed: number; cashedOut: number };
 };
@@ -53,6 +56,8 @@ function Body({ p }: { p: Profile }) {
         </div>
       </section>
 
+      <RankCard rank={p.rank} />
+
       <dl className="divide-y divide-line border-y border-line">
         <Row k="Points earned" v={pts(p.earned)} />
         <Row k="Surveys and offers completed" v={p.stats.completed.toLocaleString()} />
@@ -76,7 +81,7 @@ const Row = ({ k, v }: { k: string; v: string }) => (
 function Skeleton() {
   return (
     <div className="space-y-4" aria-label="Loading">
-      {[56, 130].map((h, i) => (
+      {[56, 250, 130].map((h, i) => (
         <div key={i} className={"animate-pulse bg-panel-dark"} style={{ height: h }} />
       ))}
     </div>

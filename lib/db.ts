@@ -221,6 +221,17 @@ CREATE TABLE IF NOT EXISTS offer_conversions (
   UNIQUE (offerwall_id, txn_id, kind)
 );
 CREATE INDEX IF NOT EXISTS offer_conversions_user_idx ON offer_conversions(user_id);
+-- was the member still on that offerwall's page when it was credited? NULL = credited before this was recorded (lib/rank.ts)
+ALTER TABLE offer_conversions ADD COLUMN IF NOT EXISTS in_wall BOOLEAN;
+
+-- Offerwall pages members have open right now (removed when they close the page)
+CREATE TABLE IF NOT EXISTS offerwall_visits (
+  id           TEXT PRIMARY KEY,
+  user_id      INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  offerwall_id INT NOT NULL REFERENCES offerwalls(id) ON DELETE CASCADE,
+  seen_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS offerwall_visits_user_idx ON offerwall_visits(user_id);
 
 -- Every postback request, accepted or not, for troubleshooting.
 CREATE TABLE IF NOT EXISTS postback_log (

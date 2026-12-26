@@ -10,7 +10,7 @@ const SECTIONS: LegalSection[] = [
     [
       "Account: your email address, your name if you give one, and your password. The password is stored only in a scrambled (hashed) form that we can't read.",
       "Country: worked out from your internet connection. It decides which cash-out options you see.",
-      "Earnings: the surveys and offers you complete, your points, bonus codes and games.",
+      "Earnings: the surveys and offers you complete, your points, bonus codes and games. While you have a partner's page open on FlyDollar, we note which one it is, to work out your rank.",
       "Cash-outs: the option you choose and the payment details you enter, such as a PayPal email or wallet address. For instant gift cards, which claim code you received.",
       "Messages: what you write in chat and to Support, the pictures and PDFs you send to Support, and when you last had the chat open.",
       "Internet connection: the IP address you use (for IPv6, the first half), kept for up to 90 days, and whether it belongs to a VPN, a home or a mobile network. We use this to find VPNs and second accounts.",
