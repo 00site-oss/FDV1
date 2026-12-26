@@ -86,7 +86,7 @@ stock; redeeming takes the points, hands over the oldest free code of that amoun
 `/admin` has a side menu (a drop-down on phones): **Members** (Cash-outs, Support, Users), **Earnings** (Offerwalls,
 Conversions, Postback log) and **Set-up** (Payout options, Bonus codes, Game). Each section is a file in
 `components/admin`; shared buttons, switches and lists are in `components/admin/ui.tsx`. The open section is in the
-address (`/admin#users`). Admins can also delete chat messages from the Chat page.
+address (`/admin#users`). Admins can also delete chat messages by pressing the name in the chat.
 
 ## Automatic LTC cash-outs (not in use)
 
@@ -117,7 +117,7 @@ date when you change what is stored, shared or allowed.
 ## Signed-in pages
 
 `components/Shell.tsx` is the frame around every page. Members see: header with menu, avatar,
-log out and balance, the LIVE activity line, the page, and a footer with the cash-out options. On phones the menu is fixed to the bottom. Chat and support have their own page.
+log out and balance, the LIVE activity line, the page, and a footer with the cash-out options. On phones the menu is fixed to the bottom. Chat and support open on the right side of every page: hover the Chat tab on computers, press Chat in the bottom menu on phones.
 
 - **Chat**: the FlyDollar emoji (`public/emoji-fly.svg`) unlocks at 1,000 points from surveys and offers. Change it in
   `lib/chatEmoji.ts`.

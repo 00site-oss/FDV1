@@ -31,6 +31,9 @@ select option { background: #101C3B; color: #F5F7FD; }
 .fd-app :is(h1, h2, h3) { font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; }
 .fd-app :is(a, button):focus-visible { outline-offset: -3px; }
 
+/* Phones: the page behind the open chat doesn't scroll */
+@media (max-width: 767px) { .fd-chat-open, .fd-chat-open body { overflow: hidden; } }
+
 /* Slim scrollbars for the chat */
 .fd-scroll { scrollbar-width: thin; scrollbar-color: #55668F transparent; }
 .fd-scroll::-webkit-scrollbar { width: 8px; }

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/client";
 import { timeAgo } from "@/lib/format";
 import { useAuth } from "./providers/AuthProvider";
-import { openSupport } from "./chat/SidePanel";
+import { openSupport } from "./chat/dock";
 
 type Item = { id: string; kind: string; amount: number; text: string; at: string; unread: boolean };
 
@@ -68,10 +68,8 @@ export default function NotificationBell({ className }: { className: string }) {
   };
   const go = (i: Item) => {
     setOpen(false);
-    if (i.kind === "support") {
-      openSupport();
-      router.push("/chat");
-    } else router.push("/profile"); // cash-out requests and the points history
+    if (i.kind === "support") openSupport();
+    else router.push("/profile"); // cash-out requests and the points history
   };
 
   return (
