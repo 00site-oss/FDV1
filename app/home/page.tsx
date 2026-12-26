@@ -30,16 +30,16 @@ export default function EarnPage() {
   return (
     <AppShell>
       <header className="flex items-stretch">
-        <h1 className="w-2/3 pb-5 pr-3 text-[24px] leading-[1.1] !tracking-[-.035em] md:pb-7 md:text-[38px]">Complete offers and surveys</h1>
-        <div className="flex w-1/3 items-center border-l border-seam pb-5 pl-4 md:pb-7 md:pl-6">
+        <h1 className="w-2/3 pb-3 pr-3 text-[15px] uppercase leading-snug tracking-[.02em] md:text-[19px]">Complete offers <span className="text-gray-500">/</span> surveys</h1>
+        <div className="flex w-1/3 items-center border-l-2 border-seam pb-3 pl-3 md:pl-3.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/mark.svg" alt="FlyDollar" className="h-[26px] w-auto md:h-8" />
+          <img src="/mark.svg" alt="FlyDollar" className="h-[26px] w-auto" />
         </div>
       </header>
       {walls === null ? (
-        <div aria-label="Loading" className="h-[312px] animate-pulse border border-seam bg-deep" />
+        <div aria-label="Loading" className="h-[268px] animate-pulse border-2 border-seam bg-panel-dark" />
       ) : (
-        <div className="grid grid-cols-2 border-l border-t border-seam md:grid-cols-3">
+        <div className="grid grid-cols-2 border-l-2 border-t-2 border-seam md:grid-cols-3">
           {sorted.map((w) => <EarnTile key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
           {game && (
             <EarnTile w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", description: "Flip 3 squares and match them", logo: "/credits-logo.png", is_new: credits > 0 }} href="/game" action="Play" />
@@ -48,15 +48,15 @@ export default function EarnPage() {
           {Array.from({ length: Math.max(phone, desktop) }, (_, i) => (
             <div key={i} aria-hidden className={`${EARN_CELL} items-center justify-center ${i < phone ? "flex" : "hidden"} ${i < desktop ? "md:flex" : "md:hidden"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/mark.svg" alt="" className="h-8 w-auto opacity-15" />
+              <img src="/mark.svg" alt="" className="h-9 w-auto opacity-20" />
             </div>
           ))}
         </div>
       )}
       {walls?.length === 0 && <p className="mt-4 text-gray-700">No surveys or offers are available yet. Check back soon.</p>}
-      <p className="mt-6 text-gray-700">
+      <p className="mt-4 text-gray-700">
         1,000 points is $1.{" "}
-        {min !== undefined && (left > 0 ? `You need ${left.toLocaleString()} more to cash out.` : <Link href="/wallet" className="font-medium text-brand-400 hover:underline">You can cash out now.</Link>)}
+        {min !== undefined && (left > 0 ? `You need ${left.toLocaleString()} more to cash out.` : <Link href="/wallet" className="font-semibold text-brand-400 hover:underline">You can cash out now.</Link>)}
       </p>
       <p className="mt-1 text-[13px] text-gray-500">
         Some partners take a few minutes or longer to confirm. Points can be taken back if a partner reverses an offer.

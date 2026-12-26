@@ -13,9 +13,9 @@ export default function CopyCode({ code }: { code: string }) {
     } catch { /* they can still select it */ }
   };
   return (
-    <span className="flex items-center gap-3 rounded-[8px] border border-line bg-deep py-1.5 pl-3 pr-1.5">
+    <span className="flex items-center gap-3 rounded-[4px] border border-line bg-deep py-1.5 pl-3 pr-1.5">
       <code className="min-w-0 flex-1 select-all break-all font-mono text-[15px] font-bold text-ink">{code}</code>
-      <button type="button" onClick={copy} aria-live="polite" className="shrink-0 rounded-[8px] px-3 py-1.5 text-[13px] font-semibold text-gold hover:bg-panel-on">{done ? "Copied" : "Copy"}</button>
+      <button type="button" onClick={copy} aria-live="polite" className="shrink-0 rounded-[4px] px-3 py-1.5 text-[13px] font-semibold text-gold hover:bg-panel-on">{done ? "Copied" : "Copy"}</button>
     </span>
   );
 }

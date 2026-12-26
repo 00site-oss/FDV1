@@ -7,12 +7,12 @@ export type Act = (fn: () => Promise<string | void>) => Promise<boolean>;
 export type SectionProps = { act: Act; tick: number };
 
 export const HAIR = "border-line"; // hairlines
-export const input = "w-full rounded-[8px] border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-gold";
-export const btn = "fd-btn !rounded-[8px] px-4 py-2 text-[13px] disabled:opacity-50";
-export const btn2 = "rounded-[8px] border border-gray-300 px-3 py-1.5 text-[13px] font-medium text-gray-800 transition-colors hover:border-gray-500 hover:text-white disabled:opacity-50";
-export const danger = "rounded-[8px] px-3 py-1.5 text-[13px] font-medium text-[#FF8A96] transition-colors hover:bg-red-500/15";
+export const input = "w-full rounded-[4px] border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-gold";
+export const btn = "fd-btn !rounded-[4px] px-4 py-2 text-[13px] disabled:opacity-50";
+export const btn2 = "rounded-[4px] border border-gray-300 px-3 py-1.5 text-[13px] font-medium text-gray-800 transition-colors hover:border-gray-500 hover:text-white disabled:opacity-50";
+export const danger = "rounded-[4px] px-3 py-1.5 text-[13px] font-medium text-[#FF8A96] transition-colors hover:bg-red-500/15";
 export const label = "block text-[13px] text-gray-700";
-export const box = `rounded-[14px] border ${HAIR} bg-panel`;
+export const box = `rounded-[6px] border ${HAIR} bg-panel-dark`;
 export const list = `${box} divide-y divide-line`;
 
 export const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
@@ -24,7 +24,7 @@ export function Head({ title, children, action }: { title: string; children?: Re
   return (
     <div className="mb-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
       <div className="max-w-[62ch]">
-        <h1 className="text-[26px] leading-tight !tracking-[-.03em]">{title}</h1>
+        <h1 className="text-[20px] leading-tight">{title}</h1>
         {children && <p className="mt-1 text-gray-600">{children}</p>}
       </div>
       {action}
@@ -60,9 +60,9 @@ export function Status({ tone, children }: { tone: keyof typeof TONES; children:
 /** Choice between a few views of a list. */
 export function Tabs<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
-    <div className={`inline-flex rounded-[8px] border ${HAIR} bg-deep p-0.5`}>
+    <div className={`inline-flex rounded-[4px] border ${HAIR} bg-deep p-0.5`}>
       {options.map(([v, l]) => (
-        <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className={`rounded-[8px] px-3 py-1 text-[13px] font-medium ${value === v ? "bg-panel-on text-ink" : "text-gray-600 hover:text-ink"}`}>
+        <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className={`rounded-[3px] px-3 py-1 text-[13px] font-medium ${value === v ? "bg-panel-on text-ink" : "text-gray-600 hover:text-ink"}`}>
           {l}
         </button>
       ))}

@@ -74,7 +74,7 @@ export default function GameClient() {
         {g && g.prizes.length > 0 && (
           <div className="mx-auto mt-3 flex max-w-2xl flex-wrap justify-center gap-2">
             {g.prizes.map((p) => (
-              <div key={p.symbol} className="flex items-center gap-2 bg-panel px-2.5 py-1.5">
+              <div key={p.symbol} className="flex items-center gap-2 bg-panel-dark px-2.5 py-1.5">
                 <span className="flex items-center gap-0.5">
                   <Symbol s={p.symbol} size="text-base" /><Symbol s={p.symbol} size="text-base" /><Symbol s={p.symbol} size="text-base" />
                 </span>

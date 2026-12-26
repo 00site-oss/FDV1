@@ -7,38 +7,39 @@ html, body { height: 100%; }
 body { @apply bg-bg font-sans text-ink antialiased; }
 
 input[type="checkbox"] { accent-color: #D9172F; width: 16px; height: 16px; }
-::placeholder { color: #868B96; opacity: 1; }
-select option { background: #111318; color: #F4F5F7; }
+::placeholder { color: #93A0C2; opacity: 1; }
+select option { background: #101C3B; color: #F5F7FD; }
 /* text fields turn their border gold instead */
-:is(a, button, summary, input[type="checkbox"]):focus-visible { outline: 3px solid #EBCB82; outline-offset: 3px; }
+:is(a, button, summary, input[type="checkbox"]):focus-visible { outline: 3px solid #F3DFA8; outline-offset: 3px; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 /* Buttons: solid red for the main action, outlined for the second one */
-.fd-btn, .fd-btn-line { border-radius: 999px; font-weight: 600; text-align: center; transition: background-color .15s, color .15s, border-color .15s; }
+.fd-btn, .fd-btn-line { border-radius: 3px; font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; text-align: center; transition: background-color .15s, color .15s, border-color .15s; }
 .fd-btn { background: #D9172F; color: #fff; }
-.fd-btn:hover:not(:disabled) { background: #EF2F47; }
-.fd-btn-line { border: 1px solid rgba(255,255,255,.22); }
-.fd-btn-line:hover:not(:disabled) { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.4); }
+.fd-btn:hover:not(:disabled) { background: #F3DFA8; color: #1C1503; }
+.fd-btn-line { border: 2px solid currentColor; }
+.fd-btn-line:hover:not(:disabled) { background: #F5F7FD; border-color: #F5F7FD; color: #1C1503; }
 
-.fd-app { font-size: 15px; line-height: 1.5; }
-.fd-app :is(h1, h2, h3) { font-weight: 600; letter-spacing: -.02em; }
-.fd-app :is(a, button):focus-visible { outline-offset: 2px; }
-/* Card: a barely lighter surface with a thin border */
-.fd-card { border: 1px solid rgba(255,255,255,.09); border-radius: 16px; background: #0C0D11; }
-/* The background picture, turned down so it only gives the page edges some depth */
-.fd-backdrop { position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(7,8,11,.8), rgba(7,8,11,.88)), #07080B url(/background.webp) center / cover; }
+/* Every page: one navy, red and gold picture that fills the whole screen. */
+.fd-app { font-size: 14px; line-height: 1.45; }
+.fd-backdrop { position: fixed; inset: 0; z-index: -1; background: #0C1630 url(/background.webp) center / cover; }
+/* Top bar: solid, so the page doesn't show through while scrolling. On larger screens it carries the same picture, lined up with the backdrop. */
+.fd-bar { background: #0C1630; }
+@media (min-width: 768px) and (hover: hover) { .fd-bar { background: #0C1630 url(/background.webp) center / cover fixed; } }
+.fd-app :is(h1, h2, h3) { font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; }
+.fd-app :is(a, button):focus-visible { outline-offset: -3px; }
 
 /* Slim scrollbars for the chat */
-.fd-scroll { scrollbar-width: thin; scrollbar-color: #3A3E48 transparent; }
+.fd-scroll { scrollbar-width: thin; scrollbar-color: #55668F transparent; }
 .fd-scroll::-webkit-scrollbar { width: 8px; }
-.fd-scroll::-webkit-scrollbar-thumb { background: #3A3E48; border-radius: 8px; }
+.fd-scroll::-webkit-scrollbar-thumb { background: #55668F; border-radius: 8px; }
 
 /* FlyDollar Credits game squares */
-.fd-tile { border-radius: 8px; border: 1px solid #3A3E48; background: #111318; transition: transform .15s ease, border-color .15s ease; }
-.fd-tile-open { background: #16181E; border-color: #2A2D36; }
-.fd-tile-win { background: #2B2415; border-color: #EBCB82; }
+.fd-tile { border: 2px solid #55668F; background: #101C3B; transition: transform .15s ease, border-color .15s ease; }
+.fd-tile-open { background: #122045; border-color: #3B5184; }
+.fd-tile-win { background: #2B4380; border-color: #F3DFA8; }
 .fd-flip { animation: fd-flip .35s ease-out; }
 @keyframes fd-flip { from { transform: rotateY(90deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 
