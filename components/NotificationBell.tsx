@@ -13,6 +13,7 @@ const n = (x: number) => Math.floor(Math.abs(x)).toLocaleString();
 function title(i: Item) {
   switch (i.kind) {
     case "offer": return `${n(i.amount)} points added`;
+    case "rank": return i.amount < 0 ? `${n(i.amount)} extra points taken back` : `${n(i.amount)} extra points for your rank`;
     case "reversal": return `Chargeback: ${n(i.amount)} points taken back`;
     case "admin": return `${n(i.amount)} points ${i.amount < 0 ? "removed" : "added"} by FlyDollar`;
     case "paid": return "Cash-out paid";

@@ -15,6 +15,10 @@ const SECTIONS: LegalSection[] = [
     "Points are added once the partner confirms to us that you finished. That is often quick but can take longer, and we can't add points for something a partner hasn't confirmed.",
     "If a partner reverses a survey or offer, for example because of false answers or fraud, we take those points back. This can make your balance negative.",
   ] },
+  { title: "Ranks", body: [
+    "Your Profile shows your rank and what each rank gets, such as extra points on credited offers. Ranks go up and down with your activity: credited offers, staying in an offerwall until you are credited, and chargebacks.",
+    "If a partner reverses an offer, the extra points you got for it are taken back too. We can change the ranks and their benefits. Changes don't affect points you already have.",
+  ] },
   { title: "What points are", body: [
     "1,000 points are worth $1.00 when you cash out. Points are a reward. They are not money, a bank deposit or property, and you can't sell them or give them to someone else.",
     "If points were added by mistake, we can correct your balance.",
@@ -27,7 +31,7 @@ const SECTIONS: LegalSection[] = [
     "Cash-out options and their minimums can change. Some are only offered in certain countries, and you see the ones for yours. You are responsible for any tax on what you earn.",
   ] },
   { title: "Bonus codes, credits and the game", body: [
-    "Each member can use a bonus code once. Codes can run out or expire. Bonus points can be cashed out but don't count toward unlocking chat.",
+    "Bonus codes can be limited to certain ranks. Each member can use a bonus code once. Codes can run out or expire. Bonus points can be cashed out but don't count toward unlocking chat.",
     "FlyDollar Credits are only for playing the game on this site. They have no cash value and can't be turned back into points. Each game costs one credit, the result is decided by chance, and a win is not guaranteed. Don't play where games like this aren't allowed.",
   ] },
   { title: "What isn't allowed", body: [

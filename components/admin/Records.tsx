@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import { Empty, Head, Loading, Status, TableBox, Tabs, btn2, list, when, type SectionProps } from "./ui";
 
-type Conv = { id: number; wall: string; txn_id: string; kind: string; points: number; usd: number | null; offer_name: string | null; reversed: boolean; ip: string | null; created_at: string; email: string };
+type Conv = { id: number; wall: string; txn_id: string; kind: string; points: number; rank_bonus: number; usd: number | null; offer_name: string | null; reversed: boolean; ip: string | null; created_at: string; email: string };
 type Log = { id: number; slug: string; ip: string | null; query: string; ok: boolean; result: string; created_at: string; retried_at: string | null };
 
 /** Every completed survey or offer. */
@@ -24,7 +24,7 @@ export function Conversions({ tick }: SectionProps) {
                 <td className="whitespace-nowrap">{c.wall}</td>
                 <td>{c.email}</td>
                 <td className="text-[13px] text-gray-600">{c.offer_name && <span className="block text-ink">{c.offer_name}</span>}{c.txn_id}</td>
-                <td className={`text-right font-semibold ${c.points < 0 ? "text-[#FF8A96]" : c.reversed ? "text-gray-500 line-through" : "text-gold"}`}>{c.points > 0 ? "+" : ""}{c.points.toLocaleString()}</td>
+                <td className={`text-right font-semibold ${c.points < 0 ? "text-[#FF8A96]" : c.reversed ? "text-gray-500 line-through" : "text-gold"}`}>{c.points > 0 ? "+" : ""}{c.points.toLocaleString()}{c.rank_bonus > 0 && <span className="block text-[12px] font-normal text-gray-500">+{c.rank_bonus.toLocaleString()} rank</span>}</td>
                 <td className="text-right">{c.usd !== null ? `$${c.usd.toFixed(2)}` : "–"}</td>
               </tr>
             ))}

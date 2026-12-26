@@ -11,6 +11,7 @@ import PayoutOptions from "@/components/admin/PayoutOptions";
 import BonusCodes from "@/components/admin/BonusCodes";
 import GameAdmin from "@/components/admin/GameAdmin";
 import QuizAdmin from "@/components/admin/QuizAdmin";
+import Ranks from "@/components/admin/Ranks";
 import Users from "@/components/admin/Users";
 import { Conversions, Postbacks } from "@/components/admin/Records";
 
@@ -22,6 +23,7 @@ const MENU: { title: string; items: Section[] }[] = [
     { id: "cash-outs", label: "Cash-outs", View: CashOuts },
     { id: "support", label: "Support", View: Support },
     { id: "users", label: "Users", View: Users },
+    { id: "ranks", label: "Ranks", View: Ranks },
   ] },
   { title: "Earnings", items: [
     { id: "offerwalls", label: "Offerwalls", View: Offerwalls },

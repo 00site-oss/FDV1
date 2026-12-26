@@ -1,22 +1,25 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import CopyCode from "@/components/CopyCode";
 import EarnTile from "@/components/EarnTile";
 import { api } from "@/lib/client";
 import { useAuth } from "@/components/providers/AuthProvider";
 
-/** Earn page card + window for redeeming a bonus code. */
+type Info = { available: boolean; allowed: boolean; from: string | null; codes: { id: number; code: string; points: number; reward: "points" | "credits"; expires_at: string | null }[] };
+
+/** Earn page card + window for redeeming a bonus code. Closed for members below the rank set in Admin → Ranks. */
 export default function BonusCode({ disabled = false }: { disabled?: boolean }) {
   const { refresh } = useAuth();
   const [open, setOpen] = useState(false);
-  const [available, setAvailable] = useState(false);
+  const [info, setInfo] = useState<Info | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [won, setWon] = useState<{ n: number; credits: boolean } | null>(null);
   const field = useRef<HTMLInputElement>(null);
 
-  const check = () => api<{ available: boolean }>("/api/bonus").then((d) => setAvailable(d.available)).catch(() => {});
+  const check = () => api<Info>("/api/bonus").then(setInfo).catch(() => {});
   useEffect(() => { check(); }, []);
   useEffect(() => {
     if (!open) return;
@@ -46,9 +49,9 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
   return (
     <>
       <EarnTile
-        w={{ slug: "bonus", name: "Bonus code", category: "bonus", logo: "/logo.png", is_new: available && !disabled }}
-        caption="Bonus code"
-        onClick={disabled ? undefined : start}
+        w={{ slug: "bonus", name: "Bonus code", category: "bonus", logo: "/logo.png", is_new: !!info?.available && !disabled }}
+        caption={info?.from ? `Bonus code, from ${info.from} rank` : "Bonus code"}
+        onClick={disabled || !info?.allowed ? undefined : start}
       />
 
       {open && (
@@ -101,6 +104,19 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
                   </button>
                 </div>
                 {err && <p role="alert" className="mt-3 text-[14px] text-red-300">{err}</p>}
+                {!!info?.codes.length && (
+                  <div className="mt-5 border-t border-line pt-4">
+                    <h3 className="text-[14px]">Early codes for your rank</h3>
+                    <ul className="fd-scroll mt-2 max-h-[190px] space-y-2 overflow-y-auto">
+                      {info.codes.map((c) => (
+                        <li key={c.id} className="flex items-center gap-3">
+                          <span className="min-w-0 flex-1 text-[13px] text-gray-700"><b className="block text-gold">{c.points.toLocaleString()} {c.reward === "credits" ? "credits" : "points"}</b>{c.expires_at ? `Until ${new Date(c.expires_at).toLocaleDateString([], { month: "short", day: "numeric" })}` : "No end date"}</span>
+                          <CopyCode code={c.code} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </form>
             )}
           </div>

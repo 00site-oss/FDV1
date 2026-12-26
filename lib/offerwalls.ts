@@ -1,3 +1,5 @@
+import { RANKS } from "./rank";
+import { perks, rankFor } from "./rankPerks";
 import crypto from "node:crypto";
 import { query as defaultQuery, tx } from "./db";
 import { round2 } from "./rewards";
@@ -154,6 +156,7 @@ async function processPostback(w: Offerwall | undefined, p: Record<string, strin
     if (!u) return fail(404, `user ${userId} not found`);
 
     if (!isReversal) {
+      const { tier } = await rankFor(userId, q); // the rank they have before this offer counts
       if (points <= 0) return { status: 200, body: w.ok_response, ok: true, note: "zero amount, nothing credited" };
       const ins = await q(
         `INSERT INTO offer_conversions (offerwall_id, txn_id, kind, user_id, points, usd, offer_name, ip, in_wall)
@@ -167,12 +170,18 @@ async function processPostback(w: Offerwall | undefined, p: Record<string, strin
       await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'offer')", [
         userId, points, `${w.name}${offerName ? `: ${offerName}` : ""}`.slice(0, 200),
       ]);
+      const pct = tier ? (await perks(q)).bonus[tier - 1] : 0;
+      const extra = round2((points * pct) / 100);
+      if (extra > 0) {
+        await q("UPDATE offer_conversions SET rank_bonus = $1 WHERE id = $2", [extra, ins[0].id]);
+        await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'rank')", [userId, extra, `${RANKS[tier - 1].name} rank +${pct}%: ${w.name}`]);
+      }
       return { status: 200, body: w.ok_response, ok: true, note: `credited ${points} to user ${userId}` };
     }
 
     // reversal: take back what was credited for this transaction (or the sent amount if none)
     const [credit] = await q(
-      "SELECT id, points::float8 AS points, reversed FROM offer_conversions WHERE offerwall_id = $1 AND txn_id = $2 AND kind = 'credit' FOR UPDATE",
+      "SELECT id, user_id, points::float8 AS points, rank_bonus::float8 AS rank_bonus, reversed FROM offer_conversions WHERE offerwall_id = $1 AND txn_id = $2 AND kind = 'credit' FOR UPDATE",
       [w.id, txn]
     );
     const take = credit ? Number(credit.points) : points;
@@ -187,6 +196,8 @@ async function processPostback(w: Offerwall | undefined, p: Record<string, strin
       await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'reversal')", [
         userId, -take, `${w.name} reversal${offerName ? `: ${offerName}` : ""}`.slice(0, 200),
       ]);
+    if (credit?.rank_bonus > 0)
+      await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'rank')", [credit.user_id, -credit.rank_bonus, `Rank extra taken back: ${w.name}`]);
     return { status: 200, body: w.ok_response, ok: true, note: `reversed ${take} from user ${userId}` };
   });
 }

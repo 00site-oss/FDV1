@@ -11,6 +11,7 @@ type Props = {
   title?: string;
   backHref?: string;
   backLabel?: string;
+  onBack?: () => void; // just before going back
   admin?: boolean;
   children: React.ReactNode;
 };
@@ -19,6 +20,7 @@ export default function AppShell({
   title,
   backHref,
   backLabel,
+  onBack,
   admin,
   children,
 }: Props) {
@@ -41,7 +43,7 @@ export default function AppShell({
     <Shell>
       {backLabel && (
         <button
-          onClick={() => backHref && router.push(backHref)}
+          onClick={() => { onBack?.(); if (backHref) router.push(backHref); }}
           className="mb-3 inline-flex items-center gap-1.5 font-medium text-brand-400 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" /> {backLabel}
