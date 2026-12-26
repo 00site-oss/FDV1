@@ -9,7 +9,7 @@ import Footer from "./Footer";
 import Logo from "./Logo";
 import NavIcon from "./NavIcon";
 import NotificationBell from "./NotificationBell";
-import SidePanel, { openSupport } from "./chat/SidePanel";
+import { openSupport } from "./chat/dock";
 import { useAuth } from "./providers/AuthProvider";
 import { ADMIN_NAV, GUEST_NAV, isActive, userNav } from "./nav";
 
@@ -60,7 +60,7 @@ const DotLine = () => (
 
 /**
  * Frame for every page of the site: logo and a row of joined boxes (menu, avatar, log out, balance), the LIVE line,
- * the page and the footer. On phones the menu moves to the bottom of the screen.
+ * the page and the footer. The chat is separate (chat/ChatDock). On phones the menu moves to the bottom of the screen.
  * Admins get the header and the page only. `below` adds more to the page of the homepage.
  */
 export default function Shell({ children, below }: { children: React.ReactNode; below?: React.ReactNode }) {
@@ -70,8 +70,7 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
   const admin = user?.role === "admin";
   const guest = !user;
   const member = user?.role === "user";
-  const onChat = pathname === "/chat";
-  // members always have four: the avatar opens the profile too, so Game takes its place while it's open
+  // members always have three: the avatar opens the profile too, so Game takes its place while it's open
   const nav = guest ? PUBLIC_NAV : admin ? ADMIN_NAV : userNav(gameOpen).filter((n) => !gameOpen || n.icon !== "profile");
   const out = async () => {
     await logout();
@@ -79,9 +78,9 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
   };
 
   return (
-    <div className={`fd-app min-h-screen pb-[64px] md:px-5 md:py-7 ${onChat ? "max-md:h-[100dvh] max-md:overflow-hidden" : ""}`}>
+    <div className={`fd-app min-h-screen pb-[64px] md:px-5 md:py-7 ${guest ? "" : admin ? "md:max-[1220px]:pr-12" : "md:max-[1020px]:pr-12"}`}>
       <div className="fd-backdrop" aria-hidden />
-      <div className={`mx-auto flex flex-col ${admin ? "max-w-[1120px]" : "max-w-[920px]"} ${onChat ? "max-md:h-full" : ""}`}>
+      <div className={`mx-auto flex flex-col ${admin ? "max-w-[1120px]" : "max-w-[920px]"}`}>
         <header className="fd-bar sticky top-0 z-30 flex h-[52px] border-b-2 border-seam">
           <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4 md:flex-none md:pl-1 md:pr-5">
             <Logo className="w-[104px] min-[400px]:w-[128px] lg:w-[140px]" />
@@ -120,32 +119,28 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
           </div>
         </header>
 
-        {!admin && <div className={onChat ? "max-md:hidden" : ""}><ActivityLog /></div>}
+        {!admin && <ActivityLog />}
 
         {banned && (
           <div role="alert" className="bg-[#FFD9DD] px-4 py-3 text-[#5A0A16] md:px-5">
             <b>Your account is suspended.</b>{" "}
             {flag === "vpn" ? "We noticed a VPN or proxy when you logged in. " : flag === "household" ? "Another account already uses your home internet connection. " : ""}
             You can&apos;t earn, chat or cash out. If this is a mistake,{" "}
-            <button type="button" onClick={() => { openSupport(); router.push("/chat"); }} className="font-semibold underline">write to Support</button>.
+            <button type="button" onClick={openSupport} className="font-semibold underline">write to Support</button>.
           </div>
         )}
 
-        {onChat ? (
-          <main aria-label={admin ? "Chat" : "Chat and support"} className={`flex min-h-0 flex-1 flex-col bg-panel-dark md:h-[560px] md:flex-none ${EDGE}`}><SidePanel /></main>
-        ) : (
-          <div className={`bg-panel ${EDGE}`}>
-            <main className="p-4 md:min-h-[380px] md:p-6">{children}</main>
-            {below}
-          </div>
-        )}
-        <div className={onChat ? "max-md:hidden" : ""}><DotLine /></div>
+        <div className={`bg-panel ${EDGE}`}>
+          <main className="p-4 md:min-h-[380px] md:p-6">{children}</main>
+          {below}
+        </div>
+        <DotLine />
 
         {!admin && (
-          <div className={onChat ? "max-md:hidden" : ""}>
+          <>
             <div className={`bg-panel-dark ${EDGE}`}><Footer payouts={!below} /></div>
             <DotLine />
-          </div>
+          </>
         )}
       </div>
       <BottomNav />

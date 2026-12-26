@@ -2,11 +2,12 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
+import { SendButton } from "./ChatPanel";
 
 export type SupportMsg = { id: number; from_staff: boolean; body: string; created_at: string };
 
 /** A member's private conversation with the site team. */
-export default function SupportPanel() {
+export default function SupportPanel({ active, tabs, close }: { active: boolean; tabs: React.ReactNode; close: React.ReactNode }) {
   const [msgs, setMsgs] = useState<SupportMsg[] | null>(null);
   const [text, setText] = useState("");
   const [err, setErr] = useState("");
@@ -23,10 +24,11 @@ export default function SupportPanel() {
     } catch { /* try again on the next tick */ }
   }, []);
   useEffect(() => {
+    if (!active) return;
     poll();
     const t = setInterval(poll, 8000);
     return () => clearInterval(t);
-  }, [poll]);
+  }, [poll, active]);
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [msgs]);
 
   const send = async (e: React.FormEvent) => {
@@ -47,18 +49,19 @@ export default function SupportPanel() {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-2 border-b border-line px-3.5 py-2">
-        <h2 className="text-[15px]">Support</h2>
-        <span className="text-[13px] text-gold-note">Only you and our team</span>
+      <div className="flex items-center gap-2 border-b border-line px-3.5">
+        {tabs}
+        <span className="text-[13px] text-gray-600">Private</span>
+        {close}
       </div>
       <div ref={box} aria-live="polite" className="fd-scroll min-h-[220px] flex-[1_1_0px] overflow-y-auto px-3.5 py-3">
-        <p className="text-gray-700">Missing points or a cash-out question? Tell us what happened and we&apos;ll answer here.</p>
+        <p className="text-gray-700">Missing points or a cash-out question? Tell us what happened and we&apos;ll answer here. Only you and our team can see this.</p>
         <Bubbles msgs={msgs ?? []} />
       </div>
       {err && <p role="alert" className="px-3.5 pb-2 text-red-300">{err}</p>}
       <form onSubmit={send} className="flex border-t border-line">
-        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} aria-label="Write to support" placeholder="Write to support" className="h-11 min-w-0 flex-1 bg-deep px-3.5 text-[16px] text-ink outline-none focus:bg-panel-on md:text-[14px]" />
-        <button disabled={busy || !text.trim()} className="bg-brand-600 px-4 font-head text-[13px] font-bold transition-colors hover:bg-brand-700 disabled:opacity-60">Send</button>
+        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} aria-label="Write to support" placeholder="Write to support" className="h-11 min-w-0 flex-1 bg-deep px-3.5 text-[16px] text-ink outline-none md:text-[14px]" />
+        <SendButton disabled={busy || !text.trim()} />
       </form>
     </>
   );

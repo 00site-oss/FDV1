@@ -26,8 +26,8 @@ const FlyEmoji = ({ className = "" }: { className?: string }) => (
   <img src="/emoji-fly.svg" alt="FlyDollar emoji" title="FlyDollar" draggable={false} className={`inline-block h-[1.25em] w-[1.25em] object-contain align-[-0.25em] ${className}`} />
 );
 
-/** The members' chat room. Shown inside SidePanel, which gives it its height. */
-export default function ChatPanel() {
+/** The members' chat room. Shown inside ChatDock; it only asks for new messages while `active` (open). */
+export default function ChatPanel({ active, tabs, close }: { active: boolean; tabs: React.ReactNode; close: React.ReactNode }) {
   const { user } = useAuth();
   const meName = user ? user.name || user.email.split("@")[0] : undefined;
   const [state, setState] = useState<ChatState | null>(null);
@@ -65,17 +65,18 @@ export default function ChatPanel() {
   }, []);
 
   useEffect(() => {
+    if (!active) return;
     poll();
     const t = setInterval(poll, 3000);
     const vis = () => !document.hidden && poll();
     document.addEventListener("visibilitychange", vis);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", vis); };
-  }, [poll]);
+  }, [poll, active]);
 
   useEffect(() => {
     const el = box.current;
     if (el && stick.current) el.scrollTop = el.scrollHeight;
-  }, [msgs]);
+  }, [msgs, active]);
 
   const toBottom = () => {
     const el = box.current;
@@ -135,9 +136,9 @@ export default function ChatPanel() {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       {/* title bar */}
-      <div className="relative flex items-center gap-2 border-b border-line px-3.5 py-2">
-        <h2 className="flex-1 text-[15px]">Chat</h2>
-        <span className="flex items-center gap-2 text-[13px] font-medium text-gray-700">
+      <div className="relative flex items-center gap-2 border-b border-line px-3.5">
+        {tabs}
+        <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-gray-700">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
           {state ? `${state.online.toLocaleString()} online` : "…"}
         </span>
@@ -157,6 +158,7 @@ export default function ChatPanel() {
             </div>
           )}
         </div>
+        {close}
       </div>
 
       {!state ? (
@@ -173,7 +175,7 @@ export default function ChatPanel() {
               stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
               if (stick.current) setUnseen(0);
             }}
-            className="fd-scroll relative flex min-h-[220px] flex-[1_1_0px] flex-col gap-2 overflow-y-auto px-3.5 py-3"
+            className="fd-scroll relative flex min-h-[220px] flex-[1_1_0px] flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-3"
           >
             {msgs.length === 0 && <p className="text-gray-500">No messages yet. Say hello!</p>}
             {who && (
@@ -186,6 +188,7 @@ export default function ChatPanel() {
                 onClose={() => setWho(null)}
                 onReply={() => { mention(who.m.name); setWho(null); }}
                 onAction={(a) => moderate(who.m.user_id, a)}
+                onDelete={state.myRole === "owner" || (who.m.user_id === state.me && state.canDeleteOwn) ? () => { setWho(null); remove(who.m.id); } : undefined}
               />
             )}
             {msgs.map((m) => (
@@ -193,10 +196,8 @@ export default function ChatPanel() {
                 key={m.id}
                 m={m}
                 mine={m.user_id === state.me}
-                canDelete={state.myRole === "owner" || (m.user_id === state.me && state.canDeleteOwn)}
                 staff={state.myRole !== "user"}
-                onDelete={() => remove(m.id)}
-                onName={(e) => {
+                onUser={(e) => {
                   const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
                   const host = box.current?.getBoundingClientRect();
                   setWho({ m, x: r.left - (host?.left ?? 0), y: r.bottom - (host?.top ?? 0) + (box.current?.scrollTop ?? 0) });
@@ -207,7 +208,7 @@ export default function ChatPanel() {
           </div>
 
           {unseen > 0 && (
-            <button type="button" onClick={toBottom} className="fd-btn absolute bottom-[76px] left-1/2 -translate-x-1/2 px-4 py-1.5 text-[13px]">
+            <button type="button" onClick={toBottom} className="fd-btn absolute bottom-[60px] left-1/2 -translate-x-1/2 px-4 py-1.5 text-[13px]">
               {unseen} new
             </button>
           )}
@@ -226,10 +227,10 @@ export default function ChatPanel() {
                   maxLength={300}
                   aria-label="Message"
                   placeholder="Write a message"
-                  className="h-11 min-w-0 flex-1 bg-deep pl-3.5 text-[16px] text-ink outline-none focus:bg-panel-on md:text-[14px]"
+                  className="h-11 min-w-0 flex-1 bg-deep pl-3.5 text-[16px] text-ink outline-none md:text-[14px]"
                 />
                 <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji} className="bg-deep px-2.5 text-[20px] leading-none text-gray-700 hover:text-gold">☺</button>
-                <button disabled={busy || !text.trim()} className="bg-brand-600 px-4 font-head text-[13px] font-bold transition-colors hover:bg-brand-700 disabled:opacity-60">Send</button>
+                <SendButton disabled={busy || !text.trim()} />
                 {emoji && (
                   <div className="absolute bottom-[48px] right-1 z-20 grid w-[232px] grid-cols-6 border border-line bg-pop p-1.5">
                     <button
@@ -265,35 +266,37 @@ export default function ChatPanel() {
   );
 }
 
-function Row({
-  m, mine, canDelete, staff, onDelete, onName, meName,
-}: { m: ChatMsg; mine: boolean; canDelete: boolean; staff: boolean; onDelete: () => void; onName: (e: React.MouseEvent) => void; meName?: string }) {
-  const time = new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+/** The arrow at the end of the message box. */
+export const SendButton = ({ disabled }: { disabled: boolean }) => (
+  <button disabled={disabled} aria-label="Send" title="Send" className="flex w-11 shrink-0 items-center justify-center bg-deep text-brand-500 transition-colors hover:text-white disabled:text-gray-500">
+    <svg viewBox="0 0 24 24" aria-hidden className="h-[19px] w-[19px]" fill="currentColor"><path d="M3 20.5 21.5 12 3 3.5v6.6l11 1.9-11 1.9z" /></svg>
+  </button>
+);
+
+/**
+ * One message on a stepped line: avatar box, level on the low line, then a step up to the flag and the message.
+ * The avatar and the name open the member's menu.
+ */
+function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; staff: boolean; onUser: (e: React.MouseEvent) => void; meName?: string }) {
   const pingsMe = !!meName && !mine && m.body.toLowerCase().includes(`@${meName.toLowerCase()}`);
-  const admin = m.chatRole === "owner";
+  const owner = m.chatRole === "owner";
+  const box = "flex h-[34px] shrink-0 items-center justify-center border-[#4A629A]";
   return (
-    <div className={`group relative max-w-[92%] px-2.5 py-1.5 ${mine ? "self-end bg-[#2F4A8C]" : "self-start bg-panel-on"} ${pingsMe ? "outline outline-1 outline-gold-note" : ""}`}>
-      <div className="flex flex-wrap items-center gap-x-1.5 text-[13px]" title={new Date(m.created_at).toLocaleString()}>
-        <Flag code={m.country} className="h-[11px] w-4" />
-        <button type="button" onClick={onName} title="Options" className={`max-w-[130px] truncate font-bold hover:underline ${mine ? "text-white" : admin ? "text-brand-500" : nameColor(m.user_id)}`}>
-          {m.name}
-        </button>
-        {admin ? (
-          <span className="bg-brand-600 px-1 text-[12px] font-semibold text-white">Owner</span>
-        ) : m.chatRole === "mod" ? (
-          <span className="bg-gold-note px-1 text-[12px] font-semibold text-gold-ink">Mod</span>
-        ) : (
-          <span className="text-[12px] text-gray-600" title={`Level ${m.level}`}>Lv {m.level}</span>
-        )}
-        {staff && m.muted && <span className="text-[12px] text-gray-600">(muted)</span>}
-        <span className="text-[12px] text-gray-600">{time}</span>
-        {canDelete && (
-          <button type="button" onClick={onDelete} className="text-[12px] text-[#FF8A96] opacity-0 hover:underline focus:opacity-100 group-hover:opacity-100">
-            Delete
-          </button>
-        )}
-      </div>
-      <p className="break-words">{highlight(m.body)}</p>
+    <div className="flex items-start" title={new Date(m.created_at).toLocaleString()}>
+      <button type="button" onClick={onUser} aria-label={`Options for ${m.name}`} className={`${box} w-[34px] border font-head text-[15px] font-bold hover:bg-panel-on ${mine ? "bg-[#2F4A8C]" : nameColor(m.user_id)}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {owner ? <img src="/mark.svg" alt="" className="h-[15px] w-auto" /> : m.name.trim().charAt(0).toUpperCase()}
+      </button>
+      <span title={owner ? "Owner" : `Level ${m.level}`} className={`${box} w-[30px] border-b text-[13px] font-semibold text-gold`}>
+        {owner ? <svg viewBox="0 0 24 24" role="img" aria-label="Owner" className="h-[14px] w-[14px]" fill="currentColor"><path d="m12 2.5 2.9 6.3 6.9.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z" /></svg> : m.level}
+      </span>
+      <span className={`${box} w-[34px] border-l border-t`}><Flag code={m.country} className="h-[12px] w-[17px]" /></span>
+      <p className={`min-h-[34px] min-w-0 flex-1 break-words border-l border-t border-[#4A629A] py-[6px] pl-2.5 pr-1 leading-[1.45] ${pingsMe ? "bg-gold-note/10" : ""}`}>
+        <button type="button" onClick={onUser} className={`mr-1.5 font-bold hover:underline ${mine ? "text-ink" : owner ? "text-brand-500" : nameColor(m.user_id)}`}>{m.name}</button>
+        {m.chatRole === "mod" && <span className="mr-1.5 text-[12px] font-semibold text-gold">Mod</span>}
+        {staff && m.muted && <span className="mr-1.5 text-[12px] text-gray-600">(muted)</span>}
+        {highlight(m.body)}
+      </p>
     </div>
   );
 }
@@ -340,12 +343,12 @@ function Locked({ earned, unlockAt }: { earned: number; unlockAt: number }) {
   );
 }
 
-/** Pops up under a name: Reply for everyone; Mute/Unmute for MODs and the owner; Make/Remove MOD for the owner. */
+/** Pops up under a name or avatar: when it was written, Reply for everyone; Delete where allowed; Mute/Unmute for MODs and the owner; Make/Remove MOD for the owner. */
 function UserMenu({
-  m, x, y, me, myRole, onClose, onReply, onAction,
+  m, x, y, me, myRole, onClose, onReply, onAction, onDelete,
 }: {
   m: ChatMsg; x: number; y: number; me: number; myRole: Role;
-  onClose: () => void; onReply: () => void; onAction: (a: "mute" | "unmute" | "mod" | "unmod") => void;
+  onClose: () => void; onReply: () => void; onAction: (a: "mute" | "unmute" | "mod" | "unmod") => void; onDelete?: () => void;
 }) {
   const self = m.user_id === me;
   const canMute = !self && myRole !== "user" && m.chatRole !== "owner" && (myRole === "owner" || m.chatRole !== "mod");
@@ -358,8 +361,9 @@ function UserMenu({
         className="absolute z-30 w-40 border border-line bg-pop py-1 text-[14px]"
         style={{ left: Math.max(4, Math.min(x, 80)), top: y + 2 }}
       >
-        <p className="truncate border-b border-line px-4 py-1.5 text-[13px] text-gray-500">{m.name}</p>
+        <p className="truncate border-b border-line px-3 py-1.5 text-[13px] text-gray-500">{new Date(m.created_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
         <button type="button" className={item} onClick={onReply}>Reply</button>
+        {onDelete && <button type="button" className={`${item} text-[#FF8A96]`} onClick={onDelete}>Delete</button>}
         {canMute && (m.muted ? (
           <button type="button" className={item} onClick={() => onAction("unmute")}>Unmute</button>
         ) : (

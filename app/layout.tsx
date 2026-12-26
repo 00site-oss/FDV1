@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import ChatDock from "@/components/chat/ChatDock";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 
 // Montserrat for headings and buttons, Open Sans for text.
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${montserrat.variable} ${openSans.variable}`}>
       <body>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>{children}<ChatDock /></AuthProvider>
       </body>
     </html>
   );
