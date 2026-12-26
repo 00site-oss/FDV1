@@ -61,8 +61,8 @@ export default function Ranks({ act, tick }: SectionProps) {
         </div>
       </div>
 
-      <h2 className="mb-2 text-[16px]">Members with a rank ({members.length})</h2>
-      {!members.length ? <Empty>Nobody has reached Silver yet.</Empty> : (
+      <h2 className="mb-2 text-[16px]">Ranked members with a credited offer ({members.length})</h2>
+      {!members.length ? <Empty>No ranked member has been credited yet.</Empty> : (
         <ul className={list}>
           {members.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">

@@ -1,5 +1,6 @@
 /**
- * Member rank, up to 55 points: Credited rate 30 + Completion rate 15 + Quality rate 10. Every +1% or -1% is 1 point.
+ * Member rank, up to 55 points: Credited rate 30 + Completion rate 15 + Quality rate 10. 1% is 1 point: Credited counts up
+ * from 0%, Completion and Quality start full at 100% and lose a point for every 1% below it.
  * What each rank gets is set in Admin → Ranks (lib/rankPerks.ts).
  */
 export const RANK_MAX = { credited: 30, completion: 15, quality: 10 };
@@ -23,10 +24,10 @@ export const tierOf = (score: number) => RANKS.filter((r) => score >= r.at).leng
  * leaves = times they went back from an offerwall before being credited, chargebacks = offers a partner took back.
  */
 export function rankOf({ credited, stayed, leaves, chargebacks }: RankCounts): Rank {
-  const net = stayed - leaves;
+  const completion = between(100 + stayed - leaves, 0, 100);
   const r = {
     credited: { rate: Math.min(100, credited), points: Math.min(RANK_MAX.credited, credited), max: RANK_MAX.credited }, // starts at 0%
-    completion: { rate: between(100 + net, 0, 100), points: between(net, 0, RANK_MAX.completion), max: RANK_MAX.completion }, // starts at 100%
+    completion: { rate: completion, points: Math.max(0, RANK_MAX.completion - (100 - completion)), max: RANK_MAX.completion }, // starts at 100%
     quality: { rate: Math.max(0, 100 - chargebacks), points: Math.max(0, RANK_MAX.quality - chargebacks), max: RANK_MAX.quality }, // starts at 100%
   };
   const score = r.credited.points + r.completion.points + r.quality.points;

@@ -35,6 +35,8 @@ const pb = async (slug, params, init = {}) => {
 
 const admin = client(), a = client(), b = client();
 ok(await admin("/api/auth/login", { email: process.env.ADMIN_EMAIL ?? "admin@flydollar.test", password: process.env.ADMIN_PASSWORD ?? "admin123" }), "admin login");
+// new members are Silver: no rank extra until the rank tests, so the points below stay simple
+ok(await admin("/api/admin/ranks", { bonus: [0, 0, 0], sunday: [0, 0, 0], codes_from: 0, preview_from: 4 }, "PUT"), "no rank benefits");
 // --- quiz before sign-up ---
 {
   const start = (await admin("/api/admin/quiz")).settings;
@@ -216,24 +218,26 @@ assert.equal((await a("/api/me")).points, 0);
   const rank = async () => { const x = (await k("/api/profile")).rank; return [x.score, x.credited.rate, x.credited.points, x.completion.rate, x.completion.points, x.quality.rate, x.quality.points]; };
   const visit = (c, slug, id, closed) => c(`/api/offerwalls/${slug}/visit`, { id, closed });
   const v1 = `visit-${run}-1`, v2 = `visit-${run}-2`;
-  assert.deepEqual(await rank(), [10, 0, 0, 100, 0, 100, 10], "new member");
+  assert.deepEqual(await rank(), [25, 0, 0, 100, 15, 100, 10], "new member");
   ok(await visit(k, "cpx", v1), "opens cpx");
   await pb("cpx", cpxp(K, `k1-${run}`, 10));
-  assert.deepEqual(await rank(), [12, 1, 1, 100, 1, 100, 10], "credited while inside");
+  assert.deepEqual(await rank(), [26, 1, 1, 100, 15, 100, 10], "credited while inside");
   await pb("cpx", cpxp(K, `k1-${run}`, 10));
   await pb("timewall", twp(K, `k2-${run}`, "0.01", "10", "credit"));
-  assert.deepEqual(await rank(), [13, 2, 2, 100, 1, 100, 10], "another offerwall than the open one; repeats don't count");
+  assert.deepEqual(await rank(), [27, 2, 2, 100, 15, 100, 10], "another offerwall than the open one; repeats don't count");
   ok(await visit(o, "cpx", v1, true), "someone else can't close it");
   await pb("cpx", cpxp(K, `k3-${run}`, 10));
-  assert.deepEqual((await rank())[4], 2);
+  // goes back early 6 times, so staying counts one by one
+  for (let i = 0; i < 6; i++) { ok(await visit(k, "timewall", `${v1}-${i}`)); ok(await k("/api/offerwalls/timewall/visit", { id: `${v1}-${i}`, closed: true, back: true }), "back"); }
+  assert.deepEqual((await rank()).slice(3, 5), [96, 11], "2 stayed, 6 went back");
   ok(await visit(k, "cpx", v2), "second tab"); ok(await visit(k, "cpx", v1, true), "closes one");
   await pb("cpx", cpxp(K, `k4-${run}`, 10));
-  assert.deepEqual((await rank())[4], 3, "still open in the other tab");
+  assert.deepEqual((await rank()).slice(3, 5), [97, 12], "still open in the other tab");
   ok(await visit(k, "cpx", v2, true), "closes the last");
   await pb("cpx", cpxp(K, `k5-${run}`, 10));
-  assert.deepEqual(await rank(), [18, 5, 5, 100, 3, 100, 10], "closed: no completion point, Silver");
+  assert.deepEqual(await rank(), [27, 5, 5, 97, 12, 100, 10], "closed: no completion point");
   await pb("cpx", cpxp(K, `k5-${run}`, 10, "2"));
-  assert.deepEqual(await rank(), [17, 5, 5, 100, 3, 99, 9], "chargeback");
+  assert.deepEqual(await rank(), [26, 5, 5, 97, 12, 99, 9], "chargeback");
   assert.equal((await visit(k, "cpx", "x")).status, 400);
   assert.equal((await visit(client(), "cpx", v1)).status, 401);
   ok(await visit(k, "cpx", v1), "opens again");
@@ -265,17 +269,17 @@ assert.equal((await a("/api/me")).points, 0);
   assert.equal((await prof()).rank.completion.rate, 99, "went back");
   ok(await visit(v + 1, { closed: true, back: true })); assert.equal((await prof()).rank.completion.rate, 99, "counted once");
   ok(await visit(v + 2)); ok(await visit(v + 2, { closed: true })); assert.equal((await prof()).rank.completion.rate, 99, "closing the tab costs nothing");
-  ok(await visit(v + 3)); await credit(100); ok(await visit(v + 3, { closed: true, back: true }));
-  assert.deepEqual([(await prof()).rank.completion.rate, (await prof()).rank.completion.points], [100, 0], "credited, then back: +1 only");
-  assert.equal(await pts(), 100, "no rank, no extra");
-
-  // Silver at 18: 10 quality + 8 credited
-  for (let i = 0; i < 7; i++) await credit(100);
-  assert.deepEqual([(await prof()).rank.score, await pts()], [18, 800], "the offer that reaches Silver has no extra yet");
+  for (let i = 0; i < 7; i++) { ok(await visit(`${v}b${i}`)); ok(await visit(`${v}b${i}`, { closed: true, back: true })); }
+  let rk = (await prof()).rank;
+  assert.deepEqual([rk.completion.rate, rk.completion.points, rk.score, rk.tier], [92, 7, 17, 0], "8 times back: below Silver");
+  await credit(100);
+  assert.deepEqual([(await prof()).rank.score, await pts()], [18, 100], "the offer that reaches Silver has no extra yet");
   const sv = await credit(100);
-  assert.equal(await pts(), 905, "Silver +5%");
-  assert.equal((await k("/api/me")).earned, 900, "extra doesn't count as earned");
-  assert.equal((await pb("cpx", cpxp(K, sv, 100))).text, "DUP"); assert.equal(await pts(), 905, "extra once");
+  assert.equal(await pts(), 205, "Silver +5%");
+  assert.equal((await k("/api/me")).earned, 200, "extra doesn't count as earned");
+  assert.equal((await pb("cpx", cpxp(K, sv, 100))).text, "DUP"); assert.equal(await pts(), 205, "extra once");
+  ok(await visit(v + 3)); await credit(100); ok(await visit(v + 3, { closed: true, back: true }));
+  rk = (await prof()).rank; assert.deepEqual([rk.completion.rate, rk.completion.points], [93, 8], "credited, then back: +1 only");
   assert.ok((await k("/api/notifications")).items.some((x) => x.kind === "rank" && x.amount === 5));
   // bonus codes: closed below Gold
   const pc = `PRE${run}`.slice(0, 20), hid = `HID${run}`.slice(0, 20);
@@ -284,7 +288,7 @@ assert.equal((await a("/api/me")).points, 0);
   let info = await k("/api/bonus");
   assert.deepEqual([info.allowed, info.from, info.codes], [false, "Gold", []]);
   assert.equal((await k("/api/bonus", { code: pc })).status, 403, "Silver can't redeem");
-  assert.equal((await low("/api/bonus", { code: pc })).status, 403, "nor without a rank");
+  assert.equal((await low("/api/bonus", { code: pc })).status, 403, "nor a new member");
   assert.equal((await k("/api/rank/claim", {})).status, 403, "no Sunday points");
   for (let i = 0; i < 9; i++) await credit(1);
   assert.equal((await prof()).rank.tier, 2, "Gold");
@@ -304,7 +308,7 @@ assert.equal((await a("/api/me")).points, 0);
   assert.deepEqual(both.map((x) => x.status).sort(), isSunday ? [200, 409] : [409, 409]);
   same(await pts(), p0 + (isSunday ? 70 : 0), isSunday ? "claimed once" : "only on Sunday");
   if (isSunday) console.log("(Sunday claim tested)");
-  ok(await put({ codes_from: 0 }), "codes open to everyone for the tests below");
+  ok(await put({ bonus: [0, 0, 0], codes_from: 0 }), "no extra and codes for everyone in the tests below");
 }
 
 // ---- cash out ----
