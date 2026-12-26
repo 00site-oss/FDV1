@@ -12,7 +12,7 @@ const SECTIONS: LegalSection[] = [
       "Country: worked out from your internet connection. It decides which cash-out options you see.",
       "Earnings: the surveys and offers you complete, your points, bonus codes and games.",
       "Cash-outs: the option you choose and the payment details you enter, such as a PayPal email or wallet address. For instant gift cards, which claim code you received.",
-      "Messages: what you write in chat and to Support, and when you last had the chat open.",
+      "Messages: what you write in chat and to Support, the pictures and PDFs you send to Support, and when you last had the chat open.",
       "Internet connection: the IP address you use (for IPv6, the first half), kept for up to 90 days, and whether it belongs to a VPN, a home or a mobile network. We use this to find VPNs and second accounts.",
       "Sign-up quiz: if you don't pass, your email address and connection are kept for up to 30 days so we know when you can try again.",
       "Technical data: our hosting company handles your IP address and browser details to deliver the site and keep it secure.",
@@ -32,7 +32,7 @@ const SECTIONS: LegalSection[] = [
   { title: "What other people see", body: [
     "Chat shows your name, country flag, level and messages. If you haven't given a name, chat shows the part of your email address before the @.",
     "The Live line shows members who earned points or were paid, with their name, the partner or payout option and the amount. If you haven't given a name, it shows a member number. People who aren't logged in see it without names.",
-    "Other members never see your full email address, payment details, chargebacks or Support messages.",
+    "Other members never see your full email address, payment details, chargebacks, Support messages or files.",
   ] },
   { title: "Who we share it with", body: [
     [
@@ -49,7 +49,7 @@ const SECTIONS: LegalSection[] = [
     "One cookie keeps you logged in for up to 30 days and is removed when you log out. If you don't pass the quiz when signing up, a second one keeps sign-up locked on your device until you can try again. We don't use advertising or analytics cookies. Partner pages can set their own cookies.",
   ] },
   { title: "How long we keep it", body: [
-    "We keep your information while you have an account. If you ask us to delete your account, we remove your name, email address, messages, payment details and connections. Points and payments stay in our records without your name.",
+    "We keep your information while you have an account. If you ask us to delete your account, we remove your name, email address, messages, files, payment details and connections. Points and payments stay in our records without your name.",
   ] },
   { title: "Your choices and rights", body: [
     "You can ask us for a copy of your information, or to correct or delete it. Depending on where you live, you may also have the right to object to some uses, limit them, or complain to your data protection authority. Write to Support and we'll help.",

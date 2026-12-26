@@ -323,6 +323,24 @@ CREATE TABLE IF NOT EXISTS support_messages (
 );
 CREATE INDEX IF NOT EXISTS support_messages_user_idx ON support_messages(user_id, id);
 
+-- Pictures and PDFs in a support conversation (size limit in lib/supportLimits.ts)
+CREATE TABLE IF NOT EXISTS support_files (
+  id         SERIAL PRIMARY KEY,
+  message_id INT NOT NULL UNIQUE REFERENCES support_messages(id) ON DELETE CASCADE,
+  name       TEXT NOT NULL,
+  mime       TEXT NOT NULL,
+  size       INT NOT NULL,
+  data       BYTEA NOT NULL
+);
+
+-- When each side last typed ("is typing…")
+CREATE TABLE IF NOT EXISTS support_typing (
+  user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,  -- the member the conversation belongs to
+  from_staff BOOLEAN NOT NULL,
+  at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, from_staff)
+);
+
 -- Ready-made settings for TimeWall and CPX Research (switched off until the admin adds the
 -- app id and secret). Existing rows are never overwritten.
 INSERT INTO offerwalls (slug, name, category, description, sort, iframe_url, iframe_sig_algo, iframe_sig_template,

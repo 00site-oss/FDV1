@@ -20,7 +20,7 @@ export const GET = route(async (_req, _ctx, user) => {
           AND NOT EXISTS (SELECT 1 FROM gift_codes g WHERE g.withdrawal_id = withdrawals.id) -- instant: they were there
         ORDER BY handled_at DESC LIMIT 20)
        UNION ALL
-       (SELECT 's' || id, 'support', 0, left(body, 140), created_at
+       (SELECT 's' || id, 'support', 0, COALESCE(NULLIF(left(body, 140), ''), 'Sent you a file'), created_at
         FROM support_messages WHERE user_id = $1 AND from_staff ORDER BY id DESC LIMIT 20)
      )
      SELECT ev.*, ev.at > u.notif_seen_at AS unread FROM ev, users u WHERE u.id = $1 ORDER BY ev.at DESC LIMIT 20`,
