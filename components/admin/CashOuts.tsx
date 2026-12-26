@@ -63,7 +63,7 @@ export default function CashOuts({ act, tick }: SectionProps) {
                   </div>
                 ) : <Status tone={w.status === "paid" ? "good" : "bad"}>{w.amount_cents ? "Delivered" : w.status === "paid" ? "Paid" : "Rejected"}</Status>}
               </div>
-              {w.status === "pending" && w.auto_state === "check" && <p className="mt-2 rounded-[4px] bg-red-500/15 px-3 py-2 text-[13px] text-red-300">Look in your Plisio account first: this may already be sent. {w.auto_note} If it is there, press Mark paid.</p>}
+              {w.status === "pending" && w.auto_state === "check" && <p className="mt-2 rounded-[8px] rounded-[10px] bg-red-500/15 px-3 py-2 text-[13px] text-red-300">Look in your Plisio account first: this may already be sent. {w.auto_note} If it is there, press Mark paid.</p>}
               {w.status === "pending" && w.auto_state === "sending" && <p className="mt-1 text-[13px] text-amber-300">LTC is being sent now.</p>}
               {w.status === "pending" && !w.auto_state && w.auto_note && <p className="mt-1 text-[13px] text-amber-300">Waits for you: {w.auto_note}</p>}
               {w.note && <p className="mt-1 text-[13px] text-gray-500">Note: {w.note}{w.tx_url && <> <a href={w.tx_url} target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:underline">Transaction</a></>}</p>}

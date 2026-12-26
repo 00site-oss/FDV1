@@ -26,7 +26,7 @@ export default function MemberRecords() {
   const load = useCallback(async () => setW(await api<Data>("/api/wallet")), []);
   useEffect(() => { load().catch(() => {}); }, [load]);
 
-  if (!w) return <div aria-label="Loading" className="h-[116px] animate-pulse bg-panel-dark" />;
+  if (!w) return <div aria-label="Loading" className="h-[116px] animate-pulse fd-card" />;
 
   // shown on the closed drop-down, so a code or an open request isn't overlooked
   const codes = w.withdrawals.filter((x) => x.code && !x.code_used).length;
@@ -49,7 +49,7 @@ export default function MemberRecords() {
 
   return (
     <div>
-      {msg && <p role="status" className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`mb-3 rounded-[12px] px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>}
       {w.giftCards.length > 0 && (
         <Drop title="Your gift cards" open>
           <ul className="fd-scroll max-h-[420px] divide-y divide-line overflow-y-auto">
@@ -131,7 +131,7 @@ export default function MemberRecords() {
 /** A section that stays closed until it's opened (unless `open`). The hint shows what's waiting inside. */
 function Drop({ title, hint, open, children }: { title: string; hint?: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className="group mb-3 bg-panel-dark last:mb-0">
+    <details open={open} className="group mb-3 fd-card last:mb-0">
       <summary className="flex cursor-pointer list-none items-center gap-3 p-4 transition-colors hover:text-gold [&::-webkit-details-marker]:hidden">
         <h2 className="min-w-0 flex-1 text-[17px] leading-tight">{title}</h2>
         {hint && <span className="text-[13px] font-semibold text-amber-300">{hint}</span>}

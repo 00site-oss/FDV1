@@ -18,45 +18,45 @@ const FAQ = [
   { q: "How do I cash out?", a: "Go to Cash out, choose one of the available options and enter where to send your payment. Gift cards marked Instant give you the code right away. Other requests are checked before they are paid." },
 ];
 
-const BAND = "scroll-mt-[52px] border-t-2 border-seam px-4 py-6 md:px-6 md:py-7";
+const BAND = "scroll-mt-[56px] border-t border-seam px-4 py-10 md:scroll-mt-[60px] md:px-10 md:py-16";
 
 /** A partner's logo, or its name when there is none (or it doesn't load). */
 function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
   const [broken, setBroken] = useState(false);
-  if (!p.logo || broken) return <span className="truncate font-head text-[15px] font-bold">{p.name}</span>;
+  if (!p.logo || broken) return <span className="truncate text-[15px] font-semibold">{p.name}</span>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={p.logo} alt={p.name} onError={() => setBroken(true)} className="max-h-[30px] max-w-full object-contain object-left" style={p.logo_dark ? { filter: "invert(1) hue-rotate(180deg)" } : undefined} />
   );
 }
 
-const CHECK = <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+const CHECK = <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 
 /** A logo on the left, a short text on the right. */
 const LogoRow = ({ logo, text }: { logo: React.ReactNode; text: React.ReactNode }) => (
   <>
     <span className="flex h-9 w-[112px] shrink-0 items-center">{logo}</span>
-    <span className="min-w-0 flex-1 text-right leading-snug text-gray-700 md:max-[920px]:basis-full md:max-[920px]:text-left">{text}</span>
+    <span className="min-w-0 flex-1 text-right leading-snug text-gray-600 md:max-[920px]:basis-full md:max-[920px]:text-left">{text}</span>
   </>
 );
 
 /** One step: number, name and a card with what's in it. Steps are joined by a line (down on phones, across on desktop). */
 function Step({ n, id, title, text, items, empty }: { n: number; id: string; title: string; text: string; items?: { key: string | number; row: React.ReactNode }[]; empty: string }) {
   return (
-    <li id={id} className="relative flex scroll-mt-[65px] flex-col text-center">
+    <li id={id} className="relative flex scroll-mt-[76px] flex-col text-center">
       {n > 1 && (
         <>
-          <span aria-hidden className="mx-auto mb-3 h-7 w-[3px] rounded-full bg-seam md:absolute md:-left-3 md:top-[22px] md:mb-0 md:h-[3px] md:w-14 md:-translate-x-1/2" />
-          <span aria-hidden className="absolute -left-3 top-[132px] hidden h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-seam md:block" />
+          <span aria-hidden className="mx-auto mb-3 h-8 w-px bg-gray-300 md:absolute md:-left-3 md:top-[21px] md:mb-0 md:h-px md:w-20 md:-translate-x-1/2" />
+          <span aria-hidden className="absolute -left-3 top-[136px] hidden h-1 w-1 -translate-x-1/2 rounded-full bg-gray-400 md:block" />
         </>
       )}
-      <span aria-hidden className="mx-auto flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full border-[3px] border-seam bg-deep font-head text-[19px] font-bold">{n}</span>
-      <h3 className="mt-2.5 text-[16px] uppercase leading-snug tracking-[.02em]">{title}</h3>
+      <span aria-hidden className="mx-auto flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-gray-400 text-[16px] font-semibold">{n}</span>
+      <h3 className="mt-4 text-[20px] leading-snug">{title}</h3>
       <p className="text-gray-600">{text}</p>
-      {!items ? <div aria-label="Loading" className="mt-4 h-[170px] animate-pulse rounded-[6px] bg-deep" /> : !items.length ? <p className="mt-4 flex-1 rounded-[6px] border border-line bg-deep px-4 py-5 text-gray-600">{empty}</p> : (
-        <ul className="mt-4 flex-1 divide-y divide-line rounded-[6px] border border-line bg-deep text-left">
+      {!items ? <div aria-label="Loading" className="mt-5 h-[186px] animate-pulse rounded-[10px] bg-deep" /> : !items.length ? <p className="mt-5 flex-1 rounded-[10px] border border-line bg-deep px-4 py-5 text-gray-600">{empty}</p> : (
+        <ul className="mt-5 flex-1 divide-y divide-line overflow-hidden rounded-[10px] border border-line bg-deep text-left">
           {items.map((x) => (
-            <li key={x.key}><Link href="/signup" className="flex min-h-[58px] items-center gap-3 px-4 py-2 transition-colors hover:bg-panel md:max-[920px]:flex-wrap md:max-[920px]:gap-y-0.5">{x.row}</Link></li>
+            <li key={x.key}><Link href="/signup" className="flex min-h-[62px] items-center gap-3 px-4 py-2 transition-colors hover:bg-gray-50 md:max-[920px]:flex-wrap md:max-[920px]:gap-y-0.5">{x.row}</Link></li>
           ))}
         </ul>
       )}
@@ -65,38 +65,38 @@ function Step({ n, id, title, text, items, empty }: { n: number; id: string; tit
 }
 
 /** A line across that turns up at both ends. */
-const UpLine = () => <span aria-hidden className="absolute inset-x-0 bottom-0 h-2.5 border-x-2 border-b-2 border-seam" />;
+const UpLine = () => <span aria-hidden className="absolute inset-x-0 bottom-0 h-2.5 border-x border-b border-seam" />;
 
 /** One row under the headline: what you do on the left, with what on the right. */
 const Way = ({ act, what, href }: { act: string; what: string; href: string }) => (
-  <Link href={href} className="group grid grid-cols-[2fr_3fr] items-center gap-x-2.5 px-[18px] py-[18px] font-head text-[16px] font-bold leading-snug md:px-[26px] md:py-[22px] md:text-[19px]">
-    <span className="text-gold">{act}</span>
-    <span className="pl-3 transition-colors group-hover:text-gold md:pl-5">{what}</span>
+  <Link href={href} className="group grid grid-cols-[2fr_3fr] items-center gap-x-2 px-[18px] py-5 text-[18px] font-medium leading-snug tracking-[-.015em] md:px-12 md:py-7 md:text-[24px]">
+    <span className="text-gray-600">{act}</span>
+    <span className="pl-3 transition-colors group-hover:text-gold md:pl-8">{what}</span>
   </Link>
 );
 
 /** Top of the homepage: logo, the headline in a box, and under it two rows split by a double line. */
 function Intro() {
   return (
-    <div className="mx-auto max-w-[620px] md:py-3">
+    <div className="md:py-2">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/mark.svg" alt="" className="h-8 w-auto" />
-      <div className="mt-3 border-2 border-seam bg-panel-dark px-4 py-6 md:px-6 md:py-8">
-        <h1 className="[text-wrap:balance] text-[28px] leading-[1.15] tracking-[-0.02em] md:text-[36px]">Your spare minutes, paid</h1>
-        <p className="mt-2 [text-wrap:balance] text-gray-700 md:text-[15px]">Surveys, apps, games and quick tasks. Since 2026.</p>
+      <img src="/mark.svg" alt="" className="h-8 w-auto md:h-9" />
+      <div className="mt-4 border border-seam bg-deep px-[18px] py-10 md:mt-5 md:px-12 md:py-16">
+        <h1 className="[text-wrap:balance] text-[clamp(38px,7.4vw,76px)] leading-[1] !tracking-[-.05em]">Your spare minutes, paid</h1>
+        <p className="mt-5 max-w-[44ch] text-[16px] text-gray-600 md:text-[19px]">Surveys, apps, games and quick tasks. Since 2026.</p>
       </div>
       <div className="relative h-2.5"><UpLine /></div>
       <div className="relative">
         {/* the double line between the two columns */}
-        <span aria-hidden className="absolute inset-0 grid grid-cols-[2fr_3fr] gap-x-2.5"><span className="border-r-2 border-seam" /><span className="border-l-2 border-seam" /></span>
+        <span aria-hidden className="absolute inset-0 grid grid-cols-[2fr_3fr] gap-x-2"><span className="border-r border-seam" /><span className="border-l border-seam" /></span>
         <div className="relative">
           <Way act="Complete" what="offers and surveys" href="/signup" />
           <UpLine />
         </div>
         <div className="relative">
           <Way act="Redeem" what="for rewards" href="/#rewards" />
-          <span aria-hidden className="absolute inset-0 grid grid-cols-[2fr_3fr] items-end gap-x-2.5 pointer-events-none">
-            <span className="h-2.5 border-b-2 border-l-2 border-seam" /><span className="h-2.5 border-b-2 border-r-2 border-seam" />
+          <span aria-hidden className="absolute inset-0 grid grid-cols-[2fr_3fr] items-end gap-x-2 pointer-events-none">
+            <span className="h-2.5 border-b border-l border-seam" /><span className="h-2.5 border-b border-r border-seam" />
           </span>
         </div>
       </div>
@@ -142,24 +142,24 @@ export default function Landing() {
                 }))}
               />
             </ol>
-            <span aria-hidden className="mx-auto mt-7 hidden h-[3px] w-3/4 rounded-full bg-seam md:block" />
+            <span aria-hidden className="mx-auto mt-12 hidden h-px w-3/4 bg-seam md:block" />
           </section>
 
           <section id="faq" className={BAND}>
-            <h2 className="text-[20px] leading-snug">FAQ</h2>
+            <h2 className="text-[30px] leading-none !tracking-[-.04em] md:text-[40px]">FAQ</h2>
             {/* logo, arrow and question; the arrow column runs through all rows */}
-            <div className="relative mt-3 [--arrow:44px] [--logo:46px] md:[--arrow:64px] md:[--logo:60px]">
+            <div className="relative mt-6 [--arrow:44px] [--logo:46px] md:[--arrow:64px] md:[--logo:60px]">
               <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[var(--logo)] w-[var(--arrow)] border-x border-seam bg-deep" />
               <span aria-hidden className="absolute left-0 top-0 h-px w-[calc(var(--logo)+var(--arrow))] bg-seam" />
               {FAQ.map((f) => (
                 <details key={f.q} className="group relative border-b border-seam">
-                  <summary className="grid min-h-[56px] cursor-pointer list-none grid-cols-[var(--logo)_var(--arrow)_minmax(0,1fr)] items-center font-semibold transition-colors hover:text-gold [&::-webkit-details-marker]:hidden">
+                  <summary className="grid min-h-[60px] cursor-pointer list-none grid-cols-[var(--logo)_var(--arrow)_minmax(0,1fr)] items-center font-medium transition-colors hover:text-gold md:min-h-[68px] [&::-webkit-details-marker]:hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/mark.svg" alt="" className="h-[22px] w-auto justify-self-start md:h-[26px]" />
-                    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 justify-self-center transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-                    <span className="py-2.5 pl-4 md:pl-5 md:text-[15px]">{f.q}</span>
+                    <img src="/mark.svg" alt="" className="h-5 w-auto justify-self-start md:h-6" />
+                    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 justify-self-center text-gray-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+                    <span className="py-3 pl-4 text-[16px] md:pl-6 md:text-[18px]">{f.q}</span>
                   </summary>
-                  <p className="ml-[calc(var(--logo)+var(--arrow))] max-w-[68ch] pb-4 pl-4 text-gray-600 md:pl-5">{f.a}</p>
+                  <p className="ml-[calc(var(--logo)+var(--arrow))] max-w-[68ch] pb-6 pl-4 text-gray-600 md:pl-6">{f.a}</p>
                 </details>
               ))}
             </div>

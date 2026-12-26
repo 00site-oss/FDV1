@@ -21,7 +21,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-pop md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-seam bg-bg md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="flex">
@@ -32,13 +32,13 @@ export default function BottomNav() {
               key={it.href}
               href={it.href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 border-t-[3px] px-1 pb-1.5 pt-2 text-[12px] font-semibold ${
-                active ? "border-brand-500 text-ink" : "border-transparent text-gray-600"
+              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 border-t-2 px-1 pb-1.5 pt-2.5 text-[11px] font-medium ${
+                active ? "border-brand-500 text-ink" : "border-transparent text-gray-500"
               }`}
             >
               {admin ? <NavIcon name={it.icon} className="h-[22px] w-[22px]" /> : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src="/mark.svg" alt="" className={`h-[20px] w-auto ${active ? "" : "opacity-60"}`} />
+                <img src="/mark.svg" alt="" className={`h-[17px] w-auto ${active ? "" : "opacity-50"}`} />
               )}
               <span className="w-full truncate text-center">{it.label}</span>
             </Link>

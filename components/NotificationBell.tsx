@@ -79,11 +79,11 @@ export default function NotificationBell({ className }: { className: string }) {
       <button type="button" onClick={toggle} aria-expanded={open} aria-label={unread ? `Notifications, ${unread} new` : "Notifications"} className={className}>
         <span className="relative">
           <svg viewBox="0 0 24 24" aria-hidden className="h-[21px] w-[21px]" fill="currentColor"><path d="M12 2a2 2 0 0 0-2 2v.6A6.5 6.5 0 0 0 5.5 11v5L3.5 18v1h17v-1l-2-2v-5A6.5 6.5 0 0 0 14 4.6V4a2 2 0 0 0-2-2zM9.5 20a2.5 2.5 0 0 0 5 0z" /></svg>
-          {unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-panel bg-[#FF3B52] box-content" />}
+          {unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-bg bg-[#FF3B52] box-content" />}
         </span>
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-px w-[320px] max-w-full border border-line bg-pop text-[14px] text-ink shadow-[0_12px_28px_rgba(0,0,0,.45)]">
+        <div className="absolute right-0 top-full z-30 mt-2 w-[340px] max-w-full overflow-hidden rounded-[16px] border border-line bg-pop text-[14px] text-ink shadow-[0_12px_28px_rgba(0,0,0,.45)]">
           <h2 className="border-b border-line px-4 py-2.5 text-[14px]">Notifications</h2>
           {items.length === 0 ? (
             <p className="px-4 py-5 text-gray-700">Nothing yet. Points, cash-outs and support replies will show here.</p>

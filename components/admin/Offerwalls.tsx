@@ -139,7 +139,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
         <p className="font-semibold">Postback URL</p>
         <p className="mt-0.5 text-[13px] text-gray-600">Paste this in the {w.name} dashboard, and set its currency to 1,000 points per $1.</p>
         <div className="mt-2 flex items-start gap-2">
-          <code className={`min-w-0 flex-1 break-all rounded-[4px] border ${HAIR} bg-deep px-3 py-2 text-[13px]`}>{postback}</code>
+          <code className={`min-w-0 flex-1 break-all rounded-[8px] border ${HAIR} bg-deep px-3 py-2 text-[13px]`}>{postback}</code>
           <button type="button" className={btn2} onClick={() => navigator.clipboard?.writeText(postback)}>Copy</button>
         </div>
       </div>
@@ -160,7 +160,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
           {toggle("is_new", "Show the New tag")}
           {toggle("logo_dark", "The logo has black or dark text (show it light)")}
         </div>
-        <div className="grid w-[210px] border-l-2 border-t-2 border-seam sm:col-span-2"><EarnTile w={f} /></div>
+        <div className="grid w-[240px] border-l border-t border-seam sm:col-span-2"><EarnTile w={f} /></div>
       </Group>
 
       <Group title="Keys">
