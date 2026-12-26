@@ -156,8 +156,11 @@ async function processPostback(w: Offerwall | undefined, p: Record<string, strin
     if (!isReversal) {
       if (points <= 0) return { status: 200, body: w.ok_response, ok: true, note: "zero amount, nothing credited" };
       const ins = await q(
-        `INSERT INTO offer_conversions (offerwall_id, txn_id, kind, user_id, points, usd, offer_name, ip)
-         VALUES ($1,$2,'credit',$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING RETURNING id`,
+        `INSERT INTO offer_conversions (offerwall_id, txn_id, kind, user_id, points, usd, offer_name, ip, in_wall)
+         VALUES ($1,$2,'credit',$3,$4,$5,$6,$7,
+           -- phones pause pages in the background, so a page that never said it closed counts as open for 3 hours
+           EXISTS (SELECT 1 FROM offerwall_visits v WHERE v.user_id = $3 AND v.offerwall_id = $1 AND v.seen_at > now() - interval '3 hours'))
+         ON CONFLICT DO NOTHING RETURNING id`,
         [w.id, txn, userId, points, usd, offerName, ip]
       );
       if (!ins.length) return { status: 200, body: "DUP", ok: true, note: `duplicate ${txn}` };

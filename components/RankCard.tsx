@@ -1,0 +1,66 @@
+import React from "react";
+import { RANKS, type Rank, type Rate } from "@/lib/rank";
+
+const TOP = RANKS[RANKS.length - 1].at;
+
+/** On Profile: the member's rank, a progress bar with a checkpoint for each rank, and the three rates behind it. */
+export default function RankCard({ rank }: { rank: Rank }) {
+  const now = [...RANKS].reverse().find((r) => rank.score >= r.at);
+  const next = RANKS.find((r) => rank.score < r.at);
+  return (
+    <section aria-label="Your rank" className="rounded-[12px] border border-line bg-[#070B18]/80 p-4 md:p-5">
+      <div className="flex items-center gap-3">
+        <Medal color={now?.color ?? "#5B6C94"} className="h-9 w-9" />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[17px] leading-tight">{now ? `${now.name} rank` : "No rank yet"}</h2>
+          <p className="text-[13px] text-gray-600">{next ? `${next.at - rank.score} more to ${next.name}` : "You reached the top rank"}</p>
+        </div>
+        <p className="font-head text-[20px] font-bold tabular-nums">{rank.score}<span className="text-[14px] font-semibold text-gray-600"> / {TOP}</span></p>
+      </div>
+
+      <div className="relative mx-3 mb-14 mt-5">
+        <div role="progressbar" aria-label="Rank progress" aria-valuemin={0} aria-valuemax={TOP} aria-valuenow={rank.score} className="h-2.5 overflow-hidden rounded-full bg-[#1B2947]">
+          <div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-gold-note" style={{ width: `${(rank.score / TOP) * 100}%` }} />
+        </div>
+        {RANKS.map((r) => {
+          const done = rank.score >= r.at;
+          return (
+            <div key={r.name} className="absolute top-1/2 -translate-x-1/2" style={{ left: `${(r.at / TOP) * 100}%` }}>
+              <span className="mx-auto -mt-3 flex h-6 w-6 items-center justify-center rounded-full border-2 bg-[#0A1328]" style={{ borderColor: done ? r.color : "#3B5184" }}>
+                {done && <svg viewBox="0 0 24 24" aria-hidden className="h-3 w-3" fill="none" stroke={r.color} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500" /></svg>}
+              </span>
+              <span className={`absolute top-[17px] whitespace-nowrap text-[12px] leading-[1.3] ${r.at === TOP ? "right-0 text-right" : "left-1/2 -translate-x-1/2 text-center"}`}>
+                <b className="block font-semibold" style={{ color: done ? r.color : undefined }}>{r.name}</b>
+                <span className="text-gray-600">{r.at}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <dl className="grid gap-x-6 gap-y-4 border-t border-line pt-4 md:grid-cols-3">
+        <RateRow name="Credited rate" r={rank.credited} hint="+1% for each offer or survey you get credited for." />
+        <RateRow name="Completion rate" r={rank.completion} hint="+1 point when you stay in the offerwall until you're credited." />
+        <RateRow name="Quality rate" r={rank.quality} hint="-1% for each chargeback." />
+      </dl>
+    </section>
+  );
+}
+
+const RateRow = ({ name, r, hint }: { name: string; r: Rate; hint: string }) => (
+  <div>
+    <dt className="flex items-baseline justify-between gap-3 text-[13px] text-gray-700">{name}<span className="tabular-nums text-gray-600">{r.points} / {r.max} pts</span></dt>
+    <dd>
+      <span className="font-head text-[20px] font-bold tabular-nums">{r.rate}%</span>
+      <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-[#1B2947]"><span className="block h-full rounded-full bg-gold-note" style={{ width: `${(r.points / r.max) * 100}%` }} /></span>
+      <span className="mt-1.5 block text-[12px] leading-snug text-gray-600">{hint}</span>
+    </dd>
+  </div>
+);
+
+const Medal = ({ color, className }: { color: string; className: string }) => (
+  <svg viewBox="0 0 24 24" aria-hidden className={`shrink-0 ${className}`} fill="none" stroke={color} strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M12 2.500 20 5.500v6c0 5-3.400 8.400-8 10-4.600-1.600-8-5-8-10v-6z" fill={color} fillOpacity=".16" />
+    <path d="m12 7.600 1.350 2.750 3.050.45-2.200 2.150.52 3.030L12 14.550l-2.720 1.430.52-3.030-2.200-2.150 3.050-.45z" fill={color} stroke="none" />
+  </svg>
+);
