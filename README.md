@@ -122,7 +122,9 @@ log out and balance, the LIVE activity line, the page, and a footer with the cas
 - **Chat**: the FlyDollar emoji (`public/emoji-fly.svg`) unlocks at 1,000 points from surveys and offers. Change it in
   `lib/chatEmoji.ts`.
 - **Support**: members write from the Support side of the chat panel (also when chat is locked or they are
-  suspended). Answer in **Admin → Support**; members get a notification.
+  suspended). Answer in **Admin → Support**; members get a notification. Both sides
+  can send pictures and PDFs (up to 4 MB, 10 a day per member; photos are made smaller first, kept in `support_files`) and see
+  when the other one is typing. Limits: `lib/supportLimits.ts`, `lib/support.ts`.
 - **Notifications** (bell): points from partners, chargebacks, admin adjustments, handled cash-outs and
   support replies. Built from the existing tables in `app/api/notifications/route.ts`.
 - **LIVE line**: members see who earned and who was paid. Chargebacks and pending cash-outs are shown only to the

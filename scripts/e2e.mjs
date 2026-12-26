@@ -10,7 +10,7 @@ const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
 
 function client(extra = {}) {
   let cookie = "";
-  return async (path, body, method) => {
+  const call = async (path, body, method) => {
     const res = await fetch(BASE + path, {
       method: method ?? (body ? "POST" : "GET"),
       headers: { "Content-Type": "application/json", cookie, ...extra },
@@ -20,6 +20,12 @@ function client(extra = {}) {
     if (set) cookie = set.split(";")[0];
     return { status: res.status, ...(await res.json().catch(() => ({}))) };
   };
+  call.raw = (path) => fetch(BASE + path, { headers: { cookie } });
+  call.form = async (path, form) => {
+    const res = await fetch(BASE + path, { method: "POST", headers: { cookie }, body: form });
+    return { status: res.status, ...(await res.json().catch(() => ({}))) };
+  };
+  return call;
 }
 const ok = (r, what) => assert.equal(r.status, 200, `${what}: ${r.status} ${r.error ?? ""}`);
 const pb = async (slug, params, init = {}) => {
@@ -499,13 +505,37 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   assert.equal((await admin("/api/admin/support/99999999", { body: "hi" })).status, 404, "no such user");
   assert.deepEqual((await m1("/api/support")).messages.map((m) => m.from_staff), [false, true]);
 
+  // "is typing": each side sees the other one only
+  const adm = `/api/admin/support/${M1}`;
+  ok(await m1("/api/support/typing", {}), "member types");
+  assert.equal((await admin(adm)).typing, true); assert.equal((await m1("/api/support")).typing, false);
+  ok(await admin(`${adm}/typing`, {}), "admin types");
+  assert.equal((await m1("/api/support")).typing, true); assert.equal((await m2("/api/support")).typing, false);
+  assert.equal((await m2(`${adm}/typing`, {})).status, 403);
+  // files: checked by content, private to the member and the team
+  const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  const form = (data, name, text = "") => { const f = new FormData(); f.append("body", text); f.append("file", new Blob([data], { type: "image/png" }), name); return f; };
+  assert.equal((await m1.form("/api/support", form("<script>alert(1)</script>", "x.png"))).status, 400, "not really a picture");
+  assert.ok([400, 413].includes((await m1.form("/api/support", form(Buffer.concat([PNG, Buffer.alloc(4.2 * 1024 * 1024)]), "big.png"))).status), "too big");
+  await new Promise((r) => setTimeout(r, 3100));
+  ok(await m1.form("/api/support", form(PNG, "my shot.png")), "sends a picture without text");
+  assert.equal((await admin(adm)).typing, false, "stops when sent");
+  const sent = (await admin(adm)).messages.at(-1);
+  assert.deepEqual([sent.body, sent.file.name, sent.file.mime, sent.file.size], ["", "my shot.png", "image/png", PNG.length]);
+  const url = `/api/support/files/${sent.file.id}`;
+  for (const c of [m1, admin]) { const g = await c.raw(url); assert.equal(g.status, 200); assert.equal(g.headers.get("x-content-type-options"), "nosniff"); assert.ok(Buffer.from(await g.arrayBuffer()).equals(PNG)); }
+  assert.equal((await m2.raw(url)).status, 404, "others can't open it"); assert.equal((await client().raw(url)).status, 401);
+  ok(await admin.form(adm, form("%PDF-1.4 test", "Answer.pdf", "See this")), "admin sends a PDF");
+  const pdf = (await m1("/api/support")).messages.at(-1);
+  assert.match((await m1.raw(`/api/support/files/${pdf.file.id}`)).headers.get("content-disposition"), /^attachment/);
+
   // notifications: the reply, points, chargebacks; seen once opened; own to each member
   assert.equal((await client()("/api/notifications")).status, 401);
   await pb("cpx", cpxp(M1, `n1-${run}`, 90));
   await pb("cpx", cpxp(M1, `n2-${run}`, 40));
   await pb("cpx", cpxp(M1, `n2-${run}`, 40, "2"));
   let nt = await m1("/api/notifications");
-  assert.deepEqual([nt.unread, nt.items.map((i) => i.kind).sort()], [4, ["offer", "offer", "reversal", "support"]]);
+  assert.deepEqual([nt.unread, nt.items.map((i) => i.kind).sort()], [5, ["offer", "offer", "reversal", "support", "support"]]);
   ok(await m1("/api/notifications", {}), "mark seen");
   assert.equal((await m1("/api/notifications")).unread, 0, "seen");
   assert.equal((await m2("/api/notifications")).items.length, 0, "not shared");
