@@ -9,7 +9,7 @@ export type EarnItem = {
 };
 
 /** A box of the table; the table itself draws the left and top lines. */
-export const EARN_CELL = "relative min-h-[156px] min-w-0 border-b border-r border-seam bg-deep transition-colors md:min-h-[180px]";
+export const EARN_CELL = "relative min-h-[132px] min-w-0 border-b-2 border-r-2 border-seam bg-panel-dark transition-colors";
 const KIND = { surveys: "Surveys", offers: "Offers", bonus: "" };
 
 /** One box in the table of ways to earn: logo at the top, what it is, and a button tab in the corner. The whole box can be pressed. */
@@ -28,19 +28,19 @@ export default function EarnTile({ w, href, onClick, action = "Open" }: { w: Ear
             style={w.logo_dark ? { filter: "invert(1) hue-rotate(180deg)" } : undefined}
           />
         ) : (
-          <span className="line-clamp-2 break-words text-[16px] font-semibold leading-tight">{w.name}</span>
+          <span className="line-clamp-2 break-words font-head text-[15px] font-bold leading-tight">{w.name}</span>
         )}
       </span>
-      <span className="mt-3 text-[14px] leading-snug text-gray-600">
+      <span className="mt-2 text-[13px] leading-snug text-gray-700">
         {w.description || KIND[w.category]}
-        {w.is_new && <span className="ml-2 text-[13px] font-medium text-gold">New</span>}
+        {w.is_new && <span className="ml-2 text-[12px] font-semibold text-gold">New</span>}
       </span>
-      <span className="absolute bottom-0 right-0 min-w-[88px] rounded-tl-[10px] border-l border-t border-seam bg-panel-on px-4 py-2 text-center text-[14px] font-medium transition-colors group-hover:border-brand-600 group-hover:bg-brand-600">{action}</span>
+      <span className="absolute bottom-0 right-0 min-w-[84px] rounded-tl-[8px] border-l-2 border-t-2 border-seam bg-panel-on px-3 py-1.5 text-center text-[13px] font-semibold transition-colors group-hover:border-brand-600 group-hover:bg-brand-600">{action}</span>
     </>
   );
-  const cls = `${EARN_CELL} group flex flex-col items-start p-4 pb-14 text-left md:p-6 md:pb-14`;
+  const cls = `${EARN_CELL} group flex flex-col items-start p-3 pb-12 text-left md:p-3.5 md:pb-12`;
   const label = `${action} ${w.name}`;
-  if (href) return <Link href={href} className={`${cls} hover:bg-gray-50`} aria-label={label}>{inner}</Link>;
-  if (onClick) return <button type="button" onClick={onClick} className={`${cls} hover:bg-gray-50`} aria-label={label}>{inner}</button>;
+  if (href) return <Link href={href} className={`${cls} hover:bg-panel`} aria-label={label}>{inner}</Link>;
+  if (onClick) return <button type="button" onClick={onClick} className={`${cls} hover:bg-panel`} aria-label={label}>{inner}</button>;
   return <div className={cls}>{inner}</div>;
 }

@@ -41,7 +41,7 @@ function Body({ p }: { p: Profile }) {
       <section className="flex items-center gap-4 md:gap-6">
         <div aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-600 font-head text-[25px] font-bold text-white">{initial}</div>
         <div className="min-w-0">
-          <h1 className="break-words text-[26px] leading-tight !tracking-[-.03em] md:text-[32px]">{name}</h1>
+          <h1 className="break-words text-[22px] leading-tight">{name}</h1>
           <p className="mt-0.5 break-all text-[14px] text-gray-700">{p.user.email}</p>
           <p className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-gray-700">
             <span title="From points earned">Level {p.level}</span>
@@ -53,7 +53,7 @@ function Body({ p }: { p: Profile }) {
         </div>
       </section>
 
-      <dl className="fd-card divide-y divide-line px-4 md:px-6">
+      <dl className="divide-y divide-line border-y border-line">
         <Row k="Points earned" v={pts(p.earned)} />
         <Row k="Surveys and offers completed" v={p.stats.completed.toLocaleString()} />
         <Row k="Cashed out" v={usd(p.stats.cashedOut)} />
@@ -77,7 +77,7 @@ function Skeleton() {
   return (
     <div className="space-y-4" aria-label="Loading">
       {[56, 130].map((h, i) => (
-        <div key={i} className={"animate-pulse fd-card"} style={{ height: h }} />
+        <div key={i} className={"animate-pulse bg-panel-dark"} style={{ height: h }} />
       ))}
     </div>
   );

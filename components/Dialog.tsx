@@ -12,8 +12,8 @@ export default function Dialog({ label, onClose, children }: { label: string; on
     return () => { document.body.style.overflow = before; };
   }, []);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/80 p-4 text-left">
-      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label} className="fd-scroll relative max-h-full w-full max-w-[480px] overflow-y-auto rounded-[20px] border border-line bg-pop p-5 outline-none md:p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#040816]/80 p-4 text-left">
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label} className="fd-scroll relative max-h-full w-full max-w-[480px] overflow-y-auto rounded-[10px] border border-line bg-pop p-5 outline-none md:p-6">
         {onClose && (
           <button type="button" onClick={onClose} aria-label="Close" className="absolute right-2.5 top-2.5 p-2.5 text-gray-600 hover:text-gold">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>

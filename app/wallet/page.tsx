@@ -21,7 +21,7 @@ type Wallet = {
 };
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
-const input = "rounded-[10px] w-full border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-gold";
+const input = "w-full border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-gold";
 
 export default function WalletPage() {
   return <Suspense><CashOut /></Suspense>; // useSearchParams needs it
@@ -115,11 +115,11 @@ function CashOut() {
   return (
     <AppShell title="Cash out" subtitle={`1,000 points is $1. You can cash out from ${w.minCashout.toLocaleString()} points.`}>
       {msg && (
-        <p className={`mb-3 rounded-[12px] px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-red-500/15 text-red-300"}`}>{msg.text} {msg.ok && <Link href="/profile" className="font-semibold underline">Open Profile</Link>}</p>
+        <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-red-500/15 text-red-300"}`}>{msg.text} {msg.ok && <Link href="/profile" className="font-semibold underline">Open Profile</Link>}</p>
       )}
 
-      <section id="request" className="scroll-mt-[90px] fd-card p-4 md:p-7">
-        <h2 className="text-[20px] leading-tight">Request a cash out</h2>
+      <section id="request" className="scroll-mt-[65px] bg-panel-dark p-4">
+        <h2 className="text-[17px] leading-tight">Request a cash out</h2>
         {!m && !banned && w.methods.length > 0 && <p className="mt-1 text-gray-600">Pick an option to start.</p>}
         {banned ? (
           <p className="mt-2 text-[14px] text-red-400">Not available while your account is suspended.</p>
@@ -163,7 +163,7 @@ function CashOut() {
               <div role="radiogroup" aria-label="Amount" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {m.amounts.map((x) => (
                   <button key={x.cents} type="button" role="radio" aria-checked={x.cents === cents} onClick={() => setCents(x.cents)}
-                    className={`rounded-[12px] border px-3 py-2.5 text-left transition-colors ${x.cents === cents ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
+                    className={`rounded-[6px] border px-3 py-2.5 text-left transition-colors ${x.cents === cents ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
                     <span className="block text-[17px] font-bold">{money(x.cents, m.currency)}</span>
                     <span className="block text-[13px] text-gray-600">{x.points.toLocaleString()} points</span>
                   </button>

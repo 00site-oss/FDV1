@@ -23,7 +23,7 @@ export default function WallPage() {
 
   return (
     <AppShell title={w?.name ?? "Offerwall"} backHref="/home" backLabel="Back to Earn">
-      {err && <p className="rounded-[10px] bg-red-500/15 px-5 py-4 text-[14px] text-red-300">{err}</p>}
+      {err && <p className="bg-red-500/15 px-5 py-4 text-[14px] text-red-300">{err}</p>}
       {w && (
         <>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-[14px] text-gray-700">

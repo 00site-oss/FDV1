@@ -27,12 +27,12 @@ export default function Legal({ href, updated, intro, sections }: { href: string
         ))}
       </nav>
       <article className="max-w-[68ch] pb-4 leading-relaxed text-gray-700">
-        <h1 className="text-[32px] leading-tight !tracking-[-.035em] text-ink md:text-[44px]">{PAGES.find((p) => p.href === href)!.label}</h1>
+        <h1 className="text-[22px] leading-tight text-ink">{PAGES.find((p) => p.href === href)!.label}</h1>
         <p className="mt-1 text-[13px] text-gray-500">Last updated {updated}</p>
         <p className="mt-4">{intro}</p>
         {sections.map((s, i) => (
-          <section key={s.title} className="mt-9">
-            <h2 className="text-[19px] text-ink">{i + 1}. {s.title}</h2>
+          <section key={s.title} className="mt-6">
+            <h2 className="text-[15px] text-ink">{i + 1}. {s.title}</h2>
             {s.body.map((b, j) => typeof b === "string"
               ? <p key={j} className="mt-2">{b}</p>
               : <ul key={j} className="mt-2 list-disc space-y-1 pl-5 marker:text-gray-500">{b.map((x) => <li key={x}>{x}</li>)}</ul>)}

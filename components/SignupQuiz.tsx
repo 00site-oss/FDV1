@@ -27,8 +27,8 @@ export function QuizWindow({ quiz, note, error, busy, onFinish, onClose }: { qui
           {q.options.map((o) => {
             const on = answers[q.id] === o.id;
             return (
-              <label key={o.id} className={`flex min-h-[46px] cursor-pointer items-center gap-3 rounded-[12px] border px-3.5 py-2.5 leading-snug transition-colors focus-within:border-gold ${on ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
-                <input type="radio" name={q.id} checked={on} onChange={() => setAnswers({ ...answers, [q.id]: o.id })} className="h-4 w-4 shrink-0 accent-[#EBCB82]" />
+              <label key={o.id} className={`flex min-h-[46px] cursor-pointer items-center gap-3 rounded-[6px] border px-3.5 py-2.5 leading-snug transition-colors focus-within:border-gold ${on ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
+                <input type="radio" name={q.id} checked={on} onChange={() => setAnswers({ ...answers, [q.id]: o.id })} className="h-4 w-4 shrink-0 accent-[#E8CB85]" />
                 {o.text}
               </label>
             );

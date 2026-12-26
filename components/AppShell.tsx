@@ -8,7 +8,7 @@ import { useAuth } from "./providers/AuthProvider";
 
 type Props = {
   title?: string;
-  subtitle?: React.ReactNode;
+  subtitle?: string;
   backHref?: string;
   backLabel?: string;
   right?: React.ReactNode;
@@ -40,7 +40,7 @@ export default function AppShell({
   }, [loading, user, admin, anyRole, router]);
 
   if (loading || !user || (!anyRole && (admin ? user.role !== "admin" : user.role === "admin"))) {
-    return null;
+    return <div className="fd-backdrop" />;
   }
 
   return (
@@ -55,7 +55,7 @@ export default function AppShell({
       )}
 
       {(title || subtitle) && (
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-2">
             {backHref && !backLabel && (
               <button
@@ -67,8 +67,8 @@ export default function AppShell({
               </button>
             )}
             <div>
-              {title && <h1 className="text-[26px] leading-[1.1] !tracking-[-.035em] md:text-[38px]">{title}</h1>}
-              {subtitle && <p className="mt-2 text-gray-600 md:text-[17px]">{subtitle}</p>}
+              {title && <h1 className="text-[22px] leading-tight">{title}</h1>}
+              {subtitle && <p className="mt-1 text-gray-700">{subtitle}</p>}
             </div>
           </div>
           {right}
