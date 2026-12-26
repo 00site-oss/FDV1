@@ -60,7 +60,7 @@ const DotLine = () => (
 
 /**
  * Frame for every page of the site: logo and a row of joined boxes (menu, avatar, log out, balance), the LIVE line,
- * the page, and the footer in its own box. On phones the menu moves to the bottom of the screen.
+ * the page and the footer. On phones the menu moves to the bottom of the screen.
  * Admins get the header and the page only. `below` adds more to the page of the homepage.
  */
 export default function Shell({ children, below }: { children: React.ReactNode; below?: React.ReactNode }) {
@@ -143,7 +143,7 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
 
         {!admin && (
           <div className={onChat ? "max-md:hidden" : ""}>
-            <div className={`bg-panel px-3 pt-6 md:px-5 md:pt-8 ${EDGE}`}><Footer payouts={!below} /></div>
+            <div className={`bg-panel-dark ${EDGE}`}><Footer payouts={!below} /></div>
             <DotLine />
           </div>
         )}
