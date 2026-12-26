@@ -19,9 +19,10 @@ export default function RankCard({ rank }: { rank: Rank }) {
       </div>
 
       <div className="relative mx-3 mb-14 mt-5">
-        <div role="progressbar" aria-label="Rank progress" aria-valuemin={0} aria-valuemax={TOP} aria-valuenow={rank.score} className="h-2.5 overflow-hidden rounded-full bg-[#1B2947]">
-          <div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-gold-note" style={{ width: `${(rank.score / TOP) * 100}%` }} />
-        </div>
+        {/* built like the bars of the rates: with role="progressbar" and only a gradient, the fill stayed empty in the owner's browser */}
+        <span aria-hidden className="block h-2.5 overflow-hidden rounded-full bg-[#1B2947]">
+          <span className="block h-full rounded-full bg-gold-note" style={{ width: `${Math.round((rank.score / TOP) * 100)}%`, backgroundImage: "linear-gradient(90deg, #D9172F, #E8CB85)" }} />
+        </span>
         {RANKS.map((r) => {
           const done = rank.score >= r.at;
           return (
