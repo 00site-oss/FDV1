@@ -32,7 +32,7 @@ export default function WallPage() {
       fetch(`/api/offerwalls/${slug}/visit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, closed, back: closed && back.current }), keepalive: true }).catch(() => {});
     let sent: Promise<unknown> = tell();
     const open = () => { sent = tell(); };
-    const close = () => { tell(true); };
+    const close = () => tell(true);
     const pressedBack = () => { back.current = true; };
     const t = setInterval(open, 60000);
     window.addEventListener("pagehide", close);
@@ -46,10 +46,10 @@ export default function WallPage() {
       // was reported open, or it would stay open.
       setTimeout(() => {
         window.removeEventListener("popstate", pressedBack);
-        sent.then(close);
+        sent.then(close).then(refresh); // the warning about the Completion rate
       }, 0);
     };
-  }, [slug, opened]);
+  }, [slug, opened, refresh]);
 
   return (
     <AppShell title={w?.name ?? "Offerwall"} backHref="/home" backLabel="Back to Earn" onBack={() => { back.current = true; }}>

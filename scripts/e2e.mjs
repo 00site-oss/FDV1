@@ -272,6 +272,14 @@ assert.equal((await a("/api/me")).points, 0);
   for (let i = 0; i < 7; i++) { ok(await visit(`${v}b${i}`)); ok(await visit(`${v}b${i}`, { closed: true, back: true })); }
   let rk = (await prof()).rank;
   assert.deepEqual([rk.completion.rate, rk.completion.points, rk.score, rk.tier], [92, 7, 17, 0], "8 times back: below Silver");
+  // below 90%: for the admin to review, never automatic
+  const au = async () => (await admin("/api/admin/users")).users.find((x) => x.id === K);
+  assert.deepEqual([(await k("/api/me")).completion, (await au()).completion], [92, 92]);
+  for (let i = 0; i < 3; i++) { ok(await visit(`${v}c${i}`)); ok(await visit(`${v}c${i}`, { closed: true, back: true })); }
+  assert.deepEqual([(await k("/api/me")).completion, (await k("/api/me")).banned, (await au()).completion], [89, false, 89], "warned, not suspended");
+  assert.equal((await k(`/api/admin/users/${K}`, { reset_completion: true }, "PATCH")).status, 403);
+  ok(await admin(`/api/admin/users/${K}`, { reset_completion: true }, "PATCH"), "reset"); assert.equal((await k("/api/me")).completion, 100);
+  for (let i = 0; i < 8; i++) { ok(await visit(`${v}d${i}`)); ok(await visit(`${v}d${i}`, { closed: true, back: true })); }
   await credit(100);
   assert.deepEqual([(await prof()).rank.score, await pts()], [18, 100], "the offer that reaches Silver has no extra yet");
   const sv = await credit(100);

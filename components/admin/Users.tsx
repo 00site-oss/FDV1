@@ -3,12 +3,15 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/client";
 import Flag, { countryName } from "@/components/Flag";
+import { COMPLETION_MIN } from "@/lib/rank";
 import { COUNTRY_CODES } from "@/lib/countryCodes";
 import { Empty, Figure, HAIR, Head, Loading, Status, Switch, Tabs, box, btn, btn2, danger, input, label, list, num, usd, type SectionProps } from "./ui";
 
-type AUser = { id: number; email: string; name: string | null; created_at: string; banned: boolean; chat_muted: boolean; country: string; chat_role: string; chat_can_delete: boolean; balance: number; earned: number; offers: number; paid_points: number; flag: string; flag_note: string; trusted: boolean };
+type AUser = { id: number; email: string; name: string | null; created_at: string; banned: boolean; chat_muted: boolean; country: string; chat_role: string; chat_can_delete: boolean; balance: number; earned: number; offers: number; paid_points: number; flag: string; flag_note: string; trusted: boolean; completion: number };
+/** Something the admin should look at: an automatic check, or a Completion rate that is too low. */
+export const needsReview = (u: Pick<AUser, "flag" | "banned" | "completion">) => !u.banned && (!!u.flag || u.completion < COMPLETION_MIN);
 type View = "all" | "review" | "suspended";
-const VIEWS: Record<View, (u: AUser) => boolean> = { all: () => true, review: (u) => !!u.flag && !u.banned, suspended: (u) => u.banned };
+const VIEWS: Record<View, (u: AUser) => boolean> = { all: () => true, review: needsReview, suspended: (u) => u.banned };
 
 export default function Users({ act, tick }: SectionProps) {
   const [rows, setRows] = useState<AUser[] | null>(null);
@@ -35,12 +38,13 @@ export default function Users({ act, tick }: SectionProps) {
                     <Flag code={u.country} className="h-3 w-[18px]" />
                     <b className="font-semibold">{u.name || "No name"}</b>
                     {u.banned && <Status tone="bad">{u.flag ? "Suspended" : "Banned"}</Status>}
-                    {u.flag && !u.banned && <Status tone="wait">To review</Status>}
+                    {needsReview(u) && <Status tone="wait">To review</Status>}
                     {u.chat_muted && <Status tone="wait">Muted</Status>}
                     {u.chat_role === "mod" && <Status tone="good">Moderator</Status>}
                   </p>
                   <p className="break-all text-[13px] text-gray-500">{u.email}, #{u.id}</p>
                   {u.flag && <p className="text-[13px] text-[#FFC76B]">{u.flag_note}</p>}
+                  {u.completion < COMPLETION_MIN && <p className="text-[13px] text-[#FFC76B]">Completion rate {u.completion}%, below {COMPLETION_MIN}%{!u.banned && ". You can suspend this account."}</p>}
                 </div>
                 <dl className="grid w-full grid-cols-4 gap-x-4 sm:w-[300px]">
                   <Figure k="Balance">{num(u.balance)}</Figure>
@@ -95,7 +99,8 @@ function Manage({ u, act }: { u: AUser; act: SectionProps["act"] }) {
         <div className={row}><span>Skip automatic checks</span><Switch name="Skip automatic checks" on={u.trusted} onChange={(v) => patch({ trusted: v }, v ? "VPN and household checks are off for this member." : "Checks are on again.")} /></div>
         <div className="mt-2 flex flex-wrap gap-2">
           {u.flag && !u.banned && <button type="button" className={btn2} onClick={() => patch({ trusted: true }, "Cleared. This member won't be checked again.")}>Looks fine</button>}
-          <button type="button" className={u.banned ? btn2 : `${danger} ${u.flag ? "" : "-ml-3"}`} onClick={() => patch({ banned: !u.banned }, u.banned ? "Account is open again." : "Suspended.")}>{u.banned ? "Reopen account" : "Suspend account"}</button>
+          {u.completion < 100 && <button type="button" className={btn2} onClick={() => patch({ reset_completion: true }, "Completion rate is 100% again.")}>Reset completion ({u.completion}%)</button>}
+          <button type="button" className={u.banned ? btn2 : `${danger} ${u.flag || u.completion < 100 ? "" : "-ml-3"}`} onClick={() => patch({ banned: !u.banned }, u.banned ? "Account is open again." : "Suspended.")}>{u.banned ? "Reopen account" : "Suspend account"}</button>
           <button type="button" className={danger} onClick={() => setConfirmEmail(confirmEmail === null ? "" : null)}>Delete account</button>
         </div>
       </div>

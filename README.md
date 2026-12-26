@@ -131,7 +131,9 @@ log out and balance, the LIVE activity line, the page, and a footer with the cas
   (starts full at 100%, -1 when they press Back to Earn or the browser's back button
   before being credited, +1 back per offer credited while they still have that offerwall open), Quality rate 10 (starts full at 100%,
   -1 per chargeback). A new member has 25, so starts as Silver. Silver 18, Gold 28, Platinum 55
-  (`lib/rank.ts`). Benefits are set in **Admin → Ranks**: extra % on credited offers (its own line in the points history, taken back with
+  (`lib/rank.ts`). Members see a warning on every page from a Completion rate of 95% down. Below 90% they show under
+  **Admin → Users → To review**, where the admin can suspend the account or reset the rate; nothing is suspended automatically.
+  Benefits are set in **Admin → Ranks**: extra % on credited offers (its own line in the points history, taken back with
   a chargeback, doesn't count as earned), free Sunday points, and who can redeem bonus codes or sees them early (`lib/rankPerks.ts`).
 - **LIVE line**: members see who earned and who was paid. Chargebacks and pending cash-outs are shown only to the
   member they belong to (the admin sees all chargebacks). Members without a name appear as "Member 12", and visitors see no names at all.

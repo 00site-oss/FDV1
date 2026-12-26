@@ -12,7 +12,7 @@ import BonusCodes from "@/components/admin/BonusCodes";
 import GameAdmin from "@/components/admin/GameAdmin";
 import QuizAdmin from "@/components/admin/QuizAdmin";
 import Ranks from "@/components/admin/Ranks";
-import Users from "@/components/admin/Users";
+import Users, { needsReview } from "@/components/admin/Users";
 import { Conversions, Postbacks } from "@/components/admin/Records";
 
 type Section = { id: string; label: string; View: (p: SectionProps) => React.ReactNode };
@@ -76,7 +76,7 @@ export default function AdminPage() {
   useEffect(() => {
     const count = () => {
       api<{ withdrawals: { status: string }[] }>("/api/admin/withdrawals").then((d) => setTodo((x) => ({ ...x, "cash-outs": d.withdrawals.filter((w) => w.status === "pending").length }))).catch(() => {});
-      api<{ users: { flag: string; banned: boolean }[] }>("/api/admin/users").then((d) => setTodo((x) => ({ ...x, users: d.users.filter((u) => u.flag && !u.banned).length }))).catch(() => {});
+      api<{ users: Parameters<typeof needsReview>[0][] }>("/api/admin/users").then((d) => setTodo((x) => ({ ...x, users: d.users.filter(needsReview).length }))).catch(() => {});
       api<{ threads: Thread[] }>("/api/admin/support").then((d) => setTodo((x) => ({ ...x, support: d.threads.filter((t) => t.waiting).length }))).catch(() => {});
     };
     count();
