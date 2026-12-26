@@ -26,12 +26,10 @@ export default function EarnPage() {
 
   return (
     <AppShell>
-      <header className="mb-4 flex items-stretch">
-        <h1 className="w-2/3 py-1 pr-3 text-[15px] uppercase leading-snug tracking-[.02em] md:text-[19px]">Complete offers <span className="text-gray-500">/</span> surveys</h1>
-        <div className="flex w-1/3 items-center border-l-2 border-seam pl-3 md:pl-3.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/mark.svg" alt="FlyDollar" className="h-[26px] w-auto" />
-        </div>
+      <header className="mb-5 flex items-end gap-3 md:gap-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mark.svg" alt="FlyDollar" className="h-[30px] w-auto shrink-0 md:h-[34px]" />
+        <h1 className="min-w-0 flex-1 border-b-2 border-l-2 border-seam pb-2.5 pl-3 pt-1.5 text-[14px] uppercase leading-snug tracking-[.02em] md:pl-4 md:text-[18px]">Complete offers <span className="text-gray-500">/</span> surveys</h1>
       </header>
       {walls === null ? (
         <div aria-label="Loading" className="h-[260px] animate-pulse rounded-[12px] bg-deep" />
