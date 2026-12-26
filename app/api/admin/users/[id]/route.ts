@@ -5,12 +5,15 @@ import { cleanCountry } from "@/lib/country";
 /** Ban / mute a user, or adjust their points with a reason. */
 export const PATCH = route(async (req, ctx) => {
   const id = toId(ctx.params.id);
-  const b = await body<{ banned?: boolean; trusted?: boolean; chat_muted?: boolean; chat_mod?: boolean; chat_can_delete?: boolean; country?: string; adjust?: number; reason?: string }>(req);
+  const b = await body<{ banned?: boolean; reset_completion?: boolean; trusted?: boolean; chat_muted?: boolean; chat_mod?: boolean; chat_can_delete?: boolean; country?: string; adjust?: number; reason?: string }>(req);
   if (!(await one("SELECT 1 FROM users WHERE id = $1 AND role = 'user' AND deleted_at IS NULL", [id]))) throw new HttpError(404, "User not found.");
   // lifting a suspension also clears the flag and stops the automatic checks, or the next login would suspend them again
   if (typeof b.banned === "boolean")
     await query("UPDATE users SET banned = $2, trusted = trusted OR (NOT $2 AND flag <> ''), flag = CASE WHEN $2 THEN flag ELSE '' END WHERE id = $1", [id, b.banned]);
   if (typeof b.trusted === "boolean") await query("UPDATE users SET trusted = $2, flag = CASE WHEN $2 AND NOT banned THEN '' ELSE flag END WHERE id = $1", [id, b.trusted]);
+  // back to 100%: as many early leaves as credits that make up for them
+  if (b.reset_completion === true)
+    await query("UPDATE users SET early_leaves = (SELECT count(*) FROM offer_conversions WHERE user_id = $1 AND kind = 'credit' AND in_wall) WHERE id = $1", [id]);
   if (typeof b.chat_muted === "boolean") await query("UPDATE users SET chat_muted = $2 WHERE id = $1", [id, b.chat_muted]);
   if (typeof b.chat_mod === "boolean") await query("UPDATE users SET chat_role = $2 WHERE id = $1", [id, b.chat_mod ? "mod" : ""]);
   if (typeof b.chat_can_delete === "boolean") await query("UPDATE users SET chat_can_delete = $2 WHERE id = $1", [id, b.chat_can_delete]);

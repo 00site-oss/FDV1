@@ -10,6 +10,10 @@ export const RANKS = [
   { name: "Platinum", at: 55, color: "#8FE3EE" },
 ];
 
+/** Completion rate: members are warned from WARN down, below MIN the admin can deactivate the account (Admin → Users, To review). */
+export const COMPLETION_MIN = 90;
+export const COMPLETION_WARN = 95;
+
 export type Rate = { rate: number; points: number; max: number };
 export type Rank = { score: number; tier: number; credited: Rate; completion: Rate; quality: Rate };
 export type RankCounts = { credited: number; stayed: number; leaves: number; chargebacks: number };

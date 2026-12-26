@@ -49,6 +49,7 @@ const SECTIONS: LegalSection[] = [
   ] },
   { title: "Breaking the rules", body: [
     "If you break these terms, we may remove the points involved, reject cash-outs, mute you or suspend your account. A suspended account can't open surveys and offers, chat or cash out. You can still write to Support if you think we got it wrong.",
+    "If your Completion rate falls below 90%, because you often leave offerwalls before you are credited, we can deactivate (suspend) your account. You see a warning before that.",
     "We check for VPNs, proxies and second accounts automatically when you sign up or log in, and suspend the account if we find one. If several people in your home want to use FlyDollar, ask Support first.",
     "You can stop using FlyDollar at any time and ask us through Support to close your account. Cash out first: points in a closed account are lost.",
   ] },
