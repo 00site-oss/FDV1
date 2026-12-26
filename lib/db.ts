@@ -232,6 +232,18 @@ CREATE TABLE IF NOT EXISTS offerwall_visits (
   seen_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS offerwall_visits_user_idx ON offerwall_visits(user_id);
+ALTER TABLE offerwall_visits ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE users ADD COLUMN IF NOT EXISTS early_leaves INT NOT NULL DEFAULT 0; -- went back from an offerwall before being credited
+
+-- Rank benefits (Admin → Ranks, lib/rankPerks.ts)
+CREATE TABLE IF NOT EXISTS rank_settings (id INT PRIMARY KEY CHECK (id = 1), perks JSONB NOT NULL);
+CREATE TABLE IF NOT EXISTS rank_claims (  -- free Sunday points that were taken
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day     DATE NOT NULL,
+  PRIMARY KEY (user_id, day)
+);
+ALTER TABLE offer_conversions ADD COLUMN IF NOT EXISTS rank_bonus NUMERIC(14,2) NOT NULL DEFAULT 0; -- extra points for the member's rank
+ALTER TABLE bonus_codes ADD COLUMN IF NOT EXISTS preview BOOLEAN NOT NULL DEFAULT false; -- shown early to high ranks
 
 -- Every postback request, accepted or not, for troubleshooting.
 CREATE TABLE IF NOT EXISTS postback_log (

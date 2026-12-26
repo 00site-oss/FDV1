@@ -13,7 +13,7 @@ export const GET = route(async () => ({
 }), { admin: true });
 
 export const POST = route(async (req) => {
-  const b = await body<{ code?: string; points?: number; max_uses?: number; expires_at?: string; reward?: string }>(req);
+  const b = await body<{ code?: string; points?: number; max_uses?: number; expires_at?: string; reward?: string; preview?: boolean }>(req);
   const reward = b.reward === "credits" ? "credits" : "points";
   const code = normCode(b.code);
   const points = Math.trunc(Number(b.points));
@@ -29,8 +29,8 @@ export const POST = route(async (req) => {
   }
   if (await one("SELECT 1 FROM bonus_codes WHERE code = $1", [code])) throw new HttpError(409, "That code already exists.");
   const row = await one(
-    "INSERT INTO bonus_codes (code, points, max_uses, expires_at, reward) VALUES ($1,$2,$3,$4,$5) RETURNING id",
-    [code, points, maxUses, expires, reward]
+    "INSERT INTO bonus_codes (code, points, max_uses, expires_at, reward, preview) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
+    [code, points, maxUses, expires, reward, b.preview === true]
   );
   return { id: row!.id };
 }, { admin: true });

@@ -3,9 +3,10 @@ import { one, query } from "@/lib/db";
 
 export const PATCH = route(async (req, ctx) => {
   const id = toId(ctx.params.id);
-  const b = await body<{ enabled?: boolean }>(req);
-  if (typeof b.enabled !== "boolean") throw new HttpError(400, "Nothing to change.");
-  const row = await one("UPDATE bonus_codes SET enabled = $1 WHERE id = $2 RETURNING id", [b.enabled, id]);
+  const b = await body<{ enabled?: boolean; preview?: boolean }>(req);
+  const key = (["enabled", "preview"] as const).find((k) => typeof b[k] === "boolean");
+  if (!key) throw new HttpError(400, "Nothing to change.");
+  const row = await one(`UPDATE bonus_codes SET ${key} = $1 WHERE id = $2 RETURNING id`, [b[key], id]);
   if (!row) throw new HttpError(404, "Code not found.");
   return { ok: true };
 }, { admin: true });

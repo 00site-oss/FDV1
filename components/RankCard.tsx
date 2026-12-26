@@ -1,11 +1,27 @@
-import React from "react";
-import { RANKS, type Rank, type Rate } from "@/lib/rank";
+"use client";
+
+import React, { useState } from "react";
+import { api } from "@/lib/client";
+import { useAuth } from "./providers/AuthProvider";
+import { RANKS, type Perks, type Rank, type Rate } from "@/lib/rank";
 
 const TOP = RANKS[RANKS.length - 1].at;
 
-/** On Profile: the member's rank, a progress bar with a checkpoint for each rank, and the three rates behind it. */
-export default function RankCard({ rank }: { rank: Rank }) {
-  const now = [...RANKS].reverse().find((r) => rank.score >= r.at);
+export type Claim = { points: number; open: boolean; claimed: boolean };
+
+/** What a rank (1-3) gets, in words. */
+function benefits(tier: number, p: Perks) {
+  return [
+    p.bonus[tier - 1] > 0 && `+${p.bonus[tier - 1]}% points on every credited offer`,
+    p.codes_from > 0 && tier >= p.codes_from && "Redeem bonus codes",
+    tier >= p.preview_from && tier >= p.codes_from && "See new bonus codes early",
+    p.sunday[tier - 1] > 0 && `${p.sunday[tier - 1].toLocaleString()} free points every Sunday`,
+  ].filter(Boolean) as string[];
+}
+
+/** On Profile: the member's rank, a progress bar with a checkpoint for each rank, the three rates behind it and the benefits. */
+export default function RankCard({ rank, perks, claim }: { rank: Rank; perks: Perks; claim: Claim }) {
+  const now = RANKS[rank.tier - 1];
   const next = RANKS.find((r) => rank.score < r.at);
   return (
     <section aria-label="Your rank" className="rounded-[12px] border border-line bg-[#070B18]/80 p-4 md:p-5">
@@ -41,10 +57,50 @@ export default function RankCard({ rank }: { rank: Rank }) {
 
       <dl className="grid gap-x-6 gap-y-4 border-t border-line pt-4 md:grid-cols-3">
         <RateRow name="Credited rate" r={rank.credited} hint="+1% for each offer or survey you get credited for." />
-        <RateRow name="Completion rate" r={rank.completion} hint="+1 point when you stay in the offerwall until you're credited." />
+        <RateRow name="Completion rate" r={rank.completion} hint="+1% when you stay in the offerwall until you're credited, -1% when you go back before that." />
         <RateRow name="Quality rate" r={rank.quality} hint="-1% for each chargeback." />
       </dl>
+
+      {claim.points > 0 && <SundayClaim claim={claim} />}
+
+      <div className="mt-4 grid gap-x-6 gap-y-4 border-t border-line pt-4 md:grid-cols-3">
+        {RANKS.map((r, i) => {
+          const items = benefits(i + 1, perks);
+          return (
+            <div key={r.name}>
+              <h3 className="text-[14px]" style={{ color: r.color }}>{r.name}{rank.tier === i + 1 && <span className="ml-2 font-sans text-[12px] font-normal text-gray-600">Your rank</span>}</h3>
+              <ul className="mt-1 space-y-0.5 text-[13px] text-gray-700">{items.length ? items.map((t) => <li key={t}>{t}</li>) : <li>No benefits yet</li>}</ul>
+            </div>
+          );
+        })}
+      </div>
     </section>
+  );
+}
+
+function SundayClaim({ claim }: { claim: Claim }) {
+  const { refresh } = useAuth();
+  const [state, setState] = useState(claim);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const take = async () => {
+    setBusy(true);
+    setErr("");
+    try {
+      await api("/api/rank/claim", { method: "POST" });
+      setState({ ...state, open: false, claimed: true });
+      refresh();
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+      <p><b className="block">{state.points.toLocaleString()} free points</b><span role="status" className="text-[13px] text-gray-600">{err || (state.claimed ? "Claimed. Come back next Sunday." : state.open ? "Ready to claim today." : "You can claim these every Sunday (US Pacific time).")}</span></p>
+      <button type="button" disabled={!state.open || busy} onClick={take} className="fd-btn px-5 py-2 text-[14px] disabled:opacity-50">{state.claimed ? "Claimed" : "Claim"}</button>
+    </div>
   );
 }
 

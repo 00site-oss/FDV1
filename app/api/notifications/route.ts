@@ -13,7 +13,7 @@ export const GET = route(async (_req, _ctx, user) => {
   const rows = await query(
     `WITH ev AS (
        (SELECT 'p' || id AS id, kind, delta::float8 AS amount, reason AS text, created_at AS at
-        FROM points_ledger WHERE user_id = $1 AND kind IN ('offer','reversal','admin') ORDER BY id DESC LIMIT 20)
+        FROM points_ledger WHERE user_id = $1 AND kind IN ('offer','reversal','admin','rank') ORDER BY id DESC LIMIT 20)
        UNION ALL
        (SELECT 'w' || id, status, points::float8, method_name || COALESCE(': ' || note, ''), handled_at
         FROM withdrawals WHERE user_id = $1 AND status <> 'pending' AND handled_at IS NOT NULL

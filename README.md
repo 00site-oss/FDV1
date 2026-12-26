@@ -83,7 +83,7 @@ stock; redeeming takes the points, hands over the oldest free code of that amoun
 
 ## Admin
 
-`/admin` has a side menu (a drop-down on phones): **Members** (Cash-outs, Support, Users), **Earnings** (Offerwalls,
+`/admin` has a side menu (a drop-down on phones): **Members** (Cash-outs, Support, Users, Ranks), **Earnings** (Offerwalls,
 Conversions, Postback log) and **Set-up** (Payout options, Bonus codes, Game). Each section is a file in
 `components/admin`; shared buttons, switches and lists are in `components/admin/ui.tsx`. The open section is in the
 address (`/admin#users`). Admins can also delete chat messages by pressing the name in the chat.
@@ -127,9 +127,11 @@ log out and balance, the LIVE activity line, the page, and a footer with the cas
   when the other one is typing. Limits: `lib/supportLimits.ts`, `lib/support.ts`.
 - **Notifications** (bell): points from partners, chargebacks, admin adjustments, handled cash-outs and
   support replies. Built from the existing tables in `app/api/notifications/route.ts`.
-- **Rank** (Profile): up to 55 points. Credited rate 30 (1 per credited offer, starts at 0%), Completion rate 15 (1 per offer
-  credited while the member still has that offerwall open, starts at 100%), Quality rate 10 (minus 1 per chargeback, starts at 100%).
-  Silver 18, Gold 28, Platinum 55. Change it in `lib/rank.ts`. It doesn't change points or payouts.
+- **Rank** (Profile): up to 55 points, 1 point per 1%. Credited rate 30 (+1 per credited offer, starts at 0%), Completion rate 15
+  (+1 per offer credited while the member still has that offerwall open, -1 when they press Back to Earn or the browser's back button
+  before being credited, starts at 100%), Quality rate 10 (-1 per chargeback, starts at 100%). Silver 18, Gold 28, Platinum 55
+  (`lib/rank.ts`). Benefits are set in **Admin → Ranks**: extra % on credited offers (its own line in the points history, taken back with
+  a chargeback, doesn't count as earned), free Sunday points, and who can redeem bonus codes or sees them early (`lib/rankPerks.ts`).
 - **LIVE line**: members see who earned and who was paid. Chargebacks and pending cash-outs are shown only to the
   member they belong to (the admin sees all chargebacks). Members without a name appear as "Member 12", and visitors see no names at all.
   The rules are in `app/api/logs/route.ts`.
