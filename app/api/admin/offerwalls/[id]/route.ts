@@ -10,7 +10,7 @@ export const PATCH = route(async (req, ctx) => {
   for (const k of EDITABLE) {
     if (!(k in b)) continue;
     let v: unknown = b[k];
-    if (k === "enabled" || k === "is_new" || k === "logo_dark") v = !!v;
+    if (k === "enabled" || k === "paused" || k === "is_new" || k === "logo_dark") v = !!v;
     else if (k === "logo") {
       v = String(v ?? "").trim();
       if (v && !/^(https:\/\/[^\s"'<>]+|\/[\w\-./]+)$/.test(v as string) || (v as string).length > 1000)
@@ -37,14 +37,15 @@ export const PATCH = route(async (req, ctx) => {
   }
   if (!sets.length) throw new HttpError(400, "Nothing to change.");
   vals.push(id);
+  const before = await one("SELECT paused FROM offerwalls WHERE id = $1", [id]);
   const row = await one(`UPDATE offerwalls SET ${sets.join(", ")} WHERE id = $${vals.length} RETURNING *`, vals);
   if (!row) throw new HttpError(404, "Offerwall not found.");
   if (row.enabled && (!row.app_id || !row.iframe_url)) {
-    await query("UPDATE offerwalls SET enabled = false WHERE id = $1", [id]);
+    await query("UPDATE offerwalls SET enabled = false, paused = $2 WHERE id = $1", [id, before!.paused]);
     throw new HttpError(400, "Saved, but switched off: add the app/placement id and wall link before switching it on.");
   }
   if (row.enabled && (row.hash_algo !== "none" || row.iframe_sig_algo !== "none") && !row.secret) {
-    await query("UPDATE offerwalls SET enabled = false WHERE id = $1", [id]);
+    await query("UPDATE offerwalls SET enabled = false, paused = $2 WHERE id = $1", [id, before!.paused]);
     throw new HttpError(400, "Saved, but switched off: this wall checks a signature, so paste the network's secret key (CPX: Security Hash) first.");
   }
   if (row.enabled && row.hash_algo === "none" && !row.allowed_ips)

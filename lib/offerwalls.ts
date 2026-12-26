@@ -14,6 +14,7 @@ export type Offerwall = {
   logo_dark: boolean | null;
   is_new: boolean;
   enabled: boolean;
+  paused: boolean;
   sort: number;
   app_id: string;
   secret: string;
@@ -192,7 +193,7 @@ export const EDITABLE = [
   "name", "category", "description", "enabled", "sort", "app_id", "secret", "iframe_url",
   "iframe_sig_algo", "iframe_sig_template", "p_user", "p_txn", "p_amount", "p_usd", "p_status", "p_offer",
   "reversal_values", "hash_param", "hash_algo", "hash_template", "allowed_ips", "multiplier", "max_points_per_usd", "ok_response", "postback_query",
-  "logo", "logo_dark", "is_new",
+  "logo", "logo_dark", "is_new", "paused",
 ] as const;
 
 export async function listWalls(q: Q = defaultQuery) {

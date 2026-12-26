@@ -24,7 +24,7 @@ export const GET = route(async (req, _ctx, user) => {
     ),
     query(`SELECT m.id, m.name, m.logo, m.kind, m.countries, ${FROM_POINTS} AS "from" FROM payout_methods m WHERE m.enabled AND ${worksIn("$1")} ORDER BY m.sort, m.id`, [country]),
     query(`SELECT slug, name, category, description, logo, logo_dark FROM offerwalls
-       WHERE enabled AND app_id <> '' ORDER BY (category = 'surveys') DESC, sort, id`),
+       WHERE enabled AND NOT paused AND app_id <> '' ORDER BY (category = 'surveys') DESC, sort, id`),
     minCashout(country),
     quizSettings(),
   ]);

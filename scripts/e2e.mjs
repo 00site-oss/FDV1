@@ -241,6 +241,19 @@ ok(await admin(`/api/admin/offerwalls/${cpx.id}`, { allowed_ips: "" }, "PATCH"),
 const warn = await admin(`/api/admin/offerwalls/${cpx.id}`, { hash_algo: "none" }, "PATCH");
 assert.ok(warn.warning?.includes("no signature"), "warns about unsigned wall");
 ok(await admin(`/api/admin/offerwalls/${cpx.id}`, { hash_algo: "md5" }, "PATCH"), "restore");
+// temporarily disabled: still listed, can't be opened, not on the homepage
+ok(await admin(`/api/admin/offerwalls/${cpx.id}`, { paused: true }, "PATCH"), "pause");
+assert.equal((await a("/api/offerwalls")).offerwalls.find((w) => w.slug === "cpx").paused, true);
+assert.equal((await a("/api/offerwalls/cpx")).status, 404);
+assert.ok(!(await a("/api/public/stats")).partners.some((p) => p.slug === "cpx"));
+ok(await admin(`/api/admin/offerwalls/${cpx.id}`, { enabled: true, paused: false }, "PATCH"), "back on"); ok(await a("/api/offerwalls/cpx"), "opens again");
+{
+  const { id } = await admin("/api/admin/offerwalls", { name: `Soon${run}` });
+  ok(await admin(`/api/admin/offerwalls/${id}`, { paused: true }, "PATCH"), "can be shown disabled before it's set up");
+  assert.equal((await admin(`/api/admin/offerwalls/${id}`, { enabled: true, paused: false }, "PATCH")).status, 400);
+  assert.equal((await a("/api/offerwalls")).offerwalls.find((w) => w.name === `Soon${run}`)?.paused, true, "stays disabled when it can't go on");
+  ok(await admin(`/api/admin/offerwalls/${id}`, undefined, "DELETE"), "gone");
+}
 ok(await admin(`/api/admin/offerwalls/${cpx.id}`, { enabled: false }, "PATCH"), "cpx off");
 assert.equal((await pb("cpx", cpxp(A, `c6-${run}`, 100))).status, 403, "switched-off wall refuses");
 assert.equal((await a("/api/offerwalls/cpx")).status, 404);

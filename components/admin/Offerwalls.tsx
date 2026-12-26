@@ -3,10 +3,10 @@
 import React, { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import EarnTile from "@/components/EarnTile";
-import { Figure, Group, HAIR, Head, Loading, Switch, box, btn, btn2, danger, input, label, list, num, type Act, type SectionProps } from "./ui";
+import { Figure, Group, HAIR, Head, Loading, box, btn, btn2, danger, input, label, list, num, type Act, type SectionProps } from "./ui";
 
 type Wall = {
-  id: number; slug: string; name: string; category: "offers" | "surveys"; description: string; enabled: boolean; sort: number; logo: string; logo_dark: boolean | null; is_new: boolean;
+  id: number; slug: string; name: string; category: "offers" | "surveys"; description: string; enabled: boolean; paused: boolean; sort: number; logo: string; logo_dark: boolean | null; is_new: boolean;
   app_id: string; secret: string; iframe_url: string; iframe_sig_algo: string; iframe_sig_template: string;
   p_user: string; p_txn: string; p_amount: string; p_usd: string; p_status: string; p_offer: string; reversal_values: string;
   hash_param: string; hash_algo: string; hash_template: string; allowed_ips: string; multiplier: string; max_points_per_usd: string; ok_response: string; postback_query: string;
@@ -32,7 +32,7 @@ export default function Offerwalls({ act, tick }: SectionProps) {
   return (
     <>
       <Head title="Offerwalls" action={name === null && <button type="button" className={btn} onClick={() => setName("")}>Add offerwall</button>}>
-        The survey and offer partners on your Earn page.
+        The survey and offer partners on your Earn page. Disabled ones stay visible with a lock.
       </Head>
       {name !== null && (
         <form onSubmit={add} className={`${box} mb-3 p-4`}>
@@ -40,7 +40,7 @@ export default function Offerwalls({ act, tick }: SectionProps) {
             Name of the partner
             <input autoFocus className={`${input} mt-1`} placeholder="e.g. BitLabs" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
           </label>
-          <p className="mt-1.5 text-[13px] text-gray-500">It starts switched off. Fill in its settings from the partner&apos;s integration page, then switch it on.</p>
+          <p className="mt-1.5 text-[13px] text-gray-500">It starts hidden. Fill in its settings from the partner&apos;s integration page, then set it to On.</p>
           <div className="mt-3 flex gap-2">
             <button className={btn} disabled={!name.trim()}>Add</button>
             <button type="button" className={btn2} onClick={() => setName(null)}>Cancel</button>
@@ -65,11 +65,21 @@ export default function Offerwalls({ act, tick }: SectionProps) {
                     <Figure k="Points paid">{num(Math.round(w.stats?.net_points ?? 0))}</Figure>
                     <Figure k="Revenue">${(w.stats?.revenue_usd ?? 0).toFixed(2)}</Figure>
                   </dl>
-                  <div className="flex items-center gap-3 sm:w-[128px] sm:justify-end">
-                    <Switch on={w.enabled} name={`${w.name} on the site`} onChange={(enabled) => act(async () => {
-                      const r = await api<{ warning?: string }>(`/api/admin/offerwalls/${w.id}`, { method: "PATCH", body: { enabled } });
-                      return r.warning ?? (enabled ? `${w.name} is live.` : `${w.name} is switched off.`);
-                    })} />
+                  <div className="flex items-center gap-3 sm:justify-end">
+                    <select
+                      aria-label={`${w.name} on the Earn page`}
+                      className={`${input} !w-auto !py-1.5`}
+                      value={w.paused ? "paused" : w.enabled ? "on" : "off"}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        act(async () => {
+                          const r = await api<{ warning?: string }>(`/api/admin/offerwalls/${w.id}`, { method: "PATCH", body: v === "on" ? { enabled: true, paused: false } : v === "paused" ? { paused: true } : { enabled: false, paused: false } });
+                          return r.warning ?? (v === "on" ? `${w.name} is live.` : v === "paused" ? `${w.name} is shown as temporarily disabled.` : `${w.name} is hidden.`);
+                        });
+                      }}
+                    >
+                      <option value="on">On</option><option value="paused">Temporarily disabled</option><option value="off">Hidden</option>
+                    </select>
                     <button type="button" className={btn2} aria-expanded={open === w.id} onClick={() => setOpen(open === w.id ? null : w.id)}>{open === w.id ? "Close" : "Settings"}</button>
                   </div>
                   {(noSecret || !w.app_id) && (
@@ -127,7 +137,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
 
   const save = () => act(async () => {
     const body: Record<string, unknown> = {};
-    for (const k of Object.keys(f) as (keyof Wall)[]) if (!["id", "slug", "stats", "enabled"].includes(k) && f[k] !== w[k]) body[k] = f[k];
+    for (const k of Object.keys(f) as (keyof Wall)[]) if (!["id", "slug", "stats", "enabled", "paused"].includes(k) && f[k] !== w[k]) body[k] = f[k];
     if (!Object.keys(body).length) return "Nothing changed.";
     const r = await api<{ warning?: string }>(`/api/admin/offerwalls/${w.id}`, { method: "PATCH", body });
     return r.warning ?? "Saved.";
@@ -160,7 +170,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
           {toggle("is_new", "Show the New tag")}
           {toggle("logo_dark", "The logo has black or dark text (show it light)")}
         </div>
-        <div className="grid w-[210px] border-l-2 border-t-2 border-seam sm:col-span-2"><EarnTile w={f} /></div>
+        <div className="grid w-[270px] max-w-full"><EarnTile w={f} /></div>
       </Group>
 
       <Group title="Keys">
