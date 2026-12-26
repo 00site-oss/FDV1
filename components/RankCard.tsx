@@ -57,7 +57,7 @@ export default function RankCard({ rank, perks, claim }: { rank: Rank; perks: Pe
 
       <dl className="grid gap-x-6 gap-y-4 border-t border-line pt-4 md:grid-cols-3">
         <RateRow name="Credited rate" r={rank.credited} hint="+1% for each offer or survey you get credited for." />
-        <RateRow name="Completion rate" r={rank.completion} hint="+1% when you stay in the offerwall until you're credited, -1% when you go back before that." />
+        <RateRow name="Completion rate" r={rank.completion} hint="-1% when you go back before you're credited, +1% when you stay until you are." />
         <RateRow name="Quality rate" r={rank.quality} hint="-1% for each chargeback." />
       </dl>
 
