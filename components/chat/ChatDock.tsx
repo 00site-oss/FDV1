@@ -51,11 +51,11 @@ export default function ChatDock() {
     <div
       onPointerEnter={(e) => { if (e.pointerType !== "mouse") return; clearTimeout(leave.current); if (!open) setDock({ open: true }); }}
       onPointerLeave={(e) => { if (e.pointerType !== "mouse" || pinned) return; clearTimeout(leave.current); leave.current = setTimeout(closeDock, 300); }}
-      className="fixed right-0 top-[52px] z-[25] flex items-center max-md:bottom-[calc(59px+env(safe-area-inset-bottom))] md:bottom-7 md:top-[100px]"
+      className="fixed right-0 top-[48px] z-[25] flex items-center max-md:bottom-[calc(55px+env(safe-area-inset-bottom))] md:bottom-4 md:top-[82px]"
     >
       <button
         type="button" onClick={toggleDock} aria-expanded={open} aria-label="Chat"
-        className="hidden flex-col items-center gap-2 rounded-l-[8px] border-2 border-r-0 border-[#C9D8EA] px-2 py-3 font-head text-[13px] font-semibold gl-orange transition-[filter] hover:brightness-110 md:flex"
+        className="hidden flex-col items-center gap-2 rounded-l-[4px] border-2 border-r-0 border-[#C9D8EA] px-2 py-3 font-head text-[13px] font-semibold gl-orange transition-[filter] hover:brightness-110 md:flex"
       >
         <NavIcon name="chat" className="h-[18px] w-[18px]" />
         <span className="[writing-mode:vertical-rl]">Chat</span>
@@ -64,7 +64,7 @@ export default function ChatDock() {
         <section
           aria-label={member ? "Chat and support" : "Chat"}
           onPointerDown={() => { clearTimeout(leave.current); setDock({ open: true, pinned: true }); }}
-          className="flex h-full w-screen flex-col gl-line gl-dock text-[14px] md:w-[360px] md:rounded-l-[8px] md:border-y-2 md:border-l-2"
+          className="flex h-full w-screen flex-col gl-line gl-dock text-[14px] md:w-[360px] md:rounded-l-[4px] md:border-y-2 md:border-l-2"
         >
           {used && (shown === "support"
             ? <SupportPanel key={user.id} active={open} tabs={tabs} close={close} />

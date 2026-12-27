@@ -84,7 +84,7 @@ export default function NotificationBell({ className }: { className: string }) {
         </span>
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-px w-[340px] max-w-full overflow-hidden rounded-[10px] border-2 gl-line gl-dock text-[14px] text-ink shadow-[0_12px_28px_rgba(0,0,0,.45)]">
+        <div className="absolute right-0 top-full z-30 mt-px w-[340px] max-w-full overflow-hidden rounded-[4px] border-2 gl-line gl-dock text-[14px] text-ink shadow-[0_12px_28px_rgba(0,0,0,.45)]">
           <h2 className="gl-cell-on px-4 py-3 text-[16px]">Notifications{items.some((i) => i.unread) && <span className="relative -top-2 ml-1.5 inline-block h-2 w-2 rounded-full bg-[#FF9A2E]" />}</h2>
           {items.length === 0 ? (
             <p className="px-4 py-5 text-gray-700">Nothing yet. Points, cash-outs and support replies will show here.</p>

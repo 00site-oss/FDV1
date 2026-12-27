@@ -16,14 +16,14 @@ select option { background: #163F78; color: #F7FAFF; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 /* Buttons: glossy orange for the main action, outlined for the second one */
-.fd-btn, .fd-btn-line { border-radius: 8px; font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; text-align: center; transition: filter .15s, background-color .15s, color .15s; }
+.fd-btn, .fd-btn-line { border-radius: 4px; font-family: var(--font-head), Rockwell, Georgia, serif; font-weight: 700; text-align: center; transition: filter .15s, background-color .15s, color .15s; }
 .fd-btn { background: linear-gradient(180deg, #FFA63F 0%, #FA8419 48%, #F07008 52%, #E96200 100%); color: #fff; text-shadow: 0 1px 2px rgba(110,40,0,.75); box-shadow: inset 0 0 0 1px rgba(255,205,140,.7), 0 2px 6px rgba(6,20,48,.35); }
 .fd-btn:hover:not(:disabled) { filter: brightness(1.1); }
 .fd-btn-line { border: 2px solid currentColor; }
 .fd-btn-line:hover:not(:disabled) { background: #F7FAFF; border-color: #F7FAFF; color: #123A72; }
 
 /* Every page: one blue picture with orange and light blue lines that fills the whole screen. */
-.fd-app { font-size: 14px; line-height: 1.45; }
+.fd-app { font-size: 14px; line-height: 1.38; }
 .fd-backdrop { position: fixed; inset: 0; z-index: -1; background: #0C1630 url(/background.webp) center / cover; }
 /* Glossy blue surfaces. Steel lines, orange for money and "New". */
 .gl-bar { background: linear-gradient(180deg, #17478A, #113468); }
@@ -33,7 +33,7 @@ select option { background: #163F78; color: #F7FAFF; }
 .gl-money { background: linear-gradient(180deg, #FFC04D 0%, #FF9C1E 52%, #FF8206 100%); color: #452000; box-shadow: inset 0 1px 0 rgba(255,255,255,.55); transition: filter .15s; }
 .gl-money:hover { filter: brightness(1.08); }
 .gl-live { background: linear-gradient(180deg, #1D4580, #14366A); }
-.gl-chip { border: 1px solid #E68F42; background: linear-gradient(180deg, #456CA3 0%, #2B5490 48%, #1F4780 52%, #1D4379 100%); box-shadow: inset 0 0 0 2px rgba(18,48,94,.55); }
+.gl-chip { border-right: 1px solid #E68F42; background: linear-gradient(180deg, #456CA3 0%, #2B5490 48%, #1F4780 52%, #1D4379 100%); box-shadow: inset 0 0 0 2px rgba(18,48,94,.55); }
 .gl-page { background: radial-gradient(120% 90% at 50% 40%, #1F6CAE 0%, #1A5291 45%, #143A72 100%); }
 .gl-see { background: radial-gradient(90% 110% at 32% 12%, rgba(28,108,176,.97) 0%, rgba(22,82,148,.93) 45%, rgba(18,58,112,.8) 100%); } /* the picture shows through on the right */
 .gl-dock { background: linear-gradient(180deg, #1C5A9A 0%, #17477F 40%, #12336A 100%); }
@@ -42,7 +42,7 @@ select option { background: #163F78; color: #F7FAFF; }
 .gl-ava-logo { background: linear-gradient(180deg, #F2F6FC, #C9D8EA); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
 .gl-box { border: 1px solid #7C9FC4; background: linear-gradient(180deg, rgba(38,96,158,.42), rgba(13,44,92,.55)); box-shadow: 0 2px 8px rgba(6,20,48,.22); }
 .gl-card { border: 1px solid #A5C2DF; background: linear-gradient(180deg, rgba(110,150,190,.55) 0, rgba(48,96,146,.5) 64px, rgba(18,58,110,.62) 68px, rgba(13,44,90,.72) 100%); box-shadow: inset 0 0 0 3px rgba(17,47,92,.5), inset 0 0 0 4px rgba(165,194,223,.28), 0 3px 10px rgba(6,20,48,.3); }
-.gl-field { border: 2px solid #86A9CC; border-radius: 8px; background: linear-gradient(180deg, #DDE6F1, #F6F9FD); color: #0E2A52; }
+.gl-field { border: 2px solid #86A9CC; border-radius: 4px; background: linear-gradient(180deg, #DDE6F1, #F6F9FD); color: #0E2A52; }
 .gl-field:focus { border-color: #FFB04D; }
 .gl-foot { background: linear-gradient(180deg, #17407A, #112F5E); }
 /* Glass: light rim, a second line inside it and a diagonal shine */
@@ -55,6 +55,9 @@ select option { background: #163F78; color: #F7FAFF; }
 a.gl-glass, button.gl-glass { transition: filter .15s; }
 a.gl-glass:hover, button.gl-glass:hover { filter: brightness(1.13); }
 .gl-title { border: 1px solid #A5C2DF; background: linear-gradient(180deg, #4A7099 0%, #2A5688 48%, #1F4A7E 52%, #235489 100%); box-shadow: inset 0 0 0 2px rgba(17,47,92,.55), inset 0 0 0 3px rgba(165,194,223,.3); text-shadow: 0 1px 2px rgba(5,18,44,.6); }
+/* Joined boxes: no gaps, neighbours share one line */
+.gl-join { display: grid; overflow: hidden; background: rgba(9,34,74,.45); }
+.gl-join > * { border-radius: 0 !important; margin: 0 -1px -1px 0; }
 /* Menu tabs, in the header and at the bottom of phones */
 .gl-tab { transition: filter .15s; }
 .gl-tab:hover { filter: brightness(1.12); }
@@ -64,8 +67,8 @@ a.gl-glass:hover, button.gl-glass:hover { filter: brightness(1.13); }
 li + li > .gl-split { border-top: 1px solid rgba(9,28,64,.7); box-shadow: inset 0 1px 0 rgba(165,194,223,.4); }
 .gl-ball { border: 2px solid #A5C2DF; background: linear-gradient(180deg, #5B86B4 0%, #2F5F98 48%, #1D4A82 52%, #2A6096 100%); box-shadow: inset 0 0 0 2px rgba(17,47,92,.45), 0 2px 6px rgba(6,20,48,.35); text-shadow: 0 1px 2px rgba(5,18,44,.6); }
 .gl-beam { background: linear-gradient(90deg, #3E8FCB, #6FD0F5, #3E8FCB); }
-.gl-new { background: linear-gradient(180deg, #FFA548, #F0741C); clip-path: polygon(0 0, 100% 0, 100% 100%, 18px 100%); }
-.fd-app :is(h1, h2, h3) { font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; }
+.gl-new { background: linear-gradient(180deg, #FFA548, #F0741C); clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%); }
+.fd-app :is(h1, h2, h3) { font-family: var(--font-head), Rockwell, Georgia, serif; font-weight: 700; }
 .fd-app :is(a, button):focus-visible { outline-offset: -3px; }
 
 /* Phones: the page behind the open chat doesn't scroll */
@@ -74,10 +77,10 @@ li + li > .gl-split { border-top: 1px solid rgba(9,28,64,.7); box-shadow: inset 
 /* Slim scrollbars for the chat */
 .fd-scroll { scrollbar-width: thin; scrollbar-color: #7C9FC4 transparent; }
 .fd-scroll::-webkit-scrollbar { width: 8px; }
-.fd-scroll::-webkit-scrollbar-thumb { background: #7C9FC4; border-radius: 8px; }
+.fd-scroll::-webkit-scrollbar-thumb { background: #7C9FC4; border-radius: 4px; }
 
 /* FlyDollar Credits game squares */
-.fd-tile { border: 2px solid #7C9FC4; border-radius: 6px; background: linear-gradient(180deg, #41658F, #1D5287); transition: transform .15s ease, border-color .15s ease; }
+.fd-tile { border: 2px solid #7C9FC4; border-radius: 4px; background: linear-gradient(180deg, #41658F, #1D5287); transition: transform .15s ease, border-color .15s ease; }
 .fd-tile-open { background: #123A72; border-color: #5C82AC; }
 .fd-tile-win { background: #2D6DB8; border-color: #FFC876; }
 .fd-flip { animation: fd-flip .35s ease-out; }

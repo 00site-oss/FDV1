@@ -58,7 +58,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#061632]/80 p-4" onClick={() => setOpen(false)}>
           <div
             role="dialog" aria-modal="true" aria-label="Redeem bonus code"
-            className="relative w-full max-w-[420px] rounded-[10px] border border-seam bg-pop p-5"
+            className="relative w-full max-w-[420px] rounded-[4px] border border-seam bg-pop p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 z-10 p-2.5 text-gray-600 hover:text-gold">
@@ -84,7 +84,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
             ) : (
               <form onSubmit={redeem}>
                 <h2 className="pr-8 text-[17px] leading-tight">Redeem your bonus code</h2>
-                <div className="mt-4 flex h-[52px] items-center rounded-[8px] border border-line bg-deep pl-3.5 focus-within:border-gold">
+                <div className="mt-4 flex h-[52px] items-center rounded-[4px] border border-line bg-deep pl-3.5 focus-within:border-gold">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/mark.svg" alt="" className="h-[22px] w-auto shrink-0" />
                   <input
@@ -99,7 +99,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
                     spellCheck={false}
                     className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] text-ink outline-none"
                   />
-                  <button disabled={busy || !code.trim()} className="h-full shrink-0 rounded-r-[8px] px-4 text-[15px] font-semibold text-gold transition-colors hover:text-white disabled:text-gray-500 disabled:opacity-70">
+                  <button disabled={busy || !code.trim()} className="h-full shrink-0 rounded-r-[4px] px-4 text-[15px] font-semibold text-gold transition-colors hover:text-white disabled:text-gray-500 disabled:opacity-70">
                     {busy ? "Checking…" : "Redeem"}
                   </button>
                 </div>

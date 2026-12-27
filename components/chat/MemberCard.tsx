@@ -32,16 +32,16 @@ export default function MemberCard({ m, me, myRole, onClose, onReply, onAction, 
   const rank = RANKS[m.tier - 1];
   const canMute = !self && myRole !== "user" && !owner && (myRole === "owner" || m.chatRole !== "mod");
   const canMod = !self && myRole === "owner" && !owner;
-  const act = "rounded-[6px] border border-field px-3 py-1.5 text-[13px] font-semibold transition-colors hover:bg-panel-on";
+  const act = "rounded-[3px] border border-field px-3 py-1.5 text-[13px] font-semibold transition-colors hover:bg-panel-on";
 
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#061632]/75 p-3" onClick={onClose}>
-      <div role="dialog" aria-label={`Profile of ${m.name}`} onClick={(e) => e.stopPropagation()} className="fd-scroll relative max-h-full w-full max-w-[330px] overflow-y-auto rounded-[10px] gl-card !bg-pop p-4">
+      <div role="dialog" aria-label={`Profile of ${m.name}`} onClick={(e) => e.stopPropagation()} className="fd-scroll relative max-h-full w-full max-w-[330px] overflow-y-auto rounded-[4px] gl-card !bg-pop p-4">
         <button type="button" onClick={onClose} aria-label="Close" className="absolute right-1.5 top-1.5 p-2 text-gray-600 hover:text-gold">
           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
         <div className="flex items-center gap-3 pr-7">
-          <span aria-hidden className={`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[8px] font-head text-[22px] font-bold text-white ${owner ? "gl-ava-logo" : "gl-ava"}`}>
+          <span aria-hidden className={`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[4px] font-head text-[22px] font-bold text-white ${owner ? "gl-ava-logo" : "gl-ava"}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {owner ? <img src="/mark.svg" alt="" className="h-6 w-auto" /> : m.name.trim().charAt(0).toUpperCase()}
           </span>

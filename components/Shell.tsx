@@ -50,7 +50,7 @@ function GuestButtons() {
 
 /**
  * Frame for every page of the site: logo and a row of joined boxes (menu, notifications, log out, balance) with the LIVE line
- * under it, then the page and the footer in a frame of their own. The chat is separate (chat/ChatDock). On phones the menu moves to the bottom of the screen.
+ * under it, then the page and the footer, all joined in one frame. The chat is separate (chat/ChatDock). On phones the menu moves to the bottom of the screen.
  * Admins get the header and the page only. `below` adds more to the page of the homepage.
  */
 export default function Shell({ children, below }: { children: React.ReactNode; below?: React.ReactNode }) {
@@ -67,25 +67,25 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
   };
 
   return (
-    <div className={`fd-app min-h-screen pb-[67px] md:px-5 md:py-7 ${guest ? "" : admin ? "md:max-[1220px]:pr-12" : "md:max-[1020px]:pr-12"}`}>
+    <div className={`fd-app min-h-screen pb-[55px] md:px-5 md:py-4 ${guest ? "" : admin ? "md:max-[1220px]:pr-12" : "md:max-[1020px]:pr-12"}`}>
       <div className="fd-backdrop" aria-hidden />
-      <div className={`mx-auto flex flex-col ${admin ? "max-w-[1120px]" : "max-w-[920px]"}`}>
-        <header className={`gl-bar gl-line sticky top-0 z-30 flex h-[52px] border-b-2 md:h-[64px] md:rounded-t-[10px] ${admin ? "md:rounded-b-[4px]" : ""}`}>
+      <div className={`mx-auto flex flex-col ${admin ? "max-w-[1120px]" : "max-w-[880px]"}`}>
+        <header className={`gl-bar gl-line sticky top-0 z-30 flex h-[48px] border-b-2 md:h-[58px] md:rounded-t-[4px] ${admin ? "md:rounded-b-[4px]" : ""}`}>
           <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4 md:flex-none md:px-5">
             <Logo className="w-[104px] min-[400px]:w-[128px] lg:w-[140px]" />
           </Link>
-          <div className="flex divide-x-2 divide-[#7C9FC4]/70 gl-line max-md:border-l-2 md:flex-1 md:overflow-visible md:rounded-t-[10px] md:border-x-2 md:border-t-2">
-            <nav aria-label="Main" className="hidden min-w-0 flex-1 overflow-hidden rounded-tl-[8px] md:flex">
+          <div className="flex divide-x-2 divide-[#7C9FC4]/70 gl-line max-md:border-l-2 md:flex-1 md:overflow-visible md:rounded-t-[4px] md:border-x-2 md:border-t-2">
+            <nav aria-label="Main" className="hidden min-w-0 flex-1 overflow-hidden rounded-tl-[4px] md:flex">
               <NavTabs items={nav} />
             </nav>
             {member && <NotificationBell className={`${cell} w-11 md:w-12`} />}
             {guest ? (
               <GuestButtons />
             ) : (
-              <button type="button" onClick={out} title="Log out" aria-label="Log out" className={`${cell} w-11 md:w-12 ${admin ? "md:rounded-tr-[8px]" : ""}`}><NavIcon name="logout" className="h-[21px] w-[21px]" /></button>
+              <button type="button" onClick={out} title="Log out" aria-label="Log out" className={`${cell} w-11 md:w-12 ${admin ? "md:rounded-tr-[4px]" : ""}`}><NavIcon name="logout" className="h-[21px] w-[21px]" /></button>
             )}
             {member && (
-              <Link href="/wallet" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap gl-money px-3 font-head text-[16px] font-bold md:rounded-tr-[8px] md:px-4">
+              <Link href="/wallet" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap gl-money px-3 font-head text-[16px] font-bold md:rounded-tr-[4px] md:px-4">
                 {Math.floor(points).toLocaleString()} <span className="text-[13px] font-semibold">pts</span>
               </Link>
             )}
@@ -95,7 +95,7 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
         {!admin && <ActivityLog />}
 
         {banned && (
-          <div role="alert" className="bg-[#FFD9DD] px-4 py-3 text-[#5A0A16] md:mt-3 md:rounded-[10px] md:px-5">
+          <div role="alert" className="bg-[#FFD9DD] px-4 py-3 text-[#5A0A16] md:px-5">
             <b>Your account is suspended.</b>{" "}
             {flag === "vpn" ? "We noticed a VPN or proxy when you logged in. " : flag === "household" ? "Another account already uses your home internet connection. " : ""}
             You can&apos;t earn, chat or cash out. If this is a mistake,{" "}
@@ -104,18 +104,18 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
         )}
 
         {member && !banned && completion <= COMPLETION_WARN && (
-          <div role="alert" className={`gl-line border-b-2 px-4 py-2.5 text-[14px] md:mt-3 md:rounded-[10px] md:border-2 md:px-6 ${completion < COMPLETION_MIN ? "bg-[#5A1020]" : "bg-[#3A2C0C]"}`}>
+          <div role="alert" className={`gl-line border-b-2 px-4 py-2.5 text-[14px] md:border-x-2 md:px-5 ${completion < COMPLETION_MIN ? "bg-[#5A1020]" : "bg-[#3A2C0C]"}`}>
             <b className={completion < COMPLETION_MIN ? "text-[#FFB3BC]" : "text-gold"}>Your Completion rate is {completion}%.</b>{" "}
             {completion < COMPLETION_MIN ? `It is below ${COMPLETION_MIN}%, so your account can be deactivated.` : `Below ${COMPLETION_MIN}% your account can be deactivated.`}{" "}
             Stay in the offerwall until you&apos;re credited to raise it.
           </div>
         )}
 
-        <div className={`${EDGE} md:mt-3 md:rounded-t-[10px] md:border-t-2 ${member ? "gl-page" : "gl-see"} ${admin ? "md:rounded-b-[10px] md:border-b-2" : ""}`}>
-          <main className="p-4 md:min-h-[380px] md:p-6">{children}</main>
+        <div className={`${EDGE} ${member ? "gl-page" : "gl-see"} ${admin ? "md:rounded-b-[4px] md:border-b-2" : ""}`}>
+          <main className={`p-3 md:p-4 ${below ? "" : "md:min-h-[300px]"}`}>{children}</main>
           {below}
         </div>
-        {!admin && <div className={`gl-foot border-y-2 md:rounded-b-[10px] ${EDGE}`}><Footer payouts={!below} /></div>}
+        {!admin && <div className={`gl-foot border-y-2 md:rounded-b-[4px] ${EDGE}`}><Footer payouts={!below} /></div>}
       </div>
       <BottomNav />
     </div>

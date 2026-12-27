@@ -26,7 +26,7 @@ export default function MemberRecords() {
   const load = useCallback(async () => setW(await api<Data>("/api/wallet")), []);
   useEffect(() => { load().catch(() => {}); }, [load]);
 
-  if (!w) return <div aria-label="Loading" className="h-[116px] animate-pulse rounded-[10px] bg-panel-dark" />;
+  if (!w) return <div aria-label="Loading" className="h-[116px] animate-pulse rounded-[4px] bg-panel-dark" />;
 
   // shown on the closed drop-down, so a code or an open request isn't overlooked
   const codes = w.withdrawals.filter((x) => x.code && !x.code_used).length;
@@ -49,7 +49,7 @@ export default function MemberRecords() {
 
   return (
     <div>
-      {msg && <p role="status" className={`mb-3 rounded-[8px] px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-[#7A1526]/70 text-[#FFD5DA]"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`px-3 py-2.5 text-[14px] md:px-4 ${msg.ok ? "bg-pine text-gold" : "bg-[#7A1526]/70 text-[#FFD5DA]"}`}>{msg.text}</p>}
       {w.giftCards.length > 0 && (
         <Drop title="Your gift cards" open>
           <ul className="fd-scroll max-h-[420px] divide-y divide-line overflow-y-auto">
@@ -131,13 +131,13 @@ export default function MemberRecords() {
 /** A section that stays closed until it's opened (unless `open`). The hint shows what's waiting inside. */
 function Drop({ title, hint, open, children }: { title: string; hint?: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className="group mb-3 overflow-hidden rounded-[10px] gl-box last:mb-0">
-      <summary className="flex cursor-pointer list-none items-center gap-3 gl-title px-4 py-3 transition-colors hover:text-gold [&::-webkit-details-marker]:hidden">
+    <details open={open} className="group border-b border-[#A5C2DF]/70 bg-deep">
+      <summary className="flex cursor-pointer list-none items-center gap-3 gl-title !border-x-0 !border-y-0 px-3 py-2 md:px-4 transition-colors hover:text-gold [&::-webkit-details-marker]:hidden">
         <h2 className="min-w-0 flex-1 text-[17px] leading-tight">{title}</h2>
         {hint && <span className="text-[13px] font-semibold text-amber-300">{hint}</span>}
         <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0 text-gray-800 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
       </summary>
-      <div className="px-4 py-4">{children}</div>
+      <div className="px-3 py-3 md:px-4">{children}</div>
     </details>
   );
 }

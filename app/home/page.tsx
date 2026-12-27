@@ -29,9 +29,9 @@ export default function EarnPage() {
     <AppShell>
       <PageTitle>Complete offers / surveys</PageTitle>
       {walls === null ? (
-        <div aria-label="Loading" className="h-[260px] animate-pulse rounded-[10px] bg-white/10" />
+        <div aria-label="Loading" className="h-[260px] animate-pulse rounded-[4px] bg-white/10" />
       ) : (
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3">
+        <div className="gl-join -mx-3 -mt-3 grid-cols-2 border-b border-[#A5C2DF] md:-mx-4 md:-mt-4 md:grid-cols-3">
           {sorted.filter((w) => !w.paused && !w.locked).map((w) => <EarnTile key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
           {game && (
             <EarnTile w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", logo: "/credits-logo.png", is_new: credits > 0 }} href="/game" caption="Play the game" />
@@ -42,7 +42,7 @@ export default function EarnPage() {
         </div>
       )}
       {walls?.length === 0 && <p className="mt-4 text-ink">No surveys or offers are available yet. Check back soon.</p>}
-      <p className="mt-4 text-ink">
+      <p className="mt-3 text-ink">
         1,000 points is $1.{" "}
         {min !== undefined && (left > 0 ? `You need ${left.toLocaleString()} more to cash out.` : <Link href="/wallet" className="font-semibold text-[#FFBE66] hover:underline">You can cash out now.</Link>)}
       </p>
