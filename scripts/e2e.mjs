@@ -566,6 +566,14 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
     assert.equal((await fetch(BASE + to, { redirect: "manual" })).status, 200, `${to} opens`);
   }
   assert.equal((await fetch(BASE + "/nothing.cgi")).status, 404, "an unknown .cgi page is a 404");
+  assert.match((await fetch(BASE + "/authenticity.cgi")).headers.get("content-security-policy"), /frame-ancestors 'self'/, "can't be framed by other sites");
+  // certificate number: only the admin changes it, members see it while it's switched on
+  const cert = (b) => admin("/api/admin/certificate", b, "PUT"), shown = async () => (await client()("/api/public/stats")).certificate;
+  assert.equal((await client()("/api/admin/certificate", { cfn: "1", shown: true }, "PUT")).status, 401, "admin only");
+  ok(await cert({ cfn: " CFN# AB-123 ", issued: "2026-02-01", shown: true }), "saved"); assert.deepEqual(await shown(), { cfn: "AB-123", issued: "2026-02-01" });
+  for (const bad of [{ cfn: "<b>" }, { cfn: "1".repeat(41) }, { cfn: "1", issued: "2026-02-31" }]) assert.equal((await cert({ shown: true, ...bad })).status, 400, JSON.stringify(bad));
+  ok(await cert({ cfn: "AB-123", shown: false }), "hidden"); assert.equal(await shown(), null);
+  ok(await cert({ cfn: "", shown: true }), "emptied"); assert.equal(await shown(), null, "no number, no tag");
   assert.equal(page.status, 404, "/game page is a 404 when signed out");
   assert.equal((await gp("/game")).status, 404, "/game page is a 404 without credits");
   let g;

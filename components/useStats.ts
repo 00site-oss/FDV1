@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 
 export type PublicStats = {
+  certificate: { cfn: string; issued: string | null } | null; // the admin's CFN#, null = none shown
   members: number;
   paidCents: number;
   offersDone: number;

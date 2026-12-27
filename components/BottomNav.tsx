@@ -5,8 +5,8 @@ import { useAuth } from "./providers/AuthProvider";
 import NavTabs from "./NavTabs";
 import { ADMIN_NAV, GUEST_NAV, userNav } from "./nav";
 
-// Phones show at most 5 items, so the public "Rewards" tab is left out here and labels stay short.
-const GUEST = GUEST_NAV.filter((i) => i.icon !== "rewards").map((i) => (i.icon === "how" ? { ...i, label: "How" } : i));
+// Phones show at most 5 items, so "Rewards" and "Authenticity" (in the footer) are left out here and labels stay short.
+const GUEST = GUEST_NAV.filter((i) => i.icon !== "rewards" && i.icon !== "admin").map((i) => (i.icon === "how" ? { ...i, label: "How" } : i));
 
 /** Phone-only menu fixed to the bottom of the screen (the menu in the header is hidden on phones). */
 export default function BottomNav() {

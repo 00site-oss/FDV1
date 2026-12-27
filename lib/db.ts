@@ -238,6 +238,8 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS hide_profile BOOLEAN NOT NULL DEFAULT
 ALTER TABLE users ADD COLUMN IF NOT EXISTS early_leaves INT NOT NULL DEFAULT 0; -- went back from an offerwall before being credited
 
 -- Rank benefits (Admin → Ranks, lib/rankPerks.ts)
+CREATE TABLE IF NOT EXISTS certificate (id INT PRIMARY KEY CHECK (id = 1), cfn TEXT NOT NULL DEFAULT '', issued DATE, shown BOOLEAN NOT NULL DEFAULT false);
+INSERT INTO certificate (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 CREATE TABLE IF NOT EXISTS rank_settings (id INT PRIMARY KEY CHECK (id = 1), perks JSONB NOT NULL);
 CREATE TABLE IF NOT EXISTS rank_claims (  -- free Sunday points that were taken
   user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

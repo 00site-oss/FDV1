@@ -87,7 +87,7 @@ stock; redeeming takes the points, hands over the oldest free code of that amoun
 ## Admin
 
 `/admin.cgi` has a side menu (a drop-down on phones): **Members** (Cash-outs, Support, Users, Ranks), **Earnings** (Offerwalls,
-Conversions, Postback log) and **Set-up** (Payout options, Bonus codes, Game). Each section is a file in
+Conversions, Postback log) and **Set-up** (Sign-up quiz, Payout options, Bonus codes, Authenticity, Game). Each section is a file in
 `components/admin`; shared buttons, switches and lists are in `components/admin/ui.tsx`. The open section is in the
 address (`/admin.cgi#users`). Admins can also delete chat messages by pressing the name in the chat.
 
@@ -154,6 +154,13 @@ log out and balance, the LIVE activity line, the page, and a footer with the cas
 Every page's address ends in `.cgi` (`/index.cgi`, `/home.cgi`, `/wallet.cgi`, `/earn/timewall.cgi`), like older websites. It is only
 the address: `next.config.mjs` maps them to the normal pages and sends the plain addresses there. Link to pages with `.cgi`,
 and add a new page to `PAGES` in that file. `/api/…` has no `.cgi`, so postback links given to partners stay the same.
+
+## Authenticity
+
+`/authenticity.cgi` (`components/Authenticity.tsx`) shows the certificate with the number (CFN#) entered in Admin → Authenticity, a
+check for addresses and numbers, and how to spot a copy. While the number is shown, `components/CfnTag.tsx` puts a tag in the footer.
+Its link always goes to the real site, which then names the site it was pressed on. `components/FakeGuard.tsx` covers the page when it
+runs on another address. The real address is in `lib/site.ts` (`NEXT_PUBLIC_SITE_URL`): set that before moving to a new domain.
 
 ## Look
 
