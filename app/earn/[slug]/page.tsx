@@ -53,7 +53,7 @@ export default function WallPage() {
 
   return (
     <AppShell title={w?.name ?? "Offerwall"} backHref="/home.cgi" backLabel="Back to Earn" onBack={() => { back.current = true; }}>
-      {err && <p className="bg-red-500/15 px-5 py-4 text-[14px] text-red-300">{err}</p>}
+      {err && <p className="px-5 py-4 text-[14px] fd-err">{err}</p>}
       {w && (
         <>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-[14px] text-gray-700">
@@ -65,7 +65,7 @@ export default function WallPage() {
           <iframe
             src={w.url}
             title={w.name}
-            className="h-[75vh] min-h-[520px] w-full bg-deep"
+            className="h-[75vh] min-h-[520px] w-full rounded-[10px] border border-line bg-deep"
             allow="clipboard-write"
           />
         </>

@@ -150,7 +150,7 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
             Rules
           </button>
           {menu && (
-            <div className="absolute right-0 top-10 z-20 w-64 border border-line bg-pop p-4 text-[13px]" onMouseLeave={() => setMenu(false)}>
+            <div className="absolute right-0 top-10 z-20 w-64 p-4 fd-pop text-[13px]" onMouseLeave={() => setMenu(false)}>
               <p className="font-bold text-ink">Chat rules</p>
               <ol className="mt-2 list-decimal space-y-1 pl-5 text-gray-700">
                 <li>Be nice to each other.</li>
@@ -178,7 +178,7 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
               stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
               if (stick.current) setUnseen(0);
             }}
-            className="fd-scroll relative flex min-h-[220px] flex-[1_1_0px] flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-3"
+            className="fd-scroll relative flex min-h-[220px] flex-[1_1_0px] flex-col gap-2 overflow-y-auto overflow-x-hidden p-3"
           >
             {msgs.length === 0 && <p className="text-gray-500">No messages yet. Say hello!</p>}
             {msgs.map((m) => (
@@ -213,11 +213,11 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
 
           {/* message box */}
           <div className="border-t border-line">
-            {err && <p role="alert" className="px-3.5 pt-2 text-red-300">{err}</p>}
+            {err && <p role="alert" className="px-3.5 pt-2 text-[#FF9AA5]">{err}</p>}
             {!state.canPost ? (
               <p className="px-3.5 py-3 text-gray-700">{state.reason || "You can't post right now."}</p>
             ) : (
-              <form onSubmit={send} className="relative flex">
+              <form onSubmit={send} className="relative m-2 flex fd-field">
                 <input
                   ref={input}
                   value={text}
@@ -225,12 +225,12 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
                   maxLength={300}
                   aria-label="Message"
                   placeholder="Write a message"
-                  className="h-11 min-w-0 flex-1 bg-deep pl-3.5 text-[16px] text-ink outline-none md:text-[14px]"
+                  className="h-10 min-w-0 flex-1 bg-transparent pl-3 text-[16px] text-ink outline-none md:text-[14px]"
                 />
-                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji} className="bg-deep px-2.5 text-[20px] leading-none text-gray-700 hover:text-gold">☺</button>
+                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji} className="px-2 text-[20px] leading-none text-gray-700 hover:text-gold">☺</button>
                 <SendButton disabled={busy || !text.trim()} />
                 {emoji && (
-                  <div className="absolute bottom-[48px] right-1 z-20 grid w-[232px] grid-cols-6 border border-line bg-pop p-1.5">
+                  <div className="absolute bottom-[46px] right-0 z-20 grid w-[232px] grid-cols-6 p-1.5 fd-pop">
                     <button
                       type="button"
                       disabled={!state.canFly}
@@ -266,31 +266,30 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
 
 /** The arrow at the end of the message box. */
 export const SendButton = ({ disabled }: { disabled: boolean }) => (
-  <button disabled={disabled} aria-label="Send" title="Send" className="flex w-11 shrink-0 items-center justify-center bg-deep text-brand-500 transition-colors hover:text-white disabled:text-gray-500">
+  <button disabled={disabled} aria-label="Send" title="Send" className="flex w-11 shrink-0 items-center justify-center text-brand-500 transition-colors hover:text-white disabled:text-gray-500">
     <svg viewBox="0 0 24 24" aria-hidden className="h-[19px] w-[19px]" fill="currentColor"><path d="M3 20.5 21.5 12 3 3.5v6.6l11 1.9-11 1.9z" /></svg>
   </button>
 );
 
-/**
- * One message on a stepped line: avatar box, rank badge on the low line, then a step up to the flag and the message.
- * The avatar and the name open the member's card.
- */
+/** One message on glass: avatar, rank badge and flag in a joined strip, then the message. The avatar and the name open the member's card. */
 function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; staff: boolean; onUser: () => void; meName?: string }) {
   const pingsMe = !!meName && !mine && m.body.toLowerCase().includes(`@${meName.toLowerCase()}`);
   const owner = m.chatRole === "owner";
-  const box = "flex h-[34px] shrink-0 items-center justify-center border-[#4A629A]";
+  const cell = "flex h-9 shrink-0 items-center justify-center";
   return (
-    <div className="flex items-start" title={new Date(m.created_at).toLocaleString()}>
-      <button type="button" onClick={onUser} aria-label={`Profile of ${m.name}`} className={`${box} w-[34px] border font-head text-[15px] font-bold hover:bg-panel-on ${mine ? "bg-[#2F4A8C]" : nameColor(m.user_id)}`}>
+    <div className={`flex shrink-0 overflow-hidden !rounded-[9px] fd-glass ${pingsMe ? "!border-gold-note/70 !bg-gold-note/10" : ""}`} title={new Date(m.created_at).toLocaleString()}>
+      <button type="button" onClick={onUser} aria-label={`Profile of ${m.name}`} className={`w-9 shrink-0 border-r border-line font-head text-[15px] font-bold transition-colors hover:bg-panel-on ${owner ? "bg-[#CF2039]/20" : mine ? "bg-glow-blue/25" : `bg-deep ${nameColor(m.user_id)}`}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {owner ? <img src="/mark.svg" alt="" className="h-[15px] w-auto" /> : m.name.trim().charAt(0).toUpperCase()}
+        <span className={cell}>{owner ? <img src="/mark.svg" alt="" className="h-[15px] w-auto" /> : m.name.trim().charAt(0).toUpperCase()}</span>
       </button>
-      <span title={owner ? "Owner" : RANKS[m.tier - 1] ? `${RANKS[m.tier - 1].name} rank` : "No rank"} className={`${box} w-[30px] border-b text-[13px] font-semibold text-gold`}>
-        {owner ? <svg viewBox="0 0 24 24" role="img" aria-label="Owner" className="h-[14px] w-[14px]" fill="currentColor"><path d="m12 2.5 2.9 6.3 6.9.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z" /></svg> : m.tier > 0 ? <Medal color={RANKS[m.tier - 1].color} className="h-[19px] w-[19px]" /> : null}
+      <span className="flex shrink-0 border-r border-line bg-deep px-1">
+        <span title={owner ? "Owner" : RANKS[m.tier - 1] ? `${RANKS[m.tier - 1].name} rank` : "No rank"} className={`${cell} w-6 text-gold`}>
+          {owner ? <svg viewBox="0 0 24 24" role="img" aria-label="Owner" className="h-[14px] w-[14px]" fill="currentColor"><path d="m12 2.5 2.9 6.3 6.9.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z" /></svg> : m.tier > 0 ? <Medal color={RANKS[m.tier - 1].color} className="h-[18px] w-[18px]" /> : null}
+        </span>
+        <span className={`${cell} w-6`}><Flag code={m.country} className="h-[12px] w-[17px]" /></span>
       </span>
-      <span className={`${box} w-[34px] border-l border-t`}><Flag code={m.country} className="h-[12px] w-[17px]" /></span>
-      <p className={`min-h-[34px] min-w-0 flex-1 break-words border-l border-t border-[#4A629A] py-[6px] pl-2.5 pr-1 leading-[1.45] ${pingsMe ? "bg-gold-note/10" : ""}`}>
-        <button type="button" onClick={onUser} className={`mr-1.5 font-bold hover:underline ${mine ? "text-ink" : owner ? "text-brand-500" : nameColor(m.user_id)}`}>{m.name}</button>
+      <p className="min-w-0 flex-1 break-words px-2.5 py-[7px] leading-[1.45]">
+        <button type="button" onClick={onUser} className={`mr-1.5 font-bold hover:underline ${mine ? "text-ink" : owner ? "text-[#FF7A8A]" : nameColor(m.user_id)}`}>{m.name}</button>
         {m.chatRole === "mod" && <span className="mr-1.5 text-[12px] font-semibold text-gold">Mod</span>}
         {staff && m.muted && <span className="mr-1.5 text-[12px] text-gray-600">(muted)</span>}
         {highlight(m.body)}
@@ -317,7 +316,7 @@ function Locked({ score }: { score: number }) {
     <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center px-6 py-6 text-center">
       <Medal color={need.color} className="h-14 w-14" />
       <p className="mt-3 font-head text-[17px] font-bold leading-tight">Chat is for {need.name} and higher</p>
-      <span aria-hidden className="mt-4 block h-2 w-full max-w-[220px] overflow-hidden rounded-full bg-[#1B2947]">
+      <span aria-hidden className="mt-4 block h-2 w-full max-w-[220px] overflow-hidden rounded-full bg-gray-100">
         <span className="block h-full rounded-full bg-gold-note" style={{ width: `${Math.min(100, Math.round((score / need.at) * 100))}%` }} />
       </span>
       <p className="mt-2 text-[14px] text-gray-700">You have {score} of {need.at} rank points. Get credited for offers to reach {need.name}.</p>

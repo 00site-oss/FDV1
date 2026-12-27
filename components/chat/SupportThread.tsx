@@ -123,7 +123,7 @@ export default function SupportThread({ path, other, staff = false, active = tru
           {msgs.map((m) => {
             const mine = m.from_staff === staff;
             return (
-              <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end bg-[#2F4A8C]" : "self-start bg-panel-on"}`}>
+              <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-3 py-2 fd-glass ${mine ? "self-end !border-glow-blue/50 !bg-glow-blue/15" : "self-start"}`}>
                 <b className="block text-[13px]">{mine ? "You" : staff ? other : "FlyDollar support"}</b>
                 {m.body}
                 {m.file && <Attachment file={m.file} onLoad={down} />}
@@ -133,7 +133,7 @@ export default function SupportThread({ path, other, staff = false, active = tru
         </div>
       </div>
       {typing && <p role="status" className="truncate px-3.5 pb-2 text-[13px] text-gold">{other} is typing…</p>}
-      {err && <p role="alert" className="px-3.5 pb-2 text-red-300">{err}</p>}
+      {err && <p role="alert" className="px-3.5 pb-2 text-[#FF9AA5]">{err}</p>}
       {file && (
         <p className="flex items-center gap-2 border-t border-line px-3.5 py-2 text-[13px]">
           <ClipIcon className="h-4 w-4 shrink-0 text-gold" />
@@ -142,16 +142,16 @@ export default function SupportThread({ path, other, staff = false, active = tru
           <button type="button" onClick={() => setFile(null)} className="shrink-0 text-gray-600 hover:text-gold">Remove</button>
         </p>
       )}
-      <form onSubmit={send} className="flex border-t border-line bg-deep">
+      <form onSubmit={send} className="m-2 flex fd-field">
         <input ref={picker} type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" aria-label="File" onChange={(e) => attach(e.target.files?.[0])} />
-        <button type="button" onClick={() => picker.current?.click()} title="Send a picture or PDF" aria-label="Send a picture or PDF" className="flex w-11 shrink-0 items-center justify-center text-gray-600 transition-colors hover:text-gold">
+        <button type="button" onClick={() => picker.current?.click()} title="Send a picture or PDF" aria-label="Send a picture or PDF" className="flex w-10 shrink-0 items-center justify-center text-gray-600 transition-colors hover:text-gold">
           <ClipIcon className="h-[19px] w-[19px]" />
         </button>
         <input
           value={text} onChange={(e) => write(e.target.value)} maxLength={SUPPORT_MAX}
           onPaste={(e) => { const f = e.clipboardData.files[0]; if (f) { e.preventDefault(); attach(f); } }}
           aria-label={staff ? "Your reply" : "Write to support"} placeholder={staff ? "Your reply" : "Write to support"}
-          className="h-11 min-w-0 flex-1 bg-transparent pr-2 text-[16px] text-ink outline-none md:text-[14px]"
+          className="h-10 min-w-0 flex-1 bg-transparent pr-2 text-[16px] text-ink outline-none md:text-[14px]"
         />
         <SendButton disabled={busy || (!text.trim() && !file)} />
       </form>

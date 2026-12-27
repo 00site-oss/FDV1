@@ -61,7 +61,7 @@ export default function BonusCodes({ act, tick }: SectionProps) {
             <label className={label}>Max uses (0 = no limit)<input className={`${input} mt-1`} type="number" min={0} value={f.max_uses} onChange={(e) => setF({ ...f, max_uses: Number(e.target.value) })} /></label>
             <label className={label}>Expires (optional)<input className={`${input} mt-1 [color-scheme:dark]`} type="datetime-local" value={f.expires_at} onChange={(e) => setF({ ...f, expires_at: e.target.value })} /></label>
           </div>
-          <label className="mt-3 flex items-center gap-2.5 text-[13px] text-gray-700"><input type="checkbox" checked={f.preview} onChange={(e) => setF({ ...f, preview: e.target.checked })} className="h-4 w-4 accent-[#E8CB85]" /> Show it early to high ranks, before you announce it</label>
+          <label className="mt-3 flex items-center gap-2.5 text-[13px] text-gray-700"><input type="checkbox" checked={f.preview} onChange={(e) => setF({ ...f, preview: e.target.checked })} className="h-4 w-4 accent-[#CF2039]" /> Show it early to high ranks, before you announce it</label>
           <div className="mt-4 flex gap-2">
             <button className={btn} disabled={!f.code.trim()}>Create code</button>
             <button type="button" className={btn2} onClick={() => setAdding(false)}>Cancel</button>

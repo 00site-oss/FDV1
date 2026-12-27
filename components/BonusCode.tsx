@@ -58,7 +58,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#040816]/80 p-4" onClick={() => setOpen(false)}>
           <div
             role="dialog" aria-modal="true" aria-label="Redeem bonus code"
-            className="relative w-full max-w-[420px] rounded-[10px] border border-line bg-pop p-5"
+            className="relative w-full max-w-[420px] p-5 fd-pop"
             onClick={(e) => e.stopPropagation()}
           >
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 z-10 p-2.5 text-gray-600 hover:text-gold">
@@ -84,7 +84,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
             ) : (
               <form onSubmit={redeem}>
                 <h2 className="pr-8 text-[17px] leading-tight">Redeem your bonus code</h2>
-                <div className="mt-4 flex h-[52px] items-center rounded-[8px] border border-line bg-deep pl-3.5 focus-within:border-gold">
+                <div className="mt-4 flex h-[52px] items-center pl-3.5 fd-field">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/mark.svg" alt="" className="h-[22px] w-auto shrink-0" />
                   <input
@@ -103,7 +103,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
                     {busy ? "Checking…" : "Redeem"}
                   </button>
                 </div>
-                {err && <p role="alert" className="mt-3 text-[14px] text-red-300">{err}</p>}
+                {err && <p role="alert" className="mt-3 text-[14px] text-[#FF9AA5]">{err}</p>}
                 {!!info?.codes.length && (
                   <div className="mt-5 border-t border-line pt-4">
                     <h3 className="text-[14px]">Early codes for your rank</h3>
