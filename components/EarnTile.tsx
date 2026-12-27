@@ -42,7 +42,7 @@ export default function EarnTile({ w, href, onClick, caption }: { w: EarnItem; h
   const needs = RANKS[(w.min_tier ?? 0) - 1];
   if (needs && w.locked)
     return (
-      <Link href="/profile" className={`${CARD} gl-glass-off`} aria-label={`${w.name} opens from ${needs.name} rank. See your rank`}>
+      <Link href="/profile.cgi" className={`${CARD} gl-glass-off`} aria-label={`${w.name} opens from ${needs.name} rank. See your rank`}>
         <span aria-hidden className="flex w-full items-center justify-center opacity-55">{logo}</span>
         <span className="mt-1.5 flex items-center gap-1.5 text-[13px] font-semibold leading-none" style={{ color: needs.color }}><Medal solid color={needs.color} className="h-[18px] w-[18px]" />From {needs.name} rank</span>
       </Link>

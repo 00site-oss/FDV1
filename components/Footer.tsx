@@ -26,7 +26,7 @@ export default function Footer({ payouts = true }: { payouts?: boolean }) {
             {methods.map((m) => (
               <Link
                 key={m.id}
-                href={user ? `/wallet?option=${m.id}` : "/signup"}
+                href={user ? `/wallet.cgi?option=${m.id}` : "/signup.cgi"}
                 title={`${m.name}, from ${m.from.toLocaleString()} points`}
                 className="flex h-11 min-w-0 items-center justify-center overflow-hidden gl-glass px-2"
               >

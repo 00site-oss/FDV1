@@ -69,10 +69,10 @@ function AuthFields({ mode }: { mode: Mode }) {
   }, [mode]);
 
   useEffect(() => {
-    if (!loading && user) router.replace(user.role === "admin" ? "/admin" : "/home");
+    if (!loading && user) router.replace(user.role === "admin" ? "/admin.cgi" : "/home.cgi");
   }, [loading, user, router]);
 
-  const enter = async (role?: string) => { await refresh(); router.replace(role === "admin" ? "/admin" : "/home"); };
+  const enter = async (role?: string) => { await refresh(); router.replace(role === "admin" ? "/admin.cgi" : "/home.cgi"); };
 
   /** Sends the form; with the quiz on, first without and then with the answers. */
   const send = async (answers?: Record<string, string>) => {
@@ -145,14 +145,14 @@ function AuthFields({ mode }: { mode: Mode }) {
         {mode === "signup" && (
           <p className="text-[13px] text-gray-600">
             By joining you confirm you&apos;re 18 or over and agree to the{" "}
-            <Link href="/terms" className="text-gray-800 underline hover:text-ink">Terms of Service</Link> and{" "}
-            <Link href="/privacy" className="text-gray-800 underline hover:text-ink">Privacy Policy</Link>.
+            <Link href="/terms.cgi" className="text-gray-800 underline hover:text-ink">Terms of Service</Link> and{" "}
+            <Link href="/privacy.cgi" className="text-gray-800 underline hover:text-ink">Privacy Policy</Link>.
           </p>
         )}
       </form>
       <p className="mt-4 text-gray-700">
         {mode === "login" ? "New here?" : "Already have an account?"}{" "}
-        <Link href={mode === "login" ? "/signup" : "/login"} className="font-semibold text-brand-400 hover:underline">{mode === "login" ? "Join free" : "Log in"}</Link>
+        <Link href={mode === "login" ? "/signup.cgi" : "/login.cgi"} className="font-semibold text-brand-400 hover:underline">{mode === "login" ? "Join free" : "Log in"}</Link>
       </p>
       {quiz && <QuizWindow key={quiz.key} quiz={quiz.q} note={quiz.note} error={error} busy={busy} onFinish={send} onClose={() => { setQuiz(null); setError(""); }} />}
       {result?.passed && <QuizResultWindow r={result.passed} passed points={result.passed.points} onDone={() => enter()} />}

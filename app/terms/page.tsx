@@ -68,5 +68,5 @@ const SECTIONS: LegalSection[] = [
 ];
 
 export default function Page() {
-  return <Legal href="/terms" updated="December 25, 2026" intro="These are the rules for using FlyDollar. By creating an account or using the site, you agree to them." sections={SECTIONS} />;
+  return <Legal href="/terms.cgi" updated="December 25, 2026" intro="These are the rules for using FlyDollar. By creating an account or using the site, you agree to them." sections={SECTIONS} />;
 }

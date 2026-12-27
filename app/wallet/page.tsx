@@ -53,7 +53,7 @@ function CashOut() {
     setAmount("");
     setAccount("");
     setCents(null);
-    if (picked) router.replace("/wallet", { scroll: false }); // so the same option in the cash-out row works again
+    if (picked) router.replace("/wallet.cgi", { scroll: false }); // so the same option in the cash-out row works again
   };
 
   if (!w) return <AppShell title="Cash out"><p className="text-[14px] text-gray-500">Loading…</p></AppShell>;
@@ -115,7 +115,7 @@ function CashOut() {
   return (
     <AppShell title="Cash out">
       {msg && (
-        <p className={`mb-3 rounded-[2px] px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-[#7A1526]/70 text-[#FFD5DA]"}`}>{msg.text} {msg.ok && <Link href="/profile" className="font-semibold underline">Open Profile</Link>}</p>
+        <p className={`mb-3 rounded-[2px] px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-[#7A1526]/70 text-[#FFD5DA]"}`}>{msg.text} {msg.ok && <Link href="/profile.cgi" className="font-semibold underline">Open Profile</Link>}</p>
       )}
 
       <section id="request" className="scroll-mt-[48px] md:scroll-mt-[98px]">
@@ -232,7 +232,7 @@ function GiftResult({ m, r, onClose }: { m: Method; r: Gift; onClose: () => void
         <h2 className="mt-4 text-[22px] leading-tight text-[#FFB3BA]">Declined</h2>
         <p className="mt-2 text-gray-700">{r.declined} No points were taken.</p>
         {r.short
-          ? <Link href="/home" className="fd-btn mt-5 block w-full py-2.5 text-center text-[15px]">Earn more points</Link>
+          ? <Link href="/home.cgi" className="fd-btn mt-5 block w-full py-2.5 text-center text-[15px]">Earn more points</Link>
           : <button type="button" onClick={onClose} className="fd-btn mt-5 w-full py-2.5 text-[15px]">Close</button>}
       </Dialog>
     );
@@ -242,7 +242,7 @@ function GiftResult({ m, r, onClose }: { m: Method; r: Gift; onClose: () => void
       <h2 className="mt-4 text-[22px] leading-tight">Your {r.face} gift card is ready</h2>
       <div className="mt-4"><CopyCode code={r.code} /></div>
       <p className="mt-3 text-gray-700">The code is also saved in your Profile.</p>
-      <Link href="/profile" className="fd-btn mt-5 block w-full py-2.5 text-center text-[15px]">Open Profile</Link>
+      <Link href="/profile.cgi" className="fd-btn mt-5 block w-full py-2.5 text-center text-[15px]">Open Profile</Link>
     </Dialog>
   );
 }

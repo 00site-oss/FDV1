@@ -5,8 +5,8 @@ import Shell from "./Shell";
 export type LegalSection = { title: string; body: (string | string[])[] }; // a string is a paragraph, an array a list
 
 const PAGES = [
-  { href: "/terms", label: "Terms of Service" },
-  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms.cgi", label: "Terms of Service" },
+  { href: "/privacy.cgi", label: "Privacy Policy" },
 ];
 
 export const LegalLinks = ({ className = "" }: { className?: string }) => (

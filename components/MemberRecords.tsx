@@ -89,7 +89,7 @@ export default function MemberRecords() {
                         <span className="mt-1.5 flex flex-wrap items-center gap-2">
                           <code className="rounded bg-black/30 px-1.5 py-0.5 break-all sm:px-2 font-mono text-[11px] font-bold text-amber-200 sm:text-[14px]">{x.code}</code>
                           {x.code_used ? (
-                            <Link href="/game" className="text-[14px] font-bold text-emerald-400 hover:underline">Redeemed. Play</Link>
+                            <Link href="/game.cgi" className="text-[14px] font-bold text-emerald-400 hover:underline">Redeemed. Play</Link>
                           ) : (
                             <button type="button" disabled={busy} onClick={() => redeem(x.code!)} className="fd-btn px-4 py-1 text-[13px]">
                               Redeem
@@ -108,7 +108,7 @@ export default function MemberRecords() {
 
       <Drop title="Points history">
         {w.history.length === 0 ? (
-          <p className="text-[14px] text-gray-600">Nothing yet. <Link href="/home" className="text-brand-400 hover:underline">Start earning</Link></p>
+          <p className="text-[14px] text-gray-600">Nothing yet. <Link href="/home.cgi" className="text-brand-400 hover:underline">Start earning</Link></p>
         ) : (
           <ul className="divide-y divide-line text-[14px]">
             {w.history.map((h) => (

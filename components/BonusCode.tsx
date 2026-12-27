@@ -65,7 +65,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/credits-word.png" alt="FlyDollar Credits" className="mt-3 h-5 w-auto" />
                   <p className="mt-2 text-[14px] text-gray-700">added. Use them to play the FlyDollar game.</p>
-                  <a href="/game" className="fd-btn mt-5 block w-full py-2.5 text-[15px]">Play now</a>
+                  <a href="/game.cgi" className="fd-btn mt-5 block w-full py-2.5 text-[15px]">Play now</a>
                 </>
               ) : (
                 <>
