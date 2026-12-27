@@ -139,18 +139,18 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       {/* title bar */}
-      <div className="relative flex items-center gap-2 gl-title px-3">
+      <div className="relative flex items-center gap-2 bg-navy text-white px-3">
         {tabs}
-        <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-[#8FE9FF]">
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+        <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-navy-text">
+          <span className="h-2 w-2 rounded-full bg-[#2FCB80]" />
           {state ? `${state.online.toLocaleString()} online` : "…"}
         </span>
         <div className="relative">
-          <button type="button" onClick={() => setMenu((v) => !v)} aria-expanded={menu} className="py-1 pl-1 text-[13px] font-medium text-brand-400 hover:underline">
+          <button type="button" onClick={() => setMenu((v) => !v)} aria-expanded={menu} className="py-1 pl-1 text-[13px] font-medium text-white underline-offset-2 hover:underline">
             Rules
           </button>
           {menu && (
-            <div className="absolute right-0 top-10 z-20 gl-win w-64 p-4 text-[13px]" onMouseLeave={() => setMenu(false)}>
+            <div className="absolute right-0 top-10 z-20 fd-win w-64 p-4 text-[13px] text-ink" onMouseLeave={() => setMenu(false)}>
               <p className="font-bold text-ink">Chat rules</p>
               <ol className="mt-2 list-decimal space-y-1 pl-5 text-gray-700">
                 <li>Be nice to each other.</li>
@@ -178,7 +178,7 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
               stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
               if (stick.current) setUnseen(0);
             }}
-            className="fd-scroll relative flex min-h-[220px] flex-[1_1_0px] flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-3"
+            className="relative flex min-h-[220px] flex-[1_1_0px] flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-3"
           >
             {msgs.length === 0 && <p className="text-gray-500">No messages yet. Say hello!</p>}
             {msgs.map((m) => (
@@ -212,13 +212,13 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
           )}
 
           {/* message box */}
-          <div className="gl-foot border-t gl-line">
-            {err && <p role="alert" className="px-3.5 pt-2 text-[#FFB3BA]">{err}</p>}
+          <div className="border-t border-line">
+            {err && <p role="alert" className="px-3.5 pt-2 text-bad">{err}</p>}
             {!state.canPost ? (
               <p className="px-3.5 py-3 text-gray-700">{state.reason || "You can't post right now."}</p>
             ) : (
               <form onSubmit={send} className="relative flex gap-2 p-2">
-                <div className="flex min-w-0 flex-1 overflow-hidden gl-field">
+                <div className="flex min-w-0 flex-1 overflow-hidden fd-field">
                 <input
                   ref={input}
                   value={text}
@@ -228,11 +228,11 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
                   placeholder="Write a message"
                   className="h-10 min-w-0 flex-1 bg-transparent pl-3 text-[16px] text-ink outline-none md:text-[14px]"
                 />
-                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji} className="px-2.5 text-[20px] leading-none text-gray-700 hover:text-gold">☺</button>
+                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji} className="px-2.5 text-[20px] leading-none text-gray-700 hover:text-link">☺</button>
                 </div>
                 <SendButton disabled={busy || !text.trim()} />
                 {emoji && (
-                  <div className="absolute bottom-[58px] right-1 z-20 grid w-[232px] grid-cols-6 gl-win p-1.5">
+                  <div className="absolute bottom-[58px] right-1 z-20 grid w-[232px] grid-cols-6 fd-win p-1.5">
                     <button
                       type="button"
                       disabled={!state.canFly}
@@ -242,7 +242,7 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
                     >
                       <FlyEmoji className={state.canFly ? "" : "opacity-40"} />
                       {!state.canFly && (
-                        <svg viewBox="0 0 24 24" aria-hidden className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 text-gold" fill="currentColor"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v11H5V10zm3 0h6V8a3 3 0 0 0-6 0z" /></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 text-good" fill="currentColor"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v11H5V10zm3 0h6V8a3 3 0 0 0-6 0z" /></svg>
                       )}
                     </button>
                     {EMOJI.map((e) => (
@@ -283,23 +283,23 @@ function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; st
   const rank = RANKS[m.tier - 1];
   return (
     <div className="group relative flex items-start">
-      <span className="flex h-[38px] shrink-0 items-center gl-row border border-[#0B121B] p-[3px]">
-        <button type="button" onClick={onUser} aria-label={`Profile of ${m.name}`} className={`flex h-[30px] w-[32px] items-center justify-center rounded-[2px] font-head text-[15px] font-bold text-white transition-[filter] hover:brightness-110 ${owner ? "gl-ava-logo" : "gl-ava"}`}>
+      <span className="flex h-[38px] shrink-0 items-center rounded-[10px] border border-line p-[3px]">
+        <button type="button" onClick={onUser} aria-label={`Profile of ${m.name}`} className={`flex h-[30px] w-[32px] items-center justify-center text-[15px] transition-opacity hover:opacity-85 fd-ava ${owner ? "fd-ava-logo" : ""}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {owner ? <img src="/mark.svg" alt="" className="h-[16px] w-auto" /> : m.name.trim().charAt(0).toUpperCase()}
         </button>
         <span title={owner ? "Owner" : rank ? `${rank.name} rank` : "No rank"} className="flex w-[30px] items-center justify-center">
-          {owner ? <svg viewBox="0 0 24 24" role="img" aria-label="Owner" className="h-[19px] w-[19px]" fill="#FFC53D" stroke="#FFF0B8" strokeWidth=".8"><path d="m12 2.5 2.9 6.3 6.9.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z" /></svg> : rank ? <Medal solid color={rank.color} className="h-[21px] w-[21px]" /> : null}
+          {owner ? <svg viewBox="0 0 24 24" role="img" aria-label="Owner" className="h-[19px] w-[19px]" fill="#F0A32A" stroke="#B57A0A" strokeWidth=".8"><path d="m12 2.5 2.9 6.3 6.9.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z" /></svg> : rank ? <Medal solid color={rank.color} className="h-[21px] w-[21px]" /> : null}
         </span>
       </span>
-      <span className="flex h-[38px] w-[36px] shrink-0 items-center justify-center border-t border-[#365270]/70"><Flag code={m.country} className="h-[14px] w-[20px]" /></span>
-      <p className={`min-h-[38px] min-w-0 flex-1 break-words border-l border-t border-[#365270]/70 py-[8px] pl-2.5 pr-1 leading-[1.45] ${pingsMe ? "bg-white/15" : ""}`}>
-        <button type="button" onClick={onUser} className={`mr-1.5 font-bold hover:underline ${owner ? "text-[#FFA04A]" : "text-white"}`}>{m.name}</button>
-        {m.chatRole === "mod" && <span className="mr-1.5 text-[12px] font-semibold text-gold">Mod</span>}
+      <span className="flex h-[38px] w-[34px] shrink-0 items-center justify-center"><Flag code={m.country} className="h-[14px] w-[20px]" /></span>
+      <p className={`min-h-[38px] min-w-0 flex-1 break-words rounded-lg py-[8px] pl-1.5 pr-1 leading-[1.45] ${pingsMe ? "bg-[#FFF1D2]" : ""}`}>
+        <button type="button" onClick={onUser} className={`mr-1.5 font-bold hover:underline ${owner ? "text-red-dark" : "text-ink"}`}>{m.name}</button>
+        {m.chatRole === "mod" && <span className="mr-1.5 text-[12px] font-semibold text-good">Mod</span>}
         {staff && m.muted && <span className="mr-1.5 text-[12px] text-gray-600">(muted)</span>}
         {highlight(m.body)}
       </p>
-      <time dateTime={m.created_at} className="pointer-events-none absolute -top-2.5 right-0 z-10 rounded-[2px] border border-[#395B7E] bg-[#203349] px-2 py-0.5 text-[12px] opacity-0 transition-opacity group-hover:opacity-100">{new Date(m.created_at).toLocaleString()}</time>
+      <time dateTime={m.created_at} className="pointer-events-none absolute -top-2.5 right-0 z-10 rounded-lg bg-navy text-white px-2 py-0.5 text-[12px] opacity-0 transition-opacity group-hover:opacity-100">{new Date(m.created_at).toLocaleString()}</time>
     </div>
   );
 }
@@ -308,7 +308,7 @@ function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; st
 function highlight(body: string) {
   return body.split(/(:fly:|@[\p{L}\p{N}_.\-]{2,40})/gu).map((part, i) =>
     part === FLY ? <FlyEmoji key={i} />
-    : part.startsWith("@") ? <span key={i} className="font-semibold text-gold">{part}</span> : <React.Fragment key={i}>{part}</React.Fragment>
+    : part.startsWith("@") ? <span key={i} className="font-semibold text-good">{part}</span> : <React.Fragment key={i}>{part}</React.Fragment>
   );
 }
 
@@ -318,9 +318,9 @@ function Locked({ score }: { score: number }) {
   return (
     <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center px-6 py-6 text-center">
       <Medal solid color={need.color} className="h-14 w-14" />
-      <p className="mt-3 font-head text-[17px] font-bold leading-tight">Chat is for {need.name} and higher</p>
-      <span aria-hidden className="mt-4 block h-2 w-full max-w-[220px] overflow-hidden rounded-full bg-[#08192F]">
-        <span className="block h-full rounded-full bg-gold-note" style={{ width: `${Math.min(100, Math.round((score / need.at) * 100))}%` }} />
+      <p className="mt-3 text-[17px] font-bold leading-tight">Chat is for {need.name} and higher</p>
+      <span aria-hidden className="mt-4 block h-2 w-full max-w-[220px] overflow-hidden rounded-full bg-gray-200">
+        <span className="block h-full rounded-full bg-[#F58A2E]" style={{ width: `${Math.min(100, Math.round((score / need.at) * 100))}%` }} />
       </span>
       <p className="mt-2 text-[14px] text-gray-700">You have {score} of {need.at} rank points. Get credited for offers to reach {need.name}.</p>
       <Link href="/profile.cgi" className="fd-btn mt-4 px-5 py-2 text-[14px]">See your rank</Link>

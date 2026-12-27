@@ -77,25 +77,25 @@ export default function QuizAdmin({ act, tick }: SectionProps) {
                 <span className="w-5 shrink-0 text-gray-500">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{q.text || "New question"}</p>
-                  <p className="truncate text-[13px] text-gold">{q.options.find((o) => o.id === q.correct)?.text || "No answer yet"}</p>
+                  <p className="truncate text-[13px] text-good">{q.options.find((o) => o.id === q.correct)?.text || "No answer yet"}</p>
                 </div>
                 <button type="button" className={btn2} aria-expanded={open === q.id} onClick={() => setOpen(open === q.id ? null : q.id)}>{open === q.id ? "Close" : "Edit"}</button>
               </div>
               {open === q.id && (
-                <div className={`space-y-3 border-t ${HAIR} bg-deep px-4 py-4`}>
+                <div className={`space-y-3 border-t ${HAIR} bg-soft px-4 py-4`}>
                   <label className={label}>Question<input className={`${input} mt-1`} maxLength={300} value={q.text} onChange={(e) => setQ(q.id, { text: e.target.value })} /></label>
                   <fieldset>
                     <legend className={label}>Answers (mark the right one, they&apos;re shown in random order)</legend>
                     <div className="mt-1 space-y-2">
                       {q.options.map((o, j) => (
                         <div key={o.id} className="flex items-center gap-2.5">
-                          <input type="radio" name={`right-${q.id}`} aria-label={`Answer ${j + 1} is right`} checked={q.correct === o.id} onChange={() => setQ(q.id, { correct: o.id })} className="h-4 w-4 shrink-0 accent-[#FF8A1E]" />
+                          <input type="radio" name={`right-${q.id}`} aria-label={`Answer ${j + 1} is right`} checked={q.correct === o.id} onChange={() => setQ(q.id, { correct: o.id })} className="h-4 w-4 shrink-0" />
                           <input aria-label={`Answer ${j + 1}`} className={input} maxLength={200} value={o.text} onChange={(e) => setQ(q.id, { options: q.options.map((x) => (x.id === o.id ? { ...x, text: e.target.value } : x)) })} />
                           <button type="button" aria-label={`Remove answer ${j + 1}`} disabled={q.options.length <= 2 || q.correct === o.id} title={q.correct === o.id ? "Mark another answer as right first" : undefined} className={`${danger} !px-2 disabled:opacity-30`} onClick={() => setQ(q.id, { options: q.options.filter((x) => x.id !== o.id) })}>Remove</button>
                         </div>
                       ))}
                     </div>
-                    {q.options.length < 6 && <button type="button" className="mt-2 text-[13px] font-semibold text-brand-400 hover:underline" onClick={() => setQ(q.id, { options: [...q.options, { id: newId(), text: "" }] })}>Add answer</button>}
+                    {q.options.length < 6 && <button type="button" className="mt-2 text-[13px] font-semibold text-link hover:underline" onClick={() => setQ(q.id, { options: [...q.options, { id: newId(), text: "" }] })}>Add answer</button>}
                   </fieldset>
                   <label className={label}>Explanation (shown after the quiz)<textarea rows={2} className={`${input} mt-1`} maxLength={600} value={q.explain} onChange={(e) => setQ(q.id, { explain: e.target.value })} /></label>
                   <div className="flex flex-wrap items-center gap-2">

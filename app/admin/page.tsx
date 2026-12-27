@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
-import { SideInside, sideLook } from "@/components/NavTabs";
+import NavIcon from "@/components/NavIcon";
 import { api } from "@/lib/client";
 import { type Act, type SectionProps } from "@/components/admin/ui";
 import Offerwalls from "@/components/admin/Offerwalls";
@@ -30,7 +30,7 @@ const MENU: { title: string; items: Section[] }[] = [
   { title: "Earnings", items: [
     { id: "offerwalls", icon: "offers", label: "Offerwalls", View: Offerwalls },
     { id: "conversions", icon: "coins", label: "Conversions", View: Conversions },
-    { id: "postbacks", icon: "surveys", label: "Postback log", View: Postbacks },
+    { id: "postbacks", icon: "log", label: "Postback log", View: Postbacks },
   ] },
   { title: "Set-up", items: [
     { id: "quiz", icon: "how", label: "Sign-up quiz", View: QuizAdmin },
@@ -93,13 +93,14 @@ export default function AdminPage() {
     <AppShell
       admin
       side={ALL.map((s) => (
-        <button key={s.id} type="button" aria-current={s.id === id ? "page" : undefined} onClick={() => open(s.id)} className={`${sideLook(s.id === id)} !h-[42px]`}>
-          <SideInside icon={s.icon} label={s.label} />
-          {!!todo[s.id] && <span className="rounded-[2px] bg-brand-600 px-1.5 text-[12px] font-semibold leading-[18px] text-white">{todo[s.id]}</span>}
+        <button key={s.id} type="button" aria-current={s.id === id ? "page" : undefined} onClick={() => open(s.id)} className={`flex h-[42px] w-full items-center gap-3 rounded-lg px-3 text-left font-semibold ${s.id === id ? "bg-navy text-white" : "text-gray-700 hover:bg-gray-100"}`}>
+          <NavIcon name={s.icon} className="h-5 w-5" />
+          <span className="min-w-0 flex-1 truncate">{s.label}</span>
+          {!!todo[s.id] && <span className="rounded-full bg-red px-2 text-[12px] font-semibold leading-[18px] text-white">{todo[s.id]}</span>}
         </button>
       ))}
     >
-      <select aria-label="Admin section" value={id} onChange={(e) => open(e.target.value)} className="gl-field mb-3 h-11 w-full px-3 text-[16px] font-semibold md:hidden">
+      <select aria-label="Admin section" value={id} onChange={(e) => open(e.target.value)} className="fd-field mb-4 h-11 w-full px-3 text-[16px] font-semibold md:hidden">
         {MENU.map((g) => (
           <optgroup key={g.title} label={g.title}>
             {g.items.map((s) => <option key={s.id} value={s.id}>{s.label}{todo[s.id] ? ` (${todo[s.id]})` : ""}</option>)}
@@ -110,7 +111,7 @@ export default function AdminPage() {
       <div><View act={act} tick={tick} /></div>
 
       {msg && (
-        <div role={msg.ok ? "status" : "alert"} className={`fixed bottom-[76px] left-4 right-4 z-40 flex items-start gap-3 rounded-[2px] px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,.5)] md:bottom-6 md:left-auto md:right-6 md:max-w-[420px] ${msg.ok ? "bg-gold-note text-gold-ink" : "bg-[#FFD9DD] text-[#5A0A16]"}`}>
+        <div role={msg.ok ? "status" : "alert"} className={`fixed bottom-[76px] left-4 right-4 z-40 flex items-start gap-3 rounded-[10px] px-4 py-3 shadow-[0_8px_24px_rgba(12,22,50,.3)] md:bottom-6 md:left-auto md:right-6 md:max-w-[420px] ${msg.ok ? "bg-navy text-white" : "bg-bad text-white"}`}>
           <p className="min-w-0 flex-1 break-words font-medium">{msg.text}</p>
           <button type="button" onClick={() => setMsg(null)} className="font-semibold underline">Close</button>
         </div>

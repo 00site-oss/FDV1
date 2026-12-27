@@ -2,8 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { SITE_HOST, hostOf, isOfficial, plainCfn } from "@/lib/site";
-import PageTitle from "./PageTitle";
-import RowArrow from "./RowArrow";
+import NavIcon from "./NavIcon";
 import Shell from "./Shell";
 import { useStats } from "./useStats";
 
@@ -27,16 +26,15 @@ export default function Authenticity() {
   }, []);
 
   return (
-    <Shell>
-      <PageTitle>Authenticity</PageTitle>
+    <Shell title="Authenticity" sub={`How to be sure you are on the real FlyDollar: ${SITE_HOST}`}>
       {from && (
-        <p role="alert" className="mb-3 border border-[#FF6B7A] bg-[#5A1020] px-4 py-3">
+        <p role="alert" className="mb-4 rounded-[14px] bg-[#FBE3E6] px-5 py-4 text-bad">
           <b>You came from {from}. That address is not FlyDollar.</b> If it looked like our site, it is a copy: don&apos;t log in there. You are on the real site now.
         </p>
       )}
 
-      <section aria-label="Certificate" className="gl-win p-1.5">
-        <div className="relative overflow-hidden border border-[#6A7077] px-4 py-5 md:px-6">
+      <section aria-label="Certificate" className="fd-card overflow-hidden">
+        <div className="relative overflow-hidden px-5 py-6 md:px-[26px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mark.svg" alt="" className="pointer-events-none absolute -bottom-8 -right-6 w-[190px] -rotate-12 opacity-[.08]" />
           <div className="relative flex items-center gap-4 border-b border-line pb-4">
@@ -48,27 +46,27 @@ export default function Authenticity() {
             </div>
           </div>
           <dl className="relative mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-            <Line k="Certificate number"><span className="font-mono text-[19px] font-bold text-gold">{!stats ? "…" : cert ? `CFN# ${cert.cfn}` : "Not published yet"}</span></Line>
+            <Line k="Certificate number"><span className="font-mono text-[19px] font-bold ">{!stats ? "…" : cert ? `CFN# ${cert.cfn}` : "Not published yet"}</span></Line>
             <Line k="Only real address">{SITE_HOST}</Line>
             <Line k="Owner">FlyDollar</Line>
             {cert?.issued && <Line k="Issued">{new Date(`${cert.issued}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" })}</Line>}
           </dl>
-          <p className="relative mt-5 inline-block border-2 border-[#E0364B] px-3 py-1 font-head text-[15px] uppercase tracking-[.06em] text-[#FF8593]">Copying prohibited</p>
+          <p className="relative mt-5 inline-block rounded-lg border-2 border-red px-3 py-1 text-[15px] font-bold text-red-dark">Copying prohibited</p>
           <p className="relative mt-2 max-w-[62ch] text-[13px] text-gray-600">The FlyDollar name, logo, pages and this certificate may not be copied or used on another site. The number is only valid together with our address.</p>
         </div>
       </section>
 
       <Check cfn={cert?.cfn} loading={!stats} />
 
-      <h2 className="gl-title -mx-3 mt-4 flex md:-mx-4"><span className="gl-head px-3 py-1.5 text-[17px] md:px-4 md:pr-8">How to spot a copy</span></h2>
-      <div className="-mx-3 -mb-3 md:-mx-4 md:-mb-4">
+      <section className="fd-card mt-5 px-5 py-5 md:px-[26px]">
+        <h2 className="mb-2 text-[21px] leading-tight">How to spot a copy</h2>
         {TIPS.map((t) => (
-          <details key={t.q} className="group">
-            <summary className="gl-row flex min-h-[38px] cursor-pointer list-none items-center gap-3 px-3 py-1.5 text-[16px] md:px-4 [&::-webkit-details-marker]:hidden"><RowArrow />{t.q}</summary>
-            <p className="max-w-[72ch] px-3 py-2.5 text-gray-700 md:px-4">{t.a}</p>
+          <details key={t.q} className="group border-t border-line">
+            <summary className="flex min-h-[50px] cursor-pointer list-none items-center justify-between gap-4 py-2 text-[16px] font-semibold hover:text-link [&::-webkit-details-marker]:hidden">{t.q}<NavIcon name="down" className="h-5 w-5 text-gray-500 transition-transform group-open:rotate-180" /></summary>
+            <p className="max-w-[72ch] pb-4 text-gray-700">{t.a}</p>
           </details>
         ))}
-      </div>
+      </section>
     </Shell>
   );
 }
@@ -90,15 +88,15 @@ function Check({ cfn, loading }: { cfn?: string; loading: boolean }) {
     else setR({ ok: false, text: cfn ? "That is not our number or address." : "That is not our address." });
   };
   return (
-    <form onSubmit={check} className="mt-4">
+    <form onSubmit={check} className="fd-card mt-5 px-5 py-5 md:px-[26px]">
       <label className="block font-semibold">
         Check a site or a CFN#
         <span className="mt-1 flex gap-2">
-          <input value={text} onChange={(e) => { setText(e.target.value); setR(null); }} maxLength={300} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="Paste its address or number" className="gl-field h-10 min-w-0 flex-1 px-3 text-[16px] font-normal outline-none md:text-[15px]" />
-          <button disabled={!text.trim() || loading} className="gl-key px-6 text-[15px]">Check</button>
+          <input value={text} onChange={(e) => { setText(e.target.value); setR(null); }} maxLength={300} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="Paste its address or number" className="fd-field h-[46px] min-w-0 flex-1 px-3 text-[16px] font-normal outline-none md:text-[15px]" />
+          <button disabled={!text.trim() || loading} className="fd-btn2 px-6 text-[15px]">Check</button>
         </span>
       </label>
-      {r && <p role="status" className={`mt-2 break-words px-3 py-2 font-semibold ${r.ok ? "bg-emerald-500/20 text-emerald-300" : "bg-[#7A1526]/70 text-[#FFD5DA]"}`}>{r.text}</p>}
+      {r && <p role="status" className={`mt-2 break-words rounded-lg px-3.5 py-2.5 font-semibold ${r.ok ? "bg-good/10 text-good" : "bg-bad/10 text-bad"}`}>{r.text}</p>}
     </form>
   );
 }

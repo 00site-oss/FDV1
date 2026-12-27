@@ -1,49 +1,25 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: [
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ["./app/**/*.{js,ts,jsx,tsx,mdx}", "./components/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
-      // Night look: glossy dark blue panels with steel lines over the background picture. Orange for actions, money and links.
+      // Navy on top, white cards on a light page. The logo's red is only for the main button and what's new.
       colors: {
-        bg: "#070C18", // behind everything
-        deep: "rgba(6,18,37,.5)", // inputs, opened settings
-        panel: { DEFAULT: "rgba(11,30,56,.9)", dark: "rgba(8,22,44,.62)", on: "#1A395D" }, // main, cards, selected
-        pop: "#0D213C", // menus and windows that lie over the page (solid)
-        line: "rgba(57,101,145,.6)", // borders and dividers
-        seam: "#365270", // drawn lines and frames
-        field: "#375879", // text field borders
-        ink: "#E6ECF6", // main text
-        gold: { DEFAULT: "#FFC876", note: "#FFB04D", ink: "#452000" }, // money, links and highlights
-        pine: "#0B1D36", // notes and picked options
-        brand: {
-          400: "#FFC06A", // links
-          500: "#FF9A3D", // active marks
-          600: "#EF6C17", // counters
-        },
-        // Neutrals tinted to the blue: low = subtle fills, high = light text.
-        gray: {
-          50: "rgba(220,234,252,.06)",
-          100: "rgba(220,234,252,.12)",
-          200: "rgba(200,220,245,.2)",
-          300: "#6C8DB5",
-          400: "#A9BEDB",
-          500: "#AFC0D8",
-          600: "#BFCDE1",
-          700: "#CFDAE9",
-          800: "#DCE4F0",
-          900: "#E6ECF6",
-        },
-        // "Good news" green.
-        emerald: { 300: "#C9F0DC", 400: "#8FE0B8", 500: "#4FB98A", 600: "#2F8F6B" },
+        bg: "#EEF2F8", // the page
+        soft: "#F4F7FB", // areas inside a card
+        navy: { DEFAULT: "#152347", 2: "#1F3060", 3: "#33467C", text: "#C5D0EA" }, // header, page top, footer; hover; lines and text on it
+        ink: "#14213D", // main text
+        line: "#E1E7F0", // dividers and card borders
+        field: "#B4C0D6", // text field and button borders
+        red: { DEFAULT: "#DB1B33", dark: "#B91328" },
+        link: "#2B51B8",
+        good: "#0B7A4B",
+        bad: "#B4132B",
+        warn: "#8A5600",
+        gray: { 100: "#EEF2F8", 200: "#DCE3EE", 300: "#C2CCDD", 400: "#8894AD", 500: "#64708C", 600: "#56627E", 700: "#44506C", 800: "#2C3856", 900: "#14213D" },
       },
-      fontFamily: {
-        sans: ["var(--font-text)", "Tahoma", "Verdana", "sans-serif"],
-        head: ["var(--font-head)", "Tahoma", "Verdana", "sans-serif"],
-      },
+      fontFamily: { sans: ["var(--font)", "Helvetica Neue", "Arial", "sans-serif"] },
     },
   },
   plugins: [],

@@ -24,7 +24,7 @@ export function Conversions({ tick }: SectionProps) {
                 <td className="whitespace-nowrap">{c.wall}</td>
                 <td>{c.email}</td>
                 <td className="text-[13px] text-gray-600">{c.offer_name && <span className="block text-ink">{c.offer_name}</span>}{c.txn_id}</td>
-                <td className={`text-right font-semibold ${c.points < 0 ? "text-[#FFB3BA]" : c.reversed ? "text-gray-500 line-through" : "text-gold"}`}>{c.points > 0 ? "+" : ""}{c.points.toLocaleString()}{c.rank_bonus > 0 && <span className="block text-[12px] font-normal text-gray-500">+{c.rank_bonus.toLocaleString()} rank</span>}</td>
+                <td className={`text-right font-semibold ${c.points < 0 ? "text-bad" : c.reversed ? "text-gray-500 line-through" : "text-good"}`}>{c.points > 0 ? "+" : ""}{c.points.toLocaleString()}{c.rank_bonus > 0 && <span className="block text-[12px] font-normal text-gray-500">+{c.rank_bonus.toLocaleString()} rank</span>}</td>
                 <td className="text-right">{c.usd !== null ? `$${c.usd.toFixed(2)}` : "–"}</td>
               </tr>
             ))}
@@ -60,7 +60,7 @@ export function Postbacks({ act, tick }: SectionProps) {
                 ))}
               </div>
               <details className="mt-1 text-[13px] text-gray-500">
-                <summary className="cursor-pointer hover:text-gold">Data received</summary>
+                <summary className="cursor-pointer hover:text-link">Data received</summary>
                 <code className="mt-1 block break-all">{l.query}</code>
                 <span className="mt-1 block">From {l.ip || "an unknown IP"}</span>
               </details>

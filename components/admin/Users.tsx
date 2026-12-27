@@ -43,8 +43,8 @@ export default function Users({ act, tick }: SectionProps) {
                     {u.chat_role === "mod" && <Status tone="good">Moderator</Status>}
                   </p>
                   <p className="break-all text-[13px] text-gray-500">{u.email}, #{u.id}</p>
-                  {u.flag && <p className="text-[13px] text-[#FFC76B]">{u.flag_note}</p>}
-                  {u.completion < COMPLETION_MIN && <p className="text-[13px] text-[#FFC76B]">Completion rate {u.completion}%, below {COMPLETION_MIN}%{!u.banned && ". You can suspend this account."}</p>}
+                  {u.flag && <p className="text-[13px] text-warn">{u.flag_note}</p>}
+                  {u.completion < COMPLETION_MIN && <p className="text-[13px] text-warn">Completion rate {u.completion}%, below {COMPLETION_MIN}%{!u.banned && ". You can suspend this account."}</p>}
                 </div>
                 <dl className="grid w-full grid-cols-4 gap-x-4 sm:w-[300px]">
                   <Figure k="Balance">{num(u.balance)}</Figure>
@@ -74,7 +74,7 @@ function Manage({ u, act }: { u: AUser; act: SectionProps["act"] }) {
   );
   const row = "flex items-center justify-between gap-3";
   return (
-    <div className={`grid gap-x-8 gap-y-5 border-t ${HAIR} bg-deep px-4 py-4 lg:grid-cols-2`}>
+    <div className={`grid gap-x-8 gap-y-5 border-t ${HAIR} bg-soft px-4 py-4 lg:grid-cols-2`}>
       <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await patch({ adjust: Number(points), reason }, "Points adjusted.")) { setPoints(""); setReason(""); } }}>
         <p className="font-semibold">Adjust points</p>
         <div className="grid grid-cols-[110px_minmax(0,1fr)] gap-2">

@@ -7,9 +7,9 @@
 export const RANK_MAX = { credited: 50, completion: 30, quality: 20 };
 export const RANK_TOP = RANK_MAX.credited + RANK_MAX.completion + RANK_MAX.quality; // 100
 export const RANKS = [
-  { name: "Silver", at: 55, color: "#C9D3E6" },
-  { name: "Gold", at: 75, color: "#F0C963" },
-  { name: "Platinum", at: 85, color: "#8FE3EE" },
+  { name: "Silver", at: 55, color: "#71819B" },
+  { name: "Gold", at: 75, color: "#B57A0A" },
+  { name: "Platinum", at: 85, color: "#1B7F95" },
 ];
 
 /** Lowest tier that can use the chat (1 = Silver). Moderators and the owner always can. */

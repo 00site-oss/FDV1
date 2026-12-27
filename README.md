@@ -169,13 +169,12 @@ program, extend `COPIERS`. A production build opens only on the real address: fo
 
 ## Look
 
-Every page uses the same frame, `components/Shell.tsx`: a dark grey bar on top, the LIVE line, the menu down the left side
-and the page beside it, like older workshop software. On phones the menu is at the bottom. The look is dark (night colours
-only, no light version). Colours are named in `tailwind.config.ts`; the surfaces are the `.gl-…` classes in
-`app/globals.css` (`.gl-side` menu buttons, `.gl-title` and `.gl-head` title bars, `.gl-row` list rows, `.gl-glass` cards, `.gl-key` grey buttons, `.gl-field` text boxes, `.gl-win` windows).
-All text uses PT Sans (`app/fonts`, loaded in `app/layout.tsx`). The picture `public/background.webp` fills the whole screen.
+Every page uses the same frame, `components/Shell.tsx`: a navy header with the menu, the LIVE line, the page title on navy and
+white cards on a light page. On phones the menu is at the bottom (`components/BottomNav.tsx`). Colours are named in
+`tailwind.config.ts`; the surfaces are the `.fd-…` classes in `app/globals.css` (`.fd-card` cards, `.fd-btn` red buttons,
+`.fd-btn2` outlined buttons, `.fd-field` text boxes, `.fd-pick` choices, `.fd-win` windows). Icons are in `components/NavIcon.tsx`.
+All text uses Instrument Sans (`app/fonts`, loaded in `app/layout.tsx`). The logo has white letters, so it always sits on navy.
 The link preview is `app/opengraph-image.jpg` (same file as `app/twitter-image.jpg`).
 
-The menu is `components/NavTabs.tsx`, with icons from `components/GlossIcon.tsx`.
 The homepage is `components/Landing.tsx`. The logo mark on its own (homepage, log in, 404) is `public/mark.svg`.
 The logo comes from `public/logo.png` (transparent PNG). Replace that file to change it.

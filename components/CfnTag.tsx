@@ -2,7 +2,7 @@
 
 import React from "react";
 import { SITE_URL } from "@/lib/site";
-import GlossIcon from "./GlossIcon";
+import NavIcon from "./NavIcon";
 import { useStats } from "./useStats";
 
 /**
@@ -13,11 +13,11 @@ export default function CfnTag() {
   const cert = useStats()?.certificate;
   if (!cert) return null;
   return (
-    <a href={`${SITE_URL}/authenticity.cgi?tag=1`} title="Check that this is the real FlyDollar" className="gl-key inline-flex items-center gap-2 py-1 pl-1.5 pr-2.5 text-left">
-      <GlossIcon name="admin" className="h-[24px] w-[24px]" />
-      <span>
-        <span className="block text-[10px] uppercase leading-[12px] tracking-[.06em] text-gold">Authentic site</span>
-        <span className="block text-[13px] leading-[15px]">CFN# {cert.cfn}</span>
+    <a href={`${SITE_URL}/authenticity.cgi?tag=1`} title="Check that this is the real FlyDollar" className="inline-flex max-w-full items-center gap-2.5 rounded-lg border border-navy-3 py-1.5 pl-2.5 pr-3.5 text-white transition-colors hover:bg-navy-2">
+      <NavIcon name="admin" className="h-6 w-6 text-[#5BD6A0]" />
+      <span className="min-w-0">
+        <span className="block text-[12px] leading-4 text-navy-text">Authentic site</span>
+        <span className="block break-all text-[13px] font-semibold leading-4">CFN# {cert.cfn}</span>
       </span>
     </a>
   );

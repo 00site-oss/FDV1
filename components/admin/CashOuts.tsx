@@ -42,7 +42,7 @@ export default function CashOuts({ act, tick }: SectionProps) {
           {shown.map((w) => (
             <li key={w.id} className="px-4 py-3">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                <PayoutBadge name={w.method_name} logo={w.credits > 0 ? "flycredits" : w.logo} className="!h-9 !w-[116px] !justify-start !border-0 !bg-transparent !px-0 [&_img]:!max-h-[30px]" />
+                <PayoutBadge name={w.method_name} logo={w.credits > 0 ? "flycredits" : w.logo} className="!h-9 !w-[116px] !justify-start  [&_img]:!max-h-[30px]" />
                 <div className="min-w-[180px] flex-1">
                   <p><b>{w.credits > 0 ? `${num(w.credits)} credit${w.credits === 1 ? "" : "s"}` : w.amount_cents ? money(w.amount_cents, w.currency!) : usd(w.usd_cents)}</b> <span className="text-gray-500">{num(w.points)} points, #{w.id}</span></p>
                   <p className="break-all text-gray-600">{w.name ? `${w.name}, ` : ""}{w.email}</p>
@@ -50,7 +50,7 @@ export default function CashOuts({ act, tick }: SectionProps) {
                 </div>
                 <p className="min-w-[150px] flex-1 break-all">
                   {w.credits > 0 || w.amount_cents ? (w.code ? <span className="font-mono text-[13px]">{w.code}</span> : <span className="text-gray-500">Code made when paid</span>) : (
-                    <>{w.account} <button type="button" onClick={() => navigator.clipboard?.writeText(w.account)} className="text-[13px] font-medium text-brand-400 hover:underline">Copy</button></>
+                    <>{w.account} <button type="button" onClick={() => navigator.clipboard?.writeText(w.account)} className="text-[13px] font-medium text-link hover:underline">Copy</button></>
                   )}
                   <span className="block text-[13px] text-gray-500">{when(w.created_at)}</span>
                 </p>
@@ -63,10 +63,10 @@ export default function CashOuts({ act, tick }: SectionProps) {
                   </div>
                 ) : <Status tone={w.status === "paid" ? "good" : "bad"}>{w.amount_cents ? "Delivered" : w.status === "paid" ? "Paid" : "Rejected"}</Status>}
               </div>
-              {w.status === "pending" && w.auto_state === "check" && <p className="mt-2 rounded-[2px] bg-red-500/15 px-3 py-2 text-[13px] text-[#FFB3BA]">Look in your Plisio account first: this may already be sent. {w.auto_note} If it is there, press Mark paid.</p>}
-              {w.status === "pending" && w.auto_state === "sending" && <p className="mt-1 text-[13px] text-amber-300">LTC is being sent now.</p>}
-              {w.status === "pending" && !w.auto_state && w.auto_note && <p className="mt-1 text-[13px] text-amber-300">Waits for you: {w.auto_note}</p>}
-              {w.note && <p className="mt-1 text-[13px] text-gray-500">Note: {w.note}{w.tx_url && <> <a href={w.tx_url} target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:underline">Transaction</a></>}</p>}
+              {w.status === "pending" && w.auto_state === "check" && <p className="mt-2 rounded-lg bg-bad/10 px-3 py-2 text-[13px] text-bad">Look in your Plisio account first: this may already be sent. {w.auto_note} If it is there, press Mark paid.</p>}
+              {w.status === "pending" && w.auto_state === "sending" && <p className="mt-1 text-[13px] text-warn">LTC is being sent now.</p>}
+              {w.status === "pending" && !w.auto_state && w.auto_note && <p className="mt-1 text-[13px] text-warn">Waits for you: {w.auto_note}</p>}
+              {w.note && <p className="mt-1 text-[13px] text-gray-500">Note: {w.note}{w.tx_url && <> <a href={w.tx_url} target="_blank" rel="noopener noreferrer" className="text-link hover:underline">Transaction</a></>}</p>}
               {ask?.id === w.id && w.status === "pending" && (
                 <form onSubmit={(e) => { e.preventDefault(); confirm(w); }} className="mt-3 flex flex-wrap gap-2">
                   <input autoFocus value={ask.note} onChange={(e) => setAsk({ ...ask, note: e.target.value })} className={`${input} min-w-[200px] flex-1`}

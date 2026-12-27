@@ -25,12 +25,12 @@ export default function RankBar({ score }: { score: number }) {
   return (
     <div className="relative mb-[74px] mt-8">
       {/* the fill has a plain color under the gradient and no role="progressbar": without that it stayed empty in the owner's browser */}
-      <span aria-hidden className="block h-3.5 overflow-hidden rounded-full border border-[#396591] bg-[#08192F] p-[2px]">
+      <span aria-hidden className="block h-3.5 overflow-hidden rounded-full bg-gray-200">
         <span className="block h-full rounded-full bg-[#F58A2E]" style={{ width: `${Math.round(fill(score) * 10) / 10}%`, backgroundImage: "linear-gradient(90deg, #FFAE34, #F2682A)" }} />
       </span>
       {/* small marks under the bar */}
       {Array.from({ length: 19 }, (_, i) => (i + 1) * 5).filter((x) => SPOTS.every((p) => Math.abs(p - x) > 5)).map((x) => (
-        <span key={x} aria-hidden className="absolute top-[22px] h-[7px] w-px bg-[#365270]/80 max-md:hidden" style={{ left: `${x}%` }} />
+        <span key={x} aria-hidden className="absolute top-[22px] h-[7px] w-px bg-gray-300 max-md:hidden" style={{ left: `${x}%` }} />
       ))}
       {RANKS.map((r, i) => {
         const done = score >= r.at;
@@ -38,15 +38,15 @@ export default function RankBar({ score }: { score: number }) {
         return (
           <div key={r.name} className="absolute top-1/2" style={{ left: `${SPOTS[i]}%` }}>
             {gem ? (
-              <span className={`absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 ${done ? "border-white bg-[#FFE3C2]" : "border-[#396591] bg-[#1A2D45]"}`}>
+              <span className={`absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 ${done ? "border-[#F58A2E] bg-white" : "border-gray-300 bg-white"}`}>
                 <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5">{gem.parts.map((d, j) => <path key={d} d={d} fill={(done ? gem.on : gem.off)[j]} />)}</svg>
               </span>
             ) : (
-              <span className={`absolute h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[5px] ${done ? "border-white bg-[#F58A2E] shadow-[0_0_10px_3px_rgba(255,160,60,.75)]" : "border-[#396591] bg-[#1A2D45]"}`} />
+              <span className={`absolute h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[5px] ${done ? "border-[#F58A2E] bg-white" : "border-gray-300 bg-white"}`} />
             )}
             <span className="absolute top-[27px] -translate-x-1/2 whitespace-nowrap text-center leading-[1.25]">
-              <b className="block font-head text-[15px] font-bold tabular-nums">{r.at}</b>
-              <span className="text-[12px]" style={{ color: done ? r.color : "#CFDCEF" }}>{r.name}<span className="sr-only">{done ? ", reached" : ""}</span></span>
+              <b className="block text-[15px] font-bold tabular-nums">{r.at}</b>
+              <span className="text-[12px]" style={{ color: done ? r.color : "#56627E" }}>{r.name}<span className="sr-only">{done ? ", reached" : ""}</span></span>
             </span>
           </div>
         );
