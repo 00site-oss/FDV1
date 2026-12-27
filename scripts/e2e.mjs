@@ -219,6 +219,7 @@ assert.equal((await a("/api/me")).points, 0);
   const visit = (c, slug, id, closed) => c(`/api/offerwalls/${slug}/visit`, { id, closed });
   const v1 = `visit-${run}-1`, v2 = `visit-${run}-2`;
   assert.deepEqual(await rank(), [25, 0, 0, 100, 15, 100, 10], "new member");
+  assert.deepEqual((await k("/api/profile")).rank.missing, { rate: 0, days: 0, active: 0 }, "nothing missed on the first day");
   ok(await visit(k, "cpx", v1), "opens cpx");
   await pb("cpx", cpxp(K, `k1-${run}`, 10));
   assert.deepEqual(await rank(), [26, 1, 1, 100, 15, 100, 10], "credited while inside");
