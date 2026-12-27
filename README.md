@@ -158,5 +158,6 @@ loaded in `app/layout.tsx`). The picture
 `app/globals.css`; other panel colours are in `tailwind.config.ts`. The link preview is `app/opengraph-image.jpg`
 (same file as `app/twitter-image.jpg`).
 
+The menu tabs are `components/NavTabs.tsx` (header and phones), with icons from `components/GlossIcon.tsx`.
 The homepage is `components/Landing.tsx`. The logo mark on its own (homepage, log in, 404) is `public/mark.svg`.
 The logo comes from `public/logo.png` (transparent PNG). Replace that file to change it.

@@ -1,6 +1,6 @@
 import React, { useId } from "react";
 
-/** Glossy icons in orange, blue and steel: the phone menu and the notifications. */
+/** Glossy icons in orange, blue and steel: the menu and the notifications. */
 type Paint = { gold: string; orange: string; blue: string; steel: string };
 const EDGE = "#E9EFF6"; // light rim
 const DARK = "#8A4300";
@@ -76,6 +76,14 @@ const ICONS: Record<string, (p: Paint) => React.ReactNode> = {
       <rect x="5" y="14" width="22" height="14.500" rx="2" fill={p.orange} stroke={EDGE} strokeWidth="1.500" />
       <rect x="3" y="9" width="26" height="6" rx="1.800" fill={p.gold} stroke={EDGE} strokeWidth="1.300" />
       <path d="M13.800 9.500h4.400V28h-4.400z" fill={p.blue} />
+    </>
+  ),
+  rewards: (p) => (
+    <>
+      <path d="M9 7H4c0 6 2 9 6.500 9M23 7h5c0 6-2 9-6.500 9" fill="none" stroke={EDGE} strokeWidth="2.400" strokeLinecap="round" />
+      <path d="M8.500 4h15v7.500c0 5-3 8-7.500 8s-7.500-3-7.500-8z" fill={p.gold} stroke={EDGE} strokeWidth="1.300" strokeLinejoin="round" />
+      <path d="M14 19.500h4V24h-4z" fill={p.orange} />
+      <path d="M9.500 24h13v4.500h-13z" fill={p.blue} stroke={EDGE} strokeWidth="1.300" strokeLinejoin="round" />
     </>
   ),
   faq: (p) => (

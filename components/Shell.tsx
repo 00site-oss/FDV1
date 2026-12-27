@@ -8,15 +8,16 @@ import BottomNav from "./BottomNav";
 import Footer from "./Footer";
 import Logo from "./Logo";
 import NavIcon from "./NavIcon";
+import NavTabs from "./NavTabs";
 import NotificationBell from "./NotificationBell";
 import { COMPLETION_MIN, COMPLETION_WARN } from "@/lib/rank";
 import { openSupport } from "./chat/dock";
 import { useAuth } from "./providers/AuthProvider";
-import { ADMIN_NAV, GUEST_NAV, isActive, userNav } from "./nav";
+import { ADMIN_NAV, GUEST_NAV, userNav } from "./nav";
 
 const PUBLIC_NAV = GUEST_NAV.filter((n) => !n.href.includes("?"));
-// one box of the header row
-const cell = "gl-cell flex items-center justify-center font-head text-[14px] font-semibold";
+// a button in the header row
+const cell = "gl-tab flex items-center justify-center";
 const EDGE = "gl-line md:border-x-2"; // the sides of the page frame
 
 /**
@@ -48,7 +49,7 @@ function GuestButtons() {
 }
 
 /**
- * Frame for every page of the site: logo and a row of joined boxes (menu, avatar, log out, balance) with the LIVE line
+ * Frame for every page of the site: logo and a row of joined boxes (menu, notifications, log out, balance) with the LIVE line
  * under it, then the page and the footer in a frame of their own. The chat is separate (chat/ChatDock). On phones the menu moves to the bottom of the screen.
  * Admins get the header and the page only. `below` adds more to the page of the homepage.
  */
@@ -59,8 +60,7 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
   const admin = user?.role === "admin";
   const guest = !user;
   const member = user?.role === "user";
-  // members always have three: the avatar opens the profile too, so Game takes its place while it's open
-  const nav = guest ? PUBLIC_NAV : admin ? ADMIN_NAV : userNav(gameOpen).filter((n) => !gameOpen || n.icon !== "profile");
+  const nav = guest ? PUBLIC_NAV : admin ? ADMIN_NAV : userNav(gameOpen);
   const out = async () => {
     await logout();
     router.push("/");
@@ -70,35 +70,19 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
     <div className={`fd-app min-h-screen pb-[67px] md:px-5 md:py-7 ${guest ? "" : admin ? "md:max-[1220px]:pr-12" : "md:max-[1020px]:pr-12"}`}>
       <div className="fd-backdrop" aria-hidden />
       <div className={`mx-auto flex flex-col ${admin ? "max-w-[1120px]" : "max-w-[920px]"}`}>
-        <header className={`gl-bar gl-line sticky top-0 z-30 flex h-[52px] border-b-2 md:rounded-t-[10px] ${admin ? "md:rounded-b-[4px]" : ""}`}>
+        <header className={`gl-bar gl-line sticky top-0 z-30 flex h-[52px] border-b-2 md:h-[64px] md:rounded-t-[10px] ${admin ? "md:rounded-b-[4px]" : ""}`}>
           <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4 md:flex-none md:px-5">
             <Logo className="w-[104px] min-[400px]:w-[128px] lg:w-[140px]" />
           </Link>
           <div className="flex divide-x-2 divide-[#7C9FC4]/70 gl-line max-md:border-l-2 md:flex-1 md:overflow-visible md:rounded-t-[10px] md:border-x-2 md:border-t-2">
-            <nav aria-label="Main" className="hidden flex-1 divide-x-2 divide-[#7C9FC4]/70 overflow-hidden rounded-tl-[8px] md:flex">
-              {nav.map((n) => {
-                const on = isActive(n.href, pathname);
-                return (
-                  <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`${cell} flex-1 whitespace-nowrap px-2 ${on ? "gl-cell-on" : ""}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {!admin && <img src="/mark.svg" alt="" className="mr-2 hidden h-[15px] w-auto shrink-0 min-[960px]:block" />}
-                    {n.label}
-                  </Link>
-                );
-              })}
+            <nav aria-label="Main" className="hidden min-w-0 flex-1 overflow-hidden rounded-tl-[8px] md:flex">
+              <NavTabs items={nav} />
             </nav>
-            {member && (
-              <>
-                <NotificationBell className={`${cell} gl-cell-blue w-11 md:w-12`} />
-                <Link href="/profile" title="Your profile" aria-label="Your profile" className={`${cell} hidden w-[52px] md:flex ${isActive("/profile", pathname) ? "gl-cell-on" : "gl-cell-blue"}`}>
-                  <span aria-hidden className="flex h-[30px] w-[30px] items-center justify-center rounded-full border border-[#FFC58A] bg-gradient-to-b from-[#FF9A3D] to-[#F25C05] text-[15px] font-bold text-white">{(user.name || user.email).trim().charAt(0).toUpperCase()}</span>
-                </Link>
-              </>
-            )}
+            {member && <NotificationBell className={`${cell} w-11 md:w-12`} />}
             {guest ? (
               <GuestButtons />
             ) : (
-              <button type="button" onClick={out} title="Log out" aria-label="Log out" className={`${cell} gl-cell-blue w-11 md:w-12 ${admin ? "md:rounded-tr-[8px]" : ""}`}><NavIcon name="logout" className="h-[21px] w-[21px]" /></button>
+              <button type="button" onClick={out} title="Log out" aria-label="Log out" className={`${cell} w-11 md:w-12 ${admin ? "md:rounded-tr-[8px]" : ""}`}><NavIcon name="logout" className="h-[21px] w-[21px]" /></button>
             )}
             {member && (
               <Link href="/wallet" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap gl-money px-3 font-head text-[16px] font-bold md:rounded-tr-[8px] md:px-4">
