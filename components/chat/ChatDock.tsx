@@ -51,7 +51,7 @@ export default function ChatDock() {
     <div
       onPointerEnter={(e) => { if (e.pointerType !== "mouse") return; clearTimeout(leave.current); if (!open) setDock({ open: true }); }}
       onPointerLeave={(e) => { if (e.pointerType !== "mouse" || pinned) return; clearTimeout(leave.current); leave.current = setTimeout(closeDock, 300); }}
-      className="fixed right-0 top-[52px] z-[25] flex items-center max-md:bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-7 md:top-[88px]"
+      className="fixed right-0 top-[52px] z-[25] flex items-center max-md:bottom-[calc(59px+env(safe-area-inset-bottom))] md:bottom-7 md:top-[88px]"
     >
       <button
         type="button" onClick={toggleDock} aria-expanded={open} aria-label="Chat"
