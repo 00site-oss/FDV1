@@ -1,19 +1,16 @@
 import React from "react";
-import { RANKS } from "@/lib/rank";
+import { RANKS, RANK_TOP } from "@/lib/rank";
 
-/** Where the checkpoints sit on the bar, in %. The end of the bar fills once the top rank is reached. */
+/** Where the checkpoints sit on the bar, in %. */
 const SPOTS = [20, 50, 80];
+const STEPS = [[0, 0], ...RANKS.map((r, i) => [r.at, SPOTS[i]]), [RANK_TOP, 100]]; // [score, place on the bar]
 
 /** How much of the bar is filled: straight lines between the checkpoints. */
 function fill(score: number) {
-  if (score >= RANKS[2].at) return 100;
-  let from = 0, left = 0;
-  for (let i = 0; i < RANKS.length; i++) {
-    if (score < RANKS[i].at) return left + ((score - from) / (RANKS[i].at - from)) * (SPOTS[i] - left);
-    from = RANKS[i].at;
-    left = SPOTS[i];
-  }
-  return 100;
+  const i = STEPS.findIndex(([at]) => score < at);
+  if (i < 0) return 100;
+  const [[a, x], [b, y]] = [STEPS[i - 1], STEPS[i]];
+  return x + ((score - a) / (b - a)) * (y - x);
 }
 
 /** Gems of Gold and Platinum: facets from light to dark. Grey until the rank is reached. */

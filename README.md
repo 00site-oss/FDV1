@@ -127,11 +127,11 @@ log out and balance, the LIVE activity line, the page, and a footer with the cas
   when the other one is typing. Limits: `lib/supportLimits.ts`, `lib/support.ts`.
 - **Notifications** (bell): points from partners, chargebacks, admin adjustments, handled cash-outs and
   support replies. Built from the existing tables in `app/api/notifications/route.ts`.
-- **Rank** (Profile): up to 55 points, 1 point per 1%. Credited rate 30 (+1 per credited offer, starts at 0%), Completion rate 15
+- **Rank** (Profile): up to 100 points, 1 point per 1%. Credited rate 50 (+1 per credited offer, starts at 0%), Completion rate 30
   (starts full at 100%, -1 when they press Back to Earn or the browser's back button
-  before being credited, +1 back per offer credited while they still have that offerwall open), Quality rate 10 (starts full at 100%,
-  -1 per chargeback). A new member has 25, so starts without a rank and needs 5 credited offers for Silver. The Missing rate is taken off the total:
-  1% and 1 point per whole day (US Pacific) without a credited offer since the member joined. Silver 30, Gold 45, Platinum 55
+  before being credited, +1 back per offer credited while they still have that offerwall open), Quality rate 20 (starts full at 100%,
+  -1 per chargeback). A new member has 50, so starts without a rank and needs 5 credited offers for Silver. The Missing rate is taken off the total:
+  1% and 1 point per whole day (US Pacific) without a credited offer since the member joined. Silver 55, Gold 75, Platinum 85
   (`lib/rank.ts`). Members see a warning on every page from a Completion rate of 95% down. Below 90% they show under
   **Admin → Users → To review**, where the admin can suspend the account or reset the rate; nothing is suspended automatically.
   Benefits are set in **Admin → Ranks**: extra % on credited offers (its own line in the points history, taken back with
