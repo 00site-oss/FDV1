@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import { api } from "@/lib/client";
+import Medal from "./Medal";
 import { useAuth } from "./providers/AuthProvider";
-import { RANKS, type Perks, type Rank, type Rate } from "@/lib/rank";
+import { CHAT_TIER, RANKS, type Perks, type Rank, type Rate } from "@/lib/rank";
 
 const TOP = RANKS[RANKS.length - 1].at;
 
@@ -12,6 +13,7 @@ export type Claim = { points: number; open: boolean; claimed: boolean };
 /** What a rank (1-3) gets, in words. */
 function benefits(tier: number, p: Perks) {
   return [
+    tier >= CHAT_TIER && "Use the chat",
     p.bonus[tier - 1] > 0 && `+${p.bonus[tier - 1]}% points on every credited offer`,
     p.codes_from > 0 && tier >= p.codes_from && "Redeem bonus codes",
     tier >= p.preview_from && tier >= p.codes_from && "See new bonus codes early",
@@ -121,11 +123,4 @@ const RateRow = ({ name, r, hint }: { name: string; r: Rate; hint: string }) => 
       <span className="mt-1.5 block text-[12px] leading-snug text-gray-600">{hint}</span>
     </dd>
   </div>
-);
-
-const Medal = ({ color, className }: { color: string; className: string }) => (
-  <svg viewBox="0 0 24 24" aria-hidden className={`shrink-0 ${className}`} fill="none" stroke={color} strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
-    <path d="M12 2.500 20 5.500v6c0 5-3.400 8.400-8 10-4.600-1.600-8-5-8-10v-6z" fill={color} fillOpacity=".16" />
-    <path d="m12 7.600 1.350 2.750 3.050.45-2.200 2.150.52 3.030L12 14.550l-2.720 1.430.52-3.030-2.200-2.150 3.050-.45z" fill={color} stroke="none" />
-  </svg>
 );

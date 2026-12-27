@@ -4,7 +4,6 @@ import { FROM_POINTS, worksIn } from "./giftcards";
 /** Points rules. 1,000 points = $1. */
 export const POINTS_PER_USD = 1000;
 export const MIN_CASHOUT = 1000; // fallback when no cash-out option is set up yet
-export const CHAT_UNLOCK = 500; // points earned from offers/surveys to unlock chat
 
 type Q = typeof defaultQuery;
 

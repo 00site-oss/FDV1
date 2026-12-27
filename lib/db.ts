@@ -103,7 +103,7 @@ ALTER TABLE points_ledger ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'a
 CREATE INDEX IF NOT EXISTS points_ledger_user_idx ON points_ledger(user_id);
 
 -- Bonus codes the admin hands out (Earn page → Redeem bonus code). Points go to the balance as
--- kind 'bonus'; they don't count as "earned" for the chat unlock.
+-- kind 'bonus'; they don't count as "earned" for the chat emoji.
 CREATE TABLE IF NOT EXISTS bonus_codes (
   id          SERIAL PRIMARY KEY,
   code        TEXT NOT NULL UNIQUE,          -- stored in capitals

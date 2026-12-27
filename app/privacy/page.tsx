@@ -30,7 +30,7 @@ const SECTIONS: LegalSection[] = [
     "Where the law asks for a legal basis, we rely on our agreement with you, our legitimate interest in a safe and honest site, and our legal duties. We don't sell your personal information.",
   ] },
   { title: "What other people see", body: [
-    "Chat shows your name, country flag, level and messages. If you haven't given a name, chat shows the part of your email address before the @.",
+    "Chat shows your name, country flag, rank and messages. If you haven't given a name, chat shows the part of your email address before the @.",
     "The Live line shows members who earned points or were paid, with their name, the partner or payout option and the amount. If you haven't given a name, it shows a member number. People who aren't logged in see it without names.",
     "Other members never see your full email address, payment details, chargebacks, Support messages or files.",
   ] },

@@ -36,7 +36,7 @@ export default function BonusCodes({ act, tick }: SectionProps) {
   return (
     <>
       <Head title="Bonus codes" action={!adding && <button type="button" className={btn} onClick={() => setAdding(true)}>Create code</button>}>
-        Members redeem these on the Earn page, once each. Which ranks can use them is set under Ranks. Bonus points can be cashed out but don&apos;t count toward unlocking chat.
+        Members redeem these on the Earn page, once each. Which ranks can use them is set under Ranks..
       </Head>
       {adding && (
         <form onSubmit={create} className={`${box} mb-3 p-4`}>

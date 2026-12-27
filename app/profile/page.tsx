@@ -12,7 +12,6 @@ import Flag, { countryName } from "@/components/Flag";
 
 type Profile = {
   user: { name: string | null; email: string; created_at: string | null; country: string };
-  level: number;
   rank: Rank;
   perks: Perks;
   claim: Claim;
@@ -49,7 +48,6 @@ function Body({ p }: { p: Profile }) {
           <h1 className="break-words text-[22px] leading-tight">{name}</h1>
           <p className="mt-0.5 break-all text-[14px] text-gray-700">{p.user.email}</p>
           <p className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-gray-700">
-            <span title="From points earned">Level {p.level}</span>
             <span className="inline-flex items-center gap-2">
               {p.user.country ? <><Flag code={p.user.country} className="h-3.5 w-[21px]" /> {countryName(p.user.country)}</> : "Country not detected yet"}
             </span>
