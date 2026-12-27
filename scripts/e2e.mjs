@@ -160,15 +160,27 @@ r = await fetch(`${BASE}/api/postback/cpx`, { method: "POST", body, headers: { "
 assert.equal(r.status, 200, "cpx credit via POST");
 assert.deepEqual([(await a("/api/me")).points, (await a("/api/me")).earned], [550, 550]);
 
-// ---- chat unlocks at 500 earned ----
+// ---- chat is for Silver and higher ----
 let ch = await a("/api/chat");
-assert.deepEqual([ch.unlocked, ch.canPost, ch.unlockAt], [true, true, 500]);
+assert.deepEqual([ch.unlocked, ch.canPost], [true, true]);
 ok(await a("/api/chat", { body: "hello everyone" }), "a posts");
 assert.equal((await a("/api/chat", { body: "again" })).status, 429, "rate limit");
 assert.equal((await a("/api/chat", { body: "x".repeat(301) })).status, 400);
-ch = await b("/api/chat");
-assert.deepEqual([ch.unlocked, ch.messages.length], [false, 0], "b locked, sees nothing");
-assert.equal((await b("/api/chat", { body: "hi" })).status, 403);
+{
+  const nr = client();
+  ok(await nr("/api/auth/signup", { email: `nr${run}@t.co`, password: "secret1" }), "signup no rank");
+  const NR = (await nr("/api/me")).user.id;
+  assert.equal((await nr("/api/chat")).unlocked, true, "new members are Silver");
+  for (let i = 0; i < 8; i++) { ok(await nr("/api/offerwalls/cpx/visit", { id: `nr-${run}-${i}` })); ok(await nr("/api/offerwalls/cpx/visit", { id: `nr-${run}-${i}`, closed: true, back: true })); }
+  ch = await nr("/api/chat");
+  assert.deepEqual([ch.unlocked, ch.canPost, ch.score, ch.messages.length], [false, false, 17, 0], "no rank: closed, sees nothing");
+  assert.equal((await nr("/api/chat", { body: "hi" })).status, 403);
+  await pb("cpx", cpxp(NR, `nr-${run}`, 1));
+  assert.equal((await nr("/api/chat")).unlocked, true, "opens again at Silver");
+  ok(await nr("/api/chat", { body: "back" }), "posts");
+  await pb("cpx", cpxp(NR, `nr-${run}`, 1, "2"));
+  assert.equal((await nr("/api/chat")).unlocked, false, "a chargeback can close it again");
+}
 const adminChat = await admin("/api/chat");
 const myMsg = adminChat.messages.find((m) => m.body === "hello everyone");
 assert.ok(myMsg && myMsg.name === "Alice");
@@ -182,11 +194,11 @@ await new Promise((res) => setTimeout(res, 3100));
 assert.equal((await a("/api/chat", { body: "muted?" })).status, 403, "muted can't post");
 ok(await admin(`/api/admin/users/${A}`, { chat_muted: false }, "PATCH"), "unmute");
 
-// ---- chat shows country flag, level and online count ----
+// ---- chat shows country flag, rank and online count ----
 {
   const chk = await a("/api/chat");
   assert.ok(chk.online >= 1, "online count");
-  assert.ok(chk.messages.length && chk.messages.every((m) => typeof m.level === "number" && m.level >= 1 && "country" in m), "messages have level + country");
+  assert.ok(chk.messages.length && chk.messages.every((m) => [0, 1, 2, 3].includes(m.tier) && !("level" in m) && !("counts" in m) && "country" in m), "messages have rank + country");
   const de = client({ "cf-ipcountry": "DE" });
   ok(await de("/api/auth/signup", { email: `de${run}@t.co`, password: "secret1" }), "signup with country header");
   assert.equal((await de("/api/me")).user.country, "de", "country from header");
@@ -198,12 +210,11 @@ ok(await admin(`/api/admin/users/${A}`, { chat_muted: false }, "PATCH"), "unmute
   assert.equal((await admin(`/api/admin/users/${deId}`, { country: "<script>" }, "PATCH")).status, 400, "bad country rejected");
 }
 
-// ---- CPX reversal takes the points back (and chat locks again) ----
+// ---- CPX reversal takes the points back ----
 r = await pb("cpx", cpxp(A, `c1-${run}`, 250, "2"));
 assert.deepEqual([r.status, r.text], [200, "OK"], "reversal");
 assert.deepEqual([(await a("/api/me")).points, (await a("/api/me")).earned], [300, 300]);
 assert.equal((await pb("cpx", cpxp(A, `c1-${run}`, 250, "2"))).text, "DUP", "repeat reversal ignored");
-assert.equal((await a("/api/chat")).unlocked, false, "chat locked again below 500");
 // TimeWall chargeback for an earlier credit
 r = await pb("timewall", twp(A, `t1-${run}`, "0.3", "-300", "chargeback"));
 assert.equal(r.status, 200);
@@ -417,7 +428,7 @@ const red = await bc("/api/bonus", { code: ` ${code.toLowerCase()} ` });
 ok(red, "redeem"); assert.equal(red.points, 250);
 const meAfter = await bc("/api/me");
 assert.equal(meAfter.points - meBefore.points, 250, "bonus added to balance");
-assert.equal(meAfter.earned, meBefore.earned, "bonus does not count toward chat unlock");
+assert.equal(meAfter.earned, meBefore.earned, "bonus does not count as earned");
 assert.equal((await bc("/api/bonus", { code })).status, 409, "same user can't redeem twice");
 const bc2 = client(); ok(await bc2("/api/auth/signup", { email: `bc2${run}@t.co`, password: "secret1" }), "signup bc2");
 assert.equal((await bc2("/api/bonus", { code })).status, 410, "max uses reached");
@@ -469,7 +480,7 @@ const mo = client(), us = client();
 ok(await mo("/api/auth/signup", { email: `mo${run}@t.co`, password: "secret1", name: `Mod${run}` }), "signup mod");
 ok(await us("/api/auth/signup", { email: `us${run}@t.co`, password: "secret1", name: `User${run}` }), "signup user");
 const MO = (await mo("/api/me")).user.id, US = (await us("/api/me")).user.id;
-await pb("cpx", cpxp(US, `us-${run}`, 600)); // US earns 600 → chat unlocked
+await pb("cpx", cpxp(US, `us-${run}`, 600)); 
 assert.equal((await us("/api/chat/moderate", { userId: MO, action: "mute" })).status, 403, "users can't moderate");
 assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).status, 403, "not a mod yet");
 ok(await admin("/api/chat/moderate", { userId: MO, action: "mod" }), "owner makes MOD");

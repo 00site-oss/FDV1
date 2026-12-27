@@ -1,5 +1,4 @@
 import { route } from "@/lib/api";
-import { levelFor } from "@/lib/levels";
 import { one } from "@/lib/db";
 import { rankOf } from "@/lib/rank";
 import { perks, rankCounts, sundayClaim } from "@/lib/rankPerks";
@@ -23,7 +22,6 @@ export const GET = route(async (_req, _ctx, user) => {
   const p = await perks();
   return {
     user: { ...user, created_at: since?.created_at ?? null },
-    level: levelFor(w.earned),
     rank,
     perks: p,
     claim: await sundayClaim(user.id, rank.tier, p),

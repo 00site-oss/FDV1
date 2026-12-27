@@ -21,7 +21,7 @@ Local dev: copy `.env.example` to `.env.local`, then `npm install && npm run dev
 |---|---|
 | Point value | 1,000 points = $1.00 |
 | Cash out | needs a balance of at least **1,000 points**; each cash-out option can ask for more |
-| Chat | unlocks after **500 points earned** from surveys and offers (reversed offers don't count) |
+| Chat | Silver rank or higher (`CHAT_TIER` in `lib/rank.ts`); moderators always can |
 | Reversals | when a network reverses/charges back an offer, its points are taken back |
 
 Change the numbers in `lib/rewards.ts`.

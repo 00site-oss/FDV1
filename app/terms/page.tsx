@@ -31,7 +31,7 @@ const SECTIONS: LegalSection[] = [
     "Cash-out options and their minimums can change. Some are only offered in certain countries, and you see the ones for yours. You are responsible for any tax on what you earn.",
   ] },
   { title: "Bonus codes, credits and the game", body: [
-    "Bonus codes can be limited to certain ranks. Each member can use a bonus code once. Codes can run out or expire. Bonus points can be cashed out but don't count toward unlocking chat.",
+    "Bonus codes can be limited to certain ranks. Each member can use a bonus code once. Codes can run out or expire. Bonus points can be cashed out.",
     "FlyDollar Credits are only for playing the game on this site. They have no cash value and can't be turned back into points. Each game costs one credit, the result is decided by chance, and a win is not guaranteed. Don't play where games like this aren't allowed.",
   ] },
   { title: "What isn't allowed", body: [
@@ -45,6 +45,7 @@ const SECTIONS: LegalSection[] = [
     ],
   ] },
   { title: "Chat", body: [
+    "Chat is open to members with Silver rank or higher. If you lose your rank, chat closes until you reach Silver again. Support stays open to everyone.",
     "Be decent to other members. Don't post threats, hate, sexual content, scams, advertising or anyone's private information. Moderators can delete messages and mute members.",
   ] },
   { title: "Breaking the rules", body: [

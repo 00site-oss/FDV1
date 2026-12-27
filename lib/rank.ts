@@ -11,6 +11,9 @@ export const RANKS = [
   { name: "Platinum", at: 55, color: "#8FE3EE" },
 ];
 
+/** Lowest tier that can use the chat (1 = Silver). Moderators and the owner always can. */
+export const CHAT_TIER = 1;
+
 /** Completion rate: members are warned from WARN down, below MIN the admin can deactivate the account (Admin → Users, To review). */
 export const COMPLETION_MIN = 90;
 export const COMPLETION_WARN = 95;

@@ -4,16 +4,18 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/client";
 import Flag from "@/components/Flag";
+import Medal from "@/components/Medal";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { FLY, FLY_UNLOCK } from "@/lib/chatEmoji";
+import { CHAT_TIER, RANKS } from "@/lib/rank";
 
 export type ChatMsg = {
-  id: number; body: string; created_at: string; user_id: number; role: string; name: string; country: string; level: number;
+  id: number; body: string; created_at: string; user_id: number; role: string; name: string; country: string; tier: number;
   chatRole: Role; muted?: boolean;
 };
 type Role = "owner" | "mod" | "user";
 type ChatRes = {
-  unlocked: boolean; canPost: boolean; canFly: boolean; earned: number; reason: string; unlockAt: number; isAdmin: boolean;
+  unlocked: boolean; canPost: boolean; canFly: boolean; earned: number; score: number; reason: string; isAdmin: boolean;
   me: number; online: number; myRole: Role; canDeleteOwn: boolean; messages: ChatMsg[]; removed?: number[];
 };
 type ChatState = Omit<ChatRes, "messages" | "removed">;
@@ -164,7 +166,7 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
       {!state ? (
         <div className="flex-1 p-4 text-[14px] text-gray-500">Loading chat…</div>
       ) : !state.unlocked ? (
-        <Locked earned={state.earned} unlockAt={state.unlockAt} />
+        <Locked score={state.score} />
       ) : (
         <>
           {/* messages */}
@@ -274,7 +276,7 @@ export const SendButton = ({ disabled }: { disabled: boolean }) => (
 );
 
 /**
- * One message on a stepped line: avatar box, level on the low line, then a step up to the flag and the message.
+ * One message on a stepped line: avatar box, rank badge on the low line, then a step up to the flag and the message.
  * The avatar and the name open the member's menu.
  */
 function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; staff: boolean; onUser: (e: React.MouseEvent) => void; meName?: string }) {
@@ -287,8 +289,8 @@ function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; st
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {owner ? <img src="/mark.svg" alt="" className="h-[15px] w-auto" /> : m.name.trim().charAt(0).toUpperCase()}
       </button>
-      <span title={owner ? "Owner" : `Level ${m.level}`} className={`${box} w-[30px] border-b text-[13px] font-semibold text-gold`}>
-        {owner ? <svg viewBox="0 0 24 24" role="img" aria-label="Owner" className="h-[14px] w-[14px]" fill="currentColor"><path d="m12 2.5 2.9 6.3 6.9.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z" /></svg> : m.level}
+      <span title={owner ? "Owner" : RANKS[m.tier - 1] ? `${RANKS[m.tier - 1].name} rank` : "No rank"} className={`${box} w-[30px] border-b text-[13px] font-semibold text-gold`}>
+        {owner ? <svg viewBox="0 0 24 24" role="img" aria-label="Owner" className="h-[14px] w-[14px]" fill="currentColor"><path d="m12 2.5 2.9 6.3 6.9.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z" /></svg> : m.tier > 0 ? <Medal color={RANKS[m.tier - 1].color} className="h-[19px] w-[19px]" /> : null}
       </span>
       <span className={`${box} w-[34px] border-l border-t`}><Flag code={m.country} className="h-[12px] w-[17px]" /></span>
       <p className={`min-h-[34px] min-w-0 flex-1 break-words border-l border-t border-[#4A629A] py-[6px] pl-2.5 pr-1 leading-[1.45] ${pingsMe ? "bg-gold-note/10" : ""}`}>
@@ -312,33 +314,18 @@ function highlight(body: string) {
   );
 }
 
-function Locked({ earned, unlockAt }: { earned: number; unlockAt: number }) {
-  const have = Math.max(0, Math.floor(earned));
-  const pct = Math.min(1, have / unlockAt);
-  const left = Math.max(0, unlockAt - have);
-  const R = 46;
-  const C = 2 * Math.PI * R;
+/** What members below the needed rank see instead of the chat. */
+function Locked({ score }: { score: number }) {
+  const need = RANKS[CHAT_TIER - 1];
   return (
-    <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center px-5 py-6 text-center">
-      <div className={`relative h-24 w-24`}>
-        <svg viewBox="0 0 108 108" className="h-full w-full -rotate-90">
-          <circle cx="54" cy="54" r={R} fill="none" stroke="#24365F" strokeWidth="8" />
-          <circle cx="54" cy="54" r={R} fill="none" stroke="#FF5468" strokeWidth="8" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} />
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <svg viewBox="0 0 24 24" className="h-6 w-6 text-gold" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
-          </svg>
-          <span className="mt-0.5 text-[13px] font-bold">{Math.round(pct * 100)}%</span>
-        </div>
-      </div>
-      <p className="mt-5 text-[18px] font-head font-bold leading-tight">Chat unlocks at {unlockAt.toLocaleString()} points</p>
-      <p className="mt-2 max-w-[36ch] text-[14px] text-gray-700">
-        <b className="text-brand-300">{left.toLocaleString()} pts</b> to go. Points from surveys and offers count.
-      </p>
-      <Link href="/home" className="fd-btn mt-4 px-5 py-2 text-[14px]">
-        Start earning
-      </Link>
+    <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center px-6 py-6 text-center">
+      <Medal color={need.color} className="h-14 w-14" />
+      <p className="mt-3 font-head text-[17px] font-bold leading-tight">Chat is for {need.name} and higher</p>
+      <span aria-hidden className="mt-4 block h-2 w-full max-w-[220px] overflow-hidden rounded-full bg-[#1B2947]">
+        <span className="block h-full rounded-full bg-gold-note" style={{ width: `${Math.min(100, Math.round((score / need.at) * 100))}%` }} />
+      </span>
+      <p className="mt-2 text-[14px] text-gray-700">You have {score} of {need.at} rank points. Get credited for offers to reach {need.name}.</p>
+      <Link href="/profile" className="fd-btn mt-4 px-5 py-2 text-[14px]">See your rank</Link>
     </div>
   );
 }
