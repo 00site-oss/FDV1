@@ -283,7 +283,7 @@ function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; st
   const rank = RANKS[m.tier - 1];
   return (
     <div className="group relative flex items-start">
-      <span className="flex h-[38px] shrink-0 items-center rounded-[4px] border border-[#8FAFD0] bg-white/10 p-[3px]">
+      <span className="flex h-[38px] shrink-0 items-center rounded-[4px] border border-[#395B7E] bg-white/10 p-[3px]">
         <button type="button" onClick={onUser} aria-label={`Profile of ${m.name}`} className={`flex h-[30px] w-[32px] items-center justify-center rounded-[3px] font-head text-[15px] font-bold text-white transition-[filter] hover:brightness-110 ${owner ? "gl-ava-logo" : "gl-ava"}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {owner ? <img src="/mark.svg" alt="" className="h-[16px] w-auto" /> : m.name.trim().charAt(0).toUpperCase()}
@@ -292,14 +292,14 @@ function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; st
           {owner ? <svg viewBox="0 0 24 24" role="img" aria-label="Owner" className="h-[19px] w-[19px]" fill="#FFC53D" stroke="#FFF0B8" strokeWidth=".8"><path d="m12 2.5 2.9 6.3 6.9.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z" /></svg> : rank ? <Medal solid color={rank.color} className="h-[21px] w-[21px]" /> : null}
         </span>
       </span>
-      <span className="flex h-[38px] w-[36px] shrink-0 items-center justify-center border-t border-[#7C9FC4]/70"><Flag code={m.country} className="h-[14px] w-[20px]" /></span>
-      <p className={`min-h-[38px] min-w-0 flex-1 break-words border-l border-t border-[#7C9FC4]/70 py-[8px] pl-2.5 pr-1 leading-[1.45] ${pingsMe ? "bg-white/15" : ""}`}>
+      <span className="flex h-[38px] w-[36px] shrink-0 items-center justify-center border-t border-[#365270]/70"><Flag code={m.country} className="h-[14px] w-[20px]" /></span>
+      <p className={`min-h-[38px] min-w-0 flex-1 break-words border-l border-t border-[#365270]/70 py-[8px] pl-2.5 pr-1 leading-[1.45] ${pingsMe ? "bg-white/15" : ""}`}>
         <button type="button" onClick={onUser} className={`mr-1.5 font-bold hover:underline ${owner ? "text-[#FFA04A]" : "text-white"}`}>{m.name}</button>
         {m.chatRole === "mod" && <span className="mr-1.5 text-[12px] font-semibold text-gold">Mod</span>}
         {staff && m.muted && <span className="mr-1.5 text-[12px] text-gray-600">(muted)</span>}
         {highlight(m.body)}
       </p>
-      <time dateTime={m.created_at} className="pointer-events-none absolute -top-2.5 right-0 z-10 rounded-[3px] border border-[#8FAFD0] bg-[#3A618F] px-2 py-0.5 text-[12px] opacity-0 transition-opacity group-hover:opacity-100">{new Date(m.created_at).toLocaleString()}</time>
+      <time dateTime={m.created_at} className="pointer-events-none absolute -top-2.5 right-0 z-10 rounded-[3px] border border-[#395B7E] bg-[#203349] px-2 py-0.5 text-[12px] opacity-0 transition-opacity group-hover:opacity-100">{new Date(m.created_at).toLocaleString()}</time>
     </div>
   );
 }
@@ -319,7 +319,7 @@ function Locked({ score }: { score: number }) {
     <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center px-6 py-6 text-center">
       <Medal solid color={need.color} className="h-14 w-14" />
       <p className="mt-3 font-head text-[17px] font-bold leading-tight">Chat is for {need.name} and higher</p>
-      <span aria-hidden className="mt-4 block h-2 w-full max-w-[220px] overflow-hidden rounded-full bg-[#0D2F5E]">
+      <span aria-hidden className="mt-4 block h-2 w-full max-w-[220px] overflow-hidden rounded-full bg-[#08192F]">
         <span className="block h-full rounded-full bg-gold-note" style={{ width: `${Math.min(100, Math.round((score / need.at) * 100))}%` }} />
       </span>
       <p className="mt-2 text-[14px] text-gray-700">You have {score} of {need.at} rank points. Get credited for offers to reach {need.name}.</p>

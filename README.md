@@ -154,7 +154,7 @@ log out and balance, the LIVE activity line, the page, and a footer with the cas
 Every page uses the same frame, `components/Shell.tsx`. Colours are named in `tailwind.config.ts`; buttons, the page
 look (`.fd-app`) and game squares are in `app/globals.css`. Headings, buttons and the menu use Alfa Slab One, text uses Zilla Slab (`app/fonts`,
 loaded in `app/layout.tsx`). The picture
-`public/background.webp` fills the whole screen. The glossy blue surfaces (bars, cards, fields) are the `.gl-…` classes in
+`public/background.webp` fills the whole screen. The look is dark (night colors only, no light version). The glossy dark blue surfaces (bars, cards, fields) are the `.gl-…` classes in
 `app/globals.css`; other panel colours are in `tailwind.config.ts`. The link preview is `app/opengraph-image.jpg`
 (same file as `app/twitter-image.jpg`).
 

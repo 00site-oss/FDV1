@@ -49,7 +49,7 @@ export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; pe
           <dt className="flex items-baseline justify-between gap-3 text-[13px] text-gray-700">Missing rate<span className="tabular-nums text-gray-600">{rank.missing.rate ? `-${rank.missing.rate}` : 0} pts</span></dt>
           <dd>
             <span className="font-head text-[20px] font-bold tabular-nums">{rank.missing.rate}%</span>
-            <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-[#0D2F5E]"><span className="block h-full rounded-full bg-[#F0616B]" style={{ width: `${rank.missing.days ? (Math.min(rank.missing.rate, rank.missing.days) / rank.missing.days) * 100 : 0}%` }} /></span>
+            <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-[#08192F]"><span className="block h-full rounded-full bg-[#F0616B]" style={{ width: `${rank.missing.days ? (Math.min(rank.missing.rate, rank.missing.days) / rank.missing.days) * 100 : 0}%` }} /></span>
             <span className="mt-1.5 block text-[12px] leading-snug text-gray-600">+1% for each day without a credited offer. {rank.missing.days ? `Active ${rank.missing.active} of ${rank.missing.days} days.` : "Counts from tomorrow."}</span>
           </dd>
         </div>
@@ -103,7 +103,7 @@ const RateRow = ({ name, r, hint }: { name: string; r: Rate; hint: string }) => 
     <dt className="flex items-baseline justify-between gap-3 text-[13px] text-gray-700">{name}<span className="tabular-nums text-gray-600">{r.points} / {r.max} pts</span></dt>
     <dd>
       <span className="font-head text-[20px] font-bold tabular-nums">{r.rate}%</span>
-      <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-[#0D2F5E]"><span className={`block h-full rounded-full ${r.max === RANK_MAX.quality ? "bg-gold-note" : "bg-[#43B7EA]"}`} style={{ width: `${(r.points / r.max) * 100}%` }} /></span>
+      <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-[#08192F]"><span className={`block h-full rounded-full ${r.max === RANK_MAX.quality ? "bg-gold-note" : "bg-[#43B7EA]"}`} style={{ width: `${(r.points / r.max) * 100}%` }} /></span>
       <span className="mt-1.5 block text-[12px] leading-snug text-gray-600">{hint}</span>
     </dd>
   </div>

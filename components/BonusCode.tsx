@@ -55,7 +55,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
       />
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#061632]/80 p-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#040C19]/80 p-4" onClick={() => setOpen(false)}>
           <div
             role="dialog" aria-modal="true" aria-label="Redeem bonus code"
             className="relative w-full max-w-[420px] rounded-[4px] border border-seam bg-pop p-5"

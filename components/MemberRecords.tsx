@@ -131,7 +131,7 @@ export default function MemberRecords() {
 /** A section that stays closed until it's opened (unless `open`). The hint shows what's waiting inside. */
 function Drop({ title, hint, open, children }: { title: string; hint?: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className="group border-b border-[#A5C2DF]/70 bg-deep">
+    <details open={open} className="group border-b border-[#396591]/70 bg-deep">
       <summary className="flex cursor-pointer list-none items-center gap-3 gl-title !border-x-0 !border-y-0 px-3 py-2 md:px-4 transition-colors hover:text-gold [&::-webkit-details-marker]:hidden">
         <h2 className="min-w-0 flex-1 text-[17px] leading-tight">{title}</h2>
         {hint && <span className="text-[13px] font-semibold text-amber-300">{hint}</span>}

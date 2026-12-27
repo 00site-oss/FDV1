@@ -21,8 +21,8 @@ export default function Footer({ payouts = true }: { payouts?: boolean }) {
     <footer className="text-[13px] text-gray-800">
       {methods.length > 0 && (
         <section aria-label="Cash-out options" className="gl-line border-b-2 md:flex">
-          <h2 className="flex shrink-0 items-center px-3 !text-[14px] max-md:py-1.5 md:border-r md:border-[#A5C2DF] md:px-4">Cash out with</h2>
-          <div className={`gl-join min-w-0 flex-1 max-md:border-t max-md:border-[#A5C2DF] md:grid-cols-[repeat(auto-fit,minmax(120px,1fr))] ${cols}`}>
+          <h2 className="flex shrink-0 items-center px-3 !text-[14px] max-md:py-1.5 md:border-r md:border-[#396591] md:px-4">Cash out with</h2>
+          <div className={`gl-join min-w-0 flex-1 max-md:border-t max-md:border-[#396591] md:grid-cols-[repeat(auto-fit,minmax(120px,1fr))] ${cols}`}>
             {methods.map((m) => (
               <Link
                 key={m.id}

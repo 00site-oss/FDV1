@@ -31,7 +31,7 @@ export default function EarnPage() {
       {walls === null ? (
         <div aria-label="Loading" className="h-[260px] animate-pulse rounded-[4px] bg-white/10" />
       ) : (
-        <div className="gl-join -mx-3 -mt-3 grid-cols-2 border-b border-[#A5C2DF] md:-mx-4 md:-mt-4 md:grid-cols-3">
+        <div className="gl-join -mx-3 -mt-3 grid-cols-2 border-b border-[#396591] md:-mx-4 md:-mt-4 md:grid-cols-3">
           {sorted.filter((w) => !w.paused && !w.locked).map((w) => <EarnTile key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
           {game && (
             <EarnTile w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", logo: "/credits-logo.png", is_new: credits > 0 }} href="/game" caption="Play the game" />

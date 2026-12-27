@@ -74,7 +74,7 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
           <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4 md:flex-none md:px-5">
             <Logo className="w-[104px] min-[400px]:w-[128px] lg:w-[140px]" />
           </Link>
-          <div className="flex divide-x-2 divide-[#7C9FC4]/70 gl-line max-md:border-l-2 md:flex-1 md:border-l-2">
+          <div className="flex divide-x-2 divide-[#365270]/70 gl-line max-md:border-l-2 md:flex-1 md:border-l-2">
             <nav aria-label="Main" className="hidden min-w-0 flex-1 md:flex">
               <NavTabs items={nav} />
             </nav>
