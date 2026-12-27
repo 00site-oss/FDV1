@@ -5,6 +5,7 @@ import Link from "next/link";
 import { api } from "@/lib/client";
 import Flag from "@/components/Flag";
 import Medal from "@/components/Medal";
+import MemberCard from "./MemberCard";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { FLY, FLY_UNLOCK } from "@/lib/chatEmoji";
 import { CHAT_TIER, RANKS } from "@/lib/rank";
@@ -13,7 +14,7 @@ export type ChatMsg = {
   id: number; body: string; created_at: string; user_id: number; role: string; name: string; country: string; tier: number;
   chatRole: Role; muted?: boolean;
 };
-type Role = "owner" | "mod" | "user";
+export type Role = "owner" | "mod" | "user";
 type ChatRes = {
   unlocked: boolean; canPost: boolean; canFly: boolean; earned: number; score: number; reason: string; isAdmin: boolean;
   me: number; online: number; myRole: Role; canDeleteOwn: boolean; messages: ChatMsg[]; removed?: number[];
@@ -112,7 +113,7 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
     setMsgs((m) => m.filter((x) => x.id !== id));
   };
 
-  const [who, setWho] = useState<{ m: ChatMsg; x: number; y: number } | null>(null);
+  const [who, setWho] = useState<ChatMsg | null>(null);
   const moderate = async (userId: number, action: "mute" | "unmute" | "mod" | "unmod") => {
     setWho(null);
     setErr("");
@@ -180,30 +181,13 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
             className="fd-scroll relative flex min-h-[220px] flex-[1_1_0px] flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-3"
           >
             {msgs.length === 0 && <p className="text-gray-500">No messages yet. Say hello!</p>}
-            {who && (
-              <UserMenu
-                m={who.m}
-                x={who.x}
-                y={who.y}
-                me={state.me}
-                myRole={state.myRole}
-                onClose={() => setWho(null)}
-                onReply={() => { mention(who.m.name); setWho(null); }}
-                onAction={(a) => moderate(who.m.user_id, a)}
-                onDelete={state.myRole === "owner" || (who.m.user_id === state.me && state.canDeleteOwn) ? () => { setWho(null); remove(who.m.id); } : undefined}
-              />
-            )}
             {msgs.map((m) => (
               <Row
                 key={m.id}
                 m={m}
                 mine={m.user_id === state.me}
                 staff={state.myRole !== "user"}
-                onUser={(e) => {
-                  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                  const host = box.current?.getBoundingClientRect();
-                  setWho({ m, x: r.left - (host?.left ?? 0), y: r.bottom - (host?.top ?? 0) + (box.current?.scrollTop ?? 0) });
-                }}
+                onUser={() => setWho(m)}
                 meName={meName}
               />
             ))}
@@ -213,6 +197,18 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
             <button type="button" onClick={toBottom} className="fd-btn absolute bottom-[60px] left-1/2 -translate-x-1/2 px-4 py-1.5 text-[13px]">
               {unseen} new
             </button>
+          )}
+
+          {who && (
+            <MemberCard
+              m={who}
+              me={state.me}
+              myRole={state.myRole}
+              onClose={() => setWho(null)}
+              onReply={() => { mention(who.name); setWho(null); }}
+              onAction={(a) => moderate(who.user_id, a)}
+              onDelete={state.myRole === "owner" || (who.user_id === state.me && state.canDeleteOwn) ? () => { setWho(null); remove(who.id); } : undefined}
+            />
           )}
 
           {/* message box */}
@@ -277,15 +273,15 @@ export const SendButton = ({ disabled }: { disabled: boolean }) => (
 
 /**
  * One message on a stepped line: avatar box, rank badge on the low line, then a step up to the flag and the message.
- * The avatar and the name open the member's menu.
+ * The avatar and the name open the member's card.
  */
-function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; staff: boolean; onUser: (e: React.MouseEvent) => void; meName?: string }) {
+function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; staff: boolean; onUser: () => void; meName?: string }) {
   const pingsMe = !!meName && !mine && m.body.toLowerCase().includes(`@${meName.toLowerCase()}`);
   const owner = m.chatRole === "owner";
   const box = "flex h-[34px] shrink-0 items-center justify-center border-[#4A629A]";
   return (
     <div className="flex items-start" title={new Date(m.created_at).toLocaleString()}>
-      <button type="button" onClick={onUser} aria-label={`Options for ${m.name}`} className={`${box} w-[34px] border font-head text-[15px] font-bold hover:bg-panel-on ${mine ? "bg-[#2F4A8C]" : nameColor(m.user_id)}`}>
+      <button type="button" onClick={onUser} aria-label={`Profile of ${m.name}`} className={`${box} w-[34px] border font-head text-[15px] font-bold hover:bg-panel-on ${mine ? "bg-[#2F4A8C]" : nameColor(m.user_id)}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {owner ? <img src="/mark.svg" alt="" className="h-[15px] w-auto" /> : m.name.trim().charAt(0).toUpperCase()}
       </button>
@@ -304,7 +300,7 @@ function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; st
 }
 
 const NAME_COLORS = ["text-[#8CC8FF]", "text-[#8FE0B8]", "text-[#D9B0FF]", "text-[#FFBE85]", "text-[#7FDCE0]", "text-[#FFADC8]", "text-[#DDD98A]"];
-const nameColor = (id: number) => NAME_COLORS[id % NAME_COLORS.length];
+export const nameColor = (id: number) => NAME_COLORS[id % NAME_COLORS.length];
 
 /** Makes @mentions stand out and draws the FlyDollar emoji. */
 function highlight(body: string) {
@@ -327,41 +323,5 @@ function Locked({ score }: { score: number }) {
       <p className="mt-2 text-[14px] text-gray-700">You have {score} of {need.at} rank points. Get credited for offers to reach {need.name}.</p>
       <Link href="/profile" className="fd-btn mt-4 px-5 py-2 text-[14px]">See your rank</Link>
     </div>
-  );
-}
-
-/** Pops up under a name or avatar: when it was written, Reply for everyone; Delete where allowed; Mute/Unmute for MODs and the owner; Make/Remove MOD for the owner. */
-function UserMenu({
-  m, x, y, me, myRole, onClose, onReply, onAction, onDelete,
-}: {
-  m: ChatMsg; x: number; y: number; me: number; myRole: Role;
-  onClose: () => void; onReply: () => void; onAction: (a: "mute" | "unmute" | "mod" | "unmod") => void; onDelete?: () => void;
-}) {
-  const self = m.user_id === me;
-  const canMute = !self && myRole !== "user" && m.chatRole !== "owner" && (myRole === "owner" || m.chatRole !== "mod");
-  const canMod = !self && myRole === "owner" && m.chatRole !== "owner";
-  const item = "block w-full px-3 py-2 text-left hover:bg-gray-100";
-  return (
-    <>
-      <div className="fixed inset-0 z-20" onClick={onClose} />
-      <div
-        className="absolute z-30 w-40 border border-line bg-pop py-1 text-[14px]"
-        style={{ left: Math.max(4, Math.min(x, 80)), top: y + 2 }}
-      >
-        <p className="truncate border-b border-line px-3 py-1.5 text-[13px] text-gray-500">{new Date(m.created_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
-        <button type="button" className={item} onClick={onReply}>Reply</button>
-        {onDelete && <button type="button" className={`${item} text-[#FF8A96]`} onClick={onDelete}>Delete</button>}
-        {canMute && (m.muted ? (
-          <button type="button" className={item} onClick={() => onAction("unmute")}>Unmute</button>
-        ) : (
-          <button type="button" className={item} onClick={() => onAction("mute")}>Mute</button>
-        ))}
-        {canMod && (m.chatRole === "mod" ? (
-          <button type="button" className={item} onClick={() => onAction("unmod")}>Remove MOD</button>
-        ) : (
-          <button type="button" className={`${item} text-gold`} onClick={() => onAction("mod")}>Make MOD</button>
-        ))}
-      </div>
-    </>
   );
 }

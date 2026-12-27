@@ -10,6 +10,7 @@ const TYPES = ["earned", "cashout", "chargeback"];
  * ?show=all | earned | cashout | chargeback | mine
  * Private: chargebacks, unfinished cash-outs and bonus/game points are only returned to the member they
  * belong to (the admin sees all chargebacks). Members without a name show as "Member 12", never by email.
+ * Members who hide their profile show as "M***" to everyone but themselves and the admin.
  * Visitors only get points earned with partners and paid cash-outs, without names.
  */
 export const GET = route(async (req, _ctx, user) => {
@@ -35,7 +36,8 @@ export const GET = route(async (req, _ctx, user) => {
         FROM points_ledger l WHERE l.user_id = $1 AND l.kind IN ('bonus','game') ORDER BY l.id DESC LIMIT 60)
      )
      SELECT ev.id, ev.type, ev.what, ev.points, ev.cents, ev.credits, ev.pending, ev.at, ev.user_id = $1 AS me,
-            COALESCE(NULLIF(u.name, ''), 'Member ' || u.id) AS name
+            CASE WHEN u.hide_profile AND u.id <> $1 AND NOT $3 THEN COALESCE(left(NULLIF(trim(u.name), ''), 1), 'Member ') || '***'
+                 ELSE COALESCE(NULLIF(u.name, ''), 'Member ' || u.id) END AS name
      FROM ev JOIN users u ON u.id = ev.user_id
      WHERE (NOT u.banned OR u.id = $1) AND ($4::text IS NULL OR ev.type = $4)
      ORDER BY ev.at DESC LIMIT 30`,

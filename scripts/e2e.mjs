@@ -196,6 +196,32 @@ await new Promise((res) => setTimeout(res, 3100));
 assert.equal((await ca("/api/chat", { body: "muted?" })).status, 403, "muted can't post");
 ok(await admin(`/api/admin/users/${CA}`, { chat_muted: false }, "PATCH"), "unmute");
 
+// ---- member card in chat, and hiding it ----
+{
+  const see = client(), no = client();
+  ok(await see("/api/auth/signup", { email: `see${run}@t.co`, password: "secret1", name: "Seer" }), "signup see");
+  ok(await no("/api/auth/signup", { email: `nope${run}@t.co`, password: "secret1" }), "signup nope");
+  const SEE = (await see("/api/me")).user.id;
+  for (let i = 0; i < 5; i++) await pb("cpx", cpxp(SEE, `see${i}-${run}`, 1));
+  assert.equal((await see(`/api/members/${CA}`)).status, 404, "her only message was deleted");
+  await new Promise((res) => setTimeout(res, 3100)); ok(await ca("/api/chat", { body: "card test" }), "posts again");
+  const card = await see(`/api/members/${CA}`);
+  assert.deepEqual([card.score, card.completed, card.earned, card.active, card.days, card.hidden], [55, 5, 5, 0, 0, false]);
+  assert.ok(!JSON.stringify(card).includes("@") && !("counts" in card), "nothing private");
+  assert.equal((await no(`/api/members/${CA}`)).status, 403, "no rank, no cards"); assert.equal((await client()(`/api/members/${CA}`)).status, 401);
+  assert.equal((await see(`/api/members/${SEE}`)).status, 404, "never wrote in chat");
+  const own = (await admin("/api/me")).user.id; assert.deepEqual((await see(`/api/members/${own}`)).owner, true);
+  const name = async (c) => (await c("/api/logs?show=earned")).logs.find((l) => l.name === "Alice" || l.name === "A***")?.name;
+  await pb("cpx", cpxp(CA, `cahide-${run}`, 7));
+  assert.equal(await name(see), "Alice");
+  assert.equal((await ca("/api/profile", { hidden: "yes" }, "PATCH")).status, 400);
+  ok(await ca("/api/profile", { hidden: true }, "PATCH"), "hide"); assert.equal((await ca("/api/profile")).hidden, true);
+  const h = await see(`/api/members/${CA}`); assert.deepEqual([h.hidden, h.score, h.earned], [true, undefined, undefined], "hidden from members");
+  assert.equal((await ca(`/api/members/${CA}`)).score, 56, "she sees her own"); assert.equal((await admin(`/api/members/${CA}`)).score, 56, "the owner too");
+  assert.deepEqual([await name(see), await name(ca), await name(admin)], ["A***", "Alice", "Alice"], "short name in the logs");
+  ok(await ca("/api/profile", { hidden: false }, "PATCH"), "show"); assert.equal(await name(see), "Alice");
+}
+
 // ---- chat shows country flag, rank and online count ----
 {
   const chk = await ca("/api/chat");
