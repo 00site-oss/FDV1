@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/client";
 import CopyCode from "@/components/CopyCode";
+import RowArrow from "@/components/RowArrow";
 import PayoutBadge from "@/components/PayoutBadge";
 import { money } from "@/lib/money";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -131,11 +132,11 @@ export default function MemberRecords() {
 /** A section that stays closed until it's opened (unless `open`). The hint shows what's waiting inside. */
 function Drop({ title, hint, open, children }: { title: string; hint?: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className="group border-b border-[#396591]/70 bg-deep">
-      <summary className="flex cursor-pointer list-none items-center gap-3 gl-title !border-x-0 !border-y-0 px-3 py-2 md:px-4 transition-colors hover:text-gold [&::-webkit-details-marker]:hidden">
-        <h2 className="min-w-0 flex-1 text-[17px] leading-tight">{title}</h2>
+    <details open={open} className="group bg-deep">
+      <summary className="flex cursor-pointer list-none items-center gap-3 gl-row px-3 py-2 md:px-4 [&::-webkit-details-marker]:hidden">
+        <RowArrow />
+        <h2 className="min-w-0 flex-1 text-[16px] leading-tight">{title}</h2>
         {hint && <span className="text-[13px] font-semibold text-amber-300">{hint}</span>}
-        <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0 text-gray-800 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
       </summary>
       <div className="px-3 py-3 md:px-4">{children}</div>
     </details>

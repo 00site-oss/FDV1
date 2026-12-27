@@ -139,7 +139,7 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       {/* title bar */}
-      <div className="relative flex items-center gap-2 border-b gl-line gl-cell px-3">
+      <div className="relative flex items-center gap-2 gl-title px-3">
         {tabs}
         <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-[#8FE9FF]">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />

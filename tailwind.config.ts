@@ -41,8 +41,8 @@ const config: Config = {
         emerald: { 300: "#C9F0DC", 400: "#8FE0B8", 500: "#4FB98A", 600: "#2F8F6B" },
       },
       fontFamily: {
-        sans: ["var(--font-text)", "Rockwell", "Georgia", "serif"],
-        head: ["var(--font-head)", "Rockwell", "Georgia", "serif"],
+        sans: ["var(--font-text)", "Tahoma", "Verdana", "sans-serif"],
+        head: ["var(--font-head)", "Tahoma", "Verdana", "sans-serif"],
       },
       keyframes: {
         fadeUp: {

@@ -34,7 +34,7 @@ export default function ChatDock() {
   if (!user) return null;
   const member = user.role === "user"; // the admin answers members in Admin → Support
   const shown = member ? side : "chat";
-  const tab = (on: boolean) => `px-3 py-3 font-head text-[14px] font-bold transition-colors ${on ? "gl-cell-on text-white" : "text-gray-700 hover:text-white"}`;
+  const tab = (on: boolean) => `px-3 py-2.5 font-head text-[15px] transition-colors ${on ? "gl-head text-white" : "text-gray-700 hover:text-white"}`;
   const tabs = member ? (
     <div className="-ml-3 flex flex-1">
       <button type="button" aria-pressed={shown === "chat"} onClick={() => setDock({ side: "chat" })} className={tab(shown === "chat")}>Chat</button>
@@ -51,7 +51,7 @@ export default function ChatDock() {
     <div
       onPointerEnter={(e) => { if (e.pointerType === "mouse") clearTimeout(leave.current); }}
       onPointerLeave={(e) => { if (e.pointerType !== "mouse" || pinned) return; clearTimeout(leave.current); leave.current = setTimeout(closeDock, 300); }}
-      className="pointer-events-none fixed right-0 top-[48px] z-[25] flex items-center max-md:bottom-[calc(55px+env(safe-area-inset-bottom))] md:bottom-0 md:top-[58px]"
+      className="pointer-events-none fixed right-0 top-[48px] z-[25] flex items-center max-md:bottom-[calc(55px+env(safe-area-inset-bottom))] md:bottom-0 md:top-[52px]"
     >
       <button
         type="button" onClick={toggleDock} aria-expanded={open} aria-label="Chat"

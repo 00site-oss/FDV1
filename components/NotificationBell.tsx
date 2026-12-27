@@ -80,19 +80,19 @@ export default function NotificationBell({ className }: { className: string }) {
       <button type="button" onClick={toggle} aria-expanded={open} aria-label={unread ? `Notifications, ${unread} new` : "Notifications"} className={className}>
         <span className="relative">
           <svg viewBox="0 0 24 24" aria-hidden className="h-[23px] w-[23px]" fill="url(#bell)"><defs><linearGradient id="bell" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#FFE08A" /><stop offset="1" stopColor="#F59A1B" /></linearGradient></defs><path d="M12 2a2 2 0 0 0-2 2v.6A6.5 6.5 0 0 0 5.5 11v5L3.5 18v1h17v-1l-2-2v-5A6.5 6.5 0 0 0 14 4.6V4a2 2 0 0 0-2-2zM9.5 20a2.5 2.5 0 0 0 5 0z" /></svg>
-          {unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[#112848] bg-[#FF3B52] box-content" />}
+          {unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[#34383D] bg-[#FF3B52] box-content" />}
         </span>
       </button>
       {open && (
         <div className="absolute right-0 top-full z-30 mt-px w-[340px] max-w-full overflow-hidden rounded-[4px] border-2 gl-line gl-dock text-[14px] text-ink shadow-[0_12px_28px_rgba(0,0,0,.45)]">
-          <h2 className="gl-cell-on px-4 py-3 text-[16px]">Notifications{items.some((i) => i.unread) && <span className="relative -top-2 ml-1.5 inline-block h-2 w-2 rounded-full bg-[#FF9A2E]" />}</h2>
+          <h2 className="gl-title flex text-[16px]"><span className="gl-head px-4 py-2">Notifications{items.some((i) => i.unread) && <span className="relative -top-1.5 ml-1.5 inline-block h-2 w-2 rounded-full bg-[#FF9A2E]" />}</span></h2>
           {items.length === 0 ? (
             <p className="px-4 py-5 text-gray-700">Nothing yet. Points, cash-outs and support replies will show here.</p>
           ) : (
             <ul className="fd-scroll max-h-[360px] overflow-y-auto">
               {items.map((i) => (
                 <li key={i.id}>
-                  <button type="button" onClick={() => go(i)} className={`gl-split block w-full px-4 py-3 text-left transition-colors hover:bg-white/10 ${i.unread ? "bg-white/10" : ""}`}>
+                  <button type="button" onClick={() => go(i)} className={`gl-split block w-full px-4 py-2.5 text-left transition-colors hover:bg-white/10 ${i.unread ? "bg-white/10" : ""}`}>
                     <span className="flex items-center gap-2">
                       <GlossIcon name={ICON[i.kind] ?? "chat"} className="h-[20px] w-[20px]" />
                       <b className="min-w-0 flex-1 font-semibold leading-snug">{title(i)}</b>

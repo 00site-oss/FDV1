@@ -1,6 +1,6 @@
 import React, { useId } from "react";
 
-/** Glossy icons in orange, blue and steel: the menu and the notifications. */
+/** Icons in orange, blue and steel: the menu and the notifications. */
 type Paint = { gold: string; orange: string; blue: string; steel: string };
 const EDGE = "#E9EFF6"; // light rim
 const DARK = "#8A4300";
