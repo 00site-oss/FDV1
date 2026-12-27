@@ -161,24 +161,26 @@ assert.equal(r.status, 200, "cpx credit via POST");
 assert.deepEqual([(await a("/api/me")).points, (await a("/api/me")).earned], [550, 550]);
 
 // ---- chat is for Silver and higher ----
-let ch = await a("/api/chat");
+const ca = client();
+ok(await ca("/api/auth/signup", { email: `chat${run}@t.co`, password: "secret1", name: "Alice" }), "signup chat");
+const CA = (await ca("/api/me")).user.id;
+for (let i = 0; i < 5; i++) await pb("cpx", cpxp(CA, `ca${i}-${run}`, 1)); // 25 + 5 = Silver
+let ch = await ca("/api/chat");
 assert.deepEqual([ch.unlocked, ch.canPost], [true, true]);
-ok(await a("/api/chat", { body: "hello everyone" }), "a posts");
-assert.equal((await a("/api/chat", { body: "again" })).status, 429, "rate limit");
-assert.equal((await a("/api/chat", { body: "x".repeat(301) })).status, 400);
+ok(await ca("/api/chat", { body: "hello everyone" }), "a posts");
+assert.equal((await ca("/api/chat", { body: "again" })).status, 429, "rate limit");
+assert.equal((await ca("/api/chat", { body: "x".repeat(301) })).status, 400);
 {
   const nr = client();
   ok(await nr("/api/auth/signup", { email: `nr${run}@t.co`, password: "secret1" }), "signup no rank");
   const NR = (await nr("/api/me")).user.id;
-  assert.equal((await nr("/api/chat")).unlocked, true, "new members are Silver");
-  for (let i = 0; i < 8; i++) { ok(await nr("/api/offerwalls/cpx/visit", { id: `nr-${run}-${i}` })); ok(await nr("/api/offerwalls/cpx/visit", { id: `nr-${run}-${i}`, closed: true, back: true })); }
   ch = await nr("/api/chat");
-  assert.deepEqual([ch.unlocked, ch.canPost, ch.score, ch.messages.length], [false, false, 17, 0], "no rank: closed, sees nothing");
+  assert.deepEqual([ch.unlocked, ch.canPost, ch.score, ch.messages.length], [false, false, 25, 0], "new member, no rank: closed, sees nothing");
   assert.equal((await nr("/api/chat", { body: "hi" })).status, 403);
-  await pb("cpx", cpxp(NR, `nr-${run}`, 1));
-  assert.equal((await nr("/api/chat")).unlocked, true, "opens again at Silver");
+  for (let i = 0; i < 5; i++) { assert.equal((await nr("/api/chat")).unlocked, false); await pb("cpx", cpxp(NR, `nr${i}-${run}`, 1)); }
+  assert.equal((await nr("/api/chat")).unlocked, true, "opens at Silver, 30");
   ok(await nr("/api/chat", { body: "back" }), "posts");
-  await pb("cpx", cpxp(NR, `nr-${run}`, 1, "2"));
+  await pb("cpx", cpxp(NR, `nr0-${run}`, 1, "2"));
   assert.equal((await nr("/api/chat")).unlocked, false, "a chargeback can close it again");
 }
 const adminChat = await admin("/api/chat");
@@ -186,17 +188,17 @@ const myMsg = adminChat.messages.find((m) => m.body === "hello everyone");
 assert.ok(myMsg && myMsg.name === "Alice");
 ok(await admin("/api/chat", { body: "Welcome!" }), "admin posts");
 ok(await admin(`/api/chat/${myMsg.id}`, undefined, "DELETE"), "admin deletes");
-assert.notEqual((await a(`/api/chat/${myMsg.id}`, undefined, "DELETE")).status, 200, "users can't delete it");
-ch = await a(`/api/chat?after=${myMsg.id - 1}`);
+assert.notEqual((await ca(`/api/chat/${myMsg.id}`, undefined, "DELETE")).status, 200, "users can't delete it");
+ch = await ca(`/api/chat?after=${myMsg.id - 1}`);
 assert.ok(ch.removed.includes(myMsg.id) && !ch.messages.some((m) => m.id === myMsg.id), "deleted message removed");
-ok(await admin(`/api/admin/users/${A}`, { chat_muted: true }, "PATCH"), "mute");
+ok(await admin(`/api/admin/users/${CA}`, { chat_muted: true }, "PATCH"), "mute");
 await new Promise((res) => setTimeout(res, 3100));
-assert.equal((await a("/api/chat", { body: "muted?" })).status, 403, "muted can't post");
-ok(await admin(`/api/admin/users/${A}`, { chat_muted: false }, "PATCH"), "unmute");
+assert.equal((await ca("/api/chat", { body: "muted?" })).status, 403, "muted can't post");
+ok(await admin(`/api/admin/users/${CA}`, { chat_muted: false }, "PATCH"), "unmute");
 
 // ---- chat shows country flag, rank and online count ----
 {
-  const chk = await a("/api/chat");
+  const chk = await ca("/api/chat");
   assert.ok(chk.online >= 1, "online count");
   assert.ok(chk.messages.length && chk.messages.every((m) => [0, 1, 2, 3].includes(m.tier) && !("level" in m) && !("counts" in m) && "country" in m), "messages have rank + country");
   const de = client({ "cf-ipcountry": "DE" });
@@ -291,15 +293,17 @@ assert.equal((await a("/api/me")).points, 0);
   assert.deepEqual([(await k("/api/me")).completion, (await k("/api/me")).banned, (await au()).completion], [89, false, 89], "warned, not suspended");
   assert.equal((await k(`/api/admin/users/${K}`, { reset_completion: true }, "PATCH")).status, 403);
   ok(await admin(`/api/admin/users/${K}`, { reset_completion: true }, "PATCH"), "reset"); assert.equal((await k("/api/me")).completion, 100);
-  for (let i = 0; i < 8; i++) { ok(await visit(`${v}d${i}`)); ok(await visit(`${v}d${i}`, { closed: true, back: true })); }
-  await credit(100);
-  assert.deepEqual([(await prof()).rank.score, await pts()], [18, 100], "the offer that reaches Silver has no extra yet");
+  for (let i = 0; i < 4; i++) await credit(20);
+  assert.equal((await prof()).rank.tier, 0, "29: not yet");
+  await credit(20);
+  assert.deepEqual([(await prof()).rank.score, await pts()], [30, 100], "the offer that reaches Silver has no extra yet");
   const sv = await credit(100);
   assert.equal(await pts(), 205, "Silver +5%");
   assert.equal((await k("/api/me")).earned, 200, "extra doesn't count as earned");
   assert.equal((await pb("cpx", cpxp(K, sv, 100))).text, "DUP"); assert.equal(await pts(), 205, "extra once");
+  ok(await visit(v + 4)); ok(await visit(v + 4, { closed: true, back: true }));
   ok(await visit(v + 3)); await credit(100); ok(await visit(v + 3, { closed: true, back: true }));
-  rk = (await prof()).rank; assert.deepEqual([rk.completion.rate, rk.completion.points], [93, 8], "credited, then back: +1 only");
+  rk = (await prof()).rank; assert.deepEqual([rk.completion.rate, rk.completion.points], [100, 15], "credited, then back: +1 only");
   assert.ok((await k("/api/notifications")).items.some((x) => x.kind === "rank" && x.amount === 5));
   // bonus codes: closed below Gold
   const pc = `PRE${run}`.slice(0, 20), hid = `HID${run}`.slice(0, 20);
@@ -310,7 +314,9 @@ assert.equal((await a("/api/me")).points, 0);
   assert.equal((await k("/api/bonus", { code: pc })).status, 403, "Silver can't redeem");
   assert.equal((await low("/api/bonus", { code: pc })).status, 403, "nor a new member");
   assert.equal((await k("/api/rank/claim", {})).status, 403, "no Sunday points");
-  for (let i = 0; i < 9; i++) await credit(1);
+  for (let i = 0; i < 12; i++) await credit(1);
+  assert.equal((await prof()).rank.tier, 1, "44: still Silver");
+  await credit(1);
   assert.equal((await prof()).rank.tier, 2, "Gold");
   let p0 = await pts(); const gd = await credit(4000); same(await pts(), p0 + 4600, "Gold +15%");
   p0 = await pts(); await pb("cpx", cpxp(K, gd, 4000, "2")); same(await pts(), p0 - 4600, "a chargeback takes the extra back");
@@ -480,7 +486,7 @@ const mo = client(), us = client();
 ok(await mo("/api/auth/signup", { email: `mo${run}@t.co`, password: "secret1", name: `Mod${run}` }), "signup mod");
 ok(await us("/api/auth/signup", { email: `us${run}@t.co`, password: "secret1", name: `User${run}` }), "signup user");
 const MO = (await mo("/api/me")).user.id, US = (await us("/api/me")).user.id;
-await pb("cpx", cpxp(US, `us-${run}`, 600)); 
+for (let i = 0; i < 5; i++) await pb("cpx", cpxp(US, `us${i}-${run}`, 120)); // Silver, so chat is open 
 assert.equal((await us("/api/chat/moderate", { userId: MO, action: "mute" })).status, 403, "users can't moderate");
 assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).status, 403, "not a mod yet");
 ok(await admin("/api/chat/moderate", { userId: MO, action: "mod" }), "owner makes MOD");
@@ -597,7 +603,7 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   const f = client();
   ok(await f("/api/auth/signup", { email: `fly${run}@t.co`, password: "secret1" }), "signup fly");
   const F = (await f("/api/me")).user.id;
-  await pb("cpx", cpxp(F, `f1-${run}`, 999));
+  for (const [i, n] of [995, 1, 1, 1, 1].entries()) await pb("cpx", cpxp(F, `f1${i}-${run}`, n));
   assert.equal((await f("/api/chat")).canFly, false, "locked at 999");
   assert.equal((await f("/api/chat", { body: "typed by hand :fly:" })).status, 403, "can't be typed either");
   await pb("cpx", cpxp(F, `f2-${run}`, 1));

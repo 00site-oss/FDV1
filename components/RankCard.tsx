@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { api } from "@/lib/client";
 import Medal from "./Medal";
+import RankBar from "./RankBar";
 import { useAuth } from "./providers/AuthProvider";
 import { CHAT_TIER, RANKS, type Perks, type Rank, type Rate } from "@/lib/rank";
 
@@ -36,26 +37,7 @@ export default function RankCard({ rank, perks, claim }: { rank: Rank; perks: Pe
         <p className="font-head text-[20px] font-bold tabular-nums">{rank.score}<span className="text-[14px] font-semibold text-gray-600"> / {TOP}</span></p>
       </div>
 
-      <div className="relative mx-3 mb-14 mt-5">
-        {/* built like the bars of the rates: with role="progressbar" and only a gradient, the fill stayed empty in the owner's browser */}
-        <span aria-hidden className="block h-2.5 overflow-hidden rounded-full bg-[#1B2947]">
-          <span className="block h-full rounded-full bg-gold-note" style={{ width: `${Math.round((rank.score / TOP) * 100)}%`, backgroundImage: "linear-gradient(90deg, #D9172F, #E8CB85)" }} />
-        </span>
-        {RANKS.map((r) => {
-          const done = rank.score >= r.at;
-          return (
-            <div key={r.name} className="absolute top-1/2 -translate-x-1/2" style={{ left: `${(r.at / TOP) * 100}%` }}>
-              <span className="mx-auto -mt-3 flex h-6 w-6 items-center justify-center rounded-full border-2 bg-[#0A1328]" style={{ borderColor: done ? r.color : "#3B5184" }}>
-                {done && <svg viewBox="0 0 24 24" aria-hidden className="h-3 w-3" fill="none" stroke={r.color} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500" /></svg>}
-              </span>
-              <span className={`absolute top-[17px] whitespace-nowrap text-[12px] leading-[1.3] ${r.at === TOP ? "right-0 text-right" : "left-1/2 -translate-x-1/2 text-center"}`}>
-                <b className="block font-semibold" style={{ color: done ? r.color : undefined }}>{r.name}</b>
-                <span className="text-gray-600">{r.at}</span>
-              </span>
-            </div>
-          );
-        })}
-      </div>
+      <RankBar score={rank.score} />
 
       <dl className="grid gap-x-6 gap-y-4 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
         <RateRow name="Credited rate" r={rank.credited} hint="+1% for each offer or survey you get credited for." />
