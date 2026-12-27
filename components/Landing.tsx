@@ -18,7 +18,7 @@ const FAQ = [
   { q: "How do I cash out?", a: "Go to Cash out, choose one of the available options and enter where to send your payment. Gift cards marked Instant give you the code right away. Other requests are checked before they are paid." },
 ];
 
-const BAND = "scroll-mt-[52px] border-t-2 border-seam px-4 py-6 md:px-6 md:py-7";
+const BAND = "scroll-mt-[52px] md:scroll-mt-[64px] border-t-2 border-seam px-4 py-6 md:px-6 md:py-7";
 
 /** A partner's logo, or its name when there is none (or it doesn't load). */
 function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
@@ -43,7 +43,7 @@ const LogoRow = ({ logo, text }: { logo: React.ReactNode; text: React.ReactNode 
 /** One step: number, name and a card with what's in it. Steps are joined by a line (down on phones, across on desktop). */
 function Step({ n, id, title, text, items, empty }: { n: number; id: string; title: string; text: string; items?: { key: string | number; row: React.ReactNode }[]; empty: string }) {
   return (
-    <li id={id} className="relative flex scroll-mt-[65px] flex-col text-center">
+    <li id={id} className="relative flex scroll-mt-[65px] md:scroll-mt-[77px] flex-col text-center">
       {n > 1 && (
         <>
           <span aria-hidden className="mx-auto mb-3 h-7 w-[3px] rounded-full gl-beam md:absolute md:-left-3 md:top-[22px] md:mb-0 md:h-[3px] md:w-14 md:-translate-x-1/2" />

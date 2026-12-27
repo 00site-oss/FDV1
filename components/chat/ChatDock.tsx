@@ -10,7 +10,7 @@ import { closeDock, setDock, toggleDock, useDock } from "./dock";
 
 /**
  * Chat and support on the right side of every page. On computers a tab sits on the edge of the screen: hovering it slides
- * the chat out and moving away hides it, unless something in it was clicked. On phones the Chat button of the bottom menu opens it.
+ * the chat out and moving away hides it, unless something in it was clicked. The Chat button of the menu opens it too, and is the only way on phones.
  */
 export default function ChatDock() {
   const { user } = useAuth();
@@ -51,7 +51,7 @@ export default function ChatDock() {
     <div
       onPointerEnter={(e) => { if (e.pointerType !== "mouse") return; clearTimeout(leave.current); if (!open) setDock({ open: true }); }}
       onPointerLeave={(e) => { if (e.pointerType !== "mouse" || pinned) return; clearTimeout(leave.current); leave.current = setTimeout(closeDock, 300); }}
-      className="fixed right-0 top-[52px] z-[25] flex items-center max-md:bottom-[calc(59px+env(safe-area-inset-bottom))] md:bottom-7 md:top-[88px]"
+      className="fixed right-0 top-[52px] z-[25] flex items-center max-md:bottom-[calc(59px+env(safe-area-inset-bottom))] md:bottom-7 md:top-[100px]"
     >
       <button
         type="button" onClick={toggleDock} aria-expanded={open} aria-label="Chat"
