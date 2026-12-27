@@ -24,8 +24,8 @@ function timeLeft(until: string | null, now: number) {
 export default function AuthForm({ mode }: { mode: Mode }) {
   return (
     <Shell>
-      <div className="grid items-center gap-6 md:min-h-[calc(100vh-240px)] md:grid-cols-2">
-        <div className="w-full max-w-[440px] md:mx-auto">
+      <div className="grid items-center gap-6 md:grid-cols-2">
+        <div>
           <h1 className="text-[22px] leading-tight">{mode === "login" ? "Welcome back" : "Join free"}</h1>
           <p className="mt-1 text-gray-700">
             {mode === "login" ? "Log in to earn points and cash out." : "Take surveys, complete offers and cash out. No credit card needed."}
@@ -33,7 +33,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           <AuthFields mode={mode} />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/mark.svg" alt="" className="mx-auto hidden w-[160px] xl:w-[240px] md:block" />
+        <img src="/mark.svg" alt="" className="mx-auto hidden w-[160px] md:block" />
       </div>
     </Shell>
   );

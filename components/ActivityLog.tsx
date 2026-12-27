@@ -34,11 +34,11 @@ export default function ActivityLog() {
   }, [show]);
 
   return (
-    <section aria-label="Activity log" className="flex h-[46px] items-center border-b-2 gl-line gl-live pr-4 text-[13px]">
+    <section aria-label="Activity log" className="flex h-[46px] items-center border-b-2 gl-line gl-live pr-4 text-[13px] md:border-x-2">
       <h2 className="flex shrink-0 items-center self-stretch border-r-2 gl-line px-3 text-[13px] uppercase tracking-[.02em] md:px-4">Live:</h2>
-      <div tabIndex={0} role="region" aria-label="Recent activity" className="fd-fade no-scrollbar h-full min-w-0 flex-1 overflow-x-auto">
+      <div tabIndex={0} role="region" aria-label="Recent activity" className="no-scrollbar h-full min-w-0 flex-1 overflow-x-auto">
         {logs && logs.length === 0 && <p className="px-3 py-3 text-gray-600">{EMPTY[show] ?? "Nothing here yet."}</p>}
-        <ul className="flex h-full whitespace-nowrap pr-14">
+        <ul className="flex h-full whitespace-nowrap pr-12">
           {logs?.map((l) => (
             <li key={l.id} title={timeAgo(l.at)} className="relative flex shrink-0 items-center gap-1 overflow-hidden gl-chip py-1 pl-1 pr-1.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -55,6 +55,7 @@ export default function ActivityLog() {
           ))}
         </ul>
       </div>
+      <span aria-hidden className="fd-fade pointer-events-none relative z-10 -ml-12 w-12 shrink-0 self-stretch" />
       {user && <span className="relative shrink-0 text-gray-800 hover:text-ink">
         <select value={show} onChange={(e) => setShow(e.target.value)} aria-label="Which logs to show" style={{ width: `calc(${SHOW.find(([v]) => v === show)![1].length}ch + 26px)` }} className="h-9 cursor-pointer appearance-none bg-transparent pr-5 text-right text-[13px] outline-none focus-visible:text-gold max-md:text-[16px]">
           {SHOW.map(([v, l]) => <option key={v} value={v}>{l}</option>)}

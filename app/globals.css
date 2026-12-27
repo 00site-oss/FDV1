@@ -35,9 +35,7 @@ select option { background: #163F78; color: #F7FAFF; }
 .gl-live { background: linear-gradient(180deg, #1D4580, #14366A); }
 .gl-chip { border-right: 1px solid #E68F42; background: linear-gradient(180deg, #456CA3 0%, #2B5490 48%, #1F4780 52%, #1D4379 100%); box-shadow: inset 0 0 0 2px rgba(18,48,94,.55); }
 .gl-page { background: radial-gradient(120% 90% at 50% 40%, #1F6CAE 0%, #1A5291 45%, #143A72 100%); }
-.gl-see { background: radial-gradient(90% 110% at 32% 12%, rgba(28,108,176,.97) 0%, rgba(22,82,148,.93) 45%, rgba(18,58,112,.8) 100%); }
-/* computers: full screen, so the background picture shows through the page further down */
-@media (min-width: 768px) { .gl-page, .gl-see { background: linear-gradient(180deg, rgba(28,104,170,.92) 0, rgba(22,78,140,.72) 380px, rgba(14,46,94,.42) 860px); } }
+.gl-see { background: radial-gradient(90% 110% at 32% 12%, rgba(28,108,176,.97) 0%, rgba(22,82,148,.93) 45%, rgba(18,58,112,.8) 100%); } /* the picture shows through on the right */
 .gl-dock { background: linear-gradient(180deg, #1C5A9A 0%, #17477F 40%, #12336A 100%); }
 .gl-orange { background: linear-gradient(180deg, #FFA243, #F06A0C); color: #fff; text-shadow: 0 1px 2px rgba(110,40,0,.6); box-shadow: inset 0 0 0 1px rgba(255,210,150,.6); }
 .gl-ava { background: linear-gradient(180deg, #3D83DC, #1C58AE); box-shadow: inset 0 0 0 1px rgba(150,200,250,.55); }
@@ -93,5 +91,5 @@ li + li > .gl-split { border-top: 1px solid rgba(9,28,64,.7); box-shadow: inset 
   .fd-flip, .animate-fadeUp { animation: none; }
 }
 
-/* Activity line: fades out at the end instead of cutting a word in half */
-.fd-fade { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+/* Activity line: fades out at the end instead of cutting a word in half. Drawn over the row, because a mask on a scrolling row turns black in some browsers. */
+.fd-fade { background: linear-gradient(90deg, rgba(24,61,117,0), #183D75); }

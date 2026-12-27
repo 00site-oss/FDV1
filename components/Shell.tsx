@@ -18,6 +18,7 @@ import { ADMIN_NAV, GUEST_NAV, userNav } from "./nav";
 const PUBLIC_NAV = GUEST_NAV.filter((n) => !n.href.includes("?"));
 // a button in the header row
 const cell = "gl-tab flex items-center justify-center";
+const EDGE = "gl-line md:border-x-2"; // the sides of the page frame
 
 /**
  * Log in and Sign up as two icons on one stepped line. The first press shows the word to the right of the icon,
@@ -49,7 +50,7 @@ function GuestButtons() {
 
 /**
  * Frame for every page of the site: logo and a row of joined boxes (menu, notifications, log out, balance) with the LIVE line
- * under it, then the page and the footer, all joined. On computers it fills the whole screen. The chat is separate (chat/ChatDock). On phones the menu moves to the bottom of the screen.
+ * under it, then the page and the footer, all joined in one column in the middle that is as tall as the screen. The chat is separate (chat/ChatDock). On phones the menu moves to the bottom of the screen.
  * Admins get the header and the page only. `below` adds more to the page of the homepage.
  */
 export default function Shell({ children, below }: { children: React.ReactNode; below?: React.ReactNode }) {
@@ -66,10 +67,10 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
   };
 
   return (
-    <div className="fd-app min-h-screen pb-[55px] md:pb-0">
+    <div className={`fd-app min-h-screen pb-[55px] md:px-5 md:pb-0 ${guest ? "" : admin ? "md:max-[1220px]:pr-12" : "md:max-[1020px]:pr-12"}`}>
       <div className="fd-backdrop" aria-hidden />
-      <div className="flex flex-col md:min-h-screen">
-        <header className="gl-bar gl-line sticky top-0 z-30 flex h-[48px] border-b-2 md:h-[58px]">
+      <div className={`mx-auto flex flex-col md:min-h-screen ${admin ? "max-w-[1120px]" : "max-w-[920px]"}`}>
+        <header className="gl-bar gl-line sticky top-0 z-30 flex h-[48px] border-b-2 md:h-[58px] md:border-x-2">
           <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4 md:flex-none md:px-5">
             <Logo className="w-[104px] min-[400px]:w-[128px] lg:w-[140px]" />
           </Link>
@@ -91,33 +92,30 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
           </div>
         </header>
 
-        {/* on computers the chat bar takes the right edge (chat/ChatDock) */}
-        <div className={`flex flex-1 flex-col ${guest ? "" : "md:pr-[38px]"}`}>
-          {!admin && <ActivityLog />}
+        {!admin && <ActivityLog />}
 
-          {banned && (
-            <div role="alert" className="bg-[#FFD9DD] px-4 py-3 text-[#5A0A16] md:px-5">
-              <b>Your account is suspended.</b>{" "}
-              {flag === "vpn" ? "We noticed a VPN or proxy when you logged in. " : flag === "household" ? "Another account already uses your home internet connection. " : ""}
-              You can&apos;t earn, chat or cash out. If this is a mistake,{" "}
-              <button type="button" onClick={openSupport} className="font-semibold underline">write to Support</button>.
-            </div>
-          )}
-
-          {member && !banned && completion <= COMPLETION_WARN && (
-            <div role="alert" className={`gl-line border-b-2 px-4 py-2.5 text-[14px] md:px-4 ${completion < COMPLETION_MIN ? "bg-[#5A1020]" : "bg-[#3A2C0C]"}`}>
-              <b className={completion < COMPLETION_MIN ? "text-[#FFB3BC]" : "text-gold"}>Your Completion rate is {completion}%.</b>{" "}
-              {completion < COMPLETION_MIN ? `It is below ${COMPLETION_MIN}%, so your account can be deactivated.` : `Below ${COMPLETION_MIN}% your account can be deactivated.`}{" "}
-              Stay in the offerwall until you&apos;re credited to raise it.
-            </div>
-          )}
-
-          <div className={`flex-1 ${member ? "gl-page" : "gl-see"}`}>
-            <main className="p-3 md:p-4">{children}</main>
-            {below}
+        {banned && (
+          <div role="alert" className="bg-[#FFD9DD] px-4 py-3 text-[#5A0A16] md:px-5">
+            <b>Your account is suspended.</b>{" "}
+            {flag === "vpn" ? "We noticed a VPN or proxy when you logged in. " : flag === "household" ? "Another account already uses your home internet connection. " : ""}
+            You can&apos;t earn, chat or cash out. If this is a mistake,{" "}
+            <button type="button" onClick={openSupport} className="font-semibold underline">write to Support</button>.
           </div>
-          {!admin && <div className="gl-foot gl-line border-t-2 max-md:border-b-2"><Footer payouts={!below} /></div>}
+        )}
+
+        {member && !banned && completion <= COMPLETION_WARN && (
+          <div role="alert" className={`gl-line border-b-2 px-4 py-2.5 text-[14px] md:border-x-2 md:px-5 ${completion < COMPLETION_MIN ? "bg-[#5A1020]" : "bg-[#3A2C0C]"}`}>
+            <b className={completion < COMPLETION_MIN ? "text-[#FFB3BC]" : "text-gold"}>Your Completion rate is {completion}%.</b>{" "}
+            {completion < COMPLETION_MIN ? `It is below ${COMPLETION_MIN}%, so your account can be deactivated.` : `Below ${COMPLETION_MIN}% your account can be deactivated.`}{" "}
+            Stay in the offerwall until you&apos;re credited to raise it.
+          </div>
+        )}
+
+        <div className={`flex-1 ${EDGE} ${member ? "gl-page" : "gl-see"}`}>
+          <main className="p-3 md:p-4">{children}</main>
+          {below}
         </div>
+        {!admin && <div className={`gl-foot border-t-2 max-md:border-b-2 ${EDGE}`}><Footer payouts={!below} /></div>}
       </div>
       <BottomNav />
     </div>

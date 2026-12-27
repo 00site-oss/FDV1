@@ -73,11 +73,11 @@ const Way = ({ act, what, href }: { act: string; what: string; href: string }) =
 function Intro() {
   return (
     <div className="gl-join -m-3 md:-m-4">
-      <div className="gl-glass flex items-center gap-4 px-3 py-4 [text-shadow:0_1px_3px_rgba(5,18,44,.55)] md:gap-5 md:px-4 md:py-5 xl:py-8">
+      <div className="gl-glass flex items-center gap-4 px-3 py-4 [text-shadow:0_1px_3px_rgba(5,18,44,.55)] md:gap-5 md:px-4 md:py-5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/mark.svg" alt="" className="h-9 w-auto shrink-0 md:h-12 xl:h-16" />
+        <img src="/mark.svg" alt="" className="h-9 w-auto shrink-0 md:h-12" />
         <div>
-          <h1 className="[text-wrap:balance] text-[25px] leading-[1.12] md:text-[34px] xl:text-[44px]">Your spare minutes, paid</h1>
+          <h1 className="[text-wrap:balance] text-[25px] leading-[1.12] md:text-[34px]">Your spare minutes, paid</h1>
           <p className="mt-1 [text-wrap:balance] text-gray-800 md:text-[15px]">Surveys, apps, games and quick tasks. Since 2026.</p>
         </div>
       </div>
