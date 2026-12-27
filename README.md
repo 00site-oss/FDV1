@@ -151,13 +151,13 @@ log out and balance, the LIVE activity line, the page, and a footer with the cas
 
 ## Look
 
-Every page uses the same frame, `components/Shell.tsx`. Colours are named in `tailwind.config.ts`; buttons, the page
-look (`.fd-app`) and game squares are in `app/globals.css`. Headings, buttons and the menu use Alfa Slab One, text uses Zilla Slab (`app/fonts`,
-loaded in `app/layout.tsx`). The picture
-`public/background.webp` fills the whole screen. The look is dark (night colors only, no light version). The glossy dark blue surfaces (bars, cards, fields) are the `.gl-…` classes in
-`app/globals.css`; other panel colours are in `tailwind.config.ts`. The link preview is `app/opengraph-image.jpg`
-(same file as `app/twitter-image.jpg`).
+Every page uses the same frame, `components/Shell.tsx`: a dark grey bar on top, the LIVE line, the menu down the left side
+and the page beside it, like older workshop software. On phones the menu is at the bottom. The look is dark (night colours
+only, no light version). Colours are named in `tailwind.config.ts`; the surfaces are the `.gl-…` classes in
+`app/globals.css` (`.gl-side` menu buttons, `.gl-title` and `.gl-head` title bars, `.gl-row` list rows, `.gl-glass` cards).
+All text uses PT Sans (`app/fonts`, loaded in `app/layout.tsx`). The picture `public/background.webp` fills the whole screen.
+The link preview is `app/opengraph-image.jpg` (same file as `app/twitter-image.jpg`).
 
-The menu tabs are `components/NavTabs.tsx` (header and phones), with icons from `components/GlossIcon.tsx`.
+The menu is `components/NavTabs.tsx`, with icons from `components/GlossIcon.tsx`.
 The homepage is `components/Landing.tsx`. The logo mark on its own (homepage, log in, 404) is `public/mark.svg`.
 The logo comes from `public/logo.png` (transparent PNG). Replace that file to change it.

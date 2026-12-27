@@ -118,7 +118,7 @@ function CashOut() {
         <p className={`mb-3 rounded-[4px] px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-[#7A1526]/70 text-[#FFD5DA]"}`}>{msg.text} {msg.ok && <Link href="/profile" className="font-semibold underline">Open Profile</Link>}</p>
       )}
 
-      <section id="request" className="scroll-mt-[48px] md:scroll-mt-[58px]">
+      <section id="request" className="scroll-mt-[48px] md:scroll-mt-[52px]">
         <h2 className="text-[17px] leading-tight">Request a cash out</h2>
         {!m && !banned && w.methods.length > 0 && <p className="mt-1 text-gray-600">1,000 points is $1. You can cash out from {w.minCashout.toLocaleString()} points. Pick an option to start.</p>}
         {banned ? (

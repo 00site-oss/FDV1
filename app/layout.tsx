@@ -4,15 +4,14 @@ import "./globals.css";
 import ChatDock from "@/components/chat/ChatDock";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 
-// Old workshop lettering: Alfa Slab One for headings, buttons and the menu, Zilla Slab for text.
-const alfa = localFont({ src: "./fonts/alfa-slab-one.woff2", weight: "100 900", display: "swap", variable: "--font-head", declarations: [{ prop: "size-adjust", value: "92%" }] });
-const zilla = localFont({
+// PT Sans, like the menus of older workshop software: bold for headings, buttons and the menu.
+const head = localFont({ src: "./fonts/pt-sans-700.woff2", weight: "100 900", display: "swap", variable: "--font-head" });
+const text = localFont({
   src: [
-    { path: "./fonts/zilla-slab-500.woff2", weight: "100 500" },
-    { path: "./fonts/zilla-slab-600.woff2", weight: "600" },
-    { path: "./fonts/zilla-slab-700.woff2", weight: "700 900" },
+    { path: "./fonts/pt-sans-400.woff2", weight: "100 500" },
+    { path: "./fonts/pt-sans-700.woff2", weight: "600 900" },
   ],
-  display: "swap", variable: "--font-text", declarations: [{ prop: "size-adjust", value: "107%" }],
+  display: "swap", variable: "--font-text",
 });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.fdollar.site";
@@ -30,11 +29,11 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export const viewport: Viewport = { themeColor: "#0E2545" };
+export const viewport: Viewport = { themeColor: "#34373C" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${alfa.variable} ${zilla.variable}`}>
+    <html lang="en" className={`${head.variable} ${text.variable}`}>
       <body>
         <AuthProvider>{children}<ChatDock /></AuthProvider>
       </body>

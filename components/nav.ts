@@ -1,6 +1,6 @@
 export type NavItem = { href: string; label: string; icon: string };
 
-/** Menu items (top bar on larger screens, bottom bar on phones). `icon` names come from GlossIcon. */
+/** Menu items (left side on larger screens, bottom bar on phones). `icon` names come from GlossIcon. */
 export const GUEST_NAV: NavItem[] = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/#how", label: "How it works", icon: "how" },

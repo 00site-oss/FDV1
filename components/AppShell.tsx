@@ -13,6 +13,7 @@ type Props = {
   backLabel?: string;
   onBack?: () => void; // just before going back
   admin?: boolean;
+  side?: React.ReactNode; // menu down the left side, in place of the usual one
   children: React.ReactNode;
 };
 
@@ -22,6 +23,7 @@ export default function AppShell({
   backLabel,
   onBack,
   admin,
+  side,
   children,
 }: Props) {
   const router = useRouter();
@@ -40,7 +42,7 @@ export default function AppShell({
   }
 
   return (
-    <Shell>
+    <Shell side={side}>
       {backLabel && (
         <button
           onClick={() => { onBack?.(); if (backHref) router.push(backHref); }}

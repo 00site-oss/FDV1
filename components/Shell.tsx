@@ -13,11 +13,11 @@ import NotificationBell from "./NotificationBell";
 import { COMPLETION_MIN, COMPLETION_WARN } from "@/lib/rank";
 import { openSupport } from "./chat/dock";
 import { useAuth } from "./providers/AuthProvider";
-import { ADMIN_NAV, GUEST_NAV, userNav } from "./nav";
+import { GUEST_NAV, userNav } from "./nav";
 
 const PUBLIC_NAV = GUEST_NAV.filter((n) => !n.href.includes("?"));
 // a button in the header row
-const cell = "gl-tab flex items-center justify-center";
+const cell = "gl-tool flex items-center justify-center";
 const EDGE = "gl-line md:border-x-2"; // the sides of the page frame
 
 /**
@@ -49,35 +49,33 @@ function GuestButtons() {
 }
 
 /**
- * Frame for every page of the site: logo and a row of joined boxes (menu, notifications, log out, balance) with the LIVE line
- * under it, then the page and the footer, all joined in one column in the middle that is as tall as the screen. The chat is separate (chat/ChatDock). On phones the menu moves to the bottom of the screen.
- * Admins get the header and the page only. `below` adds more to the page of the homepage.
+ * Frame for every page of the site: a bar with the logo, notifications, log out and balance, the LIVE line, then the menu down the
+ * left side with the page beside it, and the footer. One column in the middle, as tall as the screen. On phones the menu moves to
+ * the bottom of the screen. The chat is separate (chat/ChatDock). Admins have no LIVE line and footer and their own menu (`side`).
+ * `below` adds more to the page of the homepage.
  */
-export default function Shell({ children, below }: { children: React.ReactNode; below?: React.ReactNode }) {
+export default function Shell({ children, below, side }: { children: React.ReactNode; below?: React.ReactNode; side?: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, points, logout, gameOpen, banned, flag, completion } = useAuth();
   const admin = user?.role === "admin";
   const guest = !user;
   const member = user?.role === "user";
-  const nav = guest ? PUBLIC_NAV : admin ? ADMIN_NAV : userNav(gameOpen);
+  const nav = guest ? PUBLIC_NAV : userNav(gameOpen);
   const out = async () => {
     await logout();
     router.push("/");
   };
 
   return (
-    <div className={`fd-app min-h-screen pb-[55px] md:px-5 md:pb-0 ${guest ? "" : admin ? "md:max-[1220px]:pr-12" : "md:max-[1020px]:pr-12"}`}>
+    <div className={`fd-app min-h-screen pb-[55px] md:px-5 md:pb-0 ${guest ? "" : admin ? "md:max-[1220px]:pr-12" : "md:max-[1060px]:pr-12"}`}>
       <div className="fd-backdrop" aria-hidden />
-      <div className={`mx-auto flex flex-col md:min-h-screen ${admin ? "max-w-[1120px]" : "max-w-[920px]"}`}>
-        <header className="gl-bar gl-line sticky top-0 z-30 flex h-[48px] border-b-2 md:h-[58px] md:border-x-2">
-          <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4 md:flex-none md:px-5">
+      <div className={`mx-auto flex flex-col md:min-h-screen ${admin ? "max-w-[1120px]" : "max-w-[960px]"}`}>
+        <header className="gl-bar gl-line sticky top-0 z-30 flex h-[48px] border-b-2 md:h-[52px] md:border-x-2">
+          <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4">
             <Logo className="w-[104px] min-[400px]:w-[128px] lg:w-[140px]" />
           </Link>
-          <div className="flex divide-x-2 divide-[#365270]/70 gl-line max-md:border-l-2 md:flex-1 md:border-l-2">
-            <nav aria-label="Main" className="hidden min-w-0 flex-1 md:flex">
-              <NavTabs items={nav} />
-            </nav>
+          <div className="flex divide-x-2 divide-[#365270]/70 gl-line border-l-2">
             {member && <NotificationBell className={`${cell} w-11 md:w-12`} />}
             {guest ? (
               <GuestButtons />
@@ -111,9 +109,14 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
           </div>
         )}
 
-        <div className={`flex-1 ${EDGE} ${member ? "gl-page" : "gl-see"}`}>
-          <main className="p-3 md:p-4">{children}</main>
-          {below}
+        <div className={`flex flex-1 ${EDGE}`}>
+          <div className="gl-foot gl-line hidden w-[190px] shrink-0 border-r-2 md:block">
+            <nav aria-label="Main" className="sticky top-[52px]">{side ?? <NavTabs items={nav} />}</nav>
+          </div>
+          <div className={`min-w-0 flex-1 ${member ? "gl-page" : "gl-see"}`}>
+            <main className="p-3 md:p-4">{children}</main>
+            {below}
+          </div>
         </div>
         {!admin && <div className={`gl-foot border-t-2 max-md:border-b-2 ${EDGE}`}><Footer payouts={!below} /></div>}
       </div>
