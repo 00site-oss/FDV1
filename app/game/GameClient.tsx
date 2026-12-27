@@ -54,14 +54,15 @@ export default function GameClient() {
   const left = playing ? g!.picksAllowed - play!.picks.length : 0;
 
   return (
-    <AppShell title="Game">
-      <section className="fd-card px-3 py-6 text-center md:px-[26px]">
+    <AppShell>
+      <section className="text-center">
+
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/credits-logo.png" alt="FlyDollar Credits" className="mx-auto w-full max-w-[280px] rounded-xl bg-navy px-6 py-3" />
+        <img src="/credits-logo.png" alt="FlyDollar Credits" className="mx-auto w-full max-w-[260px]" />
         <p className="mt-3 text-[14px] text-gray-700">Flip 3 squares. Match all 3 to win points.</p>
 
         {g && (
-          <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#FFF1D2] px-3 py-1 text-[15px]">
+          <div className="mt-3 inline-flex items-center gap-2 bg-gold-note px-3 py-1 text-[15px] text-gold-ink">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/credit-mark.png" alt="" className="h-5 w-5" />
             <span className="font-extrabold">{g.credits.toLocaleString()}</span>
@@ -73,11 +74,11 @@ export default function GameClient() {
         {g && g.prizes.length > 0 && (
           <div className="mx-auto mt-3 flex max-w-2xl flex-wrap justify-center gap-2">
             {g.prizes.map((p) => (
-              <div key={p.symbol} className="flex items-center gap-2 rounded-lg border border-line px-2.5 py-1.5">
+              <div key={p.symbol} className="flex items-center gap-2 bg-panel-dark px-2.5 py-1.5">
                 <span className="flex items-center gap-0.5">
                   <Symbol s={p.symbol} size="text-base" /><Symbol s={p.symbol} size="text-base" /><Symbol s={p.symbol} size="text-base" />
                 </span>
-                <span className="text-[14px] font-bold text-good">{p.points.toLocaleString()} pts</span>
+                <span className="text-[14px] font-bold text-gold">{p.points.toLocaleString()} pts</span>
               </div>
             ))}
           </div>
@@ -96,7 +97,7 @@ export default function GameClient() {
                 onClick={() => send({ action: "pick", tile: i })}
                 aria-label={s ? NAMES[s] : `Square ${i + 1}`}
                 className={`fd-tile group relative aspect-square ${s ? "fd-tile-open" : ""} ${win ? "fd-tile-win" : ""} ${
-                  playing && !s ? "cursor-pointer hover:-translate-y-0.5 hover:border-[#F0A32A]" : ""
+                  playing && !s ? "cursor-pointer hover:-translate-y-0.5 hover:border-gold" : ""
                 } ${!playing && !s ? "opacity-60" : ""}`}
               >
                 {s ? (
@@ -112,23 +113,23 @@ export default function GameClient() {
 
         {/* status / actions */}
         <div className="mx-auto mt-4 max-w-md">
-          {err && <p className="mb-3 text-[14px] font-semibold text-bad">{err}</p>}
+          {err && <p className="mb-3 text-[14px] font-semibold text-red-300">{err}</p>}
           {!g ? (
             <p className="text-[14px] text-gray-500">Loading…</p>
           ) : playing ? (
             <p className="text-[17px] font-bold">
-              Flip <span className="text-link">{left}</span> more square{left === 1 ? "" : "s"}
+              Flip <span className="text-gold">{left}</span> more square{left === 1 ? "" : "s"}
             </p>
           ) : done ? (
             <div>
               {play!.status === "won" ? (
                 <>
-                  <p className="text-[30px] font-bold leading-tight text-good">+{play!.prize.toLocaleString()} points!</p>
+                  <p className="font-head text-[30px] font-bold leading-tight text-gold">+{play!.prize.toLocaleString()} points!</p>
                   <p className="mt-2 text-[14px] text-gray-700">Three of a kind. The points are in your balance.</p>
                 </>
               ) : (
                 <>
-                  <p className="text-[22px] font-bold">No match this time</p>
+                  <p className="text-[22px] font-head font-bold">No match this time</p>
                   <p className="mt-2 text-[14px] text-gray-700">The credit was used.</p>
                 </>
               )}

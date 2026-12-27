@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
+import PageTitle from "@/components/PageTitle";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import { useStats } from "@/components/useStats";
@@ -25,25 +26,29 @@ export default function EarnPage() {
   const game = gameOpen && !banned;
 
   return (
-    <AppShell
-      title="Complete offers / surveys"
-      sub={<>1,000 points is $1. {min !== undefined && (left > 0 ? `You need ${left.toLocaleString()} more to cash out.` : <Link href="/wallet.cgi" className="font-semibold text-white underline underline-offset-2">You can cash out now</Link>)}</>}
-    >
+    <AppShell>
+      <PageTitle>Complete offers <span className="text-gray-500">/</span> surveys</PageTitle>
       {walls === null ? (
-        <div aria-label="Loading" className="h-[260px] animate-pulse fd-card" />
+        <div aria-label="Loading" className="h-[260px] animate-pulse rounded-[12px] bg-deep" />
       ) : (
-        <div className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3">
           {sorted.filter((w) => !w.paused && !w.locked).map((w) => <EarnTile key={w.slug} w={w} href={`/earn/${w.slug}.cgi`} />)}
           {game && (
-            <EarnTile w={{ slug: "game", name: "FlyDollar Credits", category: "bonus", logo: "/credits-logo.png", is_new: credits > 0 }} href="/game.cgi" caption="Play the game" />
+            <EarnTile w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", logo: "/credits-logo.png", is_new: credits > 0 }} href="/game.cgi" caption="Play the game" />
           )}
           <BonusCode disabled={banned} />
           {sorted.filter((w) => !w.paused && w.locked).map((w) => <EarnTile key={w.slug} w={w} />)}
           {sorted.filter((w) => w.paused).map((w) => <EarnTile key={w.slug} w={w} />)}
         </div>
       )}
-      {walls?.length === 0 && <p className="mt-5 font-semibold">No surveys or offers are available yet. Check back soon.</p>}
-      <p className="mt-5 text-gray-600">Some partners take a few minutes or longer to confirm. Points can be taken back if a partner reverses an offer.</p>
+      {walls?.length === 0 && <p className="mt-4 text-gray-700">No surveys or offers are available yet. Check back soon.</p>}
+      <p className="mt-4 text-gray-700">
+        1,000 points is $1.{" "}
+        {min !== undefined && (left > 0 ? `You need ${left.toLocaleString()} more to cash out.` : <Link href="/wallet.cgi" className="font-semibold text-brand-400 hover:underline">You can cash out now.</Link>)}
+      </p>
+      <p className="mt-1 text-[13px] text-gray-500">
+        Some partners take a few minutes or longer to confirm. Points can be taken back if a partner reverses an offer.
+      </p>
     </AppShell>
   );
 }

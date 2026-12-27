@@ -23,14 +23,24 @@ function timeLeft(until: string | null, now: number) {
 /** Log in and sign up pages. */
 export default function AuthForm({ mode }: { mode: Mode }) {
   return (
-    <Shell title={mode === "login" ? "Welcome back" : "Join free"} sub={mode === "login" ? "Log in to earn points and cash out." : "Take surveys, complete offers and cash out. No credit card needed."}>
-      <div className="fd-card max-w-[460px] px-5 pb-6 pt-2 md:px-[26px]"><AuthFields mode={mode} /></div>
+    <Shell>
+      <div className="grid items-center gap-8 md:min-h-[394px] md:grid-cols-2">
+        <div>
+          <h1 className="text-[22px] leading-tight">{mode === "login" ? "Welcome back" : "Join free"}</h1>
+          <p className="mt-1 text-gray-700">
+            {mode === "login" ? "Log in to earn points and cash out." : "Take surveys, complete offers and cash out. No credit card needed."}
+          </p>
+          <AuthFields mode={mode} />
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mark.svg" alt="" className="mx-auto hidden w-[200px] md:block" />
+      </div>
     </Shell>
   );
 }
 
-/** The form itself (also on the homepage, `short`: only what is needed). Sends signed-in visitors to their own page. */
-export function AuthFields({ mode, short = false }: { mode: Mode; short?: boolean }) {
+/** The form itself. Sends signed-in visitors to their own page. */
+function AuthFields({ mode }: { mode: Mode }) {
   const router = useRouter();
   const { user, loading, refresh } = useAuth();
   const [name, setName] = useState("");
@@ -87,12 +97,12 @@ export function AuthFields({ mode, short = false }: { mode: Mode; short?: boolea
   };
 
   const label = "block font-semibold";
-  const field = "fd-field mt-1 h-[46px] w-full px-3 text-[16px] font-normal outline-none md:text-[16px]";
+  const field = "mt-1 h-11 w-full border border-field bg-deep px-3 text-[16px] font-normal text-ink outline-none focus:border-gold md:text-[14px]";
 
   return (
     <>
-      <form onSubmit={submit} className="mt-4 space-y-3.5">
-        {mode === "signup" && !short && (
+      <form onSubmit={submit} className="mt-4 space-y-3">
+        {mode === "signup" && (
           <label className={label}>
             Name (optional)
             <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={field} />
@@ -114,7 +124,7 @@ export function AuthFields({ mode, short = false }: { mode: Mode; short?: boolea
               onChange={(e) => setPassword(e.target.value)}
               className={`${field} pr-16`}
             />
-            <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute bottom-0 right-0 h-[46px] px-3.5 text-[14px] font-semibold text-link hover:underline" aria-label={showPw ? "Hide password" : "Show password"}>
+            <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute bottom-0 right-0 h-11 px-3 text-[13px] font-semibold text-brand-400 hover:underline" aria-label={showPw ? "Hide password" : "Show password"}>
               {showPw ? "Hide" : "Show"}
             </button>
           </div>
@@ -122,13 +132,13 @@ export function AuthFields({ mode, short = false }: { mode: Mode; short?: boolea
         </div>
         {mode === "signup" && info && !wait && (
           <p className="text-[13px] text-gray-600">
-            Next is a short quiz: {info.need} of {info.count} right and you&apos;re in{info.points > 0 && <>, with <b className="font-semibold text-good">{info.points.toLocaleString()} free points</b></>}.
+            Next is a short quiz: {info.need} of {info.count} right and you&apos;re in{info.points > 0 && <>, with <b className="font-semibold text-gold">{info.points.toLocaleString()} free points</b></>}.
           </p>
         )}
-        {wait && <p role="status" className="bg-warn/10 px-3 py-2 text-warn">You didn&apos;t pass the welcome quiz. You can sign up again in {wait}.</p>}
-        {error && !quiz && <p role="alert" className="rounded-lg bg-bad/10 px-3 py-2 text-bad">{error}</p>}
-        <button type="submit" disabled={busy || !!wait} className="fd-btn w-full h-[50px] text-[17px] disabled:opacity-60">
-          {wait ? `Locked for ${wait}` : busy ? "Please wait…" : mode === "login" ? "Log in" : "Sign up free"}
+        {wait && <p role="status" className="bg-amber-300/10 px-3 py-2 text-amber-300">You didn&apos;t pass the welcome quiz. You can sign up again in {wait}.</p>}
+        {error && !quiz && <p role="alert" className="bg-red-500/15 px-3 py-2 text-red-300">{error}</p>}
+        <button type="submit" disabled={busy || !!wait} className="fd-btn w-full py-3 text-[15px] disabled:opacity-60">
+          {wait ? `Locked for ${wait}` : busy ? "Please wait…" : mode === "login" ? "Log in" : "Create your free account"}
         </button>
         {mode === "signup" && (
           <p className="text-[13px] text-gray-600">
@@ -138,10 +148,10 @@ export function AuthFields({ mode, short = false }: { mode: Mode; short?: boolea
           </p>
         )}
       </form>
-      {!short && <p className="mt-4 text-gray-700">
+      <p className="mt-4 text-gray-700">
         {mode === "login" ? "New here?" : "Already have an account?"}{" "}
-        <Link href={mode === "login" ? "/signup.cgi" : "/login.cgi"} className="font-semibold text-link hover:underline">{mode === "login" ? "Join free" : "Log in"}</Link>
-      </p>}
+        <Link href={mode === "login" ? "/signup.cgi" : "/login.cgi"} className="font-semibold text-brand-400 hover:underline">{mode === "login" ? "Join free" : "Log in"}</Link>
+      </p>
       {quiz && <QuizWindow key={quiz.key} quiz={quiz.q} note={quiz.note} error={error} busy={busy} onFinish={send} onClose={() => { setQuiz(null); setError(""); }} />}
       {result?.passed && <QuizResultWindow r={result.passed} passed points={result.passed.points} onDone={() => enter()} />}
       {result?.failed && <QuizResultWindow r={result.failed} passed={false} need={result.failed.need} wait={wait} onDone={() => setResult(null)} />}

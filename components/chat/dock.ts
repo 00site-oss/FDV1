@@ -11,7 +11,7 @@ export function setDock(change: Partial<Dock>) {
   listeners.forEach((f) => f());
 }
 export const closeDock = () => setDock({ open: false, pinned: false });
-/** Open or close it by hand (tab, menu). */
+/** Open or close it by hand (tab, phone menu). */
 export const toggleDock = () => (now.open && now.pinned ? closeDock() : setDock({ open: true, pinned: true }));
 /** Open it at Support from anywhere (notifications, the notice of a suspended account). */
 export const openSupport = () => setDock({ open: true, pinned: true, side: "support" });

@@ -4,14 +4,12 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/client";
 import { timeAgo } from "@/lib/format";
-import NavIcon from "./NavIcon";
 import { useAuth } from "./providers/AuthProvider";
 import { openSupport } from "./chat/dock";
 
 type Item = { id: string; kind: string; amount: number; text: string; at: string; unread: boolean };
 
-const n = (x: number) => (Math.floor(Math.abs(x) * 100) / 100).toLocaleString(); // small rank extras can be half a point
-const ICON: Record<string, string> = { offer: "coins", admin: "coins", rank: "badge", reversal: "back", paid: "paid", rejected: "rejected" };
+const n = (x: number) => Math.floor(Math.abs(x)).toLocaleString();
 function title(i: Item) {
   switch (i.kind) {
     case "offer": return `${n(i.amount)} points added`;
@@ -76,29 +74,28 @@ export default function NotificationBell({ className }: { className: string }) {
   };
 
   return (
-    <div ref={box} className="flex items-center">
+    <div ref={box} className="flex">
       <button type="button" onClick={toggle} aria-expanded={open} aria-label={unread ? `Notifications, ${unread} new` : "Notifications"} className={className}>
         <span className="relative">
-          <NavIcon name="bell" />
-          {unread > 0 && <span className="absolute -right-0.5 -top-0.5 box-content h-2.5 w-2.5 rounded-full border-2 border-navy bg-red" />}
+          <svg viewBox="0 0 24 24" aria-hidden className="h-[21px] w-[21px]" fill="currentColor"><path d="M12 2a2 2 0 0 0-2 2v.6A6.5 6.5 0 0 0 5.5 11v5L3.5 18v1h17v-1l-2-2v-5A6.5 6.5 0 0 0 14 4.6V4a2 2 0 0 0-2-2zM9.5 20a2.5 2.5 0 0 0 5 0z" /></svg>
+          {unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-panel bg-[#FF3B52] box-content" />}
         </span>
       </button>
       {open && (
-        <div className="absolute right-3 top-full z-30 mt-1 w-[360px] max-w-[calc(100%-24px)] overflow-hidden fd-win text-[14px] text-ink md:right-7">
-          <h2 className="border-b border-line px-4 py-3 text-[16px]">Notifications</h2>
+        <div className="absolute right-0 top-full z-30 mt-px w-[320px] max-w-full border border-line bg-pop text-[14px] text-ink shadow-[0_12px_28px_rgba(0,0,0,.45)]">
+          <h2 className="border-b border-line px-4 py-2.5 text-[14px]">Notifications</h2>
           {items.length === 0 ? (
             <p className="px-4 py-5 text-gray-700">Nothing yet. Points, cash-outs and support replies will show here.</p>
           ) : (
-            <ul className="max-h-[380px] divide-y divide-line overflow-y-auto">
+            <ul className="fd-scroll max-h-[320px] divide-y divide-line overflow-y-auto">
               {items.map((i) => (
                 <li key={i.id}>
-                  <button type="button" onClick={() => go(i)} className={`block w-full px-4 py-3 text-left transition-colors hover:bg-soft ${i.unread ? "bg-[#EDF2FF]" : ""}`}>
-                    <span className="flex items-center gap-2">
-                      <span className={i.kind === "rejected" || i.kind === "reversal" ? "text-bad" : i.kind === "support" ? "text-link" : "text-good"}><NavIcon name={ICON[i.kind] ?? "chat"} className="h-5 w-5" /></span>
-                      <b className="min-w-0 flex-1 font-semibold leading-snug">{title(i)}</b>
+                  <button type="button" onClick={() => go(i)} className={`block w-full px-4 py-2.5 text-left transition-colors hover:bg-panel-on ${i.unread ? "bg-gray-100" : ""}`}>
+                    <span className="flex items-baseline justify-between gap-3">
+                      <b className="font-semibold">{title(i)}</b>
                       <span className="shrink-0 text-[12px] text-gray-500">{timeAgo(i.at)}</span>
                     </span>
-                    {i.text && <span className="line-clamp-2 break-words mt-0.5 pl-7 text-[13px] text-gray-600">{i.text}</span>}
+                    {i.text && <span className="line-clamp-2 break-words text-[13px] text-gray-600">{i.text}</span>}
                   </button>
                 </li>
               ))}

@@ -8,7 +8,7 @@ export type LogoDef = {
   match: string[]; // words in the option name that select this logo (checked longest first)
   icon?: string; // file in /pay
   kind?: "icon" | "coin" | "multi" | "payeer" | "perfectmoney" | "text" | "flycredits";
-  color?: string; // icon colour for one-colour brand icons (chosen to show on white)
+  color?: string; // icon colour for one-colour brand icons (chosen to show on the dark site)
 };
 
 export const LOGOS: LogoDef[] = [
@@ -30,26 +30,26 @@ export const LOGOS: LogoDef[] = [
   { key: "dash", label: "Dash", match: ["dash"], icon: "dash" },
   { key: "xmr", label: "Monero", match: ["monero", "xmr"], icon: "xmr" },
   { key: "dai", label: "DAI", match: ["dai"], icon: "dai" },
-  { key: "paypal", label: "PayPal", match: ["paypal"], icon: "paypal", color: "#003087" },
+  { key: "paypal", label: "PayPal", match: ["paypal"], icon: "paypal", color: "#4d8bff" },
   { key: "payeer", label: "Payeer", match: ["payeer"], kind: "payeer" },
   { key: "perfectmoney", label: "Perfect Money", match: ["perfect money", "perfectmoney", "pm"], kind: "perfectmoney" },
   { key: "amazon", label: "Amazon", match: ["amazon"], icon: "amazon" },
-  { key: "binance", label: "Binance Pay", match: ["binance"], icon: "binance", color: "#C99400" },
-  { key: "venmo", label: "Venmo", match: ["venmo"], icon: "venmo", color: "#008CFF" },
-  { key: "cashapp", label: "Cash App", match: ["cash app", "cashapp"], icon: "cashapp", color: "#00A83B" },
-  { key: "zelle", label: "Zelle", match: ["zelle"], icon: "zelle", color: "#6D1ED4" },
-  { key: "googlepay", label: "Google Pay", match: ["google pay", "gpay"], icon: "googlepay", color: "#4285F4" },
-  { key: "googleplay", label: "Google Play", match: ["google play"], icon: "googleplay", color: "#1F2A44" },
-  { key: "applepay", label: "Apple Pay", match: ["apple pay"], icon: "applepay", color: "#1F2A44" },
-  { key: "steam", label: "Steam", match: ["steam"], icon: "steam", color: "#1F2A44" },
-  { key: "visa", label: "Visa", match: ["visa"], icon: "visa", color: "#1A1F71" },
-  { key: "mastercard", label: "Mastercard", match: ["mastercard"], icon: "mastercard", color: "#EB001B" },
-  { key: "payoneer", label: "Payoneer", match: ["payoneer"], icon: "payoneer", color: "#FF4800" },
-  { key: "wise", label: "Wise", match: ["wise", "transferwise"], icon: "wise", color: "#3B7A1E" },
-  { key: "revolut", label: "Revolut", match: ["revolut"], icon: "revolut", color: "#1F2A44" },
-  { key: "webmoney", label: "WebMoney", match: ["webmoney"], icon: "webmoney", color: "#036CB5" },
-  { key: "playstation", label: "PlayStation", match: ["playstation", "psn"], icon: "playstation", color: "#0070D1" },
-  { key: "roblox", label: "Roblox", match: ["roblox", "robux"], icon: "roblox", color: "#1F2A44" },
+  { key: "binance", label: "Binance Pay", match: ["binance"], icon: "binance", color: "#f0b90b" },
+  { key: "venmo", label: "Venmo", match: ["venmo"], icon: "venmo", color: "#3aa6ff" },
+  { key: "cashapp", label: "Cash App", match: ["cash app", "cashapp"], icon: "cashapp", color: "#00c244" },
+  { key: "zelle", label: "Zelle", match: ["zelle"], icon: "zelle", color: "#a66bff" },
+  { key: "googlepay", label: "Google Pay", match: ["google pay", "gpay"], icon: "googlepay", color: "#7fa8ff" },
+  { key: "googleplay", label: "Google Play", match: ["google play"], icon: "googleplay", color: "#e4eff0" },
+  { key: "applepay", label: "Apple Pay", match: ["apple pay"], icon: "applepay", color: "#e4eff0" },
+  { key: "steam", label: "Steam", match: ["steam"], icon: "steam", color: "#e4eff0" },
+  { key: "visa", label: "Visa", match: ["visa"], icon: "visa", color: "#8fa0ff" },
+  { key: "mastercard", label: "Mastercard", match: ["mastercard"], icon: "mastercard", color: "#ff5f5f" },
+  { key: "payoneer", label: "Payoneer", match: ["payoneer"], icon: "payoneer", color: "#ff7a3d" },
+  { key: "wise", label: "Wise", match: ["wise", "transferwise"], icon: "wise", color: "#9fe870" },
+  { key: "revolut", label: "Revolut", match: ["revolut"], icon: "revolut", color: "#e4eff0" },
+  { key: "webmoney", label: "WebMoney", match: ["webmoney"], icon: "webmoney", color: "#4aa3ff" },
+  { key: "playstation", label: "PlayStation", match: ["playstation", "psn"], icon: "playstation", color: "#3d9bff" },
+  { key: "roblox", label: "Roblox", match: ["roblox", "robux"], icon: "roblox", color: "#e4eff0" },
 ];
 
 const byKey = new Map(LOGOS.map((l) => [l.key, l]));

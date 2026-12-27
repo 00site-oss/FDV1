@@ -53,22 +53,22 @@ export default function WallPage() {
 
   return (
     <AppShell title={w?.name ?? "Offerwall"} backHref="/home.cgi" backLabel="Back to Earn" onBack={() => { back.current = true; }}>
-      {err && <p className="fd-card px-5 py-5 text-bad text-bad">{err}</p>}
+      {err && <p className="bg-red-500/15 px-5 py-4 text-[14px] text-red-300">{err}</p>}
       {w && (
-        <div className="fd-card p-3 md:p-5">
+        <>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-[14px] text-gray-700">
             <span>Points are added to your balance automatically after {w.name} confirms them. Stay on this page until then for +1% Completion rate. Going back before that is -1%.</span>
-            <a href={w.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-link hover:underline">
+            <a href={w.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-400 hover:underline">
               Open in a new tab
             </a>
           </div>
           <iframe
             src={w.url}
             title={w.name}
-            className="h-[75vh] min-h-[520px] md:h-[calc(100vh-260px)] w-full rounded-lg bg-soft"
+            className="h-[75vh] min-h-[520px] w-full bg-deep"
             allow="clipboard-write"
           />
-        </div>
+        </>
       )}
     </AppShell>
   );

@@ -2,52 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
-html { color-scheme: light; scroll-behavior: smooth; }
-/* computers and tablets: no bounce at the ends, so the header never moves */
-@media (min-width: 768px) { html { overscroll-behavior-y: none; } }
+html { color-scheme: dark; scroll-behavior: smooth; }
 html, body { height: 100%; }
-body { @apply bg-bg font-sans text-ink antialiased; font-size: 15px; line-height: 1.5; }
-h1, h2, h3 { font-weight: 700; letter-spacing: -.02em; }
+body { @apply bg-bg font-sans text-ink antialiased; }
 
-input[type="checkbox"], input[type="radio"] { accent-color: #DB1B33; width: 16px; height: 16px; }
-::placeholder { color: #64708C; opacity: 1; }
-/* text fields change their border instead */
-:is(a, button, summary, input[type="checkbox"], input[type="radio"]):focus-visible { outline: 3px solid #6F93F5; outline-offset: 2px; }
+input[type="checkbox"] { accent-color: #D9172F; width: 16px; height: 16px; }
+::placeholder { color: #93A0C2; opacity: 1; }
+select option { background: #101C3B; color: #F5F7FD; }
+/* text fields turn their border gold instead */
+:is(a, button, summary, input[type="checkbox"]):focus-visible { outline: 3px solid #F3DFA8; outline-offset: 3px; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Buttons: red for the main action, outlined for everything else */
-.fd-btn, .fd-btn2 { border-radius: 8px; font-weight: 700; text-align: center; transition: background-color .15s, border-color .15s; }
-.fd-btn { background: #DB1B33; color: #fff; }
-.fd-btn:hover:not(:disabled) { background: #B91328; }
-.fd-btn2 { border: 1.5px solid #B4C0D6; background: #fff; color: #14213D; }
-.fd-btn2:hover:not(:disabled) { border-color: #64708C; background: #F4F7FB; }
-.fd-btn2:disabled { opacity: .5; }
+/* Buttons: solid red for the main action, outlined for the second one */
+.fd-btn, .fd-btn-line { border-radius: 3px; font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; text-align: center; transition: background-color .15s, color .15s, border-color .15s; }
+.fd-btn { background: #D9172F; color: #fff; }
+.fd-btn:hover:not(:disabled) { background: #F3DFA8; color: #1C1503; }
+.fd-btn-line { border: 2px solid currentColor; }
+.fd-btn-line:hover:not(:disabled) { background: #F5F7FD; border-color: #F5F7FD; color: #1C1503; }
 
-.fd-card { border-radius: 14px; background: #fff; box-shadow: 0 1px 0 #D3DBE8; }
-.fd-win { border-radius: 14px; background: #fff; box-shadow: 0 18px 44px rgba(12,22,50,.28); }
-.fd-field { border: 1.5px solid #B4C0D6; border-radius: 8px; background: #F8FAFD; color: #14213D; }
-.fd-field:focus, .fd-field:focus-within { border-color: #2B51B8; background: #fff; }
-/* one of several choices */
-.fd-pick { border: 1.5px solid #CBD4E3; border-radius: 10px; background: #fff; transition: border-color .15s, background-color .15s; }
-.fd-pick:hover:not(:disabled) { border-color: #64708C; }
-.fd-pick-on, .fd-pick-on:hover:not(:disabled) { border-color: #2B51B8; background: #EDF2FF; box-shadow: inset 0 0 0 1px #2B51B8; }
-/* square with the first letter of a name */
-.fd-ava { border-radius: 8px; background: #33467C; color: #fff; font-weight: 700; }
-.fd-ava-logo { background: #FCE9EC; }
+/* Every page: one navy, red and gold picture that fills the whole screen. */
+.fd-app { font-size: 14px; line-height: 1.45; }
+.fd-backdrop { position: fixed; inset: 0; z-index: -1; background: #0C1630 url(/background.webp) center / cover; }
+/* Top bar: solid, so the page doesn't show through while scrolling. On larger screens it carries the same picture, lined up with the backdrop. */
+.fd-bar { background: #0C1630; }
+@media (min-width: 768px) and (hover: hover) { .fd-bar { background: #0C1630 url(/background.webp) center / cover fixed; } }
+.fd-app :is(h1, h2, h3) { font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; }
+.fd-app :is(a, button):focus-visible { outline-offset: -3px; }
 
 /* Phones: the page behind the open chat doesn't scroll */
 @media (max-width: 767px) { .fd-chat-open, .fd-chat-open body { overflow: hidden; } }
 
+/* Slim scrollbars for the chat */
+.fd-scroll { scrollbar-width: thin; scrollbar-color: #55668F transparent; }
+.fd-scroll::-webkit-scrollbar { width: 8px; }
+.fd-scroll::-webkit-scrollbar-thumb { background: #55668F; border-radius: 8px; }
+
 /* FlyDollar Credits game squares */
-.fd-tile { border: 2px solid transparent; border-radius: 8px; background: #152347; transition: transform .15s ease, border-color .15s ease; }
-.fd-tile-open { background: #EEF2F8; border-color: #CBD4E3; }
-.fd-tile-win { background: #DFF5EA; border-color: #1FA463; }
+.fd-tile { border: 2px solid #55668F; background: #101C3B; transition: transform .15s ease, border-color .15s ease; }
+.fd-tile-open { background: #122045; border-color: #3B5184; }
+.fd-tile-win { background: #2B4380; border-color: #F3DFA8; }
 .fd-flip { animation: fd-flip .35s ease-out; }
 @keyframes fd-flip { from { transform: rotateY(90deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .fd-flip { animation: none; }
+  .fd-flip, .animate-fadeUp { animation: none; }
 }

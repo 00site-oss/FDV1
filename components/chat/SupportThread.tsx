@@ -116,14 +116,14 @@ export default function SupportThread({ path, other, staff = false, active = tru
       <div
         ref={box} aria-live="polite"
         onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60; }}
-        className="min-h-[180px] flex-[1_1_0px] overflow-y-auto px-3.5 py-3"
+        className="fd-scroll min-h-[180px] flex-[1_1_0px] overflow-y-auto px-3.5 py-3"
       >
         {intro}
         <div className="flex flex-col gap-2">
           {msgs.map((m) => {
             const mine = m.from_staff === staff;
             return (
-              <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words rounded-[10px] px-3 py-2 ${mine ? "self-end bg-[#E3EAFB]" : "self-start bg-gray-100"}`}>
+              <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end bg-[#2F4A8C]" : "self-start bg-panel-on"}`}>
                 <b className="block text-[13px]">{mine ? "You" : staff ? other : "FlyDollar support"}</b>
                 {m.body}
                 {m.file && <Attachment file={m.file} onLoad={down} />}
@@ -132,26 +132,26 @@ export default function SupportThread({ path, other, staff = false, active = tru
           })}
         </div>
       </div>
-      {typing && <p role="status" className="truncate px-3.5 pb-2 text-[13px] text-good">{other} is typing…</p>}
-      {err && <p role="alert" className="px-3.5 pb-2 text-bad">{err}</p>}
+      {typing && <p role="status" className="truncate px-3.5 pb-2 text-[13px] text-gold">{other} is typing…</p>}
+      {err && <p role="alert" className="px-3.5 pb-2 text-red-300">{err}</p>}
       {file && (
         <p className="flex items-center gap-2 border-t border-line px-3.5 py-2 text-[13px]">
-          <ClipIcon className="h-4 w-4 shrink-0 text-good" />
+          <ClipIcon className="h-4 w-4 shrink-0 text-gold" />
           <span className="min-w-0 flex-1 truncate">{file.name}</span>
           <span className="shrink-0 text-gray-600">{size(file.size)}</span>
-          <button type="button" onClick={() => setFile(null)} className="shrink-0 text-gray-600 hover:text-link">Remove</button>
+          <button type="button" onClick={() => setFile(null)} className="shrink-0 text-gray-600 hover:text-gold">Remove</button>
         </p>
       )}
-      <form onSubmit={send} className="flex gap-2 border-t border-line p-2">
+      <form onSubmit={send} className="flex border-t border-line bg-deep">
         <input ref={picker} type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" aria-label="File" onChange={(e) => attach(e.target.files?.[0])} />
-        <button type="button" onClick={() => picker.current?.click()} title="Send a picture or PDF" aria-label="Send a picture or PDF" className="fd-btn2 flex w-10 shrink-0 items-center justify-center">
+        <button type="button" onClick={() => picker.current?.click()} title="Send a picture or PDF" aria-label="Send a picture or PDF" className="flex w-11 shrink-0 items-center justify-center text-gray-600 transition-colors hover:text-gold">
           <ClipIcon className="h-[19px] w-[19px]" />
         </button>
         <input
           value={text} onChange={(e) => write(e.target.value)} maxLength={SUPPORT_MAX}
           onPaste={(e) => { const f = e.clipboardData.files[0]; if (f) { e.preventDefault(); attach(f); } }}
           aria-label={staff ? "Your reply" : "Write to support"} placeholder={staff ? "Your reply" : "Write to support"}
-          className="fd-field h-10 min-w-0 flex-1 px-3 text-[16px] outline-none md:text-[14px]"
+          className="h-11 min-w-0 flex-1 bg-transparent pr-2 text-[16px] text-ink outline-none md:text-[14px]"
         />
         <SendButton disabled={busy || (!text.trim() && !file)} />
       </form>
@@ -169,9 +169,9 @@ function Attachment({ file, onLoad }: { file: NonNullable<Msg["file"]>; onLoad: 
     <a href={url} target="_blank" rel="noopener noreferrer" className="mt-1 block text-[13px] hover:underline">
       {file.mime.startsWith("image/") ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={file.name} onLoad={onLoad} className="max-h-[220px] max-w-full rounded-lg object-contain" />
+        <img src={url} alt={file.name} onLoad={onLoad} className="max-h-[220px] max-w-full rounded-[4px] object-contain" />
       ) : (
-        <span className="flex items-center gap-1.5 text-good"><ClipIcon className="h-4 w-4 shrink-0" /><span className="min-w-0 break-all">{file.name}</span><span className="shrink-0 text-gray-700">{size(file.size)}</span></span>
+        <span className="flex items-center gap-1.5 text-gold"><ClipIcon className="h-4 w-4 shrink-0" /><span className="min-w-0 break-all">{file.name}</span><span className="shrink-0 text-gray-700">{size(file.size)}</span></span>
       )}
     </a>
   );

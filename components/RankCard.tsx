@@ -5,7 +5,7 @@ import { api } from "@/lib/client";
 import Medal from "./Medal";
 import RankBar from "./RankBar";
 import { useAuth } from "./providers/AuthProvider";
-import { CHAT_TIER, RANKS, RANK_MAX, RANK_TOP, type Perks, type Rank, type Rate } from "@/lib/rank";
+import { CHAT_TIER, RANKS, RANK_TOP, type Perks, type Rank, type Rate } from "@/lib/rank";
 
 export type Claim = { points: number; open: boolean; claimed: boolean };
 
@@ -29,27 +29,27 @@ export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; pe
   const now = RANKS[rank.tier - 1];
   const next = RANKS.find((r) => rank.score < r.at);
   return (
-    <section aria-label="Your rank" className="fd-card px-5 py-5 md:px-[26px]">
+    <section aria-label="Your rank" className="rounded-[12px] border border-line bg-[#070B18]/80 p-4 md:p-5">
       <div className="flex items-center gap-3">
-        <Medal solid color={now?.color ?? "#8894AD"} className="h-9 w-9" />
+        <Medal color={now?.color ?? "#5B6C94"} className="h-9 w-9" />
         <div className="min-w-0 flex-1">
-          <h2 className="text-[20px] leading-tight">{now ? `${now.name} rank` : "No rank yet"}</h2>
+          <h2 className="text-[17px] leading-tight">{now ? `${now.name} rank` : "No rank yet"}</h2>
           <p className="text-[13px] text-gray-600">{next ? `${next.at - rank.score} more to ${next.name}` : "You reached the top rank"}</p>
         </div>
-        <p className="rounded-lg bg-navy px-3 py-1 text-[19px] text-white font-bold tabular-nums">{rank.score}<span className="text-[14px] font-semibold"> / {RANK_TOP}</span></p>
+        <p className="font-head text-[20px] font-bold tabular-nums">{rank.score}<span className="text-[14px] font-semibold text-gray-600"> / {RANK_TOP}</span></p>
       </div>
 
       <RankBar score={rank.score} />
 
-      <dl className="grid gap-x-6 gap-y-3 border-t border-line pt-3 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-x-6 gap-y-4 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
         <RateRow name="Credited rate" r={rank.credited} hint="+1% for each offer or survey you get credited for." />
         <RateRow name="Completion rate" r={rank.completion} hint="-1% when you go back before you're credited, +1% when you stay until you are." />
         <RateRow name="Quality rate" r={rank.quality} hint="-1% for each chargeback." />
         <div>
           <dt className="flex items-baseline justify-between gap-3 text-[13px] text-gray-700">Missing rate<span className="tabular-nums text-gray-600">{rank.missing.rate ? `-${rank.missing.rate}` : 0} pts</span></dt>
           <dd>
-            <span className="text-[20px] font-bold tabular-nums">{rank.missing.rate}%</span>
-            <span aria-hidden className="mt-1 block h-1.5 overflow-hidden rounded-full bg-gray-200"><span className="block h-full rounded-full bg-red" style={{ width: `${rank.missing.days ? (Math.min(rank.missing.rate, rank.missing.days) / rank.missing.days) * 100 : 0}%` }} /></span>
+            <span className="font-head text-[20px] font-bold tabular-nums">{rank.missing.rate}%</span>
+            <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-[#1B2947]"><span className="block h-full rounded-full bg-brand-500" style={{ width: `${rank.missing.days ? (Math.min(rank.missing.rate, rank.missing.days) / rank.missing.days) * 100 : 0}%` }} /></span>
             <span className="mt-1.5 block text-[12px] leading-snug text-gray-600">+1% for each day without a credited offer. {rank.missing.days ? `Active ${rank.missing.active} of ${rank.missing.days} days.` : "Counts from tomorrow."}</span>
           </dd>
         </div>
@@ -57,7 +57,7 @@ export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; pe
 
       {claim.points > 0 && <SundayClaim claim={claim} />}
 
-      <div className="mt-3 grid gap-x-6 gap-y-3 border-t border-line pt-3 md:grid-cols-3">
+      <div className="mt-4 grid gap-x-6 gap-y-4 border-t border-line pt-4 md:grid-cols-3">
         {RANKS.map((r, i) => {
           const items = benefits(i + 1, perks, walls);
           return (
@@ -91,7 +91,7 @@ function SundayClaim({ claim }: { claim: Claim }) {
     }
   };
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
       <p><b className="block">{state.points.toLocaleString()} free points</b><span role="status" className="text-[13px] text-gray-600">{err || (state.claimed ? "Claimed. Come back next Sunday." : state.open ? "Ready to claim today." : "You can claim these every Sunday (US Pacific time).")}</span></p>
       <button type="button" disabled={!state.open || busy} onClick={take} className="fd-btn px-5 py-2 text-[14px] disabled:opacity-50">{state.claimed ? "Claimed" : "Claim"}</button>
     </div>
@@ -102,8 +102,8 @@ const RateRow = ({ name, r, hint }: { name: string; r: Rate; hint: string }) => 
   <div>
     <dt className="flex items-baseline justify-between gap-3 text-[13px] text-gray-700">{name}<span className="tabular-nums text-gray-600">{r.points} / {r.max} pts</span></dt>
     <dd>
-      <span className="text-[20px] font-bold tabular-nums">{r.rate}%</span>
-      <span aria-hidden className="mt-1 block h-1.5 overflow-hidden rounded-full bg-gray-200"><span className={`block h-full rounded-full ${r.max === RANK_MAX.quality ? "bg-[#F0A32A]" : "bg-link"}`} style={{ width: `${(r.points / r.max) * 100}%` }} /></span>
+      <span className="font-head text-[20px] font-bold tabular-nums">{r.rate}%</span>
+      <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-[#1B2947]"><span className="block h-full rounded-full bg-gold-note" style={{ width: `${(r.points / r.max) * 100}%` }} /></span>
       <span className="mt-1.5 block text-[12px] leading-snug text-gray-600">{hint}</span>
     </dd>
   </div>

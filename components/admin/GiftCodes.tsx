@@ -54,7 +54,7 @@ export default function GiftCodes({ id, currency, rate, act, tick }: { id: numbe
             </p>
           )}
           {d.codes.length > 0 && (
-            <ul className={`max-h-[360px] divide-y divide-line overflow-y-auto border-t ${HAIR}`}>
+            <ul className={`fd-scroll max-h-[360px] divide-y divide-line overflow-y-auto border-t ${HAIR}`}>
               {d.codes.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-x-5 gap-y-1 py-2.5">
                   <span className="w-[76px] font-semibold tabular-nums">{money(c.amount_cents, c.currency)}</span>

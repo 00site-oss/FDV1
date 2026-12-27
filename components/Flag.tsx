@@ -24,7 +24,7 @@ export default function Flag({ code, className = "h-3 w-[18px]" }: { code?: stri
       alt={name}
       title={name}
       loading="lazy"
-      className={`inline-block shrink-0 rounded-lg object-cover shadow-[0_0_0_1px_rgba(20,33,61,.14)] ${className}`}
+      className={`inline-block shrink-0 rounded-[2px] object-cover shadow-[0_0_0_1px_rgba(255,255,255,.12)] ${className}`}
     />
   );
 }

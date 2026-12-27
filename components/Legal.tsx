@@ -18,12 +18,21 @@ export const LegalLinks = ({ className = "" }: { className?: string }) => (
 /** Terms of Service and Privacy Policy: same frame as every page, plain numbered sections. */
 export default function Legal({ href, updated, intro, sections }: { href: string; updated: string; intro: string; sections: LegalSection[] }) {
   return (
-    <Shell title={PAGES.find((p) => p.href === href)!.label} sub={`Last updated ${updated}`}>
-      <article className="fd-card px-5 py-6 text-[16px] leading-relaxed text-gray-700 md:px-10 md:py-8 [&>*]:max-w-[68ch]">
-        <p>{intro}</p>
+    <Shell>
+      <nav aria-label="Legal" className="mb-5 flex gap-5 border-b border-line">
+        {PAGES.map((p) => (
+          <Link key={p.href} href={p.href} aria-current={p.href === href ? "page" : undefined} className={`-mb-px border-b-2 pb-2.5 font-semibold ${p.href === href ? "border-brand-500 text-ink" : "border-transparent text-gray-600 hover:text-ink"}`}>
+            {p.label}
+          </Link>
+        ))}
+      </nav>
+      <article className="max-w-[68ch] pb-4 leading-relaxed text-gray-700">
+        <h1 className="text-[22px] leading-tight text-ink">{PAGES.find((p) => p.href === href)!.label}</h1>
+        <p className="mt-1 text-[13px] text-gray-500">Last updated {updated}</p>
+        <p className="mt-4">{intro}</p>
         {sections.map((s, i) => (
-          <section key={s.title} className="mt-7">
-            <h2 className="text-[18px] text-ink">{i + 1}. {s.title}</h2>
+          <section key={s.title} className="mt-6">
+            <h2 className="text-[15px] text-ink">{i + 1}. {s.title}</h2>
             {s.body.map((b, j) => typeof b === "string"
               ? <p key={j} className="mt-2">{b}</p>
               : <ul key={j} className="mt-2 list-disc space-y-1 pl-5 marker:text-gray-500">{b.map((x) => <li key={x}>{x}</li>)}</ul>)}

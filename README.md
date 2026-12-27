@@ -169,12 +169,12 @@ program, extend `COPIERS`. A production build opens only on the real address: fo
 
 ## Look
 
-Every page uses the same frame, `components/Shell.tsx`: a navy header with the menu, the LIVE line, the page title on navy and
-white cards on a light page. On phones the menu is at the bottom (`components/BottomNav.tsx`). Colours are named in
-`tailwind.config.ts`; the surfaces are the `.fd-…` classes in `app/globals.css` (`.fd-card` cards, `.fd-btn` red buttons,
-`.fd-btn2` outlined buttons, `.fd-field` text boxes, `.fd-pick` choices, `.fd-win` windows). Icons are in `components/NavIcon.tsx`.
-All text uses Instrument Sans (`app/fonts`, loaded in `app/layout.tsx`). The logo has white letters, so it always sits on navy.
-The link preview is `app/opengraph-image.jpg` (same file as `app/twitter-image.jpg`).
+Every page uses the same frame, `components/Shell.tsx`. Colours are named in `tailwind.config.ts`; buttons, the page
+look (`.fd-app`) and game squares are in `app/globals.css`. Headings use Montserrat and text uses Open Sans (`app/fonts`,
+loaded in `app/layout.tsx`). The picture
+`public/background.webp` fills the whole screen and every panel is see-through navy over it, so change a panel's `rgba` in
+`tailwind.config.ts` to make it lighter or darker. The link preview is `app/opengraph-image.jpg`
+(same file as `app/twitter-image.jpg`).
 
 The homepage is `components/Landing.tsx`. The logo mark on its own (homepage, log in, 404) is `public/mark.svg`.
 The logo comes from `public/logo.png` (transparent PNG). Replace that file to change it.

@@ -19,25 +19,25 @@ export function QuizWindow({ quiz, note, error, busy, onFinish, onClose }: { qui
   return (
     <Dialog label="Welcome quiz" onClose={busy ? undefined : onClose}>
       <form onSubmit={(e) => { e.preventDefault(); if (!answers[q.id]) return; if (last) onFinish(answers); else setAt(at + 1); }}>
-        <p className="text-[13px] text-gray-600">Question {at + 1} of {n}</p>
-        <div aria-hidden className="mt-2 flex h-2 gap-1">{quiz.questions.map((x, i) => <span key={x.id} className={`flex-1 rounded-full ${i <= at ? "bg-[#1FA463]" : "bg-gray-200"}`} />)}</div>
-        {note && <p role="status" className="mt-3 text-[13px] text-warn">{note}</p>}
+        <p className="pr-10 text-[13px] text-gray-600">Question {at + 1} of {n}</p>
+        <div aria-hidden className="mt-2 h-1 overflow-hidden rounded-full bg-deep"><div className="h-full rounded-full bg-emerald-400 transition-[width]" style={{ width: `${((at + 1) / n) * 100}%` }} /></div>
+        {note && <p role="status" className="mt-3 text-[13px] text-amber-300">{note}</p>}
         <h2 ref={heading} tabIndex={-1} id="quiz-q" className="mt-4 text-[18px] leading-snug outline-none">{q.text}</h2>
-        <div role="radiogroup" aria-labelledby="quiz-q" className="mt-3 space-y-2">
+        <div role="radiogroup" aria-labelledby="quiz-q" className="mt-4 space-y-2">
           {q.options.map((o) => {
             const on = answers[q.id] === o.id;
             return (
-              <label key={o.id} className={`flex min-h-[42px] cursor-pointer items-center gap-3 px-3.5 py-2.5 leading-snug fd-pick ${on ? "fd-pick-on" : ""}`}>
-                <input type="radio" name={q.id} checked={on} onChange={() => setAnswers({ ...answers, [q.id]: o.id })} className="h-4 w-4 shrink-0" />
+              <label key={o.id} className={`flex min-h-[46px] cursor-pointer items-center gap-3 rounded-[6px] border px-3.5 py-2.5 leading-snug transition-colors focus-within:border-gold ${on ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
+                <input type="radio" name={q.id} checked={on} onChange={() => setAnswers({ ...answers, [q.id]: o.id })} className="h-4 w-4 shrink-0 accent-[#E8CB85]" />
                 {o.text}
               </label>
             );
           })}
         </div>
-        {error && <p role="alert" className="mt-3 text-bad">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-red-300">{error}</p>}
         <div className="mt-5 flex items-center justify-between gap-3">
-          <button type="button" disabled={!at || busy} onClick={() => setAt(at - 1)} className="fd-btn2 px-5 py-2 text-[15px] disabled:invisible">Back</button>
-          <button disabled={!answers[q.id] || busy} className="fd-btn px-7 py-2 text-[15px] disabled:opacity-50">{busy ? "Checking…" : last ? "Finish" : "Next"}</button>
+          <button type="button" disabled={!at || busy} onClick={() => setAt(at - 1)} className="py-2 pr-4 font-semibold text-gray-700 hover:text-ink disabled:invisible">Back</button>
+          <button disabled={!answers[q.id] || busy} className="fd-btn px-7 py-2.5 text-[15px] disabled:opacity-50">{busy ? "Checking…" : last ? "Finish" : "Next"}</button>
         </div>
         {!at && (
           <p className="mt-4 border-t border-line pt-3 text-[13px] text-gray-600">
@@ -58,16 +58,16 @@ export function QuizResultWindow({ r, passed, points = 0, need = 0, wait, onDone
       <p className="mt-2 text-gray-700">
         {r.score} of {r.total} right{passed ? "." : `, you needed ${need}.`} {!passed && (wait ? `You can try again in ${wait}.` : "You can try again now.")}
       </p>
-      {passed && points > 0 && <p className="mt-3 text-[32px] font-bold leading-none text-good">+{points.toLocaleString()} <span className="text-[15px] font-semibold">points for you</span></p>}
+      {passed && points > 0 && <p className="mt-3 font-head text-[32px] font-bold leading-none text-gold">+{points.toLocaleString()} <span className="text-[15px] font-semibold">points for you</span></p>}
       <button type="button" onClick={onDone} className="fd-btn mt-5 w-full py-2.5 text-[15px]">{passed ? "Start earning" : "Close"}</button>
       <details open={!passed} className="group mt-4 border-t border-line pt-3">
-        <summary className="cursor-pointer font-semibold hover:text-link">Answers</summary>
+        <summary className="cursor-pointer font-semibold hover:text-gold">Answers</summary>
         <ol className="mt-1 divide-y divide-line">
           {r.review.map((x) => (
             <li key={x.text} className="py-3">
               <p className="font-semibold">{x.text}</p>
-              <p className={`mt-1 ${x.right ? "text-good" : "text-ink"}`}>{x.right ? "Right: " : "Right answer: "}{x.answer}</p>
-              {!x.right && <p className="text-[13px] text-bad">You chose: {x.yours}</p>}
+              <p className={`mt-1 ${x.right ? "text-gold" : "text-ink"}`}>{x.right ? "Right: " : "Right answer: "}{x.answer}</p>
+              {!x.right && <p className="text-[13px] text-[#FF8A96]">You chose: {x.yours}</p>}
               {x.explain && <p className="mt-1 text-[13px] text-gray-600">{x.explain}</p>}
             </li>
           ))}
