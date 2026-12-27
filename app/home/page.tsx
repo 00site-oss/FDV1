@@ -27,9 +27,9 @@ export default function EarnPage() {
 
   return (
     <AppShell>
-      <PageTitle>Complete offers <span className="text-gray-500">/</span> surveys</PageTitle>
+      <PageTitle>Complete offers / surveys</PageTitle>
       {walls === null ? (
-        <div aria-label="Loading" className="h-[260px] animate-pulse rounded-[12px] bg-deep" />
+        <div aria-label="Loading" className="h-[260px] animate-pulse rounded-[10px] bg-white/10" />
       ) : (
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3">
           {sorted.filter((w) => !w.paused && !w.locked).map((w) => <EarnTile key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
@@ -41,12 +41,12 @@ export default function EarnPage() {
           {sorted.filter((w) => w.paused).map((w) => <EarnTile key={w.slug} w={w} />)}
         </div>
       )}
-      {walls?.length === 0 && <p className="mt-4 text-gray-700">No surveys or offers are available yet. Check back soon.</p>}
-      <p className="mt-4 text-gray-700">
+      {walls?.length === 0 && <p className="mt-4 text-ink">No surveys or offers are available yet. Check back soon.</p>}
+      <p className="mt-4 text-ink">
         1,000 points is $1.{" "}
-        {min !== undefined && (left > 0 ? `You need ${left.toLocaleString()} more to cash out.` : <Link href="/wallet" className="font-semibold text-brand-400 hover:underline">You can cash out now.</Link>)}
+        {min !== undefined && (left > 0 ? `You need ${left.toLocaleString()} more to cash out.` : <Link href="/wallet" className="font-semibold text-[#FFBE66] hover:underline">You can cash out now.</Link>)}
       </p>
-      <p className="mt-1 text-[13px] text-gray-500">
+      <p className="mt-1 text-[13px] text-gray-800">
         Some partners take a few minutes or longer to confirm. Points can be taken back if a partner reverses an offer.
       </p>
     </AppShell>

@@ -13,7 +13,7 @@ export type EarnItem = {
   logo_dark?: boolean | null; // the logo has dark lettering: shown light so it can be read here
 };
 
-const CARD = "relative flex h-[112px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-[12px] border border-line bg-[#070B18]/90 px-4 text-center md:h-[124px]";
+const CARD = "relative flex h-[112px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-[10px] gl-glass px-4 text-center md:h-[124px]";
 
 /** One card of the Earn page: just the logo in the middle. The whole card can be pressed. `caption` says what it is when the logo doesn't. */
 export default function EarnTile({ w, href, onClick, caption }: { w: EarnItem; href?: string; onClick?: () => void; caption?: string }) {
@@ -33,31 +33,30 @@ export default function EarnTile({ w, href, onClick, caption }: { w: EarnItem; h
 
   if (w.paused)
     return (
-      <div role="group" aria-label={`${w.name}, disabled`} className={CARD}>
-        <span aria-hidden className="flex w-full items-center justify-center opacity-35 grayscale">{logo}</span>
-        <span className="mt-2.5 text-[12px] font-bold uppercase leading-none tracking-[.06em] text-gray-700">Disabled</span>
+      <div role="group" aria-label={`${w.name}, disabled`} className={`${CARD} gl-glass-off`}>
+        <span aria-hidden className="flex w-full items-center justify-center opacity-60">{logo}</span>
+        <span className="mt-2.5 text-[12px] font-bold uppercase leading-none tracking-[.04em] text-gray-700">Disabled</span>
       </div>
     );
 
   const needs = RANKS[(w.min_tier ?? 0) - 1];
   if (needs && w.locked)
     return (
-      <Link href="/profile" className={`${CARD} transition-colors hover:border-field`} aria-label={`${w.name} opens from ${needs.name} rank. See your rank`}>
-        <span aria-hidden className="flex w-full items-center justify-center opacity-40">{logo}</span>
-        <span className="mt-2.5 flex items-center gap-1.5 text-[13px] font-semibold leading-none" style={{ color: needs.color }}><Medal color={needs.color} className="h-4 w-4" />From {needs.name} rank</span>
+      <Link href="/profile" className={`${CARD} gl-glass-off`} aria-label={`${w.name} opens from ${needs.name} rank. See your rank`}>
+        <span aria-hidden className="flex w-full items-center justify-center opacity-55">{logo}</span>
+        <span className="mt-2.5 flex items-center gap-1.5 text-[13px] font-semibold leading-none" style={{ color: needs.color }}><Medal solid color={needs.color} className="h-[18px] w-[18px]" />From {needs.name} rank</span>
       </Link>
     );
 
   const inner = (
     <>
-      {needs && <span title={`For ${needs.name} rank and higher`} className="absolute left-2.5 top-2"><Medal color={needs.color} className="h-[18px] w-[18px]" /></span>}
+      {needs && <span title={`For ${needs.name} rank and higher`} className="absolute left-2.5 top-2.5"><Medal solid color={needs.color} className="h-[26px] w-[26px]" /></span>}
       {logo}
-      {caption && <span className="mt-2 text-[13px] leading-tight text-gray-600">{caption}</span>}
-      {w.is_new && <span className="absolute right-3 top-2.5 text-[12px] font-semibold leading-none text-gold">New</span>}
+      {caption && <span className="mt-2 text-[13px] leading-tight text-gray-800">{caption}</span>}
+      {w.is_new && <span className="gl-new absolute right-[4px] top-[4px] rounded-tr-[6px] py-[5px] pl-7 pr-3 text-[12px] font-bold leading-none text-white">New</span>}
     </>
   );
-  const cls = `${CARD} transition-colors hover:border-field hover:bg-panel-on`;
-  if (href) return <Link href={href} title={w.description || undefined} className={cls} aria-label={`Open ${w.name}`}>{inner}</Link>;
-  if (onClick) return <button type="button" onClick={onClick} className={cls} aria-label={`Open ${w.name}`}>{inner}</button>;
+  if (href) return <Link href={href} title={w.description || undefined} className={CARD} aria-label={`Open ${w.name}`}>{inner}</Link>;
+  if (onClick) return <button type="button" onClick={onClick} className={CARD} aria-label={`Open ${w.name}`}>{inner}</button>;
   return <div className={CARD}>{inner}</div>;
 }

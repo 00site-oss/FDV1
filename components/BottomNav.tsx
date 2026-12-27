@@ -19,7 +19,7 @@ export default function BottomNav() {
   if (loading) return null;
   const admin = user?.role === "admin"; // everyone else gets the FlyDollar mark on every tab, like in the top bar
   const items = !user ? GUEST : admin ? ADMIN_NAV : userNav(gameOpen);
-  const look = (on: boolean) => `flex min-w-0 flex-1 flex-col items-center gap-0.5 border-t-[3px] px-1 pb-1.5 pt-2 text-[12px] font-semibold ${on ? "border-brand-500 text-ink" : "border-transparent text-gray-600"}`;
+  const look = (on: boolean) => `flex min-w-0 flex-1 flex-col items-center gap-0.5 border-t-[3px] px-1 pb-1.5 pt-2 text-[12px] font-semibold ${on ? "border-[#FF9C1E] gl-cell-on text-ink" : "border-transparent text-gray-800"}`;
   const icon = (name: string, on: boolean) => admin ? <NavIcon name={name} className="h-[22px] w-[22px]" /> : (
     // eslint-disable-next-line @next/next/no-img-element
     <img src="/mark.svg" alt="" className={`h-[20px] w-auto ${on ? "" : "opacity-60"}`} />
@@ -28,7 +28,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-pop md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-2 gl-line gl-bar md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="flex">

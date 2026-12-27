@@ -25,9 +25,30 @@ select option { background: #101C3B; color: #F5F7FD; }
 /* Every page: one navy, red and gold picture that fills the whole screen. */
 .fd-app { font-size: 14px; line-height: 1.45; }
 .fd-backdrop { position: fixed; inset: 0; z-index: -1; background: #0C1630 url(/background.webp) center / cover; }
-/* Top bar: solid, so the page doesn't show through while scrolling. On larger screens it carries the same picture, lined up with the backdrop. */
-.fd-bar { background: #0C1630; }
-@media (min-width: 768px) and (hover: hover) { .fd-bar { background: #0C1630 url(/background.webp) center / cover fixed; } }
+/* Glossy blue: top bar, LIVE line, Earn page, page titles and footer. Steel lines, orange for money and "New". */
+.gl-bar { background: linear-gradient(180deg, #17478A, #113468); }
+.gl-line { border-color: #7C9FC4; }
+.gl-cell { background: linear-gradient(180deg, #4B71A0 0%, #2F5688 48%, #21477B 52%, #1C3F70 100%); text-shadow: 0 1px 1px rgba(5,18,44,.55); transition: filter .15s; }
+.gl-cell:hover { filter: brightness(1.14); }
+.gl-cell-blue { background: linear-gradient(180deg, #2F6BB8, #1C4C90); }
+.gl-cell-on { background: linear-gradient(180deg, #2D6BD0 0%, #1C7FDD 55%, #0A9CF0 100%); box-shadow: inset 0 0 0 1px rgba(130,205,255,.55); }
+.gl-money { background: linear-gradient(180deg, #FFC04D 0%, #FF9C1E 52%, #FF8206 100%); color: #452000; box-shadow: inset 0 1px 0 rgba(255,255,255,.55); transition: filter .15s; }
+.gl-money:hover { filter: brightness(1.08); }
+.gl-live { background: linear-gradient(180deg, #1D4580, #14366A); }
+.gl-chip { border: 1px solid #E68F42; background: linear-gradient(180deg, #456CA3 0%, #2B5490 48%, #1F4780 52%, #1D4379 100%); box-shadow: inset 0 0 0 2px rgba(18,48,94,.55); }
+.gl-page { background: radial-gradient(120% 90% at 50% 40%, #1F6CAE 0%, #1A5291 45%, #143A72 100%); }
+.gl-foot { background: linear-gradient(180deg, #17407A, #112F5E); }
+/* Glass: light rim, a second line inside it and a diagonal shine */
+.gl-glass {
+  border: 1px solid #A5C2DF;
+  background: linear-gradient(118deg, rgba(255,255,255,.17) 0%, rgba(255,255,255,.09) 46%, rgba(255,255,255,0) 46.300%), linear-gradient(180deg, #41658F 0%, #24507F 50%, #1D5287 100%);
+  box-shadow: inset 0 0 0 3px rgba(17,47,92,.6), inset 0 0 0 4px rgba(165,194,223,.38), 0 3px 8px rgba(6,20,48,.35);
+}
+.gl-glass-off { background: linear-gradient(118deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.07) 46%, rgba(255,255,255,0) 46.300%), linear-gradient(180deg, #60799A, #4A6587); }
+a.gl-glass, button.gl-glass { transition: filter .15s; }
+a.gl-glass:hover, button.gl-glass:hover { filter: brightness(1.13); }
+.gl-title { border: 1px solid #A5C2DF; background: linear-gradient(180deg, #4A7099 0%, #2A5688 48%, #1F4A7E 52%, #235489 100%); box-shadow: inset 0 0 0 2px rgba(17,47,92,.55), inset 0 0 0 3px rgba(165,194,223,.3); text-shadow: 0 1px 2px rgba(5,18,44,.6); }
+.gl-new { background: linear-gradient(180deg, #FFA548, #F0741C); clip-path: polygon(0 0, 100% 0, 100% 100%, 18px 100%); }
 .fd-app :is(h1, h2, h3) { font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; }
 .fd-app :is(a, button):focus-visible { outline-offset: -3px; }
 
