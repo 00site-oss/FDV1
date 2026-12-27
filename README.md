@@ -130,7 +130,8 @@ log out and balance, the LIVE activity line, the page, and a footer with the cas
 - **Rank** (Profile): up to 55 points, 1 point per 1%. Credited rate 30 (+1 per credited offer, starts at 0%), Completion rate 15
   (starts full at 100%, -1 when they press Back to Earn or the browser's back button
   before being credited, +1 back per offer credited while they still have that offerwall open), Quality rate 10 (starts full at 100%,
-  -1 per chargeback). A new member has 25, so starts as Silver. Silver 18, Gold 28, Platinum 55
+  -1 per chargeback). A new member has 25, so starts as Silver. The Missing rate is taken off the total:
+  1% and 1 point per whole day (US Pacific) without a credited offer since the member joined. Silver 18, Gold 28, Platinum 55
   (`lib/rank.ts`). Members see a warning on every page from a Completion rate of 95% down. Below 90% they show under
   **Admin → Users → To review**, where the admin can suspend the account or reset the rate; nothing is suspended automatically.
   Benefits are set in **Admin → Ranks**: extra % on credited offers (its own line in the points history, taken back with

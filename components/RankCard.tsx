@@ -19,7 +19,7 @@ function benefits(tier: number, p: Perks) {
   ].filter(Boolean) as string[];
 }
 
-/** On Profile: the member's rank, a progress bar with a checkpoint for each rank, the three rates behind it and the benefits. */
+/** On Profile: the member's rank, a progress bar with a checkpoint for each rank, the rates behind it and the benefits. */
 export default function RankCard({ rank, perks, claim }: { rank: Rank; perks: Perks; claim: Claim }) {
   const now = RANKS[rank.tier - 1];
   const next = RANKS.find((r) => rank.score < r.at);
@@ -55,10 +55,18 @@ export default function RankCard({ rank, perks, claim }: { rank: Rank; perks: Pe
         })}
       </div>
 
-      <dl className="grid gap-x-6 gap-y-4 border-t border-line pt-4 md:grid-cols-3">
+      <dl className="grid gap-x-6 gap-y-4 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
         <RateRow name="Credited rate" r={rank.credited} hint="+1% for each offer or survey you get credited for." />
         <RateRow name="Completion rate" r={rank.completion} hint="-1% when you go back before you're credited, +1% when you stay until you are." />
         <RateRow name="Quality rate" r={rank.quality} hint="-1% for each chargeback." />
+        <div>
+          <dt className="flex items-baseline justify-between gap-3 text-[13px] text-gray-700">Missing rate<span className="tabular-nums text-gray-600">{rank.missing.rate ? `-${rank.missing.rate}` : 0} pts</span></dt>
+          <dd>
+            <span className="font-head text-[20px] font-bold tabular-nums">{rank.missing.rate}%</span>
+            <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-[#1B2947]"><span className="block h-full rounded-full bg-brand-500" style={{ width: `${rank.missing.days ? (Math.min(rank.missing.rate, rank.missing.days) / rank.missing.days) * 100 : 0}%` }} /></span>
+            <span className="mt-1.5 block text-[12px] leading-snug text-gray-600">+1% for each day without a credited offer. {rank.missing.days ? `Active ${rank.missing.active} of ${rank.missing.days} days.` : "Counts from tomorrow."}</span>
+          </dd>
+        </div>
       </dl>
 
       {claim.points > 0 && <SundayClaim claim={claim} />}

@@ -7,7 +7,7 @@ import { Empty, Figure, HAIR, Head, Loading, Status, box, btn, input, label, lis
 
 type Member = { id: number; email: string; name: string | null; banned: boolean; rank: Rank };
 
-/** What each rank gets, and who has one. */
+/** What each rank gets, and every member's rank and rates. */
 export default function Ranks({ act, tick }: SectionProps) {
   const [f, setF] = useState<Perks | null>(null);
   const [saved, setSaved] = useState("");
@@ -61,20 +61,21 @@ export default function Ranks({ act, tick }: SectionProps) {
         </div>
       </div>
 
-      <h2 className="mb-2 text-[16px]">Ranked members with a credited offer ({members.length})</h2>
-      {!members.length ? <Empty>No ranked member has been credited yet.</Empty> : (
+      <h2 className="mb-2 text-[16px]">Members ({members.length})</h2>
+      {!members.length ? <Empty>No members yet.</Empty> : (
         <ul className={list}>
           {members.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
               <div className="min-w-[180px] flex-1">
-                <p className="flex flex-wrap items-center gap-x-3"><b className="font-semibold">{m.name || "No name"}</b><span className="text-[13px] font-semibold" style={{ color: RANKS[m.rank.tier - 1].color }}>{RANKS[m.rank.tier - 1].name}</span>{m.banned && <Status tone="bad">Suspended</Status>}</p>
+                <p className="flex flex-wrap items-center gap-x-3"><b className="font-semibold">{m.name || "No name"}</b><span className="text-[13px] font-semibold" style={{ color: RANKS[m.rank.tier - 1]?.color ?? "#8B9AC0" }}>{RANKS[m.rank.tier - 1]?.name ?? "No rank"}</span>{m.banned && <Status tone="bad">Suspended</Status>}</p>
                 <p className="break-all text-[13px] text-gray-500">{m.email}, #{m.id}</p>
               </div>
-              <dl className={`grid w-full grid-cols-4 gap-x-4 border-t ${HAIR} pt-2 sm:w-[320px] sm:border-0 sm:pt-0`}>
+              <dl className={`grid w-full grid-cols-3 gap-x-4 gap-y-2 border-t ${HAIR} pt-2 sm:w-[430px] sm:grid-cols-5 sm:border-0 sm:pt-0`}>
                 <Figure k="Total">{m.rank.score} / 55</Figure>
                 <Figure k="Credited">{m.rank.credited.rate}%</Figure>
                 <Figure k="Completion">{m.rank.completion.rate}%</Figure>
                 <Figure k="Quality">{m.rank.quality.rate}%</Figure>
+                <Figure k="Missing">{m.rank.missing.rate}%<span className="block whitespace-nowrap text-[12px] font-normal text-gray-500" title="Days with a credited offer, of all days since they joined">{m.rank.missing.active} of {m.rank.missing.days} days</span></Figure>
               </dl>
             </li>
           ))}

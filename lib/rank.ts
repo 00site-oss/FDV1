@@ -1,6 +1,7 @@
 /**
  * Member rank, up to 55 points: Credited rate 30 + Completion rate 15 + Quality rate 10. 1% is 1 point: Credited counts up
  * from 0%, Completion and Quality start full at 100% and lose a point for every 1% below it.
+ * The Missing rate (1% per day without a credited offer since they joined, 0% is best) is taken off the total.
  * What each rank gets is set in Admin → Ranks (lib/rankPerks.ts).
  */
 export const RANK_MAX = { credited: 30, completion: 15, quality: 10 };
@@ -15,8 +16,8 @@ export const COMPLETION_MIN = 90;
 export const COMPLETION_WARN = 95;
 
 export type Rate = { rate: number; points: number; max: number };
-export type Rank = { score: number; tier: number; credited: Rate; completion: Rate; quality: Rate };
-export type RankCounts = { credited: number; stayed: number; leaves: number; chargebacks: number };
+export type Rank = { score: number; tier: number; credited: Rate; completion: Rate; quality: Rate; missing: { rate: number; days: number; active: number } };
+export type RankCounts = { credited: number; stayed: number; leaves: number; chargebacks: number; days: number; active: number };
 
 const between = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
@@ -25,17 +26,19 @@ export const tierOf = (score: number) => RANKS.filter((r) => score >= r.at).leng
 
 /**
  * credited = offers and surveys credited, stayed = those credited while the member still had that offerwall open,
- * leaves = times they went back from an offerwall before being credited, chargebacks = offers a partner took back.
+ * leaves = times they went back from an offerwall before being credited, chargebacks = offers a partner took back, days = whole days since
+ * they joined (today isn't over, so it never counts against them), active = those days with a credited offer.
  */
-export function rankOf({ credited, stayed, leaves, chargebacks }: RankCounts): Rank {
+export function rankOf({ credited, stayed, leaves, chargebacks, days, active }: RankCounts): Rank {
   const completion = between(100 + stayed - leaves, 0, 100);
   const r = {
     credited: { rate: Math.min(100, credited), points: Math.min(RANK_MAX.credited, credited), max: RANK_MAX.credited }, // starts at 0%
     completion: { rate: completion, points: Math.max(0, RANK_MAX.completion - (100 - completion)), max: RANK_MAX.completion }, // starts at 100%
     quality: { rate: Math.max(0, 100 - chargebacks), points: Math.max(0, RANK_MAX.quality - chargebacks), max: RANK_MAX.quality }, // starts at 100%
   };
-  const score = r.credited.points + r.completion.points + r.quality.points;
-  return { ...r, score, tier: tierOf(score) };
+  const missing = { rate: between(days - active, 0, 100), days, active };
+  const score = Math.max(0, r.credited.points + r.completion.points + r.quality.points - missing.rate);
+  return { ...r, missing, score, tier: tierOf(score) };
 }
 
 /** Rank benefits. Lists are Silver, Gold, Platinum. */
