@@ -159,8 +159,13 @@ and add a new page to `PAGES` in that file. `/api/…` has no `.cgi`, so postbac
 
 `/authenticity.cgi` (`components/Authenticity.tsx`) shows the certificate with the number (CFN#) entered in Admin → Authenticity, a
 check for addresses and numbers, and how to spot a copy. While the number is shown, `components/CfnTag.tsx` puts a tag in the footer.
-Its link always goes to the real site, which then names the site it was pressed on. `components/FakeGuard.tsx` covers the page when it
-runs on another address. The real address is in `lib/site.ts` (`NEXT_PUBLIC_SITE_URL`): set that before moving to a new domain.
+Its link always goes to the real site, which then names the site it was pressed on. The real address is in `lib/site.ts`
+(`NEXT_PUBLIC_SITE_URL`): set that before moving to a new domain.
+
+Copying is made hard in three places: `middleware.ts` answers website copying programs with an error (pages only, never `/api`),
+the script in `lib/copyError.ts` at the top of every page replaces a saved copy or a copy on another address with an error, and
+`components/CopyGuard.tsx` shows an error window when a visitor tries to save a page, open its code or copy a lot of it. To add a
+program, extend `COPIERS`.
 
 ## Look
 
