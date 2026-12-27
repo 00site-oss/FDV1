@@ -30,7 +30,7 @@ export default function ProfilePage() {
   useEffect(() => { api<Profile>("/api/profile").then(setP).catch(() => {}); }, []);
 
   return (
-    <AppShell>
+    <AppShell title="Profile">
       {!p ? <Skeleton /> : <Body p={p} />}
     </AppShell>
   );
@@ -46,9 +46,9 @@ function Body({ p }: { p: Profile }) {
   return (
     <div className="-m-3 md:-m-4">
       <section className="flex items-center gap-3 px-3 py-3 md:gap-4 md:px-4">
-        <div aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center gl-orange rounded-full border-2 border-[#C9D8EA] font-head text-[25px] font-bold">{initial}</div>
+        <div aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center gl-orange rounded-[2px] border border-[#0B1521] font-head text-[25px] font-bold">{initial}</div>
         <div className="min-w-0">
-          <h1 className="break-words text-[22px] leading-tight">{name}</h1>
+          <h2 className="break-words text-[20px] leading-tight">{name}</h2>
           <p className="mt-0.5 break-all text-[14px] text-gray-700">{p.user.email}</p>
           <p className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-gray-700">
             <span className="inline-flex items-center gap-2">
@@ -109,7 +109,7 @@ function Skeleton() {
   return (
     <div className="space-y-4" aria-label="Loading">
       {[56, 250, 130].map((h, i) => (
-        <div key={i} className={"animate-pulse rounded-[4px] bg-panel-dark"} style={{ height: h }} />
+        <div key={i} className={"animate-pulse rounded-[2px] bg-panel-dark"} style={{ height: h }} />
       ))}
     </div>
   );

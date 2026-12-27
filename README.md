@@ -154,7 +154,7 @@ log out and balance, the LIVE activity line, the page, and a footer with the cas
 Every page uses the same frame, `components/Shell.tsx`: a dark grey bar on top, the LIVE line, the menu down the left side
 and the page beside it, like older workshop software. On phones the menu is at the bottom. The look is dark (night colours
 only, no light version). Colours are named in `tailwind.config.ts`; the surfaces are the `.gl-…` classes in
-`app/globals.css` (`.gl-side` menu buttons, `.gl-title` and `.gl-head` title bars, `.gl-row` list rows, `.gl-glass` cards).
+`app/globals.css` (`.gl-side` menu buttons, `.gl-title` and `.gl-head` title bars, `.gl-row` list rows, `.gl-glass` cards, `.gl-key` grey buttons, `.gl-field` text boxes, `.gl-win` windows).
 All text uses PT Sans (`app/fonts`, loaded in `app/layout.tsx`). The picture `public/background.webp` fills the whole screen.
 The link preview is `app/opengraph-image.jpg` (same file as `app/twitter-image.jpg`).
 

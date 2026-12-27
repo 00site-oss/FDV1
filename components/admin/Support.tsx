@@ -37,7 +37,7 @@ export default function Support({ act, tick }: SectionProps) {
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="min-w-0 flex-1 truncate text-[13px] text-gray-600">{x.from_staff ? "You: " : ""}{x.body || "Sent a file"}</span>
-                    {x.waiting && <span className="rounded-full bg-brand-600 px-1.5 text-[12px] font-semibold text-white">New</span>}
+                    {x.waiting && <span className="rounded-[2px] bg-brand-600 px-1.5 text-[12px] font-semibold text-white">New</span>}
                   </span>
                 </button>
               </li>

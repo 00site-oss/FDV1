@@ -36,7 +36,7 @@ export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; pe
           <h2 className="text-[17px] leading-tight">{now ? `${now.name} rank` : "No rank yet"}</h2>
           <p className="text-[13px] text-gray-600">{next ? `${next.at - rank.score} more to ${next.name}` : "You reached the top rank"}</p>
         </div>
-        <p className="gl-orange rounded-[3px] px-2.5 py-1 font-head text-[19px] font-bold tabular-nums">{rank.score}<span className="text-[14px] font-semibold"> / {RANK_TOP}</span></p>
+        <p className="gl-orange rounded-[2px] px-2.5 py-1 font-head text-[19px] font-bold tabular-nums">{rank.score}<span className="text-[14px] font-semibold"> / {RANK_TOP}</span></p>
       </div>
 
       <RankBar score={rank.score} />

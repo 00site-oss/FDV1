@@ -123,7 +123,7 @@ export default function SupportThread({ path, other, staff = false, active = tru
           {msgs.map((m) => {
             const mine = m.from_staff === staff;
             return (
-              <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end rounded-[4px] gl-ava" : "self-start rounded-[4px] border border-[#395B7E] bg-white/10"}`}>
+              <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end gl-ava" : "self-start gl-row border border-[#0B121B]"}`}>
                 <b className="block text-[13px]">{mine ? "You" : staff ? other : "FlyDollar support"}</b>
                 {m.body}
                 {m.file && <Attachment file={m.file} onLoad={down} />}
@@ -144,14 +144,14 @@ export default function SupportThread({ path, other, staff = false, active = tru
       )}
       <form onSubmit={send} className="flex gap-2 border-t gl-line gl-foot p-2">
         <input ref={picker} type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" aria-label="File" onChange={(e) => attach(e.target.files?.[0])} />
-        <button type="button" onClick={() => picker.current?.click()} title="Send a picture or PDF" aria-label="Send a picture or PDF" className="flex w-9 shrink-0 items-center justify-center text-gray-800 transition-colors hover:text-gold">
+        <button type="button" onClick={() => picker.current?.click()} title="Send a picture or PDF" aria-label="Send a picture or PDF" className="gl-key flex w-10 shrink-0 items-center justify-center">
           <ClipIcon className="h-[19px] w-[19px]" />
         </button>
         <input
           value={text} onChange={(e) => write(e.target.value)} maxLength={SUPPORT_MAX}
           onPaste={(e) => { const f = e.clipboardData.files[0]; if (f) { e.preventDefault(); attach(f); } }}
           aria-label={staff ? "Your reply" : "Write to support"} placeholder={staff ? "Your reply" : "Write to support"}
-          className="h-10 min-w-0 flex-1 rounded-[4px] border border-field bg-deep px-3 text-[16px] text-ink outline-none md:text-[14px]"
+          className="gl-field h-10 min-w-0 flex-1 px-3 text-[16px] outline-none md:text-[14px]"
         />
         <SendButton disabled={busy || (!text.trim() && !file)} />
       </form>
@@ -169,7 +169,7 @@ function Attachment({ file, onLoad }: { file: NonNullable<Msg["file"]>; onLoad: 
     <a href={url} target="_blank" rel="noopener noreferrer" className="mt-1 block text-[13px] hover:underline">
       {file.mime.startsWith("image/") ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={file.name} onLoad={onLoad} className="max-h-[220px] max-w-full rounded-[4px] object-contain" />
+        <img src={url} alt={file.name} onLoad={onLoad} className="max-h-[220px] max-w-full rounded-[2px] object-contain" />
       ) : (
         <span className="flex items-center gap-1.5 text-gold"><ClipIcon className="h-4 w-4 shrink-0" /><span className="min-w-0 break-all">{file.name}</span><span className="shrink-0 text-gray-700">{size(file.size)}</span></span>
       )}

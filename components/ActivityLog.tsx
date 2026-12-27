@@ -50,7 +50,7 @@ export default function ActivityLog() {
                 <span className="block max-w-[150px] truncate text-[11px] leading-[15px] text-gray-800">{what(l)}</span>
                 <span className="block max-w-[130px] truncate text-[13px] font-semibold leading-[17px]">{l.me ? "You" : l.name}</span>
               </span>
-              <span className={`relative ml-1 flex h-[30px] items-center rounded-[3px] bg-[#081428]/80 px-2 font-head text-[13px] font-bold tabular-nums ${l.type === "earned" && l.points >= BIG ? "text-[#6FE3FF]" : TONE[l.type]}`}>{amount(l)}</span>
+              <span className={`relative ml-1 flex h-[30px] items-center rounded-[2px] bg-[#081428]/80 px-2 font-head text-[13px] font-bold tabular-nums ${l.type === "earned" && l.points >= BIG ? "text-[#6FE3FF]" : TONE[l.type]}`}>{amount(l)}</span>
             </li>
           ))}
         </ul>

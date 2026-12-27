@@ -71,26 +71,28 @@ export default function Shell({ children, below, side }: { children: React.React
     <div className={`fd-app min-h-screen pb-[55px] md:px-5 md:pb-0 ${guest ? "" : admin ? "md:max-[1220px]:pr-12" : "md:max-[1060px]:pr-12"}`}>
       <div className="fd-backdrop" aria-hidden />
       <div className={`mx-auto flex flex-col md:min-h-screen ${admin ? "max-w-[1120px]" : "max-w-[960px]"}`}>
-        <header className="gl-bar gl-line sticky top-0 z-30 flex h-[48px] border-b-2 md:h-[52px] md:border-x-2">
-          <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4">
-            <Logo className="w-[104px] min-[400px]:w-[128px] lg:w-[140px]" />
-          </Link>
-          <div className="flex divide-x-2 divide-[#365270]/70 gl-line border-l-2">
-            {member && <NotificationBell className={`${cell} w-11 md:w-12`} />}
-            {guest ? (
-              <GuestButtons />
-            ) : (
-              <button type="button" onClick={out} title="Log out" aria-label="Log out" className={`${cell} w-11 md:w-12`}><NavIcon name="logout" className="h-[21px] w-[21px]" /></button>
-            )}
-            {member && (
-              <Link href="/wallet" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap gl-money px-3 font-head text-[16px] font-bold md:px-4">
-                {Math.floor(points).toLocaleString()} <span className="text-[13px] font-semibold">pts</span>
-              </Link>
-            )}
-          </div>
-        </header>
-
-        {!admin && <ActivityLog />}
+        {/* on computers the bar, the LIVE line and the menu stay put while the page scrolls; on phones the bar does */}
+        <div className="max-md:contents md:sticky md:top-0 md:z-30">
+          <header className="gl-bar gl-line sticky top-0 z-30 flex h-[48px] border-b-2 md:h-[52px] md:border-x-2">
+            <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4">
+              <Logo className="w-[104px] min-[400px]:w-[128px] lg:w-[140px]" />
+            </Link>
+            <div className="flex divide-x-2 divide-[#365270]/70 gl-line border-l-2">
+              {member && <NotificationBell className={`${cell} w-11 md:w-12`} />}
+              {guest ? (
+                <GuestButtons />
+              ) : (
+                <button type="button" onClick={out} title="Log out" aria-label="Log out" className={`${cell} w-11 md:w-12`}><NavIcon name="logout" className="h-[21px] w-[21px]" /></button>
+              )}
+              {member && (
+                <Link href="/wallet" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap gl-money px-3 font-head text-[16px] font-bold md:px-4">
+                  {Math.floor(points).toLocaleString()} <span className="text-[13px] font-semibold">pts</span>
+                </Link>
+              )}
+            </div>
+          </header>
+          {!admin && <ActivityLog />}
+        </div>
 
         {banned && (
           <div role="alert" className="bg-[#FFD9DD] px-4 py-3 text-[#5A0A16] md:px-5">
@@ -111,7 +113,7 @@ export default function Shell({ children, below, side }: { children: React.React
 
         <div className={`flex flex-1 ${EDGE}`}>
           <div className="gl-foot gl-line hidden w-[190px] shrink-0 border-r-2 md:block">
-            <nav aria-label="Main" className="sticky top-[52px]">{side ?? <NavTabs items={nav} />}</nav>
+            <nav aria-label="Main" className={`no-scrollbar sticky overflow-y-auto ${admin ? "top-[52px] max-h-[calc(100dvh-52px)]" : "top-[98px] max-h-[calc(100dvh-98px)]"}`}>{side ?? <NavTabs items={nav} />}</nav>
           </div>
           <div className={`min-w-0 flex-1 ${member ? "gl-page" : "gl-see"}`}>
             <main className="p-3 md:p-4">{children}</main>

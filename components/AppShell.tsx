@@ -54,7 +54,7 @@ export default function AppShell({
 
       {title && <PageTitle>{title}</PageTitle>}
 
-      <div className="animate-fadeUp">{children}</div>
+      {children}
     </Shell>
   );
 }

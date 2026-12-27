@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 html { color-scheme: dark; scroll-behavior: smooth; }
+/* computers and tablets: no bounce at the ends, so the bars and the menu never move */
+@media (min-width: 768px) { html { overscroll-behavior-y: none; } }
 html, body { height: 100%; }
 body { @apply bg-bg font-sans text-ink antialiased; }
 
@@ -12,15 +14,13 @@ select option { background: #0D213C; color: #F7FAFF; }
 /* text fields turn their border orange instead */
 :is(a, button, summary, input[type="checkbox"]):focus-visible { outline: 3px solid #FFC876; outline-offset: 3px; }
 
-.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar::-webkit-scrollbar { display: none !important; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 /* Buttons: glossy orange for the main action, outlined for the second one */
-.fd-btn, .fd-btn-line { border-radius: 4px; font-family: var(--font-head), Tahoma, Verdana, sans-serif; font-weight: 700; text-align: center; transition: filter .15s, background-color .15s, color .15s; }
-.fd-btn { background: linear-gradient(180deg, #E08A2A 0%, #D66E12 48%, #C95E06 52%, #BC5000 100%); color: #fff; text-shadow: 0 1px 2px rgba(110,40,0,.75); box-shadow: inset 0 0 0 1px rgba(255,205,140,.4), 0 2px 6px rgba(6,20,48,.35); }
+.fd-btn, .fd-btn-line { border-radius: 2px; font-family: var(--font-head), Tahoma, Verdana, sans-serif; font-weight: 700; text-align: center; transition: filter .15s, background-color .15s, color .15s; }
+.fd-btn { border: 1px solid #5E2A00; background: linear-gradient(180deg, #E39A45 0%, #D47520 48%, #BF5D08 52%, #A94C00 100%); color: #fff; text-shadow: 0 1px 1px rgba(70,25,0,.8); box-shadow: inset 0 1px 0 rgba(255,225,180,.55), 0 1px 2px rgba(0,0,0,.5); }
 .fd-btn:hover:not(:disabled) { filter: brightness(1.1); }
-.fd-btn-line { border: 2px solid currentColor; }
-.fd-btn-line:hover:not(:disabled) { background: #F7FAFF; border-color: #F7FAFF; color: #123A72; }
 
 /* Every page: one blue picture with orange and light blue lines that fills the whole screen. */
 .fd-app { font-size: 14px; line-height: 1.38; }
@@ -28,7 +28,6 @@ select option { background: #0D213C; color: #F7FAFF; }
 /* Night look of older workshop software: dark blue buttons, dark grey bars. Steel lines, orange for money and "New". */
 .gl-bar { background: linear-gradient(180deg, #4A4E54 0%, #35393E 48%, #2A2D31 52%, #222529 100%); }
 .gl-line { border-color: #3E4A58; }
-.gl-cell-on { background: linear-gradient(180deg, #224885 0%, #18548D 55%, #0D6598 100%); box-shadow: inset 0 0 0 1px rgba(10,150,244,.55); }
 .gl-money { background: linear-gradient(180deg, #E0A136 0%, #DB8218 52%, #D06C0A 100%); color: #452000; box-shadow: inset 0 1px 0 rgba(255,255,255,.3); transition: filter .15s; }
 .gl-money:hover { filter: brightness(1.08); }
 .gl-live { background: linear-gradient(180deg, #16273A, #0F1C2B); }
@@ -37,11 +36,11 @@ select option { background: #0D213C; color: #F7FAFF; }
 .gl-see { background: radial-gradient(90% 110% at 32% 12%, rgba(18,56,88,.97) 0%, rgba(14,43,74,.93) 45%, rgba(11,30,56,.8) 100%); } /* the picture shows through on the right */
 .gl-dock { background: linear-gradient(180deg, #17283B 0%, #111F2F 100%); }
 .gl-orange { background: linear-gradient(180deg, #DB862F, #C2560A); color: #fff; text-shadow: 0 1px 2px rgba(110,40,0,.6); box-shadow: inset 0 0 0 1px rgba(255,210,150,.6); }
-.gl-ava { background: linear-gradient(180deg, #1A4378, #122E57); box-shadow: inset 0 0 0 1px rgba(17,104,191,.55); }
+.gl-ava { border: 1px solid #0A1420; background: linear-gradient(180deg, #2F5878, #1B3853); box-shadow: inset 0 1px 0 rgba(170,200,230,.25); }
 .gl-ava-logo { background: linear-gradient(180deg, #F2F6FC, #C9D8EA); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
 .gl-box { border: 1px solid #34495F; background: rgba(15,28,43,.8); }
 .gl-card { border: 1px solid #34495F; background: linear-gradient(180deg, #24303D 0, #1A2531 48px, #131D28 100%); }
-.gl-field { border: 2px solid #3F638A; border-radius: 4px; background: linear-gradient(180deg, #081222, #0D1B31); color: #E6ECF6; }
+.gl-field { border: 1px solid #4A5866; border-top-color: #05080C; border-left-color: #0A0F15; border-radius: 0; background: #0C131C; color: #E6ECF6; box-shadow: inset 0 2px 4px rgba(0,0,0,.65); }
 .gl-field:focus { border-color: #FFB04D; }
 .gl-foot { background: linear-gradient(180deg, #16273A, #0E1A28); }
 /* Buttons and cards: dark blue with a light line on top */
@@ -54,6 +53,14 @@ a.gl-glass:hover, button.gl-glass:hover { filter: brightness(1.13); }
 .gl-head { border-right: 1px solid #16181B; background: linear-gradient(180deg, #7A8087 0%, #565B62 48%, #42474D 52%, #383C42 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); text-shadow: 0 1px 1px rgba(0,0,0,.6); }
 .gl-row { border-bottom: 1px solid #0B121B; background: linear-gradient(180deg, #26303C 0%, #1B242F 100%); box-shadow: inset 0 1px 0 rgba(200,215,235,.12); }
 a.gl-row:hover, summary.gl-row:hover { background: linear-gradient(180deg, #313D4B 0%, #243040 100%); }
+/* Grey raised button: everything that isn't the main action */
+.gl-key, .fd-btn-line { border: 1px solid #0F1215; border-radius: 2px; background: linear-gradient(180deg, #6A7077 0%, #4C5157 48%, #3E4348 52%, #34383D 100%); color: #F0F4F9; font-family: var(--font-head), Tahoma, Verdana, sans-serif; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 1px 2px rgba(0,0,0,.45); text-shadow: 0 1px 1px rgba(0,0,0,.6); }
+:is(.gl-key, .fd-btn-line):hover:not(:disabled) { filter: brightness(1.15); }
+:is(.gl-key, .fd-btn-line, .fd-btn):active:not(:disabled) { filter: brightness(.88); box-shadow: inset 0 2px 4px rgba(0,0,0,.5); }
+.gl-key:disabled { opacity: .5; }
+/* Windows and sunken areas */
+.gl-win { border: 1px solid #6A7077; background: linear-gradient(180deg, #1D2936 0%, #151F2B 100%); box-shadow: 0 0 0 1px #0B0D10, 0 8px 24px rgba(0,0,0,.6); }
+.gl-well { border: 1px solid #4A5866; border-top-color: #05080C; background: #0C131C; box-shadow: inset 0 2px 4px rgba(0,0,0,.65); }
 /* Header buttons, and the menu down the left side: the open page is light with an orange edge */
 .gl-tool { background: linear-gradient(180deg, #555A61 0%, #3C4046 48%, #2F3338 52%, #272A2E 100%); transition: filter .15s; }
 .gl-tool:hover { filter: brightness(1.15); }
@@ -70,8 +77,8 @@ a.gl-row:hover, summary.gl-row:hover { background: linear-gradient(180deg, #313D
 .gl-tab-on { background: linear-gradient(180deg, #3F6C92 0%, #2C5578 50%, #21456A 100%); box-shadow: inset 0 3px 0 #E8851F; text-shadow: 0 1px 1px rgba(0,0,0,.6); }
 /* Notifications: a double line between the rows */
 li + li > .gl-split { border-top: 1px solid rgba(6,15,32,.7); box-shadow: inset 0 1px 0 rgba(57,101,145,.4); }
-.gl-ball { border: 2px solid #396591; background: linear-gradient(180deg, #2E465F 0%, #1B324D 48%, #112741 52%, #18324C 100%); box-shadow: inset 0 0 0 2px rgba(10,25,46,.45), 0 2px 6px rgba(4,11,24,.35); text-shadow: 0 1px 2px rgba(3,10,22,.6); }
-.gl-beam { background: linear-gradient(90deg, #295E86, #17A0D4, #295E86); }
+.gl-ball { border: 1px solid #0F1215; background: linear-gradient(180deg, #7A8087 0%, #565B62 48%, #42474D 52%, #383C42 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 1px 3px rgba(0,0,0,.5); text-shadow: 0 1px 1px rgba(0,0,0,.6); }
+.gl-beam { background: linear-gradient(180deg, #6A7077, #34383D); }
 .gl-new { background: linear-gradient(180deg, #DB8A36, #C65E14); clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%); }
 .fd-app :is(h1, h2, h3) { font-family: var(--font-head), Tahoma, Verdana, sans-serif; font-weight: 700; }
 .fd-app :is(a, button):focus-visible { outline-offset: -3px; }
@@ -79,13 +86,15 @@ li + li > .gl-split { border-top: 1px solid rgba(6,15,32,.7); box-shadow: inset 
 /* Phones: the page behind the open chat doesn't scroll */
 @media (max-width: 767px) { .fd-chat-open, .fd-chat-open body { overflow: hidden; } }
 
-/* Slim scrollbars for the chat */
-.fd-scroll { scrollbar-width: thin; scrollbar-color: #365270 transparent; }
-.fd-scroll::-webkit-scrollbar { width: 8px; }
-.fd-scroll::-webkit-scrollbar-thumb { background: #365270; border-radius: 4px; }
+/* Wide grey scrollbars with a raised handle */
+::-webkit-scrollbar { width: 14px; height: 14px; }
+::-webkit-scrollbar-track { background: #10161D; box-shadow: inset 1px 0 3px rgba(0,0,0,.6); }
+::-webkit-scrollbar-thumb { border: 1px solid #0F1215; border-radius: 2px; background: linear-gradient(90deg, #6A7077, #4C5157 50%, #3A3F45); box-shadow: inset 1px 1px 0 rgba(255,255,255,.25); }
+::-webkit-scrollbar-corner { background: #10161D; }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-color: #5A6068 #10161D; } }
 
 /* FlyDollar Credits game squares */
-.fd-tile { border: 2px solid #34495F; border-radius: 4px; background: linear-gradient(180deg, #21405E, #152B42); transition: transform .15s ease, border-color .15s ease; }
+.fd-tile { border: 2px solid #34495F; border-radius: 2px; background: linear-gradient(180deg, #21405E, #152B42); transition: transform .15s ease, border-color .15s ease; }
 .fd-tile-open { background: #0B1E39; border-color: #304459; }
 .fd-tile-win { background: #214876; border-color: #FFC876; }
 .fd-flip { animation: fd-flip .35s ease-out; }
@@ -93,7 +102,7 @@ li + li > .gl-split { border-top: 1px solid rgba(6,15,32,.7); box-shadow: inset 
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .fd-flip, .animate-fadeUp { animation: none; }
+  .fd-flip { animation: none; }
 }
 
 /* Activity line: fades out at the end instead of cutting a word in half. Drawn over the row, because a mask on a scrolling row turns black in some browsers. */

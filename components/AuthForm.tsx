@@ -3,6 +3,7 @@
 import React, { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import PageTitle from "./PageTitle";
 import Shell from "./Shell";
 import { useAuth } from "./providers/AuthProvider";
 import { api } from "@/lib/client";
@@ -24,9 +25,10 @@ function timeLeft(until: string | null, now: number) {
 export default function AuthForm({ mode }: { mode: Mode }) {
   return (
     <Shell>
+      <PageTitle>{mode === "login" ? "Log in" : "Sign up"}</PageTitle>
       <div className="grid items-center gap-6 md:grid-cols-2">
         <div>
-          <h1 className="text-[22px] leading-tight">{mode === "login" ? "Welcome back" : "Join free"}</h1>
+          <h2 className="text-[20px] leading-tight">{mode === "login" ? "Welcome back" : "Join free"}</h2>
           <p className="mt-1 text-gray-700">
             {mode === "login" ? "Log in to earn points and cash out." : "Take surveys, complete offers and cash out. No credit card needed."}
           </p>
@@ -136,7 +138,7 @@ function AuthFields({ mode }: { mode: Mode }) {
           </p>
         )}
         {wait && <p role="status" className="bg-amber-300/10 px-3 py-2 text-amber-300">You didn&apos;t pass the welcome quiz. You can sign up again in {wait}.</p>}
-        {error && !quiz && <p role="alert" className="rounded-[3px] bg-[#7A1526]/70 px-3 py-2 text-[#FFD5DA]">{error}</p>}
+        {error && !quiz && <p role="alert" className="rounded-[2px] bg-[#7A1526]/70 px-3 py-2 text-[#FFD5DA]">{error}</p>}
         <button type="submit" disabled={busy || !!wait} className="fd-btn w-full py-2.5 text-[15px] disabled:opacity-60">
           {wait ? `Locked for ${wait}` : busy ? "Please wait…" : mode === "login" ? "Log in" : "Create your free account"}
         </button>

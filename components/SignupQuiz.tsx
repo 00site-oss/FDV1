@@ -19,15 +19,15 @@ export function QuizWindow({ quiz, note, error, busy, onFinish, onClose }: { qui
   return (
     <Dialog label="Welcome quiz" onClose={busy ? undefined : onClose}>
       <form onSubmit={(e) => { e.preventDefault(); if (!answers[q.id]) return; if (last) onFinish(answers); else setAt(at + 1); }}>
-        <p className="pr-10 text-[13px] text-gray-600">Question {at + 1} of {n}</p>
-        <div aria-hidden className="mt-2 h-1 overflow-hidden rounded-full bg-deep"><div className="h-full rounded-full bg-emerald-400 transition-[width]" style={{ width: `${((at + 1) / n) * 100}%` }} /></div>
+        <p className="text-[13px] text-gray-600">Question {at + 1} of {n}</p>
+        <div aria-hidden className="gl-well mt-1.5 flex h-4 gap-[2px] p-[2px]">{quiz.questions.map((x, i) => <span key={x.id} className={`flex-1 ${i <= at ? "bg-emerald-500" : ""}`} />)}</div>
         {note && <p role="status" className="mt-3 text-[13px] text-amber-300">{note}</p>}
         <h2 ref={heading} tabIndex={-1} id="quiz-q" className="mt-4 text-[18px] leading-snug outline-none">{q.text}</h2>
-        <div role="radiogroup" aria-labelledby="quiz-q" className="mt-4 space-y-2">
+        <div role="radiogroup" aria-labelledby="quiz-q" className="mt-3 border border-[#0B121B]">
           {q.options.map((o) => {
             const on = answers[q.id] === o.id;
             return (
-              <label key={o.id} className={`flex min-h-[46px] cursor-pointer items-center gap-3 rounded-[3px] border px-3.5 py-2.5 leading-snug transition-colors focus-within:border-gold ${on ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
+              <label key={o.id} className={`flex min-h-[42px] cursor-pointer items-center gap-3 px-3 py-2 leading-snug focus-within:outline focus-within:outline-1 focus-within:outline-gold ${on ? "gl-side-on" : "gl-row"}`}>
                 <input type="radio" name={q.id} checked={on} onChange={() => setAnswers({ ...answers, [q.id]: o.id })} className="h-4 w-4 shrink-0 accent-[#FF8A1E]" />
                 {o.text}
               </label>
@@ -36,8 +36,8 @@ export function QuizWindow({ quiz, note, error, busy, onFinish, onClose }: { qui
         </div>
         {error && <p role="alert" className="mt-3 text-[#FFB3BA]">{error}</p>}
         <div className="mt-5 flex items-center justify-between gap-3">
-          <button type="button" disabled={!at || busy} onClick={() => setAt(at - 1)} className="py-2 pr-4 font-semibold text-gray-700 hover:text-ink disabled:invisible">Back</button>
-          <button disabled={!answers[q.id] || busy} className="fd-btn px-7 py-2.5 text-[15px] disabled:opacity-50">{busy ? "Checking…" : last ? "Finish" : "Next"}</button>
+          <button type="button" disabled={!at || busy} onClick={() => setAt(at - 1)} className="gl-key px-5 py-2 text-[15px] disabled:invisible">Back</button>
+          <button disabled={!answers[q.id] || busy} className="fd-btn px-7 py-2 text-[15px] disabled:opacity-50">{busy ? "Checking…" : last ? "Finish" : "Next"}</button>
         </div>
         {!at && (
           <p className="mt-4 border-t border-line pt-3 text-[13px] text-gray-600">

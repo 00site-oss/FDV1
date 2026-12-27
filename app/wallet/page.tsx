@@ -21,7 +21,7 @@ type Wallet = {
 };
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
-const input = "w-full rounded-[3px] border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-gold";
+const input = "gl-field w-full px-3 py-2 text-[16px] outline-none md:text-[15px]";
 
 export default function WalletPage() {
   return <Suspense><CashOut /></Suspense>; // useSearchParams needs it
@@ -115,10 +115,10 @@ function CashOut() {
   return (
     <AppShell title="Cash out">
       {msg && (
-        <p className={`mb-3 rounded-[4px] px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-[#7A1526]/70 text-[#FFD5DA]"}`}>{msg.text} {msg.ok && <Link href="/profile" className="font-semibold underline">Open Profile</Link>}</p>
+        <p className={`mb-3 rounded-[2px] px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-[#7A1526]/70 text-[#FFD5DA]"}`}>{msg.text} {msg.ok && <Link href="/profile" className="font-semibold underline">Open Profile</Link>}</p>
       )}
 
-      <section id="request" className="scroll-mt-[48px] md:scroll-mt-[52px]">
+      <section id="request" className="scroll-mt-[48px] md:scroll-mt-[98px]">
         <h2 className="text-[17px] leading-tight">Request a cash out</h2>
         {!m && !banned && w.methods.length > 0 && <p className="mt-1 text-gray-600">1,000 points is $1. You can cash out from {w.minCashout.toLocaleString()} points. Pick an option to start.</p>}
         {banned ? (
@@ -140,7 +140,7 @@ function CashOut() {
                     key={x.id}
                     disabled={out}
                     onClick={() => { setMsg(null); choose(on ? null : x.id); }}
-                    className={`relative flex min-h-[70px] flex-col items-center justify-center gap-0.5 rounded-[4px] gl-glass px-2 py-2 disabled:opacity-60 ${on ? "outline outline-[3px] -outline-offset-[3px] outline-gold-note" : ""}`}
+                    className={`relative flex min-h-[70px] flex-col items-center justify-center gap-0.5 rounded-[2px] gl-glass px-2 py-2 disabled:opacity-60 ${on ? "outline outline-[3px] -outline-offset-[3px] outline-gold-note" : ""}`}
                   >
                     {on && <svg viewBox="0 0 24 24" aria-hidden className="absolute right-1.5 top-1.5 h-4 w-4 rounded-full bg-gold-note p-0.5 text-gold-ink" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                     <PayoutBadge name={x.name} logo={x.logo} className="!h-[38px] !w-auto max-w-full !border-0 !bg-transparent !px-0" />
@@ -163,7 +163,7 @@ function CashOut() {
               <div role="radiogroup" aria-label="Amount" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {m.amounts.map((x) => (
                   <button key={x.cents} type="button" role="radio" aria-checked={x.cents === cents} onClick={() => setCents(x.cents)}
-                    className={`rounded-[3px] border px-3 py-2.5 text-left transition-colors ${x.cents === cents ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
+                    className={`px-3 py-2 text-left ${x.cents === cents ? "gl-side-on [&_*]:!text-[#18222E]" : "gl-key"}`}>
                     <span className="block text-[17px] font-bold">{money(x.cents, m.currency)}</span>
                     <span className="block text-[13px] text-gray-600">{x.points.toLocaleString()} points</span>
                   </button>
@@ -180,7 +180,7 @@ function CashOut() {
                     <button type="button" className="ml-2 text-brand-400 hover:underline" onClick={() => setAmount(String(Math.min(1000, Math.floor(w.balance / m.points_per_credit))))}>Max</button>
                   </span>
                 </label>
-                <div className="rounded-[4px] bg-deep p-3 text-[14px] text-gray-500">
+                <div className="rounded-[2px] bg-deep p-3 text-[14px] text-gray-500">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/credits-logo.png" alt="FlyDollar Credits" className="mb-2 h-7 w-auto" />
                   Use credits to play the FlyDollar game. After the admin approves, a code appears in your Profile. Press <b className="text-ink">Redeem</b> there to add the credits.
@@ -227,7 +227,7 @@ function GiftResult({ m, r, onClose }: { m: Method; r: Gift; onClose: () => void
   const badge = <PayoutBadge name={m.name} logo={m.logo} className="!h-[38px] !w-auto !border-0 !bg-transparent !px-0" />;
   if (r.declined !== undefined)
     return (
-      <Dialog label="Declined" onClose={onClose}>
+      <Dialog label="Cash out" onClose={onClose}>
         <div className="flex">{badge}</div>
         <h2 className="mt-4 text-[22px] leading-tight text-[#FFB3BA]">Declined</h2>
         <p className="mt-2 text-gray-700">{r.declined} No points were taken.</p>
@@ -237,7 +237,7 @@ function GiftResult({ m, r, onClose }: { m: Method; r: Gift; onClose: () => void
       </Dialog>
     );
   return (
-    <Dialog label="Your gift card" onClose={onClose}>
+    <Dialog label="Gift card" onClose={onClose}>
       <div className="flex">{badge}</div>
       <h2 className="mt-4 text-[22px] leading-tight">Your {r.face} gift card is ready</h2>
       <div className="mt-4"><CopyCode code={r.code} /></div>
