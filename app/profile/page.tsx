@@ -59,8 +59,11 @@ function Body({ p }: { p: Profile }) {
         </div>
       </section>
 
+      {/* wide screens: the rank on the left, everything else beside it */}
+      <div className="xl:grid xl:grid-cols-[3fr_2fr]">
       <RankCard rank={p.rank} perks={p.perks} walls={p.walls} claim={p.claim} />
 
+      <div className="min-w-0 xl:-ml-px xl:border-l xl:border-t xl:border-[#A5C2DF]/70">
       <div className="border-b border-[#A5C2DF]/70 bg-deep">
         <dl className="divide-y divide-line">
           <Row k="Points earned" v={pts(p.earned)} />
@@ -71,6 +74,8 @@ function Body({ p }: { p: Profile }) {
       </div>
 
       <MemberRecords />
+      </div>
+      </div>
 
       <button type="button" onClick={async () => { await logout(); router.push("/"); }} className="fd-btn-line m-3 w-[calc(100%-24px)] py-2 text-[15px] md:hidden">Log out</button>
     </div>

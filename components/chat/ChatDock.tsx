@@ -9,7 +9,7 @@ import SupportPanel from "./SupportPanel";
 import { closeDock, setDock, toggleDock, useDock } from "./dock";
 
 /**
- * Chat and support on the right side of every page. On computers a tab sits on the edge of the screen: hovering it slides
+ * Chat and support on the right side of every page. On computers a tab sits in a bar along the edge of the screen: hovering the tab slides
  * the chat out and moving away hides it, unless something in it was clicked. The Chat button of the menu opens it too, and is the only way on phones.
  */
 export default function ChatDock() {
@@ -49,22 +49,25 @@ export default function ChatDock() {
 
   return (
     <div
-      onPointerEnter={(e) => { if (e.pointerType !== "mouse") return; clearTimeout(leave.current); if (!open) setDock({ open: true }); }}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") clearTimeout(leave.current); }}
       onPointerLeave={(e) => { if (e.pointerType !== "mouse" || pinned) return; clearTimeout(leave.current); leave.current = setTimeout(closeDock, 300); }}
-      className="fixed right-0 top-[48px] z-[25] flex items-center max-md:bottom-[calc(55px+env(safe-area-inset-bottom))] md:bottom-4 md:top-[82px]"
+      className="fixed right-0 top-[48px] z-[25] flex items-center max-md:bottom-[calc(55px+env(safe-area-inset-bottom))] md:bottom-0 md:top-[58px]"
     >
-      <button
-        type="button" onClick={toggleDock} aria-expanded={open} aria-label="Chat"
-        className="hidden flex-col items-center gap-2 rounded-l-[4px] border-2 border-r-0 border-[#C9D8EA] px-2 py-3 font-head text-[13px] font-semibold gl-orange transition-[filter] hover:brightness-110 md:flex"
-      >
-        <NavIcon name="chat" className="h-[18px] w-[18px]" />
-        <span className="[writing-mode:vertical-rl]">Chat</span>
-      </button>
-      <div className={`h-full max-h-[680px] overflow-hidden transition-[width,visibility] duration-200 motion-reduce:transition-none max-md:max-h-none ${open ? "visible w-screen md:w-[360px]" : "invisible w-0"}`}>
+      <div className="hidden h-full w-[38px] shrink-0 items-center border-l-2 gl-line gl-foot md:flex">
+        <button
+          type="button" onClick={toggleDock} aria-expanded={open} aria-label="Chat"
+          onPointerEnter={(e) => { if (e.pointerType === "mouse" && !open) setDock({ open: true }); }}
+          className="flex w-full flex-col items-center gap-2 py-4 font-head text-[13px] gl-orange transition-[filter] hover:brightness-110"
+        >
+          <NavIcon name="chat" className="h-[18px] w-[18px]" />
+          <span className="[writing-mode:vertical-rl]">Chat</span>
+        </button>
+      </div>
+      <div className={`h-full overflow-hidden transition-[width,visibility] duration-200 motion-reduce:transition-none ${open ? "visible w-screen md:w-[360px]" : "invisible w-0"}`}>
         <section
           aria-label={member ? "Chat and support" : "Chat"}
           onPointerDown={() => { clearTimeout(leave.current); setDock({ open: true, pinned: true }); }}
-          className="flex h-full w-screen flex-col gl-line gl-dock text-[14px] md:w-[360px] md:rounded-l-[4px] md:border-y-2 md:border-l-2"
+          className="flex h-full w-screen flex-col gl-line gl-dock text-[14px] md:w-[360px] md:border-l-2"
         >
           {used && (shown === "support"
             ? <SupportPanel key={user.id} active={open} tabs={tabs} close={close} />

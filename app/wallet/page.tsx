@@ -127,7 +127,7 @@ function CashOut() {
           <p className="mt-2 text-[14px] text-gray-600">There are no cash-out options for your country right now. Keep earning, your points are safe.</p>
         ) : (
           <form onSubmit={submit} className="mt-3 space-y-3">
-            <div className="gl-join -mx-3 grid-cols-2 border-y border-[#A5C2DF] sm:grid-cols-3 md:-mx-4">
+            <div className="gl-join -mx-3 grid-cols-2 border-y border-[#A5C2DF] sm:grid-cols-3 md:-mx-4 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
               {w.methods.map((x) => {
                 const on = x.id === methodId;
                 const out = x.kind === "giftcard" && !x.amounts.length;
@@ -160,7 +160,7 @@ function CashOut() {
               </p>
             )}
             {m && isGift && (
-              <div role="radiogroup" aria-label="Amount" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div role="radiogroup" aria-label="Amount" className="grid max-w-[880px] grid-cols-2 gap-2 sm:grid-cols-4">
                 {m.amounts.map((x) => (
                   <button key={x.cents} type="button" role="radio" aria-checked={x.cents === cents} onClick={() => setCents(x.cents)}
                     className={`rounded-[3px] border px-3 py-2.5 text-left transition-colors ${x.cents === cents ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
@@ -171,7 +171,7 @@ function CashOut() {
               </div>
             )}
             {m && isCredits && (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid max-w-[880px] gap-4 sm:grid-cols-2">
                 <label className="block text-[14px] font-medium">
                   How many FlyDollar Credits
                   <input className={`${input} mt-1`} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="1" />
@@ -188,7 +188,7 @@ function CashOut() {
               </div>
             )}
             {m && !isCredits && !isGift && (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid max-w-[880px] gap-4 sm:grid-cols-2">
                 <label className="block text-[14px] font-medium">
                   Points to cash out (min {min.toLocaleString()})
                   <input className={`${input} mt-1`} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} placeholder={String(min)} />

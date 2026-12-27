@@ -13,7 +13,7 @@ export type EarnItem = {
   logo_dark?: boolean | null; // the logo has dark lettering: shown light so it can be read here
 };
 
-const CARD = "relative flex h-[84px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-[4px] gl-glass px-3 pt-2 text-center md:h-[94px]";
+const CARD = "relative flex h-[84px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-[4px] gl-glass px-3 pt-2 text-center md:h-[94px] lg:h-[116px]";
 
 /** One card of the Earn page: just the logo in the middle. The whole card can be pressed. `caption` says what it is when the logo doesn't. */
 export default function EarnTile({ w, href, onClick, caption }: { w: EarnItem; href?: string; onClick?: () => void; caption?: string }) {
@@ -24,7 +24,7 @@ export default function EarnTile({ w, href, onClick, caption }: { w: EarnItem; h
       src={w.logo}
       alt={w.name}
       onError={() => setBroken(w.logo!)}
-      className="max-h-[28px] max-w-[min(190px,100%)] object-contain md:max-h-[34px]"
+      className="max-h-[28px] max-w-[min(190px,100%)] object-contain md:max-h-[34px] lg:max-h-[42px]"
       style={w.logo_dark ? { filter: "invert(1) hue-rotate(180deg)" } : undefined}
     />
   ) : (

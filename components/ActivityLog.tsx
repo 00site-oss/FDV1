@@ -34,7 +34,7 @@ export default function ActivityLog() {
   }, [show]);
 
   return (
-    <section aria-label="Activity log" className="flex h-[46px] items-center border-b-2 gl-line gl-live pr-4 text-[13px] md:border-x-2">
+    <section aria-label="Activity log" className="flex h-[46px] items-center border-b-2 gl-line gl-live pr-4 text-[13px]">
       <h2 className="flex shrink-0 items-center self-stretch border-r-2 gl-line px-3 text-[13px] uppercase tracking-[.02em] md:px-4">Live:</h2>
       <div tabIndex={0} role="region" aria-label="Recent activity" className="fd-fade no-scrollbar h-full min-w-0 flex-1 overflow-x-auto">
         {logs && logs.length === 0 && <p className="px-3 py-3 text-gray-600">{EMPTY[show] ?? "Nothing here yet."}</p>}
