@@ -234,6 +234,7 @@ CREATE TABLE IF NOT EXISTS offerwall_visits (
 );
 CREATE INDEX IF NOT EXISTS offerwall_visits_user_idx ON offerwall_visits(user_id);
 ALTER TABLE offerwall_visits ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE users ADD COLUMN IF NOT EXISTS hide_profile BOOLEAN NOT NULL DEFAULT false; -- short name in the LIVE line, no stats card in chat
 ALTER TABLE users ADD COLUMN IF NOT EXISTS early_leaves INT NOT NULL DEFAULT 0; -- went back from an offerwall before being credited
 
 -- Rank benefits (Admin → Ranks, lib/rankPerks.ts)

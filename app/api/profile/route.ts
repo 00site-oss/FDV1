@@ -1,4 +1,4 @@
-import { route } from "@/lib/api";
+import { route, body, HttpError } from "@/lib/api";
 import { one, query } from "@/lib/db";
 import { rankOf } from "@/lib/rank";
 import { perks, rankCounts, sundayClaim } from "@/lib/rankPerks";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const GET = route(async (_req, _ctx, user) => {
   const [w, since, stats] = await Promise.all([
     wallet(user.id),
-    one("SELECT created_at FROM users WHERE id = $1", [user.id]),
+    one("SELECT created_at, hide_profile FROM users WHERE id = $1", [user.id]),
     one(
       `SELECT
          (SELECT count(*)::int FROM offer_conversions WHERE user_id = $1 AND kind = 'credit' AND NOT reversed) AS completed,
@@ -22,6 +22,7 @@ export const GET = route(async (_req, _ctx, user) => {
   const p = await perks();
   return {
     user: { ...user, created_at: since?.created_at ?? null },
+    hidden: !!since?.hide_profile,
     rank,
     perks: p,
     walls: await query("SELECT name, min_tier FROM offerwalls WHERE enabled AND NOT paused AND app_id <> '' AND min_tier > 0 ORDER BY sort, id"),
@@ -29,4 +30,12 @@ export const GET = route(async (_req, _ctx, user) => {
     ...w,
     stats: { completed: stats?.completed ?? 0, cashedOut: stats?.cashed_out ?? 0 },
   };
+});
+
+/** The member hides or shows their profile to other members. */
+export const PATCH = route(async (req, _ctx, user) => {
+  const { hidden } = await body<{ hidden?: unknown }>(req);
+  if (typeof hidden !== "boolean") throw new HttpError(400, "Nothing to change.");
+  await query("UPDATE users SET hide_profile = $1 WHERE id = $2", [hidden, user.id]);
+  return { hidden };
 });

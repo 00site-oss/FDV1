@@ -122,6 +122,8 @@ date when you change what is stored, shared or allowed.
 `components/Shell.tsx` is the frame around every page. Members see: header with menu, avatar,
 log out and balance, the LIVE activity line, the page, and a footer with the cash-out options. On phones the menu is fixed to the bottom. Chat and support open on the right side of every page: hover the Chat tab on computers, press Chat in the bottom menu on phones.
 
+- **Member card**: pressing an avatar or name in chat opens rank and stats (`components/chat/MemberCard.tsx`, `app/api/members/[id]`), with
+  Reply, Delete and Mute where allowed. Members can hide it with **Hide my profile** in their Profile, which also shortens their name in LIVE.
 - **Chat**: the FlyDollar emoji (`public/emoji-fly.svg`) unlocks at 1,000 points from surveys and offers. Change it in
   `lib/chatEmoji.ts`.
 - **Support**: members write from the Support side of the chat panel (also when chat is locked or they are

@@ -7,11 +7,13 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
 import RankCard, { type Claim, type RankWall } from "@/components/RankCard";
 import type { Perks, Rank } from "@/lib/rank";
+import { Switch } from "@/components/admin/ui";
 import MemberRecords from "@/components/MemberRecords";
 import Flag, { countryName } from "@/components/Flag";
 
 type Profile = {
   user: { name: string | null; email: string; created_at: string | null; country: string };
+  hidden: boolean;
   rank: Rank;
   perks: Perks;
   walls: RankWall[];
@@ -65,9 +67,32 @@ function Body({ p }: { p: Profile }) {
         <Row k="Cashed out" v={usd(p.stats.cashedOut)} />
       </dl>
 
+      <HideProfile start={p.hidden} />
+
       <MemberRecords />
 
       <button type="button" onClick={async () => { await logout(); router.push("/"); }} className="fd-btn-line w-full py-2.5 text-[15px] md:hidden">Log out</button>
+    </div>
+  );
+}
+
+/** Other members then see a short name in the LIVE line and no stats card in chat. */
+function HideProfile({ start }: { start: boolean }) {
+  const [on, setOn] = useState(start);
+  const [err, setErr] = useState("");
+  const change = async (v: boolean) => {
+    setOn(v);
+    setErr("");
+    try { await api("/api/profile", { method: "PATCH", body: { hidden: v } }); } catch (e) { setOn(!v); setErr((e as Error).message); }
+  };
+  return (
+    <div className="flex items-center justify-between gap-4 border-b border-line pb-3">
+      <div>
+        <p className="font-semibold">Hide my profile</p>
+        <p className="text-[13px] text-gray-600">The LIVE line shows only the first letter of your name, and other members can&apos;t open your stats in chat. Your name still shows next to your own chat messages.</p>
+        {err && <p role="alert" className="text-[13px] text-red-300">{err}</p>}
+      </div>
+      <Switch on={on} name="Hide my profile" onChange={change} />
     </div>
   );
 }
