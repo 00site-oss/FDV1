@@ -7,9 +7,9 @@ import SupportThread from "./SupportThread";
 export default function SupportPanel({ active, tabs, close }: { active: boolean; tabs: React.ReactNode; close: React.ReactNode }) {
   return (
     <>
-      <div className="flex items-center gap-2 bg-navy text-white px-3">
+      <div className="flex items-center gap-2 border-b border-line px-3.5">
         {tabs}
-        <span className="text-[13px] text-navy-text">Private</span>
+        <span className="text-[13px] text-gray-600">Private</span>
         {close}
       </div>
       <SupportThread

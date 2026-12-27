@@ -1,18 +1,13 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AuthFields } from "./AuthForm";
 import { Flags } from "./Flag";
-import NavIcon from "./NavIcon";
 import PayoutBadge from "./PayoutBadge";
-import { amount, useLogs, what } from "./ActivityLog";
 import { useAuth } from "./providers/AuthProvider";
 import Shell from "./Shell";
-import { usd, useStats } from "./useStats";
-import { timeAgo } from "@/lib/format";
-import { resolveLogo } from "@/lib/payoutLogos";
+import { usd, useStats, type PublicStats } from "./useStats";
 
 /* Content kept true to how FlyDollar actually works. */
 
@@ -23,29 +18,93 @@ const FAQ = [
   { q: "How do I cash out?", a: "Go to Cash out, choose one of the available options and enter where to send your payment. Gift cards marked Instant give you the code right away. Other requests are checked before they are paid." },
 ];
 
-const TICK = <svg viewBox="0 0 22 22" aria-hidden className="h-[22px] w-[22px] shrink-0"><circle cx="11" cy="11" r="11" fill="#1FA463" /><path d="m6 11.200 3.400 3.400L16 8" fill="none" stroke="#fff" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-const SECTION = "scroll-mt-[72px] md:scroll-mt-[84px] fd-card px-5 py-5 md:px-[26px] md:py-6";
-const H2 = "mb-2 text-[21px] leading-tight md:text-[22px]";
-const ROW = "flex min-h-[54px] items-center justify-between gap-4 border-t border-line py-2";
+const BAND = "scroll-mt-[52px] border-t-2 border-seam px-4 py-6 md:px-6 md:py-7";
 
-/** White card with a heading and rows. While `items` is undefined it is still loading. */
-function List({ id, title, items, empty, className = "" }: { id: string; title: string; items?: { key: string | number; left: React.ReactNode; right: React.ReactNode; href?: string }[]; empty: string; className?: string }) {
+/** A partner's logo, or its name when there is none (or it doesn't load). */
+function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
+  const [broken, setBroken] = useState(false);
+  if (!p.logo || broken) return <span className="truncate font-head text-[15px] font-bold">{p.name}</span>;
   return (
-    <section id={id} className={`${SECTION} ${className}`}>
-      <h2 className={H2}>{title}</h2>
-      {!items ? <div aria-label="Loading" className="h-[110px] animate-pulse rounded-lg bg-soft" /> : !items.length ? <p className="border-t border-line pt-3 text-gray-600">{empty}</p> : (
-        <ul>
-          {items.map((x) => {
-            const inner = <><span className="min-w-0 font-semibold">{x.left}</span><span className="text-right font-semibold text-gray-600">{x.right}</span></>;
-            return <li key={x.key}>{x.href ? <Link href={x.href} className={`${ROW} hover:text-link`}>{inner}</Link> : <div className={ROW}>{inner}</div>}</li>;
-          })}
-        </ul>
-      )}
-    </section>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={p.logo} alt={p.name} onError={() => setBroken(true)} className="max-h-[30px] max-w-full object-contain object-left" style={p.logo_dark ? { filter: "invert(1) hue-rotate(180deg)" } : undefined} />
   );
 }
 
-/** Public homepage. The sign-up form is on it. Sends signed-in visitors to their own page. */
+const CHECK = <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+
+/** A logo on the left, a short text on the right. */
+const LogoRow = ({ logo, text }: { logo: React.ReactNode; text: React.ReactNode }) => (
+  <>
+    <span className="flex h-9 w-[112px] shrink-0 items-center">{logo}</span>
+    <span className="min-w-0 flex-1 text-right leading-snug text-gray-700 md:max-[920px]:basis-full md:max-[920px]:text-left">{text}</span>
+  </>
+);
+
+/** One step: number, name and a card with what's in it. Steps are joined by a line (down on phones, across on desktop). */
+function Step({ n, id, title, text, items, empty }: { n: number; id: string; title: string; text: string; items?: { key: string | number; row: React.ReactNode }[]; empty: string }) {
+  return (
+    <li id={id} className="relative flex scroll-mt-[65px] flex-col text-center">
+      {n > 1 && (
+        <>
+          <span aria-hidden className="mx-auto mb-3 h-7 w-[3px] rounded-full bg-seam md:absolute md:-left-3 md:top-[22px] md:mb-0 md:h-[3px] md:w-14 md:-translate-x-1/2" />
+          <span aria-hidden className="absolute -left-3 top-[132px] hidden h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-seam md:block" />
+        </>
+      )}
+      <span aria-hidden className="mx-auto flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full border-[3px] border-seam bg-deep font-head text-[19px] font-bold">{n}</span>
+      <h3 className="mt-2.5 text-[16px] uppercase leading-snug tracking-[.02em]">{title}</h3>
+      <p className="text-gray-600">{text}</p>
+      {!items ? <div aria-label="Loading" className="mt-4 h-[170px] animate-pulse rounded-[6px] bg-deep" /> : !items.length ? <p className="mt-4 flex-1 rounded-[6px] border border-line bg-deep px-4 py-5 text-gray-600">{empty}</p> : (
+        <ul className="mt-4 flex-1 divide-y divide-line rounded-[6px] border border-line bg-deep text-left">
+          {items.map((x) => (
+            <li key={x.key}><Link href="/signup.cgi" className="flex min-h-[58px] items-center gap-3 px-4 py-2 transition-colors hover:bg-panel md:max-[920px]:flex-wrap md:max-[920px]:gap-y-0.5">{x.row}</Link></li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+/** A line across that turns up at both ends. */
+const UpLine = () => <span aria-hidden className="absolute inset-x-0 bottom-0 h-2.5 border-x-2 border-b-2 border-seam" />;
+
+/** One row under the headline: what you do on the left, with what on the right. */
+const Way = ({ act, what, href }: { act: string; what: string; href: string }) => (
+  <Link href={href} className="group grid grid-cols-[2fr_3fr] items-center gap-x-2.5 px-[18px] py-[18px] font-head text-[16px] font-bold leading-snug md:px-[26px] md:py-[22px] md:text-[19px]">
+    <span className="text-gold">{act}</span>
+    <span className="pl-3 transition-colors group-hover:text-gold md:pl-5">{what}</span>
+  </Link>
+);
+
+/** Top of the homepage: logo, the headline in a box, and under it two rows split by a double line. */
+function Intro() {
+  return (
+    <div className="mx-auto max-w-[620px] md:py-3">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/mark.svg" alt="" className="h-8 w-auto" />
+      <div className="mt-3 border-2 border-seam bg-panel-dark px-4 py-6 md:px-6 md:py-8">
+        <h1 className="[text-wrap:balance] text-[28px] leading-[1.15] tracking-[-0.02em] md:text-[36px]">Your spare minutes, paid</h1>
+        <p className="mt-2 [text-wrap:balance] text-gray-700 md:text-[15px]">Surveys, apps, games and quick tasks. Since 2026.</p>
+      </div>
+      <div className="relative h-2.5"><UpLine /></div>
+      <div className="relative">
+        {/* the double line between the two columns */}
+        <span aria-hidden className="absolute inset-0 grid grid-cols-[2fr_3fr] gap-x-2.5"><span className="border-r-2 border-seam" /><span className="border-l-2 border-seam" /></span>
+        <div className="relative">
+          <Way act="Complete" what="offers and surveys" href="/signup.cgi" />
+          <UpLine />
+        </div>
+        <div className="relative">
+          <Way act="Redeem" what="for rewards" href="/index.cgi#rewards" />
+          <span aria-hidden className="absolute inset-0 grid grid-cols-[2fr_3fr] items-end gap-x-2.5 pointer-events-none">
+            <span className="h-2.5 border-b-2 border-l-2 border-seam" /><span className="h-2.5 border-b-2 border-r-2 border-seam" />
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Public homepage, in the same frame as the rest of the site. Sends signed-in visitors to their own page. */
 export default function Landing() {
   const router = useRouter();
   const { user, loading } = useAuth();
@@ -53,73 +112,62 @@ export default function Landing() {
     if (!loading && user) router.replace(user.role === "admin" ? "/admin.cgi" : "/home.cgi");
   }, [loading, user, router]);
   const stats = useStats();
-  const logs = useLogs();
-  // the cheapest way to get money (credits can only be played with)
-  const cash = stats?.payoutMethods.filter((m) => !m.credits).sort((a, b) => a.from - b.from)[0];
-  const free = stats?.welcomePoints ?? 0;
+  const min = (stats?.minCashout ?? 1000).toLocaleString("en-US");
 
   return (
     <Shell
-      hero={
-        <div className="grid items-start gap-7 pt-5 md:grid-cols-[1.15fr_.85fr] md:gap-10 md:pt-10 lg:gap-[60px]">
-          <div className="md:pt-2">
-            <h1 className="text-[36px] leading-[1.08] tracking-[-.035em] [text-wrap:balance] md:text-[44px] lg:text-[54px]">Get paid for surveys, apps and games</h1>
-            <p className="mt-3 max-w-[440px] text-[17px] text-navy-text md:mt-5 md:min-h-[56px] md:text-[19px]">
-              1,000 points is $1.{cash && ` Cash out ${resolveLogo(cash.name, cash.logo)?.label ? `in ${resolveLogo(cash.name, cash.logo)!.label}` : `with ${cash.name}`} from ${cash.from.toLocaleString("en-US")} points.`}
-            </p>
-            <ul className="mt-4 space-y-3 text-[16px] font-semibold md:mt-6 md:text-[17px]">
-              {[...(free ? [`${free.toLocaleString("en-US")} free points for passing a short quiz`] : []), "No credit card needed", "For ages 18 and over"].map((t) => <li key={t} className="flex items-center gap-3">{TICK}{t}</li>)}
-            </ul>
-          </div>
-          <div className="fd-win px-5 py-6 text-ink md:px-[26px]">
-            <h2 className="text-[22px] leading-tight md:text-[23px]">Create your free account</h2>
-            <AuthFields mode="signup" short />
-          </div>
-        </div>
+      below={
+        <>
+          <section id="how" className={BAND}>
+            <h2 className="sr-only">How it works</h2>
+            <ol className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 md:grid-cols-3">
+              <Step
+                n={1} id="join" title="Join free" text="It takes no money to start." empty=""
+                items={stats ? ["No credit card needed", "For ages 18 and over", ...(stats.welcomePoints ? [`${stats.welcomePoints.toLocaleString()} free points for passing a short quiz`] : [])].map((t) => ({ key: t, row: <>{CHECK}<span className="min-w-0 flex-1 leading-snug text-gray-700">{t}</span></> })) : undefined}
+              />
+              <Step
+                n={2} id="earn" title="Earn points" text="1,000 points is $1.00." empty="New partners are coming soon."
+                items={stats?.partners.map((p) => ({ key: p.slug, row: <LogoRow logo={<PartnerLogo p={p} />} text={p.description || (p.category === "surveys" ? "Surveys" : "Offers")} /> }))}
+              />
+              <Step
+                n={3} id="rewards" title="Cash out" text={`Start from ${min} points.`} empty="Cash-out options are coming soon."
+                items={stats?.payoutMethods.map((m) => ({
+                  key: m.id,
+                  row: (
+                    <LogoRow
+                      logo={<PayoutBadge name={m.name} logo={m.logo} className="!h-[34px] !w-auto max-w-full !border-0 !bg-transparent !px-0 [&_img]:!max-h-[30px]" />}
+                      text={m.credits ? `From ${m.from.toLocaleString()} points` : <>From <b className="font-semibold text-ink">{usd(Math.round(m.from / 10))}</b><span className="block text-[13px] text-gray-500">{m.from.toLocaleString()} points</span>{m.countries.length > 0 && <Flags codes={m.countries} />}</>}
+                    />
+                  ),
+                }))}
+              />
+            </ol>
+            <span aria-hidden className="mx-auto mt-7 hidden h-[3px] w-3/4 rounded-full bg-seam md:block" />
+          </section>
+
+          <section id="faq" className={BAND}>
+            <h2 className="text-[20px] leading-snug">FAQ</h2>
+            {/* logo, arrow and question; the arrow column runs through all rows */}
+            <div className="relative mt-3 [--arrow:44px] [--logo:46px] md:[--arrow:64px] md:[--logo:60px]">
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[var(--logo)] w-[var(--arrow)] border-x border-seam bg-deep" />
+              <span aria-hidden className="absolute left-0 top-0 h-px w-[calc(var(--logo)+var(--arrow))] bg-seam" />
+              {FAQ.map((f) => (
+                <details key={f.q} className="group relative border-b border-seam">
+                  <summary className="grid min-h-[56px] cursor-pointer list-none grid-cols-[var(--logo)_var(--arrow)_minmax(0,1fr)] items-center font-semibold transition-colors hover:text-gold [&::-webkit-details-marker]:hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/mark.svg" alt="" className="h-[22px] w-auto justify-self-start md:h-[26px]" />
+                    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 justify-self-center transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+                    <span className="py-2.5 pl-4 md:pl-5 md:text-[15px]">{f.q}</span>
+                  </summary>
+                  <p className="ml-[calc(var(--logo)+var(--arrow))] max-w-[68ch] pb-4 pl-4 text-gray-600 md:pl-5">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        </>
       }
     >
-      <div className="grid gap-5 md:grid-cols-2">
-        <List
-          id="earn" title="Ways to earn" empty="New partners are coming soon."
-          items={stats?.partners.map((p) => ({ key: p.slug, href: "/signup.cgi", left: p.name, right: p.description || (p.category === "surveys" ? "Surveys" : "Offers") }))}
-        />
-        <List
-          id="rewards" title="Ways to cash out" empty="Cash-out options are coming soon."
-          items={stats?.payoutMethods.map((m) => ({
-            key: m.id, href: "/signup.cgi",
-            left: <PayoutBadge name={m.name} logo={m.logo} className="h-9 !justify-start" />,
-            right: <span className="flex flex-col items-end">{m.credits ? `From ${m.from.toLocaleString("en-US")} points` : `From ${usd(Math.round(m.from / 10))}`}{m.countries.length > 0 && <Flags codes={m.countries} />}</span>,
-          }))}
-        />
-        {(!logs || logs.length > 0) && (
-          <List
-            id="live" title="Just earned by members" empty="" className="md:col-span-2"
-            items={logs?.slice(0, 5).map((l) => ({
-              key: l.id, left: what(l),
-              right: <>{l.type === "earned" ? <b className="text-good">{amount(l)} points</b> : <b className="text-ink">{amount(l)}</b>}<span className="ml-4 inline-block w-[86px] font-normal max-sm:hidden">{timeAgo(l.at)}</span></>,
-            }))}
-          />
-        )}
-        <section id="how" className={`${SECTION} md:col-span-2`}>
-          <h2 className={H2}>How it works</h2>
-          <ol className="grid gap-x-10 gap-y-4 border-t border-line pt-4 md:grid-cols-3">
-            {[["Join free", "Sign up with your email and pass a short quiz."], ["Complete a task", "Pick a survey, app, game or quick job. You see the points before you start."], ["Cash out", "Points are added when the partner confirms. Then choose how to get paid."]].map(([t, d], i) => (
-              <li key={t}><h3 className="text-[17px]">{i + 1}. {t}</h3><p className="mt-0.5 text-gray-600">{d}</p></li>
-            ))}
-          </ol>
-        </section>
-        <section id="faq" className={`${SECTION} md:col-span-2`}>
-          <h2 className={H2}>Common questions</h2>
-          {FAQ.map((f) => (
-            <details key={f.q} className="group border-t border-line">
-              <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 py-2 text-[16px] font-semibold hover:text-link [&::-webkit-details-marker]:hidden">
-                {f.q}<NavIcon name="down" className="h-5 w-5 text-gray-500 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="max-w-[72ch] pb-4 text-gray-700">{f.a}</p>
-            </details>
-          ))}
-        </section>
-      </div>
+      <Intro />
     </Shell>
   );
 }

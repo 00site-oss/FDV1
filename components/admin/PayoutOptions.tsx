@@ -35,7 +35,7 @@ export default function PayoutOptions({ act, tick }: SectionProps) {
           {rows.map((m) => (
             <li key={m.id}>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
-                <PayoutBadge name={m.name} logo={m.logo} className="!h-9 !w-[116px] !justify-start  [&_img]:!max-h-[30px]" />
+                <PayoutBadge name={m.name} logo={m.logo} className="!h-9 !w-[116px] !justify-start !border-0 !bg-transparent !px-0 [&_img]:!max-h-[30px]" />
                 <div className="min-w-[180px] flex-1">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">{m.name}<Flags codes={m.countries} max={8} /></p>
                   <p className="text-[13px] text-gray-500">
@@ -49,9 +49,9 @@ export default function PayoutOptions({ act, tick }: SectionProps) {
                   <button type="button" className={btn2} aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)}>{open === m.id ? "Close" : "Edit"}</button>
                 </div>
               </div>
-              {codes === m.id && <div className={`border-t ${HAIR} bg-soft px-4 py-4`}><GiftCodes id={m.id} currency={m.currency} rate={m.points_per_credit} act={act} tick={tick} /></div>}
+              {codes === m.id && <div className={`border-t ${HAIR} bg-deep px-4 py-4`}><GiftCodes id={m.id} currency={m.currency} rate={m.points_per_credit} act={act} tick={tick} /></div>}
               {open === m.id && (
-                <div className={`border-t ${HAIR} bg-soft px-4 py-4`}>
+                <div className={`border-t ${HAIR} bg-deep px-4 py-4`}>
                   <Form
                     start={m} act={act} submit="Save" saved
                     onSave={async ({ name, description, field_label, min_points, logo, points_per_credit, kind, currency, countries }) => {

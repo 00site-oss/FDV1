@@ -13,11 +13,11 @@ export default function CfnTag() {
   const cert = useStats()?.certificate;
   if (!cert) return null;
   return (
-    <a href={`${SITE_URL}/authenticity.cgi?tag=1`} title="Check that this is the real FlyDollar" className="inline-flex max-w-full items-center gap-2.5 rounded-lg border border-navy-3 py-1.5 pl-2.5 pr-3.5 text-white transition-colors hover:bg-navy-2">
-      <NavIcon name="admin" className="h-6 w-6 text-[#5BD6A0]" />
-      <span className="min-w-0">
-        <span className="block text-[12px] leading-4 text-navy-text">Authentic site</span>
-        <span className="block break-all text-[13px] font-semibold leading-4">CFN# {cert.cfn}</span>
+    <a href={`${SITE_URL}/authenticity.cgi?tag=1`} title="Check that this is the real FlyDollar" className="inline-flex items-center gap-2 rounded-[8px] border border-line bg-[#070B18]/90 py-1.5 pl-2 pr-3 transition-colors hover:border-field hover:bg-panel-on text-left">
+      <NavIcon name="admin" className="h-[22px] w-[22px] text-gold" />
+      <span>
+        <span className="block text-[11px] leading-[13px] text-gray-600">Authentic site</span>
+        <span className="block whitespace-nowrap text-[13px] font-semibold leading-[16px] text-ink">CFN# {cert.cfn}</span>
       </span>
     </a>
   );

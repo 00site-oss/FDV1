@@ -25,7 +25,7 @@ export default function Certificate({ act }: SectionProps) {
       </Head>
       <div className={`${box} grid gap-3 px-4 py-4 sm:grid-cols-2`}>
         <label className={label}>Your CFN#<input className={`${input} mt-1`} maxLength={50} placeholder="Type your number" value={f.cfn} onChange={(e) => setF({ ...f, cfn: e.target.value, shown: !f.cfn && !!e.target.value ? true : f.shown })} /></label>
-        <label className={label}>Issued on (optional)<input className={`${input} mt-1`} type="date" value={f.issued} onChange={(e) => setF({ ...f, issued: e.target.value })} /></label>
+        <label className={label}>Issued on (optional)<input className={`${input} mt-1 [color-scheme:dark]`} type="date" value={f.issued} onChange={(e) => setF({ ...f, issued: e.target.value })} /></label>
         <div className="flex items-center justify-between gap-4 sm:col-span-2">
           <p className="text-[14px]">Show the number and the tag</p>
           <Switch on={f.shown} name="Show the number and the tag" onChange={(v) => setF({ ...f, shown: v })} />

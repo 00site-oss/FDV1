@@ -7,7 +7,9 @@ import "./globals.css";
 import ChatDock from "@/components/chat/ChatDock";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 
-const font = localFont({ src: "./fonts/instrument-sans.woff2", weight: "400 700", display: "swap", variable: "--font" });
+// Montserrat for headings and buttons, Open Sans for text.
+const montserrat = localFont({ src: "./fonts/montserrat.woff2", weight: "100 900", display: "swap", variable: "--font-head" });
+const openSans = localFont({ src: "./fonts/open-sans.woff2", weight: "300 800", display: "swap", variable: "--font-text" });
 
 const TITLE = "FlyDollar – Get Paid for Surveys & Offers";
 const DESCRIPTION = "Take surveys and complete offers to earn points. 1,000 points = $1. Free to join, no credit card needed.";
@@ -23,11 +25,11 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export const viewport: Viewport = { themeColor: "#152347" };
+export const viewport: Viewport = { themeColor: "#0C1630" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${font.variable}`}>
+    <html lang="en" className={`${montserrat.variable} ${openSans.variable}`}>
       <head>
         <CopyLock />
         <script dangerouslySetInnerHTML={{ __html: guardScript }} />

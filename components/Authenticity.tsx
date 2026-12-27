@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { SITE_HOST, hostOf, isOfficial, plainCfn } from "@/lib/site";
-import NavIcon from "./NavIcon";
+import PageTitle from "./PageTitle";
 import Shell from "./Shell";
 import { useStats } from "./useStats";
 
@@ -26,15 +26,16 @@ export default function Authenticity() {
   }, []);
 
   return (
-    <Shell title="Authenticity" sub={`How to be sure you are on the real FlyDollar: ${SITE_HOST}`}>
+    <Shell>
+      <PageTitle>Authenticity</PageTitle>
       {from && (
-        <p role="alert" className="mb-4 rounded-[14px] bg-[#FBE3E6] px-5 py-4 text-bad">
+        <p role="alert" className="mb-3 rounded-[6px] bg-[#FFD9DD] text-[#5A0A16] px-4 py-3">
           <b>You came from {from}. That address is not FlyDollar.</b> If it looked like our site, it is a copy: don&apos;t log in there. You are on the real site now.
         </p>
       )}
 
-      <section aria-label="Certificate" className="fd-card overflow-hidden">
-        <div className="relative overflow-hidden px-5 py-6 md:px-[26px]">
+      <section aria-label="Certificate">
+        <div className="relative overflow-hidden rounded-[12px] border border-line bg-[#070B18]/80 px-4 py-5 md:px-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mark.svg" alt="" className="pointer-events-none absolute -bottom-8 -right-6 w-[190px] -rotate-12 opacity-[.08]" />
           <div className="relative flex items-center gap-4 border-b border-line pb-4">
@@ -46,24 +47,26 @@ export default function Authenticity() {
             </div>
           </div>
           <dl className="relative mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-            <Line k="Certificate number"><span className="font-mono text-[19px] font-bold ">{!stats ? "…" : cert ? `CFN# ${cert.cfn}` : "Not published yet"}</span></Line>
+            <Line k="Certificate number"><span className="font-mono text-[19px] font-bold text-gold">{!stats ? "…" : cert ? `CFN# ${cert.cfn}` : "Not published yet"}</span></Line>
             <Line k="Only real address">{SITE_HOST}</Line>
             <Line k="Owner">FlyDollar</Line>
             {cert?.issued && <Line k="Issued">{new Date(`${cert.issued}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" })}</Line>}
           </dl>
-          <p className="relative mt-5 inline-block rounded-lg border-2 border-red px-3 py-1 text-[15px] font-bold text-red-dark">Copying prohibited</p>
+          <p className="relative mt-5 inline-block rounded-[4px] border-2 border-brand-500 px-3 py-1 font-head text-[14px] font-bold text-[#FF8A96]">Copying prohibited</p>
           <p className="relative mt-2 max-w-[62ch] text-[13px] text-gray-600">The FlyDollar name, logo, pages and this certificate may not be copied or used on another site. The number is only valid together with our address.</p>
         </div>
       </section>
 
       <Check cfn={cert?.cfn} loading={!stats} />
 
-      <section className="fd-card mt-5 px-5 py-5 md:px-[26px]">
-        <h2 className="mb-2 text-[21px] leading-tight">How to spot a copy</h2>
+      <section className="mt-5 rounded-[12px] border border-line bg-[#070B18]/80 px-4 py-4 md:px-5">
+        <h2 className="mb-2 text-[17px] leading-tight">How to spot a copy</h2>
         {TIPS.map((t) => (
           <details key={t.q} className="group border-t border-line">
-            <summary className="flex min-h-[50px] cursor-pointer list-none items-center justify-between gap-4 py-2 text-[16px] font-semibold hover:text-link [&::-webkit-details-marker]:hidden">{t.q}<NavIcon name="down" className="h-5 w-5 text-gray-500 transition-transform group-open:rotate-180" /></summary>
-            <p className="max-w-[72ch] pb-4 text-gray-700">{t.a}</p>
+            <summary className="flex min-h-[46px] cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold hover:text-gold [&::-webkit-details-marker]:hidden">{t.q}
+              <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 text-gray-600 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <p className="max-w-[72ch] pb-3 text-gray-700">{t.a}</p>
           </details>
         ))}
       </section>
@@ -88,15 +91,15 @@ function Check({ cfn, loading }: { cfn?: string; loading: boolean }) {
     else setR({ ok: false, text: cfn ? "That is not our number or address." : "That is not our address." });
   };
   return (
-    <form onSubmit={check} className="fd-card mt-5 px-5 py-5 md:px-[26px]">
+    <form onSubmit={check} className="mt-4">
       <label className="block font-semibold">
         Check a site or a CFN#
         <span className="mt-1 flex gap-2">
-          <input value={text} onChange={(e) => { setText(e.target.value); setR(null); }} maxLength={300} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="Paste its address or number" className="fd-field h-[46px] min-w-0 flex-1 px-3 text-[16px] font-normal outline-none md:text-[15px]" />
-          <button disabled={!text.trim() || loading} className="fd-btn2 px-6 text-[15px]">Check</button>
+          <input value={text} onChange={(e) => { setText(e.target.value); setR(null); }} maxLength={300} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="Paste its address or number" className="h-11 rounded-[3px] border border-field bg-deep focus:border-gold min-w-0 flex-1 px-3 text-[16px] font-normal outline-none md:text-[15px]" />
+          <button disabled={!text.trim() || loading} className="fd-btn px-6 text-[15px]">Check</button>
         </span>
       </label>
-      {r && <p role="status" className={`mt-2 break-words rounded-lg px-3.5 py-2.5 font-semibold ${r.ok ? "bg-good/10 text-good" : "bg-bad/10 text-bad"}`}>{r.text}</p>}
+      {r && <p role="status" className={`mt-2 break-words px-3 py-2 font-semibold ${r.ok ? "bg-pine text-gold" : "bg-red-500/15 text-red-300"}`}>{r.text}</p>}
     </form>
   );
 }

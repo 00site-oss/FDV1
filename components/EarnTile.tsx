@@ -10,42 +10,54 @@ export type EarnItem = {
   min_tier?: number; // lowest rank that can open it, 0 = everyone
   locked?: boolean; // the member's rank is too low
   paused?: boolean; // shown faded as disabled, can't be opened
-  logo_dark?: boolean | null; // the logo has dark lettering: shown light on the navy
+  logo_dark?: boolean | null; // the logo has dark lettering: shown light so it can be read here
 };
 
-const CARD = "flex w-full min-w-0 flex-col overflow-hidden p-2 text-left fd-card";
+const CARD = "relative flex h-[112px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-[12px] border border-line bg-[#070B18]/90 px-4 text-center md:h-[124px]";
 
-/** One card of the Earn page: the logo on navy, under it what it is. The whole card can be pressed. `caption` replaces the partner's description. */
+/** One card of the Earn page: just the logo in the middle. The whole card can be pressed. `caption` says what it is when the logo doesn't. */
 export default function EarnTile({ w, href, onClick, caption }: { w: EarnItem; href?: string; onClick?: () => void; caption?: string }) {
   const [broken, setBroken] = useState("");
+  const logo = w.logo && broken !== w.logo ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={w.logo}
+      alt={w.name}
+      onError={() => setBroken(w.logo!)}
+      className="max-h-[32px] max-w-[min(190px,100%)] object-contain md:max-h-[44px]"
+      style={w.logo_dark ? { filter: "invert(1) hue-rotate(180deg)" } : undefined}
+    />
+  ) : (
+    <span className="line-clamp-2 break-words font-head text-[19px] font-bold leading-tight">{w.name}</span>
+  );
+
+  if (w.paused)
+    return (
+      <div role="group" aria-label={`${w.name}, disabled`} className={CARD}>
+        <span aria-hidden className="flex w-full items-center justify-center opacity-35 grayscale">{logo}</span>
+        <span className="mt-2.5 text-[12px] font-bold uppercase leading-none tracking-[.06em] text-gray-700">Disabled</span>
+      </div>
+    );
+
   const needs = RANKS[(w.min_tier ?? 0) - 1];
-  const shut = w.paused || (needs && w.locked);
+  if (needs && w.locked)
+    return (
+      <Link href="/profile.cgi" className={`${CARD} transition-colors hover:border-field`} aria-label={`${w.name} opens from ${needs.name} rank. See your rank`}>
+        <span aria-hidden className="flex w-full items-center justify-center opacity-40">{logo}</span>
+        <span className="mt-2.5 flex items-center gap-1.5 text-[13px] font-semibold leading-none" style={{ color: needs.color }}><Medal color={needs.color} className="h-4 w-4" />From {needs.name} rank</span>
+      </Link>
+    );
+
   const inner = (
     <>
-      <span className={`relative flex h-[88px] w-full items-center justify-center rounded-[10px] px-4 text-white ${shut ? "bg-gray-400" : "bg-navy"}`}>
-        {w.logo && broken !== w.logo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={w.logo} alt={w.name} onError={() => setBroken(w.logo!)}
-            className={`max-h-[34px] max-w-[min(170px,100%)] object-contain ${shut ? "opacity-70" : ""}`}
-            style={w.logo_dark ? { filter: "invert(1) hue-rotate(180deg)" } : undefined}
-          />
-        ) : <span className="line-clamp-2 break-words text-center text-[19px] font-bold leading-tight">{w.name}</span>}
-        {w.is_new && !shut && <span className="absolute right-2 top-2 rounded bg-red px-1.5 text-[12px] font-bold leading-5">New</span>}
-        {needs && !shut && <span title={`For ${needs.name} rank and higher`} className="absolute left-2 top-2"><Medal solid color={needs.color} className="h-6 w-6" /></span>}
-      </span>
-      <span className="block px-2 pb-1.5 pt-2.5">
-        <span className={`block truncate font-bold ${shut ? "text-gray-600" : ""}`}>{w.name}</span>
-        <span className="flex items-center gap-1.5 text-[14px] leading-5 text-gray-600">
-          {w.paused ? "Disabled" : shut ? <><Medal solid color={needs.color} className="h-[18px] w-[18px]" />From {needs.name} rank</> : <span className="truncate">{caption ?? (w.description || (w.category === "surveys" ? "Surveys" : "Offers"))}</span>}
-        </span>
-      </span>
+      {needs && <span title={`For ${needs.name} rank and higher`} className="absolute left-2.5 top-2"><Medal color={needs.color} className="h-[18px] w-[18px]" /></span>}
+      {logo}
+      {caption && <span className="mt-2 text-[13px] leading-tight text-gray-600">{caption}</span>}
+      {w.is_new && <span className="absolute right-3 top-2.5 text-[12px] font-semibold leading-none text-gold">New</span>}
     </>
   );
-  const live = `${CARD} transition-shadow hover:shadow-[0_0_0_2px_#2B51B8]`;
-  if (w.paused) return <div role="group" aria-label={`${w.name}, disabled`} className={CARD}>{inner}</div>;
-  if (shut) return <Link href="/profile.cgi" className={live} aria-label={`${w.name} opens from ${needs.name} rank. See your rank`}>{inner}</Link>;
-  if (href) return <Link href={href} className={live} aria-label={`Open ${w.name}`}>{inner}</Link>;
-  if (onClick) return <button type="button" onClick={onClick} className={live} aria-label={`Open ${w.name}`}>{inner}</button>;
+  const cls = `${CARD} transition-colors hover:border-field hover:bg-panel-on`;
+  if (href) return <Link href={href} title={w.description || undefined} className={cls} aria-label={`Open ${w.name}`}>{inner}</Link>;
+  if (onClick) return <button type="button" onClick={onClick} className={cls} aria-label={`Open ${w.name}`}>{inner}</button>;
   return <div className={CARD}>{inner}</div>;
 }
