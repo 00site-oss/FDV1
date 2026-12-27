@@ -3,15 +3,18 @@
 import React, { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import EarnTile from "@/components/EarnTile";
+import { RANKS } from "@/lib/rank";
 import { Figure, Group, HAIR, Head, Loading, box, btn, btn2, danger, input, label, list, num, type Act, type SectionProps } from "./ui";
 
 type Wall = {
-  id: number; slug: string; name: string; category: "offers" | "surveys"; description: string; enabled: boolean; paused: boolean; sort: number; logo: string; logo_dark: boolean | null; is_new: boolean;
+  id: number; slug: string; name: string; category: "offers" | "surveys"; description: string; enabled: boolean; paused: boolean; min_tier: number; sort: number; logo: string; logo_dark: boolean | null; is_new: boolean;
   app_id: string; secret: string; iframe_url: string; iframe_sig_algo: string; iframe_sig_template: string;
   p_user: string; p_txn: string; p_amount: string; p_usd: string; p_status: string; p_offer: string; reversal_values: string;
   hash_param: string; hash_algo: string; hash_template: string; allowed_ips: string; multiplier: string; max_points_per_usd: string; ok_response: string; postback_query: string;
   stats: { credits: number; reversals: number; net_points: number; revenue_usd: number } | null;
 };
+
+const live = (w: Wall) => w.enabled && !w.paused && !!w.app_id;
 
 export default function Offerwalls({ act, tick }: SectionProps) {
   const [walls, setWalls] = useState<Wall[] | null>(null);
@@ -32,7 +35,7 @@ export default function Offerwalls({ act, tick }: SectionProps) {
   return (
     <>
       <Head title="Offerwalls" action={name === null && <button type="button" className={btn} onClick={() => setName("")}>Add offerwall</button>}>
-        The survey and offer partners on your Earn page. Disabled ones stay visible with a faded logo.
+        The survey and offer partners on your Earn page. Disabled ones stay visible with a faded logo. You can open a partner from a certain rank only.
       </Head>
       {name !== null && (
         <form onSubmit={add} className={`${box} mb-3 p-4`}>
@@ -46,6 +49,9 @@ export default function Offerwalls({ act, tick }: SectionProps) {
             <button type="button" className={btn2} onClick={() => setName(null)}>Cancel</button>
           </div>
         </form>
+      )}
+      {walls && walls.some(live) && !walls.some((w) => live(w) && !w.min_tier) && (
+        <p role="alert" className="mb-3 text-[14px] text-[#FFC76B]">New members have no rank, so they can&apos;t open any partner or earn now. Set at least one to Everyone.</p>
       )}
       {!walls ? <Loading /> : (
         <ul className={list}>
@@ -65,7 +71,7 @@ export default function Offerwalls({ act, tick }: SectionProps) {
                     <Figure k="Points paid">{num(Math.round(w.stats?.net_points ?? 0))}</Figure>
                     <Figure k="Revenue">${(w.stats?.revenue_usd ?? 0).toFixed(2)}</Figure>
                   </dl>
-                  <div className="flex items-center gap-3 sm:justify-end">
+                  <div className="flex flex-wrap items-center gap-2.5 sm:justify-end">
                     <select
                       aria-label={`${w.name} on the Earn page`}
                       className={`${input} !w-auto !py-1.5`}
@@ -79,6 +85,21 @@ export default function Offerwalls({ act, tick }: SectionProps) {
                       }}
                     >
                       <option value="on">On</option><option value="paused">Disabled</option><option value="off">Hidden</option>
+                    </select>
+                    <select
+                      aria-label={`Rank needed for ${w.name}`}
+                      title="Who can open it"
+                      className={`${input} !w-auto !py-1.5`}
+                      value={w.min_tier}
+                      onChange={(e) => {
+                        const t = Number(e.target.value);
+                        act(async () => {
+                          await api(`/api/admin/offerwalls/${w.id}`, { method: "PATCH", body: { min_tier: t } });
+                          return t ? `${w.name} opens from ${RANKS[t - 1].name} rank.` : `${w.name} is open to everyone.`;
+                        });
+                      }}
+                    >
+                      <option value={0}>Everyone</option>{RANKS.map((r, i) => <option key={r.name} value={i + 1}>{i < 2 ? `From ${r.name}` : r.name}</option>)}
                     </select>
                     <button type="button" className={btn2} aria-expanded={open === w.id} onClick={() => setOpen(open === w.id ? null : w.id)}>{open === w.id ? "Close" : "Settings"}</button>
                   </div>
@@ -137,7 +158,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
 
   const save = () => act(async () => {
     const body: Record<string, unknown> = {};
-    for (const k of Object.keys(f) as (keyof Wall)[]) if (!["id", "slug", "stats", "enabled", "paused"].includes(k) && f[k] !== w[k]) body[k] = f[k];
+    for (const k of Object.keys(f) as (keyof Wall)[]) if (!["id", "slug", "stats", "enabled", "paused", "min_tier"].includes(k) && f[k] !== w[k]) body[k] = f[k];
     if (!Object.keys(body).length) return "Nothing changed.";
     const r = await api<{ warning?: string }>(`/api/admin/offerwalls/${w.id}`, { method: "PATCH", body });
     return r.warning ?? "Saved.";

@@ -16,6 +16,9 @@ export const PATCH = route(async (req, ctx) => {
       if (v && !/^(https:\/\/[^\s"'<>]+|\/[\w\-./]+)$/.test(v as string) || (v as string).length > 1000)
         throw new HttpError(400, "The logo must be an https:// image link.");
     }
+    else if (k === "min_tier") {
+      if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 3) throw new HttpError(400, "Pick a rank.");
+    }
     else if (k === "sort") v = Math.trunc(Number(v) || 0);
     else if (k === "multiplier") {
       v = Number(v);

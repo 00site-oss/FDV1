@@ -2,9 +2,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Medal from "./Medal";
+import { RANKS } from "@/lib/rank";
 
 export type EarnItem = {
   slug: string; name: string; category: "offers" | "surveys" | "bonus"; description?: string; logo?: string; is_new?: boolean;
+  min_tier?: number; // lowest rank that can open it, 0 = everyone
+  locked?: boolean; // the member's rank is too low
   paused?: boolean; // shown faded as disabled, can't be opened
   logo_dark?: boolean | null; // the logo has dark lettering: shown light so it can be read here
 };
@@ -35,8 +39,18 @@ export default function EarnTile({ w, href, onClick, caption }: { w: EarnItem; h
       </div>
     );
 
+  const needs = RANKS[(w.min_tier ?? 0) - 1];
+  if (needs && w.locked)
+    return (
+      <Link href="/profile" className={`${CARD} transition-colors hover:border-field`} aria-label={`${w.name} opens from ${needs.name} rank. See your rank`}>
+        <span aria-hidden className="flex w-full items-center justify-center opacity-40">{logo}</span>
+        <span className="mt-2.5 flex items-center gap-1.5 text-[13px] font-semibold leading-none" style={{ color: needs.color }}><Medal color={needs.color} className="h-4 w-4" />From {needs.name} rank</span>
+      </Link>
+    );
+
   const inner = (
     <>
+      {needs && <span title={`For ${needs.name} rank and higher`} className="absolute left-2.5 top-2"><Medal color={needs.color} className="h-[18px] w-[18px]" /></span>}
       {logo}
       {caption && <span className="mt-2 text-[13px] leading-tight text-gray-600">{caption}</span>}
       {w.is_new && <span className="absolute right-3 top-2.5 text-[12px] font-semibold leading-none text-gold">New</span>}
