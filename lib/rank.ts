@@ -1,14 +1,15 @@
 /**
- * Member rank, up to 55 points: Credited rate 30 + Completion rate 15 + Quality rate 10. 1% is 1 point: Credited counts up
+ * Member rank, up to 100 points: Credited rate 50 + Completion rate 30 + Quality rate 20. 1% is 1 point: Credited counts up
  * from 0%, Completion and Quality start full at 100% and lose a point for every 1% below it.
  * The Missing rate (1% per day without a credited offer since they joined, 0% is best) is taken off the total.
  * What each rank gets is set in Admin → Ranks (lib/rankPerks.ts).
  */
-export const RANK_MAX = { credited: 30, completion: 15, quality: 10 };
+export const RANK_MAX = { credited: 50, completion: 30, quality: 20 };
+export const RANK_TOP = RANK_MAX.credited + RANK_MAX.completion + RANK_MAX.quality; // 100
 export const RANKS = [
-  { name: "Silver", at: 30, color: "#C9D3E6" },
-  { name: "Gold", at: 45, color: "#F0C963" },
-  { name: "Platinum", at: 55, color: "#8FE3EE" },
+  { name: "Silver", at: 55, color: "#C9D3E6" },
+  { name: "Gold", at: 75, color: "#F0C963" },
+  { name: "Platinum", at: 85, color: "#8FE3EE" },
 ];
 
 /** Lowest tier that can use the chat (1 = Silver). Moderators and the owner always can. */

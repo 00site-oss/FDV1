@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { api } from "@/lib/client";
-import { RANKS, type Perks, type Rank } from "@/lib/rank";
+import { RANKS, RANK_TOP, type Perks, type Rank } from "@/lib/rank";
 import { Empty, Figure, HAIR, Head, Loading, Status, box, btn, input, label, list, type SectionProps } from "./ui";
 
 type Member = { id: number; email: string; name: string | null; banned: boolean; rank: Rank };
@@ -40,7 +40,7 @@ export default function Ranks({ act, tick }: SectionProps) {
       <div className={`${box} mb-6 divide-y divide-line`}>
         {RANKS.map((r, i) => (
           <div key={r.name} className="grid items-end gap-3 px-4 py-3 sm:grid-cols-[130px_1fr_1fr]">
-            <p className="self-center font-semibold" style={{ color: r.color }}>{r.name}<span className="block text-[13px] font-normal text-gray-500">{r.at === 55 ? "55 points" : `From ${r.at} points`}</span></p>
+            <p className="self-center font-semibold" style={{ color: r.color }}>{r.name}<span className="block text-[13px] font-normal text-gray-500">From {r.at} points</span></p>
             {cell("bonus", i, "Extra on each credited offer (%)", 100)}
             {cell("sunday", i, "Free points every Sunday (0 = none)", 10000)}
           </div>
@@ -71,7 +71,7 @@ export default function Ranks({ act, tick }: SectionProps) {
                 <p className="break-all text-[13px] text-gray-500">{m.email}, #{m.id}</p>
               </div>
               <dl className={`grid w-full grid-cols-3 gap-x-4 gap-y-2 border-t ${HAIR} pt-2 sm:w-[430px] sm:grid-cols-5 sm:border-0 sm:pt-0`}>
-                <Figure k="Total">{m.rank.score} / 55</Figure>
+                <Figure k="Total">{m.rank.score} / {RANK_TOP}</Figure>
                 <Figure k="Credited">{m.rank.credited.rate}%</Figure>
                 <Figure k="Completion">{m.rank.completion.rate}%</Figure>
                 <Figure k="Quality">{m.rank.quality.rate}%</Figure>

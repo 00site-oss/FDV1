@@ -5,9 +5,7 @@ import { api } from "@/lib/client";
 import Medal from "./Medal";
 import RankBar from "./RankBar";
 import { useAuth } from "./providers/AuthProvider";
-import { CHAT_TIER, RANKS, type Perks, type Rank, type Rate } from "@/lib/rank";
-
-const TOP = RANKS[RANKS.length - 1].at;
+import { CHAT_TIER, RANKS, RANK_TOP, type Perks, type Rank, type Rate } from "@/lib/rank";
 
 export type Claim = { points: number; open: boolean; claimed: boolean };
 
@@ -34,7 +32,7 @@ export default function RankCard({ rank, perks, claim }: { rank: Rank; perks: Pe
           <h2 className="text-[17px] leading-tight">{now ? `${now.name} rank` : "No rank yet"}</h2>
           <p className="text-[13px] text-gray-600">{next ? `${next.at - rank.score} more to ${next.name}` : "You reached the top rank"}</p>
         </div>
-        <p className="font-head text-[20px] font-bold tabular-nums">{rank.score}<span className="text-[14px] font-semibold text-gray-600"> / {TOP}</span></p>
+        <p className="font-head text-[20px] font-bold tabular-nums">{rank.score}<span className="text-[14px] font-semibold text-gray-600"> / {RANK_TOP}</span></p>
       </div>
 
       <RankBar score={rank.score} />
