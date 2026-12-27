@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import FakeGuard from "@/components/FakeGuard";
+import { SITE_URL } from "@/lib/site";
 import localFont from "next/font/local";
 import "./globals.css";
 import ChatDock from "@/components/chat/ChatDock";
@@ -14,7 +16,6 @@ const text = localFont({
   display: "swap", variable: "--font-text",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.fdollar.site";
 const TITLE = "FlyDollar – Get Paid for Surveys & Offers";
 const DESCRIPTION = "Take surveys and complete offers to earn points. 1,000 points = $1. Free to join, no credit card needed.";
 
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${head.variable} ${text.variable}`}>
       <body>
         <AuthProvider>{children}<ChatDock /></AuthProvider>
+        <FakeGuard />
       </body>
     </html>
   );

@@ -8,6 +8,7 @@ export const GUEST_NAV: NavItem[] = [
   { href: "/signup.cgi?to=offers", label: "Offers", icon: "offers" },
   { href: "/index.cgi#rewards", label: "Rewards", icon: "rewards" },
   { href: "/index.cgi#faq", label: "FAQ", icon: "faq" },
+  { href: "/authenticity.cgi", label: "Authenticity", icon: "admin" },
 ];
 export const USER_NAV: NavItem[] = [
   { href: "/home.cgi", label: "Earn", icon: "earn" },

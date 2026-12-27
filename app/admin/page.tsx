@@ -12,6 +12,7 @@ import PayoutOptions from "@/components/admin/PayoutOptions";
 import BonusCodes from "@/components/admin/BonusCodes";
 import GameAdmin from "@/components/admin/GameAdmin";
 import QuizAdmin from "@/components/admin/QuizAdmin";
+import Certificate from "@/components/admin/Certificate";
 import Ranks from "@/components/admin/Ranks";
 import Users, { needsReview } from "@/components/admin/Users";
 import { Conversions, Postbacks } from "@/components/admin/Records";
@@ -35,6 +36,7 @@ const MENU: { title: string; items: Section[] }[] = [
     { id: "quiz", icon: "how", label: "Sign-up quiz", View: QuizAdmin },
     { id: "payouts", icon: "paid", label: "Payout options", View: PayoutOptions },
     { id: "codes", icon: "rewards", label: "Bonus codes", View: BonusCodes },
+    { id: "certificate", icon: "admin", label: "Authenticity", View: Certificate },
     { id: "game", icon: "game", label: "Game", View: GameAdmin },
   ] },
 ];
@@ -105,7 +107,7 @@ export default function AdminPage() {
         ))}
       </select>
 
-      <View act={act} tick={tick} />
+      <div><View act={act} tick={tick} /></div>
 
       {msg && (
         <div role={msg.ok ? "status" : "alert"} className={`fixed bottom-[76px] left-4 right-4 z-40 flex items-start gap-3 rounded-[2px] px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,.5)] md:bottom-6 md:left-auto md:right-6 md:max-w-[420px] ${msg.ok ? "bg-gold-note text-gold-ink" : "bg-[#FFD9DD] text-[#5A0A16]"}`}>

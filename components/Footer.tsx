@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import CfnTag from "./CfnTag";
 import { LegalLinks } from "./Legal";
 import PayoutBadge from "./PayoutBadge";
 import { useAuth } from "./providers/AuthProvider";
@@ -39,7 +40,9 @@ export default function Footer({ payouts = true }: { payouts?: boolean }) {
       <div className="flex flex-col items-center gap-x-6 gap-y-1.5 px-3 py-2.5 md:flex-row md:px-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt="FlyDollar" className="h-[20px] w-auto md:mr-auto" />
-        <nav aria-label="Legal" className="flex items-center gap-x-5">
+        <CfnTag />
+        <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-5">
+          <Link href="/authenticity.cgi" className="py-1 hover:text-ink hover:underline">Authenticity</Link>
           <LegalLinks className="py-1 hover:text-ink hover:underline" />
         </nav>
         <span>&copy; {new Date().getFullYear()} FlyDollar</span>
