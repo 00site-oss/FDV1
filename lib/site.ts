@@ -8,10 +8,6 @@ const under = (host: string, domain: string) => host === domain || host.endsWith
 /** Is this FlyDollar's own address? "fdollar.site.example.com" and look-alikes are not. */
 export const isOfficial = (host: string) => under(host.toLowerCase(), DOMAIN) || under(host.toLowerCase(), "fdollar.site");
 
-/** Where the site may run: its own address, our previews and test machines, and Google Translate. Anywhere else it's a copy. */
-export const mayRunOn = (host: string) =>
-  isOfficial(host) || under(host, "vercel.app") || under(host, "localhost") || under(host, "translate.goog") || /^(127|10|192\.168)\./.test(host) || host === "";
-
 /** The host of whatever someone typed or pasted ("fdollar.site/login", "https://…"), or null when it isn't an address. */
 export function hostOf(text: string): string | null {
   const t = text.trim();

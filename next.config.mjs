@@ -3,10 +3,11 @@ const PAGES = "home|wallet|profile|login|signup|game|admin|terms|privacy|authent
 
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  // Other sites can't show our pages inside theirs
+  headers: async () => [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" }, { key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "X-Content-Type-Options", value: "nosniff" }] }],
   // Every page's address ends in .cgi, like older websites. The addresses without it lead there.
   // /api is left alone: offerwall partners send their postbacks to it.
-  // other sites can't show our pages inside theirs
-  headers: async () => [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" }, { key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "X-Content-Type-Options", value: "nosniff" }] }],
   redirects: async () => [
     { source: "/", destination: "/index.cgi", permanent: false },
     { source: `/:page(${PAGES})`, destination: "/:page.cgi", permanent: false },

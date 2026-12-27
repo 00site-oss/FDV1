@@ -567,6 +567,14 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   }
   assert.equal((await fetch(BASE + "/nothing.cgi")).status, 404, "an unknown .cgi page is a 404");
   assert.match((await fetch(BASE + "/authenticity.cgi")).headers.get("content-security-policy"), /frame-ancestors 'self'/, "can't be framed by other sites");
+  // copying programs get an error, everyone else and every postback goes through
+  for (const ua of ["Wget/1.21", "Mozilla/4.5 (compatible; HTTrack 3.0x; Windows 98)", "curl/8.5.0", "SiteSucker/5.1"]) {
+    const r = await fetch(BASE + "/index.cgi", { headers: { "user-agent": ua } });
+    assert.equal(r.status, 403, ua); assert.ok(!(await r.text()).includes("_next"), "names none of our files");
+    assert.notEqual((await fetch(BASE + "/api/postback/cpx", { headers: { "user-agent": ua } })).headers.get("content-type"), "text/html; charset=utf-8", "postbacks are not stopped");
+  }
+  for (const ua of ["facebookexternalhit/1.1", "WhatsApp/2.23", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15", "GuzzleHttp/7", ""])
+    assert.equal((await fetch(BASE + "/index.cgi", { headers: { "user-agent": ua } })).status, 200, ua || "no name");
   // certificate number: only the admin changes it, members see it while it's switched on
   const cert = (b) => admin("/api/admin/certificate", b, "PUT"), shown = async () => (await client()("/api/public/stats")).certificate;
   assert.equal((await client()("/api/admin/certificate", { cfn: "1", shown: true }, "PUT")).status, 401, "admin only");
