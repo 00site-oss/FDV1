@@ -13,7 +13,8 @@ export type EarnItem = {
   logo_dark?: boolean | null; // the logo has dark lettering: shown light so it can be read here
 };
 
-const CARD = "relative flex h-[112px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-[12px] border border-line bg-[#070B18]/90 px-4 text-center md:h-[124px]";
+const CARD = "flex h-[112px] min-w-0 flex-col items-center justify-center overflow-hidden px-4 text-center fd-glass max-md:pt-4 md:h-[124px]";
+const LIT = { surveys: "fd-blue", offers: "fd-teal", bonus: "fd-gold" };
 
 /** One card of the Earn page: just the logo in the middle. The whole card can be pressed. `caption` says what it is when the logo doesn't. */
 export default function EarnTile({ w, href, onClick, caption }: { w: EarnItem; href?: string; onClick?: () => void; caption?: string }) {
@@ -42,7 +43,7 @@ export default function EarnTile({ w, href, onClick, caption }: { w: EarnItem; h
   const needs = RANKS[(w.min_tier ?? 0) - 1];
   if (needs && w.locked)
     return (
-      <Link href="/profile.cgi" className={`${CARD} transition-colors hover:border-field`} aria-label={`${w.name} opens from ${needs.name} rank. See your rank`}>
+      <Link href="/profile.cgi" className={`${CARD} fd-press`} aria-label={`${w.name} opens from ${needs.name} rank. See your rank`}>
         <span aria-hidden className="flex w-full items-center justify-center opacity-40">{logo}</span>
         <span className="mt-2.5 flex items-center gap-1.5 text-[13px] font-semibold leading-none" style={{ color: needs.color }}><Medal color={needs.color} className="h-4 w-4" />From {needs.name} rank</span>
       </Link>
@@ -53,10 +54,10 @@ export default function EarnTile({ w, href, onClick, caption }: { w: EarnItem; h
       {needs && <span title={`For ${needs.name} rank and higher`} className="absolute left-2.5 top-2"><Medal color={needs.color} className="h-[18px] w-[18px]" /></span>}
       {logo}
       {caption && <span className="mt-2 text-[13px] leading-tight text-gray-600">{caption}</span>}
-      {w.is_new && <span className="absolute right-3 top-2.5 text-[12px] font-semibold leading-none text-gold">New</span>}
+      {w.is_new && <span className="absolute right-1.5 top-1.5 px-1.5 text-[11px] font-bold leading-[18px] !rounded-[6px] fd-money">New</span>}
     </>
   );
-  const cls = `${CARD} transition-colors hover:border-field hover:bg-panel-on`;
+  const cls = `${CARD} ${LIT[w.category]} fd-press`;
   if (href) return <Link href={href} title={w.description || undefined} className={cls} aria-label={`Open ${w.name}`}>{inner}</Link>;
   if (onClick) return <button type="button" onClick={onClick} className={cls} aria-label={`Open ${w.name}`}>{inner}</button>;
   return <div className={CARD}>{inner}</div>;

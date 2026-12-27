@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Flags } from "./Flag";
+import NavIcon from "./NavIcon";
 import PayoutBadge from "./PayoutBadge";
 import { useAuth } from "./providers/AuthProvider";
 import Shell from "./Shell";
@@ -18,7 +19,7 @@ const FAQ = [
   { q: "How do I cash out?", a: "Go to Cash out, choose one of the available options and enter where to send your payment. Gift cards marked Instant give you the code right away. Other requests are checked before they are paid." },
 ];
 
-const BAND = "scroll-mt-[52px] border-t-2 border-seam px-4 py-6 md:px-6 md:py-7";
+const BAND = "scroll-mt-[56px] border-t border-line px-4 py-6 md:px-6 md:py-8";
 
 /** A partner's logo, or its name when there is none (or it doesn't load). */
 function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
@@ -30,7 +31,7 @@ function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
   );
 }
 
-const CHECK = <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+const CHECK = <svg viewBox="0 0 24 24" aria-hidden className="h-[18px] w-[18px] shrink-0 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 
 /** A logo on the left, a short text on the right. */
 const LogoRow = ({ logo, text }: { logo: React.ReactNode; text: React.ReactNode }) => (
@@ -40,23 +41,45 @@ const LogoRow = ({ logo, text }: { logo: React.ReactNode; text: React.ReactNode 
   </>
 );
 
-/** One step: number, name and a card with what's in it. Steps are joined by a line (down on phones, across on desktop). */
+// the light of each step: its circle, its card and the line that leads to it
+const TINT = [["fd-blue", "border-glow-blue/80 shadow-[0_0_18px_rgba(127,180,232,.35)]"], ["fd-teal", "border-glow-blue/80 shadow-[0_0_18px_rgba(127,180,232,.35)]"], ["fd-violet", "border-glow-violet shadow-[0_0_18px_rgba(165,131,240,.45)]"]];
+
+/** On larger screens: a line from circle to circle, and a curve down into the second card or up out of it. */
+function Wire({ n }: { n: number }) {
+  const violet = n === 3;
+  const c = violet ? "#A583F0" : "#7FB4E8";
+  const line = { fill: "none", stroke: c, strokeWidth: 1.6, vectorEffect: "non-scaling-stroke" as const };
+  const dot = "absolute hidden h-[7px] w-[7px] rounded-full md:block";
+  const lit = { background: c, boxShadow: `0 0 8px ${c}` };
+  return (
+    <>
+      {/* phones: a short line down */}
+      <span aria-hidden className="mx-auto mb-3 h-7 w-px md:hidden" style={lit} />
+      <svg aria-hidden viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute left-[calc(1px-50%)] top-1 hidden h-10 w-[calc(100%-26px)] md:block">
+        <g opacity=".45"><path {...line} d="M0 20C22 20 30 5 50 5" /><path {...line} d="M50 5C70 5 78 20 100 20" /><path {...line} d="M0 20C22 20 30 30 50 24S78 20 100 20" /></g>
+      </svg>
+      <svg aria-hidden viewBox="0 0 100 124" preserveAspectRatio="none" className={`absolute top-6 hidden h-[124px] w-[calc(50%-1px)] md:block ${violet ? "-left-6" : "left-[calc(1px-50%)]"}`}>
+        <path {...line} d={violet ? "M0 123C8 123 10 113 10 96V46C10 14 24 .8 56 .8H100" : "M0 .8H44C76 .8 90 14 90 46V96C90 113 92 123 100 123"} />
+      </svg>
+      <span aria-hidden className={`${dot} right-[calc(50%+24px)] top-[20px]`} style={lit} />
+      <span aria-hidden className={`${dot} top-[143px] ${violet ? "-left-[27px]" : "-left-[4px]"} z-10`} style={lit} />
+    </>
+  );
+}
+
+/** One step: number, name and a card with what's in it. */
 function Step({ n, id, title, text, items, empty }: { n: number; id: string; title: string; text: string; items?: { key: string | number; row: React.ReactNode }[]; empty: string }) {
+  const [card, ring] = TINT[n - 1];
   return (
     <li id={id} className="relative flex scroll-mt-[65px] flex-col text-center">
-      {n > 1 && (
-        <>
-          <span aria-hidden className="mx-auto mb-3 h-7 w-[3px] rounded-full bg-seam md:absolute md:-left-3 md:top-[22px] md:mb-0 md:h-[3px] md:w-14 md:-translate-x-1/2" />
-          <span aria-hidden className="absolute -left-3 top-[132px] hidden h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-seam md:block" />
-        </>
-      )}
-      <span aria-hidden className="mx-auto flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full border-[3px] border-seam bg-deep font-head text-[19px] font-bold">{n}</span>
+      {n > 1 && <Wire n={n} />}
+      <span aria-hidden className={`mx-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 bg-bar font-head text-[20px] font-bold ${ring}`}>{n}</span>
       <h3 className="mt-2.5 text-[16px] uppercase leading-snug tracking-[.02em]">{title}</h3>
       <p className="text-gray-600">{text}</p>
-      {!items ? <div aria-label="Loading" className="mt-4 h-[170px] animate-pulse rounded-[6px] bg-deep" /> : !items.length ? <p className="mt-4 flex-1 rounded-[6px] border border-line bg-deep px-4 py-5 text-gray-600">{empty}</p> : (
-        <ul className="mt-4 flex-1 divide-y divide-line rounded-[6px] border border-line bg-deep text-left">
+      {!items ? <div aria-label="Loading" className="mt-4 h-[176px] animate-pulse rounded-[10px] bg-deep" /> : !items.length ? <p className={`mt-4 flex-1 px-4 py-5 text-gray-600 fd-glass ${card}`}>{empty}</p> : (
+        <ul className={`mt-4 flex-1 divide-y divide-line px-4 text-left fd-glass ${card}`}>
           {items.map((x) => (
-            <li key={x.key}><Link href="/signup.cgi" className="flex min-h-[58px] items-center gap-3 px-4 py-2 transition-colors hover:bg-panel md:max-[920px]:flex-wrap md:max-[920px]:gap-y-0.5">{x.row}</Link></li>
+            <li key={x.key}><Link href="/signup.cgi" className="flex min-h-[58px] items-center gap-3 py-2 transition-[filter] hover:brightness-125 md:max-[920px]:flex-wrap md:max-[920px]:gap-y-0.5">{x.row}</Link></li>
           ))}
         </ul>
       )}
@@ -64,42 +87,33 @@ function Step({ n, id, title, text, items, empty }: { n: number; id: string; tit
   );
 }
 
-/** A line across that turns up at both ends. */
-const UpLine = () => <span aria-hidden className="absolute inset-x-0 bottom-0 h-2.5 border-x-2 border-b-2 border-seam" />;
-
 /** One row under the headline: what you do on the left, with what on the right. */
 const Way = ({ act, what, href }: { act: string; what: string; href: string }) => (
-  <Link href={href} className="group grid grid-cols-[2fr_3fr] items-center gap-x-2.5 px-[18px] py-[18px] font-head text-[16px] font-bold leading-snug md:px-[26px] md:py-[22px] md:text-[19px]">
-    <span className="text-gold">{act}</span>
-    <span className="pl-3 transition-colors group-hover:text-gold md:pl-5">{what}</span>
+  <Link href={href} className="group mt-2.5 grid grid-cols-[2fr_3fr] gap-2.5 font-head text-[16px] font-bold leading-snug md:text-[19px] [&>span]:flex [&>span]:items-center [&>span]:px-4 [&>span]:py-3.5 md:[&>span]:px-6 md:[&>span]:py-[18px]">
+    <span className="!border-gold-note/45 text-gold fd-glass fd-gold group-hover:brightness-125">{act}</span>
+    <span className="fd-glass fd-violet group-hover:brightness-125">{what}</span>
   </Link>
 );
 
-/** Top of the homepage: logo, the headline in a box, and under it two rows split by a double line. */
+/** Top of the homepage: the headline on glass with the FlyDollar mark on its corner, and two rows under it. */
 function Intro() {
   return (
-    <div className="mx-auto max-w-[620px] md:py-3">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/mark.svg" alt="" className="h-8 w-auto" />
-      <div className="mt-3 border-2 border-seam bg-panel-dark px-4 py-6 md:px-6 md:py-8">
+    <div className="relative mx-auto max-w-[620px] pb-2 pt-9 md:pb-5 md:pt-12">
+      {/* fine points of light around the mark */}
+      <svg aria-hidden viewBox="0 0 150 130" className="pointer-events-none absolute -left-3 top-0 h-[112px] w-[130px] md:-left-10 md:top-1 md:h-[130px] md:w-[150px]" fill="none" stroke="#7FA6D8" strokeWidth=".8">
+        <path opacity=".6" d="M84 12 104 20 118 42M104 20 96 34M84 12 72 24M30 62 18 88 30 104M18 88 8 78M30 62 44 54" />
+        <g fill="#BFD6FF" stroke="none"><circle cx="104" cy="20" r="2.200" /><circle cx="84" cy="12" r="1.200" /><circle cx="118" cy="42" r="1.300" /><circle cx="18" cy="88" r="2.200" /><circle cx="30" cy="104" r="1.200" /><circle cx="8" cy="78" r="1.100" /><circle cx="128" cy="30" r=".9" /><circle cx="112" cy="8" r=".9" /><circle cx="6" cy="98" r=".9" /><circle cx="70" cy="8" r=".8" /></g>
+      </svg>
+      <span className="absolute left-0 top-3 z-10 h-[52px] w-[56px] fd-mark md:-left-3 md:top-4 md:h-[62px] md:w-[66px]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mark.svg" alt="" className="h-7 w-auto md:h-[34px]" />
+      </span>
+      <div className="px-4 pb-7 pt-10 fd-glass fd-teal md:px-6 md:pb-8 md:pt-9">
         <h1 className="[text-wrap:balance] text-[28px] leading-[1.15] tracking-[-0.02em] md:text-[36px]">Your spare minutes, paid</h1>
         <p className="mt-2 [text-wrap:balance] text-gray-700 md:text-[15px]">Surveys, apps, games and quick tasks. Since 2026.</p>
       </div>
-      <div className="relative h-2.5"><UpLine /></div>
-      <div className="relative">
-        {/* the double line between the two columns */}
-        <span aria-hidden className="absolute inset-0 grid grid-cols-[2fr_3fr] gap-x-2.5"><span className="border-r-2 border-seam" /><span className="border-l-2 border-seam" /></span>
-        <div className="relative">
-          <Way act="Complete" what="offers and surveys" href="/signup.cgi" />
-          <UpLine />
-        </div>
-        <div className="relative">
-          <Way act="Redeem" what="for rewards" href="/index.cgi#rewards" />
-          <span aria-hidden className="absolute inset-0 grid grid-cols-[2fr_3fr] items-end gap-x-2.5 pointer-events-none">
-            <span className="h-2.5 border-b-2 border-l-2 border-seam" /><span className="h-2.5 border-b-2 border-r-2 border-seam" />
-          </span>
-        </div>
-      </div>
+      <Way act="Complete" what="offers and surveys" href="/signup.cgi" />
+      <Way act="Redeem" what="for rewards" href="/index.cgi#rewards" />
     </div>
   );
 }
@@ -142,24 +156,21 @@ export default function Landing() {
                 }))}
               />
             </ol>
-            <span aria-hidden className="mx-auto mt-7 hidden h-[3px] w-3/4 rounded-full bg-seam md:block" />
+            <span aria-hidden className="mx-auto mt-8 hidden h-px w-3/4 bg-gradient-to-r from-transparent via-glow-blue to-transparent md:block" />
           </section>
 
           <section id="faq" className={BAND}>
             <h2 className="text-[20px] leading-snug">FAQ</h2>
-            {/* logo, arrow and question; the arrow column runs through all rows */}
-            <div className="relative mt-3 [--arrow:44px] [--logo:46px] md:[--arrow:64px] md:[--logo:60px]">
-              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[var(--logo)] w-[var(--arrow)] border-x border-seam bg-deep" />
-              <span aria-hidden className="absolute left-0 top-0 h-px w-[calc(var(--logo)+var(--arrow))] bg-seam" />
-              {FAQ.map((f) => (
-                <details key={f.q} className="group relative border-b border-seam">
-                  <summary className="grid min-h-[56px] cursor-pointer list-none grid-cols-[var(--logo)_var(--arrow)_minmax(0,1fr)] items-center font-semibold transition-colors hover:text-gold [&::-webkit-details-marker]:hidden">
+            <div className="mt-3.5 space-y-2">
+              {FAQ.map((f, i) => (
+                <details key={f.q} className={`group overflow-hidden fd-glass ${i % 2 ? "fd-violet" : "fd-teal"}`}>
+                  <summary className="grid min-h-[50px] cursor-pointer list-none grid-cols-[52px_48px_minmax(0,1fr)] font-semibold transition-colors hover:bg-panel-on md:grid-cols-[60px_60px_minmax(0,1fr)] [&::-webkit-details-marker]:hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/mark.svg" alt="" className="h-[22px] w-auto justify-self-start md:h-[26px]" />
-                    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 justify-self-center transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-                    <span className="py-2.5 pl-4 md:pl-5 md:text-[15px]">{f.q}</span>
+                    <span className="flex items-center justify-center bg-[#CF2039]/15"><img src="/mark.svg" alt="" className="h-[21px] w-auto" /></span>
+                    <span className="flex items-center justify-center border-x border-line bg-deep"><NavIcon name="down" className="h-5 w-5 transition-transform group-open:rotate-180" /></span>
+                    <span className="self-center px-4 py-2.5 md:text-[15px]">{f.q}</span>
                   </summary>
-                  <p className="ml-[calc(var(--logo)+var(--arrow))] max-w-[68ch] pb-4 pl-4 text-gray-600 md:pl-5">{f.a}</p>
+                  <p className="border-t border-line px-4 py-3.5 text-gray-700 md:pl-[136px]">{f.a}</p>
                 </details>
               ))}
             </div>

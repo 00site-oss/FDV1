@@ -46,7 +46,7 @@ function Body({ p }: { p: Profile }) {
   return (
     <div className="space-y-4">
       <section className="flex items-center gap-4 md:gap-6">
-        <div aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-600 font-head text-[25px] font-bold text-white">{initial}</div>
+        <div aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center font-head text-[25px] font-bold fd-mark">{initial}</div>
         <div className="min-w-0">
           <h1 className="break-words text-[22px] leading-tight">{name}</h1>
           <p className="mt-0.5 break-all text-[14px] text-gray-700">{p.user.email}</p>
@@ -61,7 +61,7 @@ function Body({ p }: { p: Profile }) {
 
       <RankCard rank={p.rank} perks={p.perks} walls={p.walls} claim={p.claim} />
 
-      <dl className="divide-y divide-line border-y border-line">
+      <dl className="divide-y divide-line px-4 fd-glass fd-teal md:px-5">
         <Row k="Points earned" v={pts(p.earned)} />
         <Row k="Surveys and offers completed" v={p.stats.completed.toLocaleString()} />
         <Row k="Cashed out" v={usd(p.stats.cashedOut)} />
@@ -86,11 +86,11 @@ function HideProfile({ start }: { start: boolean }) {
     try { await api("/api/profile", { method: "PATCH", body: { hidden: v } }); } catch (e) { setOn(!v); setErr((e as Error).message); }
   };
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-line pb-3">
+    <div className="flex items-center justify-between gap-4 px-4 py-3.5 fd-glass md:px-5">
       <div>
         <p className="font-semibold">Hide my profile</p>
         <p className="text-[13px] text-gray-600">The LIVE line shows only the first letter of your name, and other members can&apos;t open your stats in chat. Your name still shows next to your own chat messages.</p>
-        {err && <p role="alert" className="text-[13px] text-red-300">{err}</p>}
+        {err && <p role="alert" className="text-[13px] text-[#FF9AA5]">{err}</p>}
       </div>
       <Switch on={on} name="Hide my profile" onChange={change} />
     </div>
@@ -108,7 +108,7 @@ function Skeleton() {
   return (
     <div className="space-y-4" aria-label="Loading">
       {[56, 250, 130].map((h, i) => (
-        <div key={i} className={"animate-pulse bg-panel-dark"} style={{ height: h }} />
+        <div key={i} className={"animate-pulse rounded-[10px] bg-deep"} style={{ height: h }} />
       ))}
     </div>
   );

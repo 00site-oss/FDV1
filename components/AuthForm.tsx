@@ -25,7 +25,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   return (
     <Shell>
       <div className="grid items-center gap-8 md:min-h-[394px] md:grid-cols-2">
-        <div>
+        <div className="p-5 fd-glass fd-violet md:p-6">
           <h1 className="text-[22px] leading-tight">{mode === "login" ? "Welcome back" : "Join free"}</h1>
           <p className="mt-1 text-gray-700">
             {mode === "login" ? "Log in to earn points and cash out." : "Take surveys, complete offers and cash out. No credit card needed."}
@@ -33,7 +33,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           <AuthFields mode={mode} />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/mark.svg" alt="" className="mx-auto hidden w-[200px] md:block" />
+        <span className="mx-auto hidden h-[210px] w-[226px] !rounded-[28px] fd-mark md:flex"><img src="/mark.svg" alt="" className="w-[130px]" /></span>
       </div>
     </Shell>
   );
@@ -97,7 +97,7 @@ function AuthFields({ mode }: { mode: Mode }) {
   };
 
   const label = "block font-semibold";
-  const field = "mt-1 h-11 w-full border border-field bg-deep px-3 text-[16px] font-normal text-ink outline-none focus:border-gold md:text-[14px]";
+  const field = "mt-1 h-11 w-full px-3 fd-field text-[16px] font-normal text-ink outline-none md:text-[14px]";
 
   return (
     <>
@@ -135,8 +135,8 @@ function AuthFields({ mode }: { mode: Mode }) {
             Next is a short quiz: {info.need} of {info.count} right and you&apos;re in{info.points > 0 && <>, with <b className="font-semibold text-gold">{info.points.toLocaleString()} free points</b></>}.
           </p>
         )}
-        {wait && <p role="status" className="bg-amber-300/10 px-3 py-2 text-amber-300">You didn&apos;t pass the welcome quiz. You can sign up again in {wait}.</p>}
-        {error && !quiz && <p role="alert" className="bg-red-500/15 px-3 py-2 text-red-300">{error}</p>}
+        {wait && <p role="status" className="px-3 py-2 fd-ok">You didn&apos;t pass the welcome quiz. You can sign up again in {wait}.</p>}
+        {error && !quiz && <p role="alert" className="px-3 py-2 fd-err">{error}</p>}
         <button type="submit" disabled={busy || !!wait} className="fd-btn w-full py-3 text-[15px] disabled:opacity-60">
           {wait ? `Locked for ${wait}` : busy ? "Please wait…" : mode === "login" ? "Log in" : "Create your free account"}
         </button>

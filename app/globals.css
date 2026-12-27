@@ -6,45 +6,76 @@ html { color-scheme: dark; scroll-behavior: smooth; }
 html, body { height: 100%; }
 body { @apply bg-bg font-sans text-ink antialiased; }
 
-input[type="checkbox"] { accent-color: #D9172F; width: 16px; height: 16px; }
-::placeholder { color: #93A0C2; opacity: 1; }
-select option { background: #101C3B; color: #F5F7FD; }
-/* text fields turn their border gold instead */
-:is(a, button, summary, input[type="checkbox"]):focus-visible { outline: 3px solid #F3DFA8; outline-offset: 3px; }
+input[type="checkbox"] { accent-color: #CF2039; width: 16px; height: 16px; }
+::placeholder { color: #8D96AB; opacity: 1; }
+select option { background: #11141F; color: #F4F6FB; }
+:is(a, button, summary, input[type="checkbox"]):focus-visible { outline: 2px solid #9DB8FF; outline-offset: 2px; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Buttons: solid red for the main action, outlined for the second one */
-.fd-btn, .fd-btn-line { border-radius: 3px; font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; text-align: center; transition: background-color .15s, color .15s, border-color .15s; }
-.fd-btn { background: #D9172F; color: #fff; }
-.fd-btn:hover:not(:disabled) { background: #F3DFA8; color: #1C1503; }
-.fd-btn-line { border: 2px solid currentColor; }
-.fd-btn-line:hover:not(:disabled) { background: #F5F7FD; border-color: #F5F7FD; color: #1C1503; }
-
-/* Every page: one navy, red and gold picture that fills the whole screen. */
+/* The light behind every page: red, teal, blue and violet on near-black. It stays put while the page scrolls. */
 .fd-app { font-size: 14px; line-height: 1.45; }
-.fd-backdrop { position: fixed; inset: 0; z-index: -1; background: #0C1630 url(/background.webp) center / cover; }
-/* Top bar: solid, so the page doesn't show through while scrolling. On larger screens it carries the same picture, lined up with the backdrop. */
-.fd-bar { background: #0C1630; }
-@media (min-width: 768px) and (hover: hover) { .fd-bar { background: #0C1630 url(/background.webp) center / cover fixed; } }
 .fd-app :is(h1, h2, h3) { font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; }
-.fd-app :is(a, button):focus-visible { outline-offset: -3px; }
+.fd-backdrop {
+  position: fixed; inset: 0; z-index: -1; background:
+    radial-gradient(46% 38% at 14% 20%, rgba(186, 24, 48, .30), transparent 72%),
+    radial-gradient(48% 42% at 90% 14%, rgba(24, 122, 138, .32), transparent 72%),
+    radial-gradient(42% 40% at 8% 60%, rgba(34, 78, 140, .30), transparent 72%),
+    radial-gradient(44% 40% at 92% 58%, rgba(98, 52, 176, .30), transparent 72%),
+    radial-gradient(48% 34% at 20% 102%, rgba(150, 18, 42, .28), transparent 72%),
+    radial-gradient(48% 38% at 86% 100%, rgba(20, 110, 122, .30), transparent 72%), #06080F;
+}
+
+@layer components {
+  /* Glass card. fd-blue, fd-teal, fd-violet, fd-gold and fd-red give its edge a light in that colour. */
+  .fd-glass { position: relative; border: 1px solid rgba(178, 194, 228, .24); border-radius: 10px; background: linear-gradient(135deg, rgba(214, 224, 250, .09), rgba(214, 224, 250, .035)); }
+  .fd-press { transition: border-color .15s, background-color .15s, box-shadow .15s; }
+  .fd-press:hover:not(:disabled) { border-color: rgba(190, 206, 245, .55); background-color: rgba(140, 165, 240, .1); }
+  .fd-blue { --lit: 127, 180, 232; }
+  .fd-teal { --lit: 92, 198, 207; }
+  .fd-violet { --lit: 165, 131, 240; }
+  .fd-gold { --lit: 232, 190, 106; }
+  .fd-red { --lit: 240, 86, 106; }
+  :is(.fd-blue, .fd-teal, .fd-violet, .fd-gold, .fd-red)::before, :is(.fd-blue, .fd-teal, .fd-violet, .fd-gold, .fd-red)::after { content: ""; position: absolute; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(var(--lit)), transparent); box-shadow: 0 0 9px 1px rgba(var(--lit), .5); }
+  :is(.fd-blue, .fd-teal, .fd-violet, .fd-gold, .fd-red)::before { left: 6%; width: 34%; top: 0; opacity: .55; }
+  :is(.fd-blue, .fd-teal, .fd-violet, .fd-gold, .fd-red)::after { right: 6%; width: 42%; bottom: 0; opacity: .9; }
+
+  /* Selected, in menus and choices */
+  .fd-on { border-color: rgba(157, 184, 255, .75); background: linear-gradient(180deg, rgba(140, 165, 240, .3), rgba(140, 165, 240, .14)); box-shadow: 0 0 12px rgba(120, 150, 240, .28); }
+  /* Windows and menus over the page: solid */
+  .fd-pop { border: 1px solid rgba(178, 194, 228, .3); border-radius: 12px; background: radial-gradient(70% 60% at 0 0, rgba(186, 24, 48, .16), transparent), radial-gradient(70% 60% at 100% 100%, rgba(98, 52, 176, .2), transparent), #11141F; box-shadow: 0 16px 44px rgba(0, 0, 0, .55); }
+  .fd-field { border: 1px solid #75809B; border-radius: 8px; background: rgba(6, 8, 15, .5); transition: border-color .15s, box-shadow .15s; }
+  .fd-field:focus, .fd-field:focus-within { border-color: #9DB8FF; box-shadow: 0 0 0 3px rgba(120, 150, 240, .25); }
+  /* The FlyDollar mark on lit red glass */
+  .fd-mark { display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid rgba(240, 86, 106, .6); border-radius: 10px; background: linear-gradient(145deg, rgba(110, 18, 34, .9), rgba(34, 10, 18, .95)); box-shadow: 0 0 20px rgba(207, 32, 57, .35); }
+  /* Money */
+  .fd-money { border: 1px solid rgba(232, 190, 106, .5); border-radius: 7px; background: rgba(232, 190, 106, .14); color: #F3D48F; }
+  .fd-ok, .fd-err { border: 1px solid rgba(232, 190, 106, .45); border-radius: 8px; background: rgba(232, 190, 106, .12); color: #F3D48F; }
+  .fd-err { border-color: rgba(255, 107, 122, .45); background: rgba(207, 32, 57, .18); color: #FFB3BC; }
+
+  /* Buttons: red for the main action, glass for the second one */
+  .fd-btn, .fd-btn-line { border-radius: 8px; font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; text-align: center; transition: filter .15s, background-color .15s, border-color .15s; }
+  .fd-btn { border: 1px solid rgba(255, 140, 152, .55); background: linear-gradient(180deg, #D62A43, #B0182F); color: #fff; box-shadow: 0 0 16px rgba(207, 32, 57, .3); }
+  .fd-btn:hover:not(:disabled) { filter: brightness(1.14); }
+  .fd-btn-line { border: 1px solid rgba(178, 194, 228, .4); background: rgba(214, 224, 250, .07); }
+  .fd-btn-line:hover:not(:disabled) { border-color: rgba(190, 206, 245, .75); background: rgba(140, 165, 240, .16); }
+
+  /* FlyDollar Credits game squares */
+  .fd-tile { border: 1px solid rgba(178, 194, 228, .36); border-radius: 8px; background: linear-gradient(145deg, rgba(214, 224, 250, .13), rgba(214, 224, 250, .04)); transition: transform .15s ease, border-color .15s ease; }
+  .fd-tile-open { border-color: rgba(165, 131, 240, .7); background: rgba(98, 52, 176, .25); }
+  .fd-tile-win { border-color: #E8BE6A; background: rgba(232, 190, 106, .22); box-shadow: 0 0 14px rgba(232, 190, 106, .4); }
+}
+.fd-flip { animation: fd-flip .35s ease-out; }
+@keyframes fd-flip { from { transform: rotateY(90deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* Phones: the page behind the open chat doesn't scroll */
 @media (max-width: 767px) { .fd-chat-open, .fd-chat-open body { overflow: hidden; } }
 
 /* Slim scrollbars for the chat */
-.fd-scroll { scrollbar-width: thin; scrollbar-color: #55668F transparent; }
+.fd-scroll { scrollbar-width: thin; scrollbar-color: #4C5468 transparent; }
 .fd-scroll::-webkit-scrollbar { width: 8px; }
-.fd-scroll::-webkit-scrollbar-thumb { background: #55668F; border-radius: 8px; }
-
-/* FlyDollar Credits game squares */
-.fd-tile { border: 2px solid #55668F; background: #101C3B; transition: transform .15s ease, border-color .15s ease; }
-.fd-tile-open { background: #122045; border-color: #3B5184; }
-.fd-tile-win { background: #2B4380; border-color: #F3DFA8; }
-.fd-flip { animation: fd-flip .35s ease-out; }
-@keyframes fd-flip { from { transform: rotateY(90deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+.fd-scroll::-webkit-scrollbar-thumb { background: #4C5468; border-radius: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

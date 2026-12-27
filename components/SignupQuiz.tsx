@@ -20,21 +20,21 @@ export function QuizWindow({ quiz, note, error, busy, onFinish, onClose }: { qui
     <Dialog label="Welcome quiz" onClose={busy ? undefined : onClose}>
       <form onSubmit={(e) => { e.preventDefault(); if (!answers[q.id]) return; if (last) onFinish(answers); else setAt(at + 1); }}>
         <p className="pr-10 text-[13px] text-gray-600">Question {at + 1} of {n}</p>
-        <div aria-hidden className="mt-2 h-1 overflow-hidden rounded-full bg-deep"><div className="h-full rounded-full bg-emerald-400 transition-[width]" style={{ width: `${((at + 1) / n) * 100}%` }} /></div>
-        {note && <p role="status" className="mt-3 text-[13px] text-amber-300">{note}</p>}
+        <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100"><div className="h-full rounded-full bg-emerald-400 transition-[width]" style={{ width: `${((at + 1) / n) * 100}%` }} /></div>
+        {note && <p role="status" className="mt-3 text-[13px] text-gold">{note}</p>}
         <h2 ref={heading} tabIndex={-1} id="quiz-q" className="mt-4 text-[18px] leading-snug outline-none">{q.text}</h2>
         <div role="radiogroup" aria-labelledby="quiz-q" className="mt-4 space-y-2">
           {q.options.map((o) => {
             const on = answers[q.id] === o.id;
             return (
-              <label key={o.id} className={`flex min-h-[46px] cursor-pointer items-center gap-3 rounded-[6px] border px-3.5 py-2.5 leading-snug transition-colors focus-within:border-gold ${on ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
-                <input type="radio" name={q.id} checked={on} onChange={() => setAnswers({ ...answers, [q.id]: o.id })} className="h-4 w-4 shrink-0 accent-[#E8CB85]" />
+              <label key={o.id} className={`flex min-h-[46px] cursor-pointer items-center gap-3 px-3.5 py-2.5 leading-snug fd-glass fd-press focus-within:border-[#9DB8FF] ${on ? "fd-on" : ""}`}>
+                <input type="radio" name={q.id} checked={on} onChange={() => setAnswers({ ...answers, [q.id]: o.id })} className="h-4 w-4 shrink-0 accent-[#CF2039]" />
                 {o.text}
               </label>
             );
           })}
         </div>
-        {error && <p role="alert" className="mt-3 text-red-300">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-[#FF9AA5]">{error}</p>}
         <div className="mt-5 flex items-center justify-between gap-3">
           <button type="button" disabled={!at || busy} onClick={() => setAt(at - 1)} className="py-2 pr-4 font-semibold text-gray-700 hover:text-ink disabled:invisible">Back</button>
           <button disabled={!answers[q.id] || busy} className="fd-btn px-7 py-2.5 text-[15px] disabled:opacity-50">{busy ? "Checking…" : last ? "Finish" : "Next"}</button>
