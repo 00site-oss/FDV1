@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import CopyCode from "@/components/CopyCode";
+import Dialog from "@/components/Dialog";
 import EarnTile from "@/components/EarnTile";
 import { api } from "@/lib/client";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -55,72 +56,63 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
       />
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#040C19]/80 p-4" onClick={() => setOpen(false)}>
-          <div
-            role="dialog" aria-modal="true" aria-label="Redeem bonus code"
-            className="relative w-full max-w-[420px] rounded-[4px] border border-seam bg-pop p-5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 z-10 p-2.5 text-gray-600 hover:text-gold">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
-            </button>
-            {won !== null ? (
-              <div>
-                <p className="font-head text-[48px] font-bold leading-none text-gold">+{won.n.toLocaleString()}</p>
-                {won.credits ? (
-                  <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/credits-word.png" alt="FlyDollar Credits" className="mt-3 h-5 w-auto" />
-                    <p className="mt-2 text-[14px] text-gray-700">added. Use them to play the FlyDollar game.</p>
-                    <a href="/game" className="fd-btn mt-5 block w-full py-2.5 text-[15px]">Play now</a>
-                  </>
-                ) : (
-                  <>
-                    <p className="mt-2 text-[14px] text-gray-700">points added to your balance</p>
-                    <button type="button" onClick={() => setOpen(false)} className="fd-btn mt-5 w-full py-2.5 text-[15px]">Done</button>
-                  </>
-                )}
-              </div>
-            ) : (
-              <form onSubmit={redeem}>
-                <h2 className="pr-8 text-[17px] leading-tight">Redeem your bonus code</h2>
-                <div className="mt-4 flex h-[52px] items-center rounded-[4px] border border-line bg-deep pl-3.5 focus-within:border-gold">
+        <Dialog label="Bonus code" onClose={() => setOpen(false)}>
+          {won !== null ? (
+            <div>
+              <p className="font-head text-[48px] font-bold leading-none text-gold">+{won.n.toLocaleString()}</p>
+              {won.credits ? (
+                <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/mark.svg" alt="" className="h-[22px] w-auto shrink-0" />
-                  <input
-                    ref={field}
-                    value={code}
-                    onChange={(e) => { setCode(e.target.value.toUpperCase()); setErr(""); }}
-                    maxLength={32}
-                    aria-label="Bonus code"
-                    placeholder="Enter code"
-                    autoComplete="off"
-                    autoCapitalize="characters"
-                    spellCheck={false}
-                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] text-ink outline-none"
-                  />
-                  <button disabled={busy || !code.trim()} className="h-full shrink-0 rounded-r-[4px] px-4 text-[15px] font-semibold text-gold transition-colors hover:text-white disabled:text-gray-500 disabled:opacity-70">
-                    {busy ? "Checking…" : "Redeem"}
-                  </button>
+                  <img src="/credits-word.png" alt="FlyDollar Credits" className="mt-3 h-5 w-auto" />
+                  <p className="mt-2 text-[14px] text-gray-700">added. Use them to play the FlyDollar game.</p>
+                  <a href="/game" className="fd-btn mt-5 block w-full py-2.5 text-[15px]">Play now</a>
+                </>
+              ) : (
+                <>
+                  <p className="mt-2 text-[14px] text-gray-700">points added to your balance</p>
+                  <button type="button" onClick={() => setOpen(false)} className="fd-btn mt-5 w-full py-2.5 text-[15px]">Done</button>
+                </>
+              )}
+            </div>
+          ) : (
+            <form onSubmit={redeem}>
+              <h2 className="text-[16px] leading-tight">Enter your code</h2>
+              <div className="gl-field mt-3 flex h-[44px] items-stretch overflow-hidden pl-3 focus-within:!border-gold">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/mark.svg" alt="" className="h-[20px] w-auto shrink-0 self-center" />
+                <input
+                  ref={field}
+                  value={code}
+                  onChange={(e) => { setCode(e.target.value.toUpperCase()); setErr(""); }}
+                  maxLength={32}
+                  aria-label="Bonus code"
+                  placeholder="Enter code"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] text-ink outline-none"
+                />
+                <button disabled={busy || !code.trim()} className="gl-key shrink-0 !rounded-none !border-y-0 !border-r-0 px-4 text-[14px]">
+                  {busy ? "Checking…" : "Redeem"}
+                </button>
+              </div>
+              {err && <p role="alert" className="mt-3 text-[14px] text-[#FFB3BA]">{err}</p>}
+              {!!info?.codes.length && (
+                <div className="mt-5 border-t border-line pt-4">
+                  <h3 className="text-[14px]">Early codes for your rank</h3>
+                  <ul className="fd-scroll mt-2 max-h-[190px] space-y-2 overflow-y-auto">
+                    {info.codes.map((c) => (
+                      <li key={c.id} className="flex items-center gap-3">
+                        <span className="min-w-0 flex-1 text-[13px] text-gray-700"><b className="block text-gold">{c.points.toLocaleString()} {c.reward === "credits" ? "credits" : "points"}</b>{c.expires_at ? `Until ${new Date(c.expires_at).toLocaleDateString([], { month: "short", day: "numeric" })}` : "No end date"}</span>
+                        <CopyCode code={c.code} />
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                {err && <p role="alert" className="mt-3 text-[14px] text-[#FFB3BA]">{err}</p>}
-                {!!info?.codes.length && (
-                  <div className="mt-5 border-t border-line pt-4">
-                    <h3 className="text-[14px]">Early codes for your rank</h3>
-                    <ul className="fd-scroll mt-2 max-h-[190px] space-y-2 overflow-y-auto">
-                      {info.codes.map((c) => (
-                        <li key={c.id} className="flex items-center gap-3">
-                          <span className="min-w-0 flex-1 text-[13px] text-gray-700"><b className="block text-gold">{c.points.toLocaleString()} {c.reward === "credits" ? "credits" : "points"}</b>{c.expires_at ? `Until ${new Date(c.expires_at).toLocaleDateString([], { month: "short", day: "numeric" })}` : "No end date"}</span>
-                          <CopyCode code={c.code} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </form>
-            )}
-          </div>
-        </div>
+              )}
+            </form>
+          )}
+        </Dialog>
       )}
     </>
   );

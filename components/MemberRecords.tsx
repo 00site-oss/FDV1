@@ -27,7 +27,7 @@ export default function MemberRecords() {
   const load = useCallback(async () => setW(await api<Data>("/api/wallet")), []);
   useEffect(() => { load().catch(() => {}); }, [load]);
 
-  if (!w) return <div aria-label="Loading" className="h-[116px] animate-pulse rounded-[4px] bg-panel-dark" />;
+  if (!w) return <div aria-label="Loading" className="h-[116px] animate-pulse rounded-[2px] bg-panel-dark" />;
 
   // shown on the closed drop-down, so a code or an open request isn't overlooked
   const codes = w.withdrawals.filter((x) => x.code && !x.code_used).length;
@@ -83,7 +83,7 @@ export default function MemberRecords() {
                     <td className="whitespace-nowrap py-2 pr-5 max-sm:hidden">{x.points.toLocaleString()}</td>
                     <td className="whitespace-nowrap py-2 pr-3 sm:pr-5">{x.credits > 0 ? `${x.credits.toLocaleString()} credit${x.credits === 1 ? "" : "s"}` : usd(x.usd_cents)}</td>
                     <td className="py-2">
-                      <span className={`rounded-full px-2 py-0.5 text-[14px] font-semibold ${x.status === "paid" ? "bg-emerald-500/10 text-emerald-400" : x.status === "rejected" ? "bg-[#7A1526]/60 text-[#FFB3BA]" : "bg-amber-500/10 text-amber-300"}`}>{x.status}</span>
+                      <span className={`rounded-[2px] px-2 py-0.5 text-[14px] font-semibold ${x.status === "paid" ? "bg-emerald-500/10 text-emerald-400" : x.status === "rejected" ? "bg-[#7A1526]/60 text-[#FFB3BA]" : "bg-amber-500/10 text-amber-300"}`}>{x.status}</span>
                       {x.note && <span className="break-words text-[13px] text-gray-500 max-sm:mt-1 max-sm:block sm:ml-2">{x.note}{x.tx_url && <> <a href={x.tx_url} target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:underline">Transaction</a></>}</span>}
                       {x.code && (
                         <span className="mt-1.5 flex flex-wrap items-center gap-2">

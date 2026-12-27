@@ -19,7 +19,7 @@ const FAQ = [
   { q: "How do I cash out?", a: "Go to Cash out, choose one of the available options and enter where to send your payment. Gift cards marked Instant give you the code right away. Other requests are checked before they are paid." },
 ];
 
-const BAND = "scroll-mt-[48px] md:scroll-mt-[52px] border-t-2 border-seam p-3 md:p-4";
+const BAND = "scroll-mt-[48px] md:scroll-mt-[98px] border-t-2 border-seam p-3 md:p-4";
 
 /** A partner's logo, or its name when there is none (or it doesn't load). */
 function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
@@ -44,14 +44,14 @@ const LogoRow = ({ logo, text }: { logo: React.ReactNode; text: React.ReactNode 
 /** One step: number, name and a card with what's in it. Steps are joined by a line (down on phones, across on desktop). */
 function Step({ n, id, title, text, items, empty }: { n: number; id: string; title: string; text: string; items?: { key: string | number; row: React.ReactNode }[]; empty: string }) {
   return (
-    <li id={id} className="relative flex scroll-mt-[60px] md:scroll-mt-[64px] flex-col text-center">
+    <li id={id} className="relative flex scroll-mt-[60px] md:scroll-mt-[110px] flex-col text-center">
       {n > 1 && (
         <span aria-hidden className="mx-auto h-4 w-[3px] gl-beam md:absolute md:left-0 md:top-[17px] md:h-[3px] md:w-[calc(100%-38px)] md:-translate-x-1/2" />
       )}
       <span aria-hidden className="mx-auto flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full gl-ball font-head text-[17px]">{n}</span>
       <h3 className="mt-1.5 text-[16px] uppercase leading-snug tracking-[.02em]">{title}</h3>
       <p className="text-gray-600">{text}</p>
-      {!items ? <div aria-label="Loading" className="mt-2 h-[140px] animate-pulse rounded-[4px] bg-white/10" /> : !items.length ? <p className="mt-2 flex-1 gl-glass px-3 py-4 md:-mr-px text-gray-800">{empty}</p> : (
+      {!items ? <div aria-label="Loading" className="mt-2 h-[140px] animate-pulse rounded-[2px] bg-white/10" /> : !items.length ? <p className="mt-2 flex-1 gl-glass px-3 py-4 md:-mr-px text-gray-800">{empty}</p> : (
         <ul className="mt-2 flex-1 divide-y divide-[#396591]/35 gl-glass p-1 md:-mr-px text-left">
           {items.map((x) => (
             <li key={x.key}><Link href="/signup" className="flex min-h-[48px] items-center gap-2.5 px-2.5 py-1.5 transition-colors hover:bg-white/10 md:max-[1000px]:flex-wrap md:max-[1000px]:gap-y-0.5">{x.row}</Link></li>

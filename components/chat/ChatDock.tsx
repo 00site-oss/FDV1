@@ -51,12 +51,12 @@ export default function ChatDock() {
     <div
       onPointerEnter={(e) => { if (e.pointerType === "mouse") clearTimeout(leave.current); }}
       onPointerLeave={(e) => { if (e.pointerType !== "mouse" || pinned) return; clearTimeout(leave.current); leave.current = setTimeout(closeDock, 300); }}
-      className="pointer-events-none fixed right-0 top-[48px] z-[25] flex items-center max-md:bottom-[calc(55px+env(safe-area-inset-bottom))] md:bottom-0 md:top-[52px]"
+      className={`pointer-events-none fixed right-0 top-[48px] z-[25] flex items-center max-md:bottom-[calc(55px+env(safe-area-inset-bottom))] md:bottom-0 ${member ? "md:top-[98px]" : "md:top-[52px]"}`}
     >
       <button
         type="button" onClick={toggleDock} aria-expanded={open} aria-label="Chat"
         onPointerEnter={(e) => { if (e.pointerType === "mouse" && !open) setDock({ open: true }); }}
-        className="pointer-events-auto hidden flex-col items-center gap-2 rounded-l-[4px] border-2 border-r-0 border-[#C9D8EA] px-2 py-3 font-head text-[13px] font-semibold gl-orange transition-[filter] hover:brightness-110 md:flex"
+        className="pointer-events-auto hidden flex-col items-center gap-2 rounded-l-[2px] border-2 border-r-0 border-[#C9D8EA] px-2 py-3 font-head text-[13px] font-semibold gl-orange transition-[filter] hover:brightness-110 md:flex"
       >
         <NavIcon name="chat" className="h-[18px] w-[18px]" />
         <span className="[writing-mode:vertical-rl]">Chat</span>

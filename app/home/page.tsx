@@ -29,7 +29,7 @@ export default function EarnPage() {
     <AppShell>
       <PageTitle>Complete offers / surveys</PageTitle>
       {walls === null ? (
-        <div aria-label="Loading" className="h-[260px] animate-pulse rounded-[4px] bg-white/10" />
+        <div aria-label="Loading" className="h-[260px] animate-pulse rounded-[2px] bg-white/10" />
       ) : (
         <div className="gl-join -mx-3 -mt-3 grid-cols-2 border-b border-[#396591] md:-mx-4 md:-mt-4 md:grid-cols-3">
           {sorted.filter((w) => !w.paused && !w.locked).map((w) => <EarnTile key={w.slug} w={w} href={`/earn/${w.slug}`} />)}

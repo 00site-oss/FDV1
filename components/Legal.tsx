@@ -19,16 +19,16 @@ export const LegalLinks = ({ className = "" }: { className?: string }) => (
 export default function Legal({ href, updated, intro, sections }: { href: string; updated: string; intro: string; sections: LegalSection[] }) {
   return (
     <Shell>
-      <nav aria-label="Legal" className="mb-5 flex gap-5 border-b border-line">
+      <nav aria-label="Legal" className="gl-title -mx-3 -mt-3 mb-4 flex md:-mx-4 md:-mt-4">
         {PAGES.map((p) => (
-          <Link key={p.href} href={p.href} aria-current={p.href === href ? "page" : undefined} className={`-mb-px border-b-2 pb-2.5 font-semibold ${p.href === href ? "border-brand-500 text-ink" : "border-transparent text-gray-600 hover:text-ink"}`}>
+          <Link key={p.href} href={p.href} aria-current={p.href === href ? "page" : undefined} className={`px-3 py-2 font-head text-[16px] leading-snug md:px-4 ${p.href === href ? "gl-head" : "text-gray-600 hover:text-ink"}`}>
             {p.label}
           </Link>
         ))}
       </nav>
       <article className="max-w-[68ch] pb-4 leading-relaxed text-gray-700">
-        <h1 className="text-[22px] leading-tight text-ink">{PAGES.find((p) => p.href === href)!.label}</h1>
-        <p className="mt-1 text-[13px] text-gray-500">Last updated {updated}</p>
+        <h1 className="sr-only">{PAGES.find((p) => p.href === href)!.label}</h1>
+        <p className="text-[13px] text-gray-500">Last updated {updated}</p>
         <p className="mt-4">{intro}</p>
         {sections.map((s, i) => (
           <section key={s.title} className="mt-6">
