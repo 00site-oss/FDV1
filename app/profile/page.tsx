@@ -61,7 +61,7 @@ function Body({ p }: { p: Profile }) {
 
       <RankCard rank={p.rank} perks={p.perks} walls={p.walls} claim={p.claim} />
 
-      <div className="border-b border-[#A5C2DF]/70 bg-deep">
+      <div className="border-b border-[#396591]/70 bg-deep">
         <dl className="divide-y divide-line">
           <Row k="Points earned" v={pts(p.earned)} />
           <Row k="Surveys and offers completed" v={p.stats.completed.toLocaleString()} />

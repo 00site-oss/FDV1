@@ -80,7 +80,7 @@ export default function NotificationBell({ className }: { className: string }) {
       <button type="button" onClick={toggle} aria-expanded={open} aria-label={unread ? `Notifications, ${unread} new` : "Notifications"} className={className}>
         <span className="relative">
           <svg viewBox="0 0 24 24" aria-hidden className="h-[23px] w-[23px]" fill="url(#bell)"><defs><linearGradient id="bell" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#FFE08A" /><stop offset="1" stopColor="#F59A1B" /></linearGradient></defs><path d="M12 2a2 2 0 0 0-2 2v.6A6.5 6.5 0 0 0 5.5 11v5L3.5 18v1h17v-1l-2-2v-5A6.5 6.5 0 0 0 14 4.6V4a2 2 0 0 0-2-2zM9.5 20a2.5 2.5 0 0 0 5 0z" /></svg>
-          {unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[#1C4C90] bg-[#FF3B52] box-content" />}
+          {unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[#112848] bg-[#FF3B52] box-content" />}
         </span>
       </button>
       {open && (

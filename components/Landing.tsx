@@ -51,7 +51,7 @@ function Step({ n, id, title, text, items, empty }: { n: number; id: string; tit
       <h3 className="mt-1.5 text-[16px] uppercase leading-snug tracking-[.02em]">{title}</h3>
       <p className="text-gray-600">{text}</p>
       {!items ? <div aria-label="Loading" className="mt-2 h-[140px] animate-pulse rounded-[4px] bg-white/10" /> : !items.length ? <p className="mt-2 flex-1 gl-glass px-3 py-4 md:-mr-px text-gray-800">{empty}</p> : (
-        <ul className="mt-2 flex-1 divide-y divide-[#A5C2DF]/35 gl-glass p-1 md:-mr-px text-left">
+        <ul className="mt-2 flex-1 divide-y divide-[#396591]/35 gl-glass p-1 md:-mr-px text-left">
           {items.map((x) => (
             <li key={x.key}><Link href="/signup" className="flex min-h-[48px] items-center gap-2.5 px-2.5 py-1.5 transition-colors hover:bg-white/10 md:max-[920px]:flex-wrap md:max-[920px]:gap-y-0.5">{x.row}</Link></li>
           ))}
@@ -127,13 +127,13 @@ export default function Landing() {
             </ol>
           </section>
 
-          <section id="faq" className={`${BAND} bg-[#0D2A58]/70`}>
+          <section id="faq" className={`${BAND} bg-[#08162C]/70`}>
             <h2 className="text-[20px] leading-snug">FAQ</h2>
             {/* logo, arrow and question on a glossy bar; the answer opens under it */}
-            <div className="-mx-3 -mb-3 mt-2 border-t border-[#A5C2DF] md:-mx-4 md:-mb-4">
+            <div className="-mx-3 -mb-3 mt-2 border-t border-[#396591] md:-mx-4 md:-mb-4">
               {FAQ.map((f) => (
-                <details key={f.q} className="group border-b border-[#A5C2DF]/70 last:border-b-0">
-                  <summary className="gl-title !border-0 grid min-h-[40px] cursor-pointer list-none grid-cols-[54px_48px_minmax(0,1fr)] items-stretch divide-x divide-[#A5C2DF]/45 font-semibold transition-colors hover:text-gold [&::-webkit-details-marker]:hidden md:grid-cols-[64px_60px_minmax(0,1fr)]">
+                <details key={f.q} className="group border-b border-[#396591]/70 last:border-b-0">
+                  <summary className="gl-title !border-0 grid min-h-[40px] cursor-pointer list-none grid-cols-[54px_48px_minmax(0,1fr)] items-stretch divide-x divide-[#396591]/45 font-semibold transition-colors hover:text-gold [&::-webkit-details-marker]:hidden md:grid-cols-[64px_60px_minmax(0,1fr)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <span className="flex items-center justify-center"><img src="/mark.svg" alt="" className="h-[22px] w-auto" /></span>
                     <span className="flex items-center justify-center"><svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg></span>

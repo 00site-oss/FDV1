@@ -124,7 +124,7 @@ function AuthFields({ mode }: { mode: Mode }) {
               onChange={(e) => setPassword(e.target.value)}
               className={`${field} pr-16`}
             />
-            <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute bottom-0 right-0 h-10 px-3.5 text-[13px] font-semibold text-[#0F5F94] hover:underline" aria-label={showPw ? "Hide password" : "Show password"}>
+            <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute bottom-0 right-0 h-10 px-3.5 text-[13px] font-semibold text-brand-400 hover:underline" aria-label={showPw ? "Hide password" : "Show password"}>
               {showPw ? "Hide" : "Show"}
             </button>
           </div>

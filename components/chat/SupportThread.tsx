@@ -123,7 +123,7 @@ export default function SupportThread({ path, other, staff = false, active = tru
           {msgs.map((m) => {
             const mine = m.from_staff === staff;
             return (
-              <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end rounded-[4px] gl-ava" : "self-start rounded-[4px] border border-[#8FAFD0] bg-white/10"}`}>
+              <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end rounded-[4px] gl-ava" : "self-start rounded-[4px] border border-[#395B7E] bg-white/10"}`}>
                 <b className="block text-[13px]">{mine ? "You" : staff ? other : "FlyDollar support"}</b>
                 {m.body}
                 {m.file && <Attachment file={m.file} onLoad={down} />}

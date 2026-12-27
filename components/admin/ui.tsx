@@ -12,7 +12,7 @@ export const btn = "fd-btn !rounded-[3px] px-4 py-2 text-[13px] disabled:opacity
 export const btn2 = "rounded-[4px] border border-gray-300 px-3 py-1.5 text-[13px] font-medium text-gray-800 transition-colors hover:border-gray-500 hover:text-white disabled:opacity-50";
 export const danger = "rounded-[4px] px-3 py-1.5 text-[13px] font-medium text-[#FFB3BA] transition-colors hover:bg-red-500/15";
 export const label = "block text-[13px] text-gray-700";
-export const box = "rounded-[4px] border border-seam bg-[#103768]/85";
+export const box = "rounded-[4px] border border-seam bg-[#0A1D34]/85";
 export const list = `${box} divide-y divide-line`;
 
 export const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;

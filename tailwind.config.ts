@@ -7,18 +7,18 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // Glossy blue panels with steel lines over the background picture. Orange for actions, money and links.
+      // Night look: glossy dark blue panels with steel lines over the background picture. Orange for actions, money and links.
       colors: {
-        bg: "#0C1630", // behind everything
-        deep: "rgba(9,34,74,.5)", // inputs, opened settings
-        panel: { DEFAULT: "rgba(18,58,112,.9)", dark: "rgba(13,42,88,.62)", on: "#2D6DB8" }, // main, cards, selected
-        pop: "#163F78", // menus and windows that lie over the page (solid)
-        line: "rgba(165,194,223,.32)", // borders and dividers
-        seam: "#7C9FC4", // drawn lines and frames
-        field: "#86A9CC", // text field borders
-        ink: "#F7FAFF", // main text
+        bg: "#070C18", // behind everything
+        deep: "rgba(6,18,37,.5)", // inputs, opened settings
+        panel: { DEFAULT: "rgba(11,30,56,.9)", dark: "rgba(8,22,44,.62)", on: "#1A395D" }, // main, cards, selected
+        pop: "#0D213C", // menus and windows that lie over the page (solid)
+        line: "rgba(57,101,145,.6)", // borders and dividers
+        seam: "#365270", // drawn lines and frames
+        field: "#375879", // text field borders
+        ink: "#E6ECF6", // main text
         gold: { DEFAULT: "#FFC876", note: "#FFB04D", ink: "#452000" }, // money, links and highlights
-        pine: "#12386C", // notes and picked options
+        pine: "#0B1D36", // notes and picked options
         brand: {
           400: "#FFC06A", // links
           500: "#FF9A3D", // active marks
@@ -31,11 +31,11 @@ const config: Config = {
           200: "rgba(200,220,245,.2)",
           300: "#6C8DB5",
           400: "#A9BEDB",
-          500: "#C0D1E8",
-          600: "#CFDCEF",
-          700: "#DEE8F6",
-          800: "#ECF2FB",
-          900: "#F7FAFF",
+          500: "#AFC0D8",
+          600: "#BFCDE1",
+          700: "#CFDAE9",
+          800: "#DCE4F0",
+          900: "#E6ECF6",
         },
         // "Good news" green.
         emerald: { 300: "#C9F0DC", 400: "#8FE0B8", 500: "#4FB98A", 600: "#2F8F6B" },

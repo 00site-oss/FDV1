@@ -35,7 +35,7 @@ export default function MemberCard({ m, me, myRole, onClose, onReply, onAction, 
   const act = "rounded-[3px] border border-field px-3 py-1.5 text-[13px] font-semibold transition-colors hover:bg-panel-on";
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#061632]/75 p-3" onClick={onClose}>
+    <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#040C19]/75 p-3" onClick={onClose}>
       <div role="dialog" aria-label={`Profile of ${m.name}`} onClick={(e) => e.stopPropagation()} className="fd-scroll relative max-h-full w-full max-w-[330px] overflow-y-auto rounded-[4px] gl-card !bg-pop p-4">
         <button type="button" onClick={onClose} aria-label="Close" className="absolute right-1.5 top-1.5 p-2 text-gray-600 hover:text-gold">
           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -65,7 +65,7 @@ export default function MemberCard({ m, me, myRole, onClose, onReply, onAction, 
           : s.score === undefined ? <p className="text-gray-700">This member keeps their profile hidden.</p>
           : (
             <>
-              <span aria-hidden className="block h-2 overflow-hidden rounded-full bg-[#0D2F5E]">
+              <span aria-hidden className="block h-2 overflow-hidden rounded-full bg-[#08192F]">
                 <span className="block h-full rounded-full bg-[#F58A2E]" style={{ width: `${(s.score / RANK_TOP) * 100}%`, backgroundImage: "linear-gradient(90deg, #FFAE34, #F2682A)" }} />
               </span>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">

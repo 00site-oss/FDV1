@@ -127,7 +127,7 @@ function CashOut() {
           <p className="mt-2 text-[14px] text-gray-600">There are no cash-out options for your country right now. Keep earning, your points are safe.</p>
         ) : (
           <form onSubmit={submit} className="mt-3 space-y-3">
-            <div className="gl-join -mx-3 grid-cols-2 border-y border-[#A5C2DF] sm:grid-cols-3 md:-mx-4">
+            <div className="gl-join -mx-3 grid-cols-2 border-y border-[#396591] sm:grid-cols-3 md:-mx-4">
               {w.methods.map((x) => {
                 const on = x.id === methodId;
                 const out = x.kind === "giftcard" && !x.amounts.length;
