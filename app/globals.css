@@ -22,7 +22,7 @@ select option { background: #163F78; color: #F7FAFF; }
 .fd-btn-line { border: 2px solid currentColor; }
 .fd-btn-line:hover:not(:disabled) { background: #F7FAFF; border-color: #F7FAFF; color: #123A72; }
 
-/* Every page: one navy, red and gold picture that fills the whole screen. */
+/* Every page: one blue picture with orange and light blue lines that fills the whole screen. */
 .fd-app { font-size: 14px; line-height: 1.45; }
 .fd-backdrop { position: fixed; inset: 0; z-index: -1; background: #0C1630 url(/background.webp) center / cover; }
 /* Glossy blue surfaces. Steel lines, orange for money and "New". */
@@ -57,6 +57,13 @@ select option { background: #163F78; color: #F7FAFF; }
 a.gl-glass, button.gl-glass { transition: filter .15s; }
 a.gl-glass:hover, button.gl-glass:hover { filter: brightness(1.13); }
 .gl-title { border: 1px solid #A5C2DF; background: linear-gradient(180deg, #4A7099 0%, #2A5688 48%, #1F4A7E 52%, #235489 100%); box-shadow: inset 0 0 0 2px rgba(17,47,92,.55), inset 0 0 0 3px rgba(165,194,223,.3); text-shadow: 0 1px 2px rgba(5,18,44,.6); }
+/* Phone menu */
+.gl-tab { background: linear-gradient(180deg, #3578B8 0%, #28639F 50%, #1D5292 52%, #184382 100%); box-shadow: inset 0 1px 0 #A5D4F2, inset 1px 0 0 rgba(150,195,235,.35); text-shadow: 0 1px 2px rgba(5,18,44,.6); }
+.gl-tab-on { background: linear-gradient(180deg, #4FA0D6 0%, #348ACB 50%, #2380C6 52%, #1E9BD7 100%); box-shadow: inset 0 4px 0 #FF9A2E, inset 0 5px 0 #FFD08A; text-shadow: 0 1px 2px rgba(5,18,44,.6); }
+/* Notifications: a double line between the rows */
+li + li > .gl-split { border-top: 1px solid rgba(9,28,64,.7); box-shadow: inset 0 1px 0 rgba(165,194,223,.4); }
+.gl-ball { border: 2px solid #A5C2DF; background: linear-gradient(180deg, #5B86B4 0%, #2F5F98 48%, #1D4A82 52%, #2A6096 100%); box-shadow: inset 0 0 0 2px rgba(17,47,92,.45), 0 2px 6px rgba(6,20,48,.35); text-shadow: 0 1px 2px rgba(5,18,44,.6); }
+.gl-beam { background: linear-gradient(90deg, #3E8FCB, #6FD0F5, #3E8FCB); }
 .gl-new { background: linear-gradient(180deg, #FFA548, #F0741C); clip-path: polygon(0 0, 100% 0, 100% 100%, 18px 100%); }
 .fd-app :is(h1, h2, h3) { font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; }
 .fd-app :is(a, button):focus-visible { outline-offset: -3px; }

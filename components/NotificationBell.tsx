@@ -4,12 +4,14 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/client";
 import { timeAgo } from "@/lib/format";
+import GlossIcon from "./GlossIcon";
 import { useAuth } from "./providers/AuthProvider";
 import { openSupport } from "./chat/dock";
 
 type Item = { id: string; kind: string; amount: number; text: string; at: string; unread: boolean };
 
-const n = (x: number) => Math.floor(Math.abs(x)).toLocaleString();
+const n = (x: number) => (Math.floor(Math.abs(x) * 100) / 100).toLocaleString(); // small rank extras can be half a point
+const ICON: Record<string, string> = { offer: "coins", admin: "coins", rank: "badge", reversal: "back", paid: "paid", rejected: "rejected" };
 function title(i: Item) {
   switch (i.kind) {
     case "offer": return `${n(i.amount)} points added`;
@@ -82,20 +84,21 @@ export default function NotificationBell({ className }: { className: string }) {
         </span>
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-px w-[320px] max-w-full border border-line bg-pop text-[14px] text-ink shadow-[0_12px_28px_rgba(0,0,0,.45)]">
-          <h2 className="border-b border-line px-4 py-2.5 text-[14px]">Notifications</h2>
+        <div className="absolute right-0 top-full z-30 mt-px w-[340px] max-w-full overflow-hidden rounded-[10px] border-2 gl-line gl-dock text-[14px] text-ink shadow-[0_12px_28px_rgba(0,0,0,.45)]">
+          <h2 className="gl-cell-on px-4 py-3 text-[16px]">Notifications{items.some((i) => i.unread) && <span className="relative -top-2 ml-1.5 inline-block h-2 w-2 rounded-full bg-[#FF9A2E]" />}</h2>
           {items.length === 0 ? (
             <p className="px-4 py-5 text-gray-700">Nothing yet. Points, cash-outs and support replies will show here.</p>
           ) : (
-            <ul className="fd-scroll max-h-[320px] divide-y divide-line overflow-y-auto">
+            <ul className="fd-scroll max-h-[360px] overflow-y-auto">
               {items.map((i) => (
                 <li key={i.id}>
-                  <button type="button" onClick={() => go(i)} className={`block w-full px-4 py-2.5 text-left transition-colors hover:bg-panel-on ${i.unread ? "bg-gray-100" : ""}`}>
-                    <span className="flex items-baseline justify-between gap-3">
-                      <b className="font-semibold">{title(i)}</b>
+                  <button type="button" onClick={() => go(i)} className={`gl-split block w-full px-4 py-3 text-left transition-colors hover:bg-white/10 ${i.unread ? "bg-white/10" : ""}`}>
+                    <span className="flex items-center gap-2">
+                      <GlossIcon name={ICON[i.kind] ?? "chat"} className="h-[20px] w-[20px]" />
+                      <b className="min-w-0 flex-1 font-semibold leading-snug">{title(i)}</b>
                       <span className="shrink-0 text-[12px] text-gray-500">{timeAgo(i.at)}</span>
                     </span>
-                    {i.text && <span className="line-clamp-2 break-words text-[13px] text-gray-600">{i.text}</span>}
+                    {i.text && <span className="line-clamp-2 break-words mt-0.5 text-[13px] text-gray-600">{i.text}</span>}
                   </button>
                 </li>
               ))}

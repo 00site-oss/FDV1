@@ -67,7 +67,7 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
   };
 
   return (
-    <div className={`fd-app min-h-screen pb-[64px] md:px-5 md:py-7 ${guest ? "" : admin ? "md:max-[1220px]:pr-12" : "md:max-[1020px]:pr-12"}`}>
+    <div className={`fd-app min-h-screen pb-[67px] md:px-5 md:py-7 ${guest ? "" : admin ? "md:max-[1220px]:pr-12" : "md:max-[1020px]:pr-12"}`}>
       <div className="fd-backdrop" aria-hidden />
       <div className={`mx-auto flex flex-col ${admin ? "max-w-[1120px]" : "max-w-[920px]"}`}>
         <header className={`gl-bar gl-line sticky top-0 z-30 flex h-[52px] border-b-2 md:rounded-t-[10px] ${admin ? "md:rounded-b-[4px]" : ""}`}>

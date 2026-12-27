@@ -7,7 +7,7 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // Glossy blue panels with steel lines over the navy picture. Orange for actions, money and links.
+      // Glossy blue panels with steel lines over the background picture. Orange for actions, money and links.
       colors: {
         bg: "#0C1630", // behind everything
         deep: "rgba(9,34,74,.5)", // inputs, opened settings
