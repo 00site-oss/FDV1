@@ -51,7 +51,7 @@ export default function Offerwalls({ act, tick }: SectionProps) {
         </form>
       )}
       {walls && walls.some(live) && !walls.some((w) => live(w) && !w.min_tier) && (
-        <p role="alert" className="mb-3 text-[14px] text-[#FFC76B]">New members have no rank, so they can&apos;t open any partner or earn now. Set at least one to Everyone.</p>
+        <p role="alert" className="mb-3 text-[14px] text-warn">New members have no rank, so they can&apos;t open any partner or earn now. Set at least one to Everyone.</p>
       )}
       {!walls ? <Loading /> : (
         <ul className={list}>
@@ -104,7 +104,7 @@ export default function Offerwalls({ act, tick }: SectionProps) {
                     <button type="button" className={btn2} aria-expanded={open === w.id} onClick={() => setOpen(open === w.id ? null : w.id)}>{open === w.id ? "Close" : "Settings"}</button>
                   </div>
                   {(noSecret || !w.app_id) && (
-                    <p className="w-full text-[13px] text-[#FFC76B]">
+                    <p className="w-full text-[13px] text-warn">
                       {noSecret ? "Secret key missing: points from this partner are refused until you add it in Settings." : "App id missing: add it in Settings."}
                     </p>
                   )}
@@ -125,7 +125,7 @@ function WallLogo({ w }: { w: Wall }) {
     <span className="flex h-9 w-[116px] items-center">
       {w.logo && broken !== w.logo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={w.logo} alt="" onError={() => setBroken(w.logo)} className="max-h-[28px] max-w-full object-contain object-left" style={w.logo_dark ? { filter: "invert(1) hue-rotate(180deg)" } : undefined} />
+        <span className="flex h-9 max-w-full items-center rounded-lg bg-navy px-2.5"><img src={w.logo} alt="" onError={() => setBroken(w.logo)} className="max-h-6 max-w-full object-contain" style={w.logo_dark ? { filter: "invert(1) hue-rotate(180deg)" } : undefined} /></span>
       ) : <span className="text-[13px] text-gray-500">No logo</span>}
     </span>
   );
@@ -165,12 +165,12 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
   });
 
   return (
-    <div className={`space-y-5 border-t ${HAIR} bg-deep px-4 py-4`}>
+    <div className={`space-y-5 border-t ${HAIR} bg-soft px-4 py-4`}>
       <div>
         <p className="font-semibold">Postback URL</p>
         <p className="mt-0.5 text-[13px] text-gray-600">Paste this in the {w.name} dashboard, and set its currency to 1,000 points per $1.</p>
         <div className="mt-2 flex items-start gap-2">
-          <code className={`min-w-0 flex-1 break-all rounded-[2px] border ${HAIR} bg-deep px-3 py-2 text-[13px]`}>{postback}</code>
+          <code className={`min-w-0 flex-1 break-all rounded-lg border ${HAIR} bg-soft px-3 py-2 text-[13px]`}>{postback}</code>
           <button type="button" className={btn2} onClick={() => navigator.clipboard?.writeText(postback)}>Copy</button>
         </div>
       </div>
@@ -207,7 +207,7 @@ function WallForm({ w, act }: { w: Wall; act: Act }) {
       </Group>
 
       <details open={!w.iframe_url} className={`border-t ${HAIR} pt-4`}>
-        <summary className="cursor-pointer font-semibold hover:text-gold">Technical settings</summary>
+        <summary className="cursor-pointer font-semibold hover:text-link">Technical settings</summary>
         <div className="mt-4 space-y-5">
           <Group title="Wall link">
             <div className="sm:col-span-2">{field("iframe_url", "Link members open", "Use {user_id}, {app_id}, {username}, {email} and {sig}.")}</div>

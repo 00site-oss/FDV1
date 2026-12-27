@@ -44,9 +44,9 @@ function Body({ p }: { p: Profile }) {
   const since = p.user.created_at ? new Date(p.user.created_at).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : null;
 
   return (
-    <div className="-m-3 md:-m-4">
-      <section className="flex items-center gap-3 px-3 py-3 md:gap-4 md:px-4">
-        <div aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center gl-orange rounded-[2px] border border-[#0B1521] font-head text-[25px] font-bold">{initial}</div>
+    <div className="space-y-5">
+      <section className="flex items-center gap-4 fd-card px-5 py-5 md:px-[26px]">
+        <div aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center fd-ava text-[26px]">{initial}</div>
         <div className="min-w-0">
           <h2 className="break-words text-[20px] leading-tight">{name}</h2>
           <p className="mt-0.5 break-all text-[14px] text-gray-700">{p.user.email}</p>
@@ -61,7 +61,7 @@ function Body({ p }: { p: Profile }) {
 
       <RankCard rank={p.rank} perks={p.perks} walls={p.walls} claim={p.claim} />
 
-      <div className="border-b border-[#396591]/70 bg-deep">
+      <div className="fd-card">
         <dl className="divide-y divide-line">
           <Row k="Points earned" v={pts(p.earned)} />
           <Row k="Surveys and offers completed" v={p.stats.completed.toLocaleString()} />
@@ -72,7 +72,7 @@ function Body({ p }: { p: Profile }) {
 
       <MemberRecords />
 
-      <button type="button" onClick={async () => { await logout(); router.push("/index.cgi"); }} className="fd-btn-line m-3 w-[calc(100%-24px)] py-2 text-[15px] md:hidden">Log out</button>
+      <button type="button" onClick={async () => { await logout(); router.push("/index.cgi"); }} className="fd-btn2 w-full py-2.5 md:hidden">Log out</button>
     </div>
   );
 }
@@ -87,11 +87,11 @@ function HideProfile({ start }: { start: boolean }) {
     try { await api("/api/profile", { method: "PATCH", body: { hidden: v } }); } catch (e) { setOn(!v); setErr((e as Error).message); }
   };
   return (
-    <div className="flex items-center justify-between gap-4 border-t-2 border-seam/70 px-3 py-2 md:px-4">
+    <div className="flex items-center justify-between gap-4 border-t border-line px-5 py-3.5 md:px-[26px]">
       <div>
         <p className="font-semibold">Hide my profile</p>
         <p className="text-[13px] text-gray-600">The LIVE line shows only the first letter of your name, and other members can&apos;t open your stats in chat. Your name still shows next to your own chat messages.</p>
-        {err && <p role="alert" className="text-[13px] text-[#FFB3BA]">{err}</p>}
+        {err && <p role="alert" className="text-[13px] text-bad">{err}</p>}
       </div>
       <Switch on={on} name="Hide my profile" onChange={change} />
     </div>
@@ -99,7 +99,7 @@ function HideProfile({ start }: { start: boolean }) {
 }
 
 const Row = ({ k, v }: { k: string; v: string }) => (
-  <div className="flex items-baseline justify-between gap-4 px-3 py-1.5 md:px-4">
+  <div className="flex items-baseline justify-between gap-4 px-5 py-3 md:px-[26px]">
     <dt className="text-gray-700">{k}</dt>
     <dd className="font-semibold tabular-nums">{v}</dd>
   </div>
@@ -109,7 +109,7 @@ function Skeleton() {
   return (
     <div className="space-y-4" aria-label="Loading">
       {[56, 250, 130].map((h, i) => (
-        <div key={i} className={"animate-pulse rounded-[2px] bg-panel-dark"} style={{ height: h }} />
+        <div key={i} className={"animate-pulse fd-card"} style={{ height: h }} />
       ))}
     </div>
   );

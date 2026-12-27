@@ -7,15 +7,7 @@ import "./globals.css";
 import ChatDock from "@/components/chat/ChatDock";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 
-// PT Sans, like the menus of older workshop software: bold for headings, buttons and the menu.
-const head = localFont({ src: "./fonts/pt-sans-700.woff2", weight: "100 900", display: "swap", variable: "--font-head" });
-const text = localFont({
-  src: [
-    { path: "./fonts/pt-sans-400.woff2", weight: "100 500" },
-    { path: "./fonts/pt-sans-700.woff2", weight: "600 900" },
-  ],
-  display: "swap", variable: "--font-text",
-});
+const font = localFont({ src: "./fonts/instrument-sans.woff2", weight: "400 700", display: "swap", variable: "--font" });
 
 const TITLE = "FlyDollar – Get Paid for Surveys & Offers";
 const DESCRIPTION = "Take surveys and complete offers to earn points. 1,000 points = $1. Free to join, no credit card needed.";
@@ -31,11 +23,11 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export const viewport: Viewport = { themeColor: "#34373C" };
+export const viewport: Viewport = { themeColor: "#152347" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${head.variable} ${text.variable}`}>
+    <html lang="en" className={`${font.variable}`}>
       <head>
         <CopyLock />
         <script dangerouslySetInnerHTML={{ __html: guardScript }} />

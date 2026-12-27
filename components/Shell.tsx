@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePath } from "./usePath";
@@ -9,120 +9,123 @@ import BottomNav from "./BottomNav";
 import Footer from "./Footer";
 import Logo from "./Logo";
 import NavIcon from "./NavIcon";
-import NavTabs from "./NavTabs";
 import NotificationBell from "./NotificationBell";
 import { COMPLETION_MIN, COMPLETION_WARN } from "@/lib/rank";
-import { openSupport } from "./chat/dock";
+import { openSupport, toggleDock, useDock } from "./chat/dock";
 import { useAuth } from "./providers/AuthProvider";
 import { GUEST_NAV, isActive, userNav } from "./nav";
 
-const PUBLIC_NAV = GUEST_NAV.filter((n) => !n.href.includes("?"));
-// a button in the header row
-const cell = "gl-tool flex items-center justify-center";
-const EDGE = "gl-line md:border-x-2"; // the sides of the page frame
+const PUBLIC_NAV = GUEST_NAV.filter((n) => !n.href.includes("?") && n.icon !== "home"); // the logo leads home
+const tool = "flex h-10 w-10 items-center justify-center rounded-lg text-navy-text transition-colors hover:bg-navy-2 hover:text-white";
+
+type Props = {
+  title?: string; // heading on the navy top of the page
+  sub?: React.ReactNode; // one line under it
+  back?: React.ReactNode; // link above it
+  hero?: React.ReactNode; // homepage: what stands on the navy top instead of a title
+  side?: React.ReactNode; // admin: menu down the left side
+  children: React.ReactNode;
+};
 
 /**
- * Log in and Sign up as two icons on one stepped line. The first press shows the word to the right of the icon,
- * the next one opens the page. With the keyboard the word shows on focus.
+ * Frame for every page of the site: a navy header with the logo, menu, notifications, log out and balance, the LIVE line,
+ * a navy top with the page's title, the page itself as white cards that start on the navy, and a navy footer. On phones the menu
+ * is at the bottom of the screen. The chat is separate (chat/ChatDock). Admins have no LIVE line and footer and their own menu (`side`).
  */
-function GuestButtons() {
-  const pathname = usePath();
-  const [open, setOpen] = useState<string | null>(null);
-  useEffect(() => setOpen(`${pathname}.cgi`), [pathname]); // on the page itself its word stays visible
-  return (
-    <div className="flex items-center px-3 md:px-4">
-      {[["/login.cgi", "Log in", "login", "border-x-2 border-t-2"], ["/signup.cgi", "Sign up", "signup", "border-b-2 border-r-2"]].map(([href, label, icon, line]) => {
-        const on = open === href;
-        return (
-          <Link
-            key={href} href={href} aria-label={label} title={label} aria-current={isActive(href, pathname) ? "page" : undefined}
-            onClick={(e) => { if (!on) { e.preventDefault(); setOpen(href); } }}
-            onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setOpen(href); }}
-            className={`flex h-[36px] items-center gl-line px-3 font-head text-[13px] font-semibold uppercase tracking-[.02em] transition-colors hover:text-gold ${line} ${on ? "text-gold" : ""}`}
-          >
-            <NavIcon name={icon} className="h-[21px] w-[21px] shrink-0" />
-            <span aria-hidden className={`overflow-hidden whitespace-nowrap transition-[max-width,padding] duration-200 motion-reduce:transition-none ${on ? "max-w-[80px] pl-2" : "max-w-0"}`}>{label}</span>
-          </Link>
-        );
-      })}
-    </div>
-  );
-}
-
-/**
- * Frame for every page of the site: a bar with the logo, notifications, log out and balance, the LIVE line, then the menu down the
- * left side with the page beside it, and the footer. One column in the middle, as tall as the screen. On phones the menu moves to
- * the bottom of the screen. The chat is separate (chat/ChatDock). Admins have no LIVE line and footer and their own menu (`side`).
- * `below` adds more to the page of the homepage.
- */
-export default function Shell({ children, below, side }: { children: React.ReactNode; below?: React.ReactNode; side?: React.ReactNode }) {
-  const pathname = usePath();
+export default function Shell({ title, sub, back, hero, side, children }: Props) {
+  const path = usePath();
   const router = useRouter();
-  const { user, points, logout, gameOpen, banned, flag, completion } = useAuth();
+  const chat = useDock().open;
+  const { user, loading, points, logout, gameOpen, banned, flag, completion } = useAuth();
   const admin = user?.role === "admin";
-  const guest = !user;
   const member = user?.role === "user";
-  const nav = guest ? PUBLIC_NAV : userNav(gameOpen);
-  const out = async () => {
-    await logout();
-    router.push("/index.cgi");
-  };
+  const nav = admin ? [] : member ? userNav(gameOpen) : PUBLIC_NAV;
+  const wrap = `mx-auto w-full px-4 md:px-7 ${side ? "max-w-[1240px]" : "max-w-[1080px]"} ${user ? "md:max-[1190px]:pr-14" : ""}`; // room for the chat tab
+  const item = (on: boolean) => `flex items-center whitespace-nowrap px-2 lg:px-3 text-[15px] font-semibold transition-colors ${on ? "text-white shadow-[inset_0_-3px_0_#DB1B33]" : "text-navy-text hover:text-white"}`;
 
   return (
-    <div className={`fd-app min-h-screen pb-[55px] md:px-5 md:pb-0 ${guest ? "" : admin ? "md:max-[1220px]:pr-12" : "md:max-[1060px]:pr-12"}`}>
-      <div className="fd-backdrop" aria-hidden />
-      <div className={`mx-auto flex flex-col md:min-h-screen ${admin ? "max-w-[1120px]" : "max-w-[960px]"}`}>
-        {/* on computers the bar, the LIVE line and the menu stay put while the page scrolls; on phones the bar does */}
-        <div className="max-md:contents md:sticky md:top-0 md:z-30">
-          <header className="gl-bar gl-line sticky top-0 z-30 flex h-[48px] border-b-2 md:h-[52px] md:border-x-2">
-            <Link href={guest ? "/index.cgi" : admin ? "/admin.cgi" : "/home.cgi"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4">
-              <Logo className="w-[104px] min-[400px]:w-[128px] lg:w-[140px]" />
+    <div className="flex min-h-screen flex-col max-md:pb-[58px]">
+      {/* on computers the header and the LIVE line stay put while the page scrolls; on phones the header does */}
+      <div className="max-md:contents md:sticky md:top-0 md:z-30">
+        <header className="sticky top-0 z-30 bg-navy text-white">
+          <div className={`relative flex h-[56px] items-stretch gap-1 md:h-[64px] ${wrap}`}>
+            <Link href={!user ? "/index.cgi" : admin ? "/admin.cgi" : "/home.cgi"} aria-label="FlyDollar home" className="flex shrink-0 items-center pr-3 max-md:mr-auto lg:pr-6">
+              <Logo className="w-[112px] min-[400px]:w-[128px] md:w-[142px]" />
             </Link>
-            <div className="flex divide-x-2 divide-[#365270]/70 gl-line border-l-2">
-              {member && <NotificationBell className={`${cell} w-11 md:w-12`} />}
-              {guest ? (
-                <GuestButtons />
-              ) : (
-                <button type="button" onClick={out} title="Log out" aria-label="Log out" className={`${cell} w-11 md:w-12`}><NavIcon name="logout" className="h-[21px] w-[21px]" /></button>
-              )}
-              {member && (
-                <Link href="/wallet.cgi" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap gl-money px-3 font-head text-[16px] font-bold md:px-4">
-                  {Math.floor(points).toLocaleString()} <span className="text-[13px] font-semibold">pts</span>
-                </Link>
-              )}
-            </div>
-          </header>
-          {!admin && <ActivityLog />}
-        </div>
+            <nav aria-label="Main" className="mr-auto hidden min-w-0 md:flex">
+              {nav.map((it, i) => {
+                const on = isActive(it.href, path);
+                return (
+                  <React.Fragment key={it.href}>
+                    <Link href={it.href} aria-current={on ? "page" : undefined} className={item(on)}>{it.label}</Link>
+                    {member && i === 1 && <button type="button" onClick={toggleDock} aria-expanded={chat} className={item(false)}>Chat</button>}
+                  </React.Fragment>
+                );
+              })}
+            </nav>
+            {user ? (
+              <div className="flex items-center gap-1">
+                {member && <NotificationBell className={tool} />}
+                <button type="button" onClick={async () => { await logout(); router.push("/index.cgi"); }} title="Log out" aria-label="Log out" className={tool}><NavIcon name="logout" /></button>
+                {member && (
+                  <Link href="/wallet.cgi" title="Your points" className="ml-1 whitespace-nowrap rounded-lg bg-white px-3 py-1.5 text-[16px] font-bold tabular-nums text-ink transition-colors hover:bg-gray-100">
+                    {Math.floor(points).toLocaleString()} <span className="text-[13px] font-semibold text-gray-600">pts</span>
+                  </Link>
+                )}
+              </div>
+            ) : !loading && (
+              <div className="flex items-center gap-2">
+                {path !== "/login" && <Link href="/login.cgi" className="px-2.5 py-2 font-bold hover:underline">Log in</Link>}
+                {path !== "/" && path !== "/signup" && <Link href="/signup.cgi" className="fd-btn px-4 py-2">Sign up</Link>}
+              </div>
+            )}
+          </div>
+        </header>
+        {!admin && !hero && <ActivityLog wrap={wrap} />}
+      </div>
 
-        {banned && (
-          <div role="alert" className="bg-[#FFD9DD] px-4 py-3 text-[#5A0A16] md:px-5">
+      {banned && (
+        <div role="alert" className="bg-[#FBE3E6] py-3 text-bad">
+          <p className={wrap}>
             <b>Your account is suspended.</b>{" "}
             {flag === "vpn" ? "We noticed a VPN or proxy when you logged in. " : flag === "household" ? "Another account already uses your home internet connection. " : ""}
             You can&apos;t earn, chat or cash out. If this is a mistake,{" "}
             <button type="button" onClick={openSupport} className="font-semibold underline">write to Support</button>.
-          </div>
-        )}
-
-        {member && !banned && completion <= COMPLETION_WARN && (
-          <div role="alert" className={`gl-line border-b-2 px-4 py-2.5 text-[14px] md:border-x-2 md:px-5 ${completion < COMPLETION_MIN ? "bg-[#5A1020]" : "bg-[#3A2C0C]"}`}>
-            <b className={completion < COMPLETION_MIN ? "text-[#FFB3BC]" : "text-gold"}>Your Completion rate is {completion}%.</b>{" "}
+          </p>
+        </div>
+      )}
+      {member && !banned && completion <= COMPLETION_WARN && (
+        <div role="alert" className={`py-2.5 text-[14px] ${completion < COMPLETION_MIN ? "bg-[#FBE3E6] text-bad" : "bg-[#FFF1D2] text-warn"}`}>
+          <p className={wrap}>
+            <b>Your Completion rate is {completion}%.</b>{" "}
             {completion < COMPLETION_MIN ? `It is below ${COMPLETION_MIN}%, so your account can be deactivated.` : `Below ${COMPLETION_MIN}% your account can be deactivated.`}{" "}
             Stay in the offerwall until you&apos;re credited to raise it.
-          </div>
-        )}
+          </p>
+        </div>
+      )}
 
-        <div className={`flex flex-1 ${EDGE}`}>
-          <div className="gl-foot gl-line hidden w-[190px] shrink-0 border-r-2 md:block">
-            <nav aria-label="Main" className={`no-scrollbar sticky overflow-y-auto ${admin ? "top-[52px] max-h-[calc(100dvh-52px)]" : "top-[98px] max-h-[calc(100dvh-98px)]"}`}>{side ?? <NavTabs items={nav} />}</nav>
-          </div>
-          <div className={`min-w-0 flex-1 ${member ? "gl-page" : "gl-see"}`}>
-            <main className="p-3 md:p-4">{children}</main>
-            {below}
+      {(hero || title) && (
+        <div className="bg-navy pb-[84px] text-white">
+          <div className={wrap}>
+            {hero ?? (
+              <div className="pt-6 md:pt-8">
+                {back}
+                <h1 className="break-words text-[27px] leading-tight md:text-[32px]">{title}</h1>
+                {sub && <p className="mt-1 max-w-[70ch] text-navy-text md:text-[16px]">{sub}</p>}
+              </div>
+            )}
           </div>
         </div>
-        {!admin && <div className={`gl-foot border-t-2 max-md:border-b-2 ${EDGE}`}><Footer payouts={!below} /></div>}
+      )}
+      <div className={`relative flex-1 pb-10 ${hero || title ? "-mt-[60px]" : "pt-5"} ${wrap}`}>
+        {side ? (
+          <div className="gap-6 md:grid md:grid-cols-[200px_minmax(0,1fr)]">
+            <nav aria-label="Main" className="no-scrollbar sticky top-[84px] hidden max-h-[calc(100dvh-104px)] self-start overflow-y-auto fd-card p-2 md:block">{side}</nav>
+            <main className="min-w-0">{children}</main>
+          </div>
+        ) : <main>{children}</main>}
       </div>
+      {!admin && <Footer wrap={wrap} payouts={!hero} />}
       <BottomNav />
     </div>
   );

@@ -29,14 +29,14 @@ export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; pe
   const now = RANKS[rank.tier - 1];
   const next = RANKS.find((r) => rank.score < r.at);
   return (
-    <section aria-label="Your rank" className="gl-card !border-x-0 px-3 py-3 md:px-4">
+    <section aria-label="Your rank" className="fd-card px-5 py-5 md:px-[26px]">
       <div className="flex items-center gap-3">
-        <Medal solid color={now?.color ?? "#7F98BB"} className="h-9 w-9" />
+        <Medal solid color={now?.color ?? "#8894AD"} className="h-9 w-9" />
         <div className="min-w-0 flex-1">
-          <h2 className="text-[17px] leading-tight">{now ? `${now.name} rank` : "No rank yet"}</h2>
+          <h2 className="text-[20px] leading-tight">{now ? `${now.name} rank` : "No rank yet"}</h2>
           <p className="text-[13px] text-gray-600">{next ? `${next.at - rank.score} more to ${next.name}` : "You reached the top rank"}</p>
         </div>
-        <p className="gl-orange rounded-[2px] px-2.5 py-1 font-head text-[19px] font-bold tabular-nums">{rank.score}<span className="text-[14px] font-semibold"> / {RANK_TOP}</span></p>
+        <p className="rounded-lg bg-navy px-3 py-1 text-[19px] text-white font-bold tabular-nums">{rank.score}<span className="text-[14px] font-semibold"> / {RANK_TOP}</span></p>
       </div>
 
       <RankBar score={rank.score} />
@@ -48,8 +48,8 @@ export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; pe
         <div>
           <dt className="flex items-baseline justify-between gap-3 text-[13px] text-gray-700">Missing rate<span className="tabular-nums text-gray-600">{rank.missing.rate ? `-${rank.missing.rate}` : 0} pts</span></dt>
           <dd>
-            <span className="font-head text-[20px] font-bold tabular-nums">{rank.missing.rate}%</span>
-            <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-[#08192F]"><span className="block h-full rounded-full bg-[#F0616B]" style={{ width: `${rank.missing.days ? (Math.min(rank.missing.rate, rank.missing.days) / rank.missing.days) * 100 : 0}%` }} /></span>
+            <span className="text-[20px] font-bold tabular-nums">{rank.missing.rate}%</span>
+            <span aria-hidden className="mt-1 block h-1.5 overflow-hidden rounded-full bg-gray-200"><span className="block h-full rounded-full bg-red" style={{ width: `${rank.missing.days ? (Math.min(rank.missing.rate, rank.missing.days) / rank.missing.days) * 100 : 0}%` }} /></span>
             <span className="mt-1.5 block text-[12px] leading-snug text-gray-600">+1% for each day without a credited offer. {rank.missing.days ? `Active ${rank.missing.active} of ${rank.missing.days} days.` : "Counts from tomorrow."}</span>
           </dd>
         </div>
@@ -102,8 +102,8 @@ const RateRow = ({ name, r, hint }: { name: string; r: Rate; hint: string }) => 
   <div>
     <dt className="flex items-baseline justify-between gap-3 text-[13px] text-gray-700">{name}<span className="tabular-nums text-gray-600">{r.points} / {r.max} pts</span></dt>
     <dd>
-      <span className="font-head text-[20px] font-bold tabular-nums">{r.rate}%</span>
-      <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-[#08192F]"><span className={`block h-full rounded-full ${r.max === RANK_MAX.quality ? "bg-gold-note" : "bg-[#43B7EA]"}`} style={{ width: `${(r.points / r.max) * 100}%` }} /></span>
+      <span className="text-[20px] font-bold tabular-nums">{r.rate}%</span>
+      <span aria-hidden className="mt-1 block h-1.5 overflow-hidden rounded-full bg-gray-200"><span className={`block h-full rounded-full ${r.max === RANK_MAX.quality ? "bg-[#F0A32A]" : "bg-link"}`} style={{ width: `${(r.points / r.max) * 100}%` }} /></span>
       <span className="mt-1.5 block text-[12px] leading-snug text-gray-600">{hint}</span>
     </dd>
   </div>

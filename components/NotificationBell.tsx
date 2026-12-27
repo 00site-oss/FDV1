@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/client";
 import { timeAgo } from "@/lib/format";
-import GlossIcon from "./GlossIcon";
+import NavIcon from "./NavIcon";
 import { useAuth } from "./providers/AuthProvider";
 import { openSupport } from "./chat/dock";
 
@@ -76,29 +76,29 @@ export default function NotificationBell({ className }: { className: string }) {
   };
 
   return (
-    <div ref={box} className="flex">
+    <div ref={box} className="flex items-center">
       <button type="button" onClick={toggle} aria-expanded={open} aria-label={unread ? `Notifications, ${unread} new` : "Notifications"} className={className}>
         <span className="relative">
-          <svg viewBox="0 0 24 24" aria-hidden className="h-[23px] w-[23px]" fill="url(#bell)"><defs><linearGradient id="bell" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#FFE08A" /><stop offset="1" stopColor="#F59A1B" /></linearGradient></defs><path d="M12 2a2 2 0 0 0-2 2v.6A6.5 6.5 0 0 0 5.5 11v5L3.5 18v1h17v-1l-2-2v-5A6.5 6.5 0 0 0 14 4.6V4a2 2 0 0 0-2-2zM9.5 20a2.5 2.5 0 0 0 5 0z" /></svg>
-          {unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[#34383D] bg-[#FF3B52] box-content" />}
+          <NavIcon name="bell" />
+          {unread > 0 && <span className="absolute -right-0.5 -top-0.5 box-content h-2.5 w-2.5 rounded-full border-2 border-navy bg-red" />}
         </span>
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-px w-[340px] max-w-full overflow-hidden gl-win text-[14px] text-ink ">
-          <h2 className="gl-title flex text-[16px]"><span className="gl-head px-4 py-2">Notifications{items.some((i) => i.unread) && <span className="relative -top-1.5 ml-1.5 inline-block h-2 w-2 rounded-full bg-[#FF9A2E]" />}</span></h2>
+        <div className="absolute right-3 top-full z-30 mt-1 w-[360px] max-w-[calc(100%-24px)] overflow-hidden fd-win text-[14px] text-ink md:right-7">
+          <h2 className="border-b border-line px-4 py-3 text-[16px]">Notifications</h2>
           {items.length === 0 ? (
             <p className="px-4 py-5 text-gray-700">Nothing yet. Points, cash-outs and support replies will show here.</p>
           ) : (
-            <ul className="fd-scroll max-h-[360px] overflow-y-auto">
+            <ul className="max-h-[380px] divide-y divide-line overflow-y-auto">
               {items.map((i) => (
                 <li key={i.id}>
-                  <button type="button" onClick={() => go(i)} className={`gl-split block w-full px-4 py-2.5 text-left transition-colors hover:bg-white/10 ${i.unread ? "bg-white/10" : ""}`}>
+                  <button type="button" onClick={() => go(i)} className={`block w-full px-4 py-3 text-left transition-colors hover:bg-soft ${i.unread ? "bg-[#EDF2FF]" : ""}`}>
                     <span className="flex items-center gap-2">
-                      <GlossIcon name={ICON[i.kind] ?? "chat"} className="h-[20px] w-[20px]" />
+                      <span className={i.kind === "rejected" || i.kind === "reversal" ? "text-bad" : i.kind === "support" ? "text-link" : "text-good"}><NavIcon name={ICON[i.kind] ?? "chat"} className="h-5 w-5" /></span>
                       <b className="min-w-0 flex-1 font-semibold leading-snug">{title(i)}</b>
                       <span className="shrink-0 text-[12px] text-gray-500">{timeAgo(i.at)}</span>
                     </span>
-                    {i.text && <span className="line-clamp-2 break-words mt-0.5 text-[13px] text-gray-600">{i.text}</span>}
+                    {i.text && <span className="line-clamp-2 break-words mt-0.5 pl-7 text-[13px] text-gray-600">{i.text}</span>}
                   </button>
                 </li>
               ))}
