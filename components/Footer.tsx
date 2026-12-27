@@ -18,17 +18,17 @@ export default function Footer({ payouts = true }: { payouts?: boolean }) {
   // tiles in a row on phones, picked so the last row is full where possible
   const cols = methods.length % 3 !== 0 && methods.length % 2 === 0 ? "grid-cols-2" : "grid-cols-3";
   return (
-    <footer className="text-[13px] text-gray-600">
+    <footer className="text-[13px] text-gray-800">
       {methods.length > 0 && (
-        <section aria-label="Cash-out options" className="border-b border-line px-4 py-4 md:flex md:items-center md:gap-5 md:px-6">
-          <h2 className="shrink-0 font-sans text-[13px] font-normal text-gray-600 max-md:mb-2.5 max-md:text-center">Cash out with</h2>
+        <section aria-label="Cash-out options" className="gl-line border-b-2 px-4 py-4 md:flex md:items-center md:gap-5 md:px-6">
+          <h2 className="shrink-0 font-sans !text-[14px] !font-semibold max-md:mb-2.5 max-md:text-center">Cash out with</h2>
           <div className={`grid gap-2 md:flex md:flex-wrap ${cols}`}>
             {methods.map((m) => (
               <Link
                 key={m.id}
                 href={user ? `/wallet?option=${m.id}` : "/signup"}
                 title={`${m.name}, from ${m.from.toLocaleString()} points`}
-                className="flex h-11 min-w-0 items-center justify-center overflow-hidden rounded-[8px] border border-line bg-[#070B18]/90 px-2 transition-colors hover:border-field hover:bg-panel-on md:w-[124px]"
+                className="flex h-11 min-w-0 items-center justify-center overflow-hidden rounded-[8px] gl-glass px-2 md:w-[130px]"
               >
                 <PayoutBadge name={m.name} logo={m.logo} className="!h-auto !w-auto max-w-full !gap-1.5 !border-0 !bg-transparent !px-0 [&_.font-bold]:!text-[13px] [&_img]:!max-h-[22px] [&_img]:max-w-full [&_[aria-hidden]]:!h-[22px] [&_[aria-hidden]]:!w-[22px]" />
               </Link>
@@ -42,7 +42,7 @@ export default function Footer({ payouts = true }: { payouts?: boolean }) {
         <nav aria-label="Legal" className="flex items-center gap-x-5">
           <LegalLinks className="py-1 hover:text-ink hover:underline" />
         </nav>
-        <span className="text-gray-500">&copy; {new Date().getFullYear()} FlyDollar</span>
+        <span>&copy; {new Date().getFullYear()} FlyDollar</span>
       </div>
     </footer>
   );
