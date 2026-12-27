@@ -127,7 +127,7 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
           </div>
         )}
 
-        <div className={`${EDGE} md:mt-3 md:rounded-t-[10px] md:border-t-2 ${pathname === "/home" ? "gl-page" : "bg-panel"} ${admin ? "md:rounded-b-[10px] md:border-b-2" : ""}`}>
+        <div className={`${EDGE} md:mt-3 md:rounded-t-[10px] md:border-t-2 ${member ? "gl-page" : "gl-see"} ${admin ? "md:rounded-b-[10px] md:border-b-2" : ""}`}>
           <main className="p-4 md:min-h-[380px] md:p-6">{children}</main>
           {below}
         </div>
