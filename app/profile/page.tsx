@@ -72,7 +72,7 @@ function Body({ p }: { p: Profile }) {
 
       <MemberRecords />
 
-      <button type="button" onClick={async () => { await logout(); router.push("/"); }} className="fd-btn-line m-3 w-[calc(100%-24px)] py-2 text-[15px] md:hidden">Log out</button>
+      <button type="button" onClick={async () => { await logout(); router.push("/index.cgi"); }} className="fd-btn-line m-3 w-[calc(100%-24px)] py-2 text-[15px] md:hidden">Log out</button>
     </div>
   );
 }

@@ -52,7 +52,7 @@ export default function WallPage() {
   }, [slug, opened, refresh]);
 
   return (
-    <AppShell title={w?.name ?? "Offerwall"} backHref="/home" backLabel="Back to Earn" onBack={() => { back.current = true; }}>
+    <AppShell title={w?.name ?? "Offerwall"} backHref="/home.cgi" backLabel="Back to Earn" onBack={() => { back.current = true; }}>
       {err && <p className="bg-red-500/15 px-5 py-4 text-[14px] text-[#FFB3BA]">{err}</p>}
       {w && (
         <>

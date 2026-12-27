@@ -54,7 +54,7 @@ function Step({ n, id, title, text, items, empty }: { n: number; id: string; tit
       {!items ? <div aria-label="Loading" className="mt-2 h-[140px] animate-pulse rounded-[2px] bg-white/10" /> : !items.length ? <p className="mt-2 flex-1 gl-glass px-3 py-4 md:-mr-px text-gray-800">{empty}</p> : (
         <ul className="mt-2 flex-1 divide-y divide-[#396591]/35 gl-glass p-1 md:-mr-px text-left">
           {items.map((x) => (
-            <li key={x.key}><Link href="/signup" className="flex min-h-[48px] items-center gap-2.5 px-2.5 py-1.5 transition-colors hover:bg-white/10 md:max-[1000px]:flex-wrap md:max-[1000px]:gap-y-0.5">{x.row}</Link></li>
+            <li key={x.key}><Link href="/signup.cgi" className="flex min-h-[48px] items-center gap-2.5 px-2.5 py-1.5 transition-colors hover:bg-white/10 md:max-[1000px]:flex-wrap md:max-[1000px]:gap-y-0.5">{x.row}</Link></li>
           ))}
         </ul>
       )}
@@ -82,8 +82,8 @@ function Intro() {
           <p className="mt-1 [text-wrap:balance] text-gray-800 md:text-[15px]">Surveys, apps, games and quick tasks. Since 2026.</p>
         </div>
       </div>
-      <Way act="Complete" what="offers and surveys" href="/signup" />
-      <Way act="Redeem" what="for rewards" href="/#rewards" />
+      <Way act="Complete" what="offers and surveys" href="/signup.cgi" />
+      <Way act="Redeem" what="for rewards" href="/index.cgi#rewards" />
     </div>
   );
 }
@@ -93,7 +93,7 @@ export default function Landing() {
   const router = useRouter();
   const { user, loading } = useAuth();
   useEffect(() => {
-    if (!loading && user) router.replace(user.role === "admin" ? "/admin" : "/home");
+    if (!loading && user) router.replace(user.role === "admin" ? "/admin.cgi" : "/home.cgi");
   }, [loading, user, router]);
   const stats = useStats();
   const min = (stats?.minCashout ?? 1000).toLocaleString();

@@ -32,9 +32,9 @@ export default function AppShell({
   // Route guard: signed-out → login; admins and users stay in their own area.
   React.useEffect(() => {
     if (loading) return;
-    if (!user) router.replace("/");
-    else if (admin && user.role !== "admin") router.replace("/home");
-    else if (!admin && user.role === "admin") router.replace("/admin");
+    if (!user) router.replace("/index.cgi");
+    else if (admin && user.role !== "admin") router.replace("/home.cgi");
+    else if (!admin && user.role === "admin") router.replace("/admin.cgi");
   }, [loading, user, admin, router]);
 
   if (loading || !user || (admin ? user.role !== "admin" : user.role === "admin")) {

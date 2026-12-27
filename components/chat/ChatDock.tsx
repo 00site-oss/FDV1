@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePath } from "@/components/usePath";
 import NavIcon from "@/components/NavIcon";
 import { useAuth } from "@/components/providers/AuthProvider";
 import ChatPanel from "./ChatPanel";
@@ -15,7 +15,7 @@ import { closeDock, setDock, toggleDock, useDock } from "./dock";
 export default function ChatDock() {
   const { user } = useAuth();
   const { open, pinned, side } = useDock();
-  const pathname = usePathname();
+  const pathname = usePath();
   const [used, setUsed] = useState(false); // nothing is loaded until it's opened the first time
   const leave = useRef<ReturnType<typeof setTimeout>>();
 

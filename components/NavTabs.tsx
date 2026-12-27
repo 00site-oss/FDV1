@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePath } from "@/components/usePath";
 import { useAuth } from "./providers/AuthProvider";
 import GlossIcon from "./GlossIcon";
 import { closeDock, toggleDock, useDock } from "./chat/dock";
@@ -19,7 +19,7 @@ export const SideInside = ({ icon, label }: { icon: string; label: string }) => 
 
 /** The menu: a column of buttons down the left side on computers, tabs at the bottom of the screen on phones. */
 export default function NavTabs({ items, phone = false }: { items: NavItem[]; phone?: boolean }) {
-  const pathname = usePathname();
+  const pathname = usePath();
   const { user } = useAuth();
   const chat = useDock().open;
   const look = (on: boolean) => (phone ? `flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 pb-1 pt-1.5 font-head text-[12px] text-white ${on ? "gl-tab-on" : "gl-tab"}` : sideLook(on));

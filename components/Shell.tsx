@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { usePath } from "./usePath";
 import ActivityLog from "./ActivityLog";
 import BottomNav from "./BottomNav";
 import Footer from "./Footer";
@@ -13,7 +14,7 @@ import NotificationBell from "./NotificationBell";
 import { COMPLETION_MIN, COMPLETION_WARN } from "@/lib/rank";
 import { openSupport } from "./chat/dock";
 import { useAuth } from "./providers/AuthProvider";
-import { GUEST_NAV, userNav } from "./nav";
+import { GUEST_NAV, isActive, userNav } from "./nav";
 
 const PUBLIC_NAV = GUEST_NAV.filter((n) => !n.href.includes("?"));
 // a button in the header row
@@ -25,16 +26,16 @@ const EDGE = "gl-line md:border-x-2"; // the sides of the page frame
  * the next one opens the page. With the keyboard the word shows on focus.
  */
 function GuestButtons() {
-  const pathname = usePathname();
+  const pathname = usePath();
   const [open, setOpen] = useState<string | null>(null);
-  useEffect(() => setOpen(pathname), [pathname]); // on the page itself its word stays visible
+  useEffect(() => setOpen(`${pathname}.cgi`), [pathname]); // on the page itself its word stays visible
   return (
     <div className="flex items-center px-3 md:px-4">
-      {[["/login", "Log in", "login", "border-x-2 border-t-2"], ["/signup", "Sign up", "signup", "border-b-2 border-r-2"]].map(([href, label, icon, line]) => {
+      {[["/login.cgi", "Log in", "login", "border-x-2 border-t-2"], ["/signup.cgi", "Sign up", "signup", "border-b-2 border-r-2"]].map(([href, label, icon, line]) => {
         const on = open === href;
         return (
           <Link
-            key={href} href={href} aria-label={label} title={label} aria-current={pathname === href ? "page" : undefined}
+            key={href} href={href} aria-label={label} title={label} aria-current={isActive(href, pathname) ? "page" : undefined}
             onClick={(e) => { if (!on) { e.preventDefault(); setOpen(href); } }}
             onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setOpen(href); }}
             className={`flex h-[36px] items-center gl-line px-3 font-head text-[13px] font-semibold uppercase tracking-[.02em] transition-colors hover:text-gold ${line} ${on ? "text-gold" : ""}`}
@@ -55,7 +56,7 @@ function GuestButtons() {
  * `below` adds more to the page of the homepage.
  */
 export default function Shell({ children, below, side }: { children: React.ReactNode; below?: React.ReactNode; side?: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePath();
   const router = useRouter();
   const { user, points, logout, gameOpen, banned, flag, completion } = useAuth();
   const admin = user?.role === "admin";
@@ -64,7 +65,7 @@ export default function Shell({ children, below, side }: { children: React.React
   const nav = guest ? PUBLIC_NAV : userNav(gameOpen);
   const out = async () => {
     await logout();
-    router.push("/");
+    router.push("/index.cgi");
   };
 
   return (
@@ -74,7 +75,7 @@ export default function Shell({ children, below, side }: { children: React.React
         {/* on computers the bar, the LIVE line and the menu stay put while the page scrolls; on phones the bar does */}
         <div className="max-md:contents md:sticky md:top-0 md:z-30">
           <header className="gl-bar gl-line sticky top-0 z-30 flex h-[48px] border-b-2 md:h-[52px] md:border-x-2">
-            <Link href={guest ? "/" : admin ? "/admin" : "/home"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4">
+            <Link href={guest ? "/index.cgi" : admin ? "/admin.cgi" : "/home.cgi"} aria-label="FlyDollar home" className="flex min-w-0 flex-1 items-center px-3 min-[400px]:px-4">
               <Logo className="w-[104px] min-[400px]:w-[128px] lg:w-[140px]" />
             </Link>
             <div className="flex divide-x-2 divide-[#365270]/70 gl-line border-l-2">
@@ -85,7 +86,7 @@ export default function Shell({ children, below, side }: { children: React.React
                 <button type="button" onClick={out} title="Log out" aria-label="Log out" className={`${cell} w-11 md:w-12`}><NavIcon name="logout" className="h-[21px] w-[21px]" /></button>
               )}
               {member && (
-                <Link href="/wallet" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap gl-money px-3 font-head text-[16px] font-bold md:px-4">
+                <Link href="/wallet.cgi" title="Your points" className="flex items-center gap-1.5 whitespace-nowrap gl-money px-3 font-head text-[16px] font-bold md:px-4">
                   {Math.floor(points).toLocaleString()} <span className="text-[13px] font-semibold">pts</span>
                 </Link>
               )}

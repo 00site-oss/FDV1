@@ -323,7 +323,7 @@ function Locked({ score }: { score: number }) {
         <span className="block h-full rounded-full bg-gold-note" style={{ width: `${Math.min(100, Math.round((score / need.at) * 100))}%` }} />
       </span>
       <p className="mt-2 text-[14px] text-gray-700">You have {score} of {need.at} rank points. Get credited for offers to reach {need.name}.</p>
-      <Link href="/profile" className="fd-btn mt-4 px-5 py-2 text-[14px]">See your rank</Link>
+      <Link href="/profile.cgi" className="fd-btn mt-4 px-5 py-2 text-[14px]">See your rank</Link>
     </div>
   );
 }

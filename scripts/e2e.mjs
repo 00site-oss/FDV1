@@ -558,6 +558,14 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   const gp = client(); ok(await gp("/api/auth/signup", { email: `gp${run}@t.co`, password: "secret1" }), "signup gamer");
   assert.equal((await gp("/api/game")).status, 404, "game doesn't exist for users without credits");
   const page = await fetch(`${BASE}/game`, { headers: { cookie: "" } });
+  // every page's address ends in .cgi, the plain one leads there, postbacks keep their address
+  for (const [from, to] of [["/", "/index.cgi"], ["/terms", "/terms.cgi"], ["/signup?to=offers", "/signup.cgi?to=offers"], ["/earn/cpx", "/earn/cpx.cgi"]]) {
+    const r = await fetch(BASE + from, { redirect: "manual" });
+    assert.equal(r.status, 307, `${from} redirects`);
+    assert.equal(new URL(r.headers.get("location"), BASE).href, BASE + to, `${from} leads to ${to}`);
+    assert.equal((await fetch(BASE + to, { redirect: "manual" })).status, 200, `${to} opens`);
+  }
+  assert.equal((await fetch(BASE + "/nothing.cgi")).status, 404, "an unknown .cgi page is a 404");
   assert.equal(page.status, 404, "/game page is a 404 when signed out");
   assert.equal((await gp("/game")).status, 404, "/game page is a 404 without credits");
   let g;

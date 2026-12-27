@@ -11,7 +11,7 @@ export default function NotFound() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/mark.svg" alt="" className="w-[96px]" />
         <p className="mt-4 text-gray-700">This page doesn&apos;t exist or isn&apos;t available.</p>
-        <Link href="/" className="fd-btn mt-5 inline-block px-6 py-2.5 text-[15px]">Go to FlyDollar</Link>
+        <Link href="/index.cgi" className="fd-btn mt-5 inline-block px-6 py-2.5 text-[15px]">Go to FlyDollar</Link>
       </div>
     </Shell>
   );

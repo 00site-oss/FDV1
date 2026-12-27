@@ -11,7 +11,7 @@ and cash out. **1,000 points = $1.**
 2. In Vercel → Project → Settings → Environment Variables add
    `DATABASE_URL`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (see `.env.example`).
 3. Redeploy. All tables are created automatically on the first request and the admin account is created.
-4. Sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` → you land on `/admin`.
+4. Sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` → you land on `/admin.cgi`.
 
 Local dev: copy `.env.example` to `.env.local`, then `npm install && npm run dev`.
 
@@ -86,10 +86,10 @@ stock; redeeming takes the points, hands over the oldest free code of that amoun
 
 ## Admin
 
-`/admin` has a side menu (a drop-down on phones): **Members** (Cash-outs, Support, Users, Ranks), **Earnings** (Offerwalls,
+`/admin.cgi` has a side menu (a drop-down on phones): **Members** (Cash-outs, Support, Users, Ranks), **Earnings** (Offerwalls,
 Conversions, Postback log) and **Set-up** (Payout options, Bonus codes, Game). Each section is a file in
 `components/admin`; shared buttons, switches and lists are in `components/admin/ui.tsx`. The open section is in the
-address (`/admin#users`). Admins can also delete chat messages by pressing the name in the chat.
+address (`/admin.cgi#users`). Admins can also delete chat messages by pressing the name in the chat.
 
 ## Automatic LTC cash-outs (not in use)
 
@@ -148,6 +148,12 @@ log out and balance, the LIVE activity line, the page, and a footer with the cas
 ## Tests
 
 `BASE=http://localhost:3000 node scripts/e2e.mjs` (admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`).
+
+## Addresses
+
+Every page's address ends in `.cgi` (`/index.cgi`, `/home.cgi`, `/wallet.cgi`, `/earn/timewall.cgi`), like older websites. It is only
+the address: `next.config.mjs` maps them to the normal pages and sends the plain addresses there. Link to pages with `.cgi`,
+and add a new page to `PAGES` in that file. `/api/…` has no `.cgi`, so postback links given to partners stay the same.
 
 ## Look
 

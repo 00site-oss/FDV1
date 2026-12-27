@@ -72,7 +72,7 @@ export default function NotificationBell({ className }: { className: string }) {
   const go = (i: Item) => {
     setOpen(false);
     if (i.kind === "support") openSupport();
-    else router.push("/profile"); // cash-out requests and the points history
+    else router.push("/profile.cgi"); // cash-out requests and the points history
   };
 
   return (

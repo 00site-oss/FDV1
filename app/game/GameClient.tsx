@@ -142,7 +142,7 @@ export default function GameClient() {
                   <p className="mt-3 text-[14px] text-gray-700">
                     That was your last credit. The game is hidden until you get more FlyDollar Credits.
                   </p>
-                  <Link href="/wallet" className="fd-btn mt-3 inline-block px-5 py-2 text-[15px]">Get more credits</Link>
+                  <Link href="/wallet.cgi" className="fd-btn mt-3 inline-block px-5 py-2 text-[15px]">Get more credits</Link>
                 </>
               )}
             </div>
@@ -155,7 +155,7 @@ export default function GameClient() {
             <div>
               <p className="text-[17px] font-bold">The game is locked</p>
               <p className="mt-2 text-[14px] text-gray-700">{g.reason}</p>
-              <Link href="/wallet" className="fd-btn mt-3 inline-block px-5 py-2 text-[15px]">Get FlyDollar Credits</Link>
+              <Link href="/wallet.cgi" className="fd-btn mt-3 inline-block px-5 py-2 text-[15px]">Get FlyDollar Credits</Link>
             </div>
           )}
         </div>
