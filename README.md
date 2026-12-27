@@ -165,7 +165,7 @@ Its link always goes to the real site, which then names the site it was pressed 
 Copying is made hard in three places: `middleware.ts` answers website copying programs with an error (pages only, never `/api`),
 the script in `lib/copyError.ts` at the top of every page replaces a saved copy or a copy on another address with an error, and
 `components/CopyGuard.tsx` shows an error window when a visitor tries to save a page, open its code or copy a lot of it. To add a
-program, extend `COPIERS`.
+program, extend `COPIERS`. A production build opens only on the real address: for a local one, build with `LOCAL_TEST=1`.
 
 ## Look
 

@@ -96,7 +96,7 @@ export default function Landing() {
     if (!loading && user) router.replace(user.role === "admin" ? "/admin.cgi" : "/home.cgi");
   }, [loading, user, router]);
   const stats = useStats();
-  const min = (stats?.minCashout ?? 1000).toLocaleString();
+  const min = (stats?.minCashout ?? 1000).toLocaleString("en-US");
 
   return (
     <Shell

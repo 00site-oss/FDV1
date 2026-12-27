@@ -1,9 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { lockStyle } from "@/lib/copyError";
 import Dialog from "./Dialog";
 import { useAuth } from "./providers/AuthProvider";
 import { usePath } from "./usePath";
+
+/**
+ * The lock from lib/copyError.ts. Only the page sent by the server has it: when the browser draws the page again (it does that
+ * when a text comes out differently, such as "1.000" for "1,000") the lock must not come back on the real site.
+ */
+export const CopyLock = () => <style id="fd-lock" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: typeof window === "undefined" ? lockStyle : "" }} />;
 
 const MAX = 300; // characters that can be copied at once: enough for a code, an address or a chat message
 const FREE = "input,textarea,select,a,code,[contenteditable]"; // the normal right-click menu stays here
