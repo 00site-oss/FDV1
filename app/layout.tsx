@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import CopyGuard from "@/components/CopyGuard";
+import CopyGuard, { CopyLock } from "@/components/CopyGuard";
 import { guardScript } from "@/lib/copyError";
 import { SITE_URL } from "@/lib/site";
 import localFont from "next/font/local";
@@ -36,7 +36,10 @@ export const viewport: Viewport = { themeColor: "#34373C" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${head.variable} ${text.variable}`}>
-      <head><script dangerouslySetInnerHTML={{ __html: guardScript }} /></head>
+      <head>
+        <CopyLock />
+        <script dangerouslySetInnerHTML={{ __html: guardScript }} />
+      </head>
       <body>
         <AuthProvider>{children}<ChatDock /><CopyGuard /></AuthProvider>
       </body>

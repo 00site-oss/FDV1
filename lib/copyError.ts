@@ -7,9 +7,16 @@ export const errorPage = (title: string, text: string) => `<title>${title}</titl
 export const COPIERS = /httrack|wget|curl\/|sitesucker|webcop(y|ier)|cyotek|teleport|webzip|offline ?explorer|webreaper|website ?(downloader|extractor|ripper)|web ?(downloader|ripper|stripper|sucker)|sitesnagger|getleft|saveweb|scrapy|python-(requests|urllib)|monolith/i;
 
 /**
- * Small script at the very top of every page. On a saved copy (a file) or on someone else's address it writes the error
- * page and cuts off the rest, so nothing of the site shows and nobody can log in there. It runs without any other file.
- * Allowed: our address, our previews (vercel.app), test machines and Google Translate.
+ * Two things at the very top of every page, so nobody can use or log in on a copy (a saved file, a copying app, someone else's address):
+ * - `lockStyle` hides the page and shows an error text. It stays that way when a copying tool throws the scripts out.
+ * - `guardScript` opens the lock on our own address. Anywhere else it writes the error page and cuts off the rest.
+ * The lock is switched off without changing the page, so a saved page is always locked.
+ * Our own test builds need LOCAL_TEST=1 to open on this machine; previews on vercel.app open by themselves.
  */
-const domains = [...new Set([SITE_HOST.replace(/^www\./, ""), "fdollar.site", "vercel.app", "localhost", "translate.goog"])];
-export const guardScript = `(function(){var h=location.hostname.toLowerCase(),d=${JSON.stringify(domains)};if(/^https?:$/.test(location.protocol)&&(/^(127|10|192\\.168)\\./.test(h)||d.some(function(x){return h===x||h.slice(-x.length-1)==="."+x})))return;var w=/^https?:$/.test(location.protocol)?h.replace(/[^a-z0-9.-]/g,""):"a saved file";document.write(${JSON.stringify(errorPage("Error 403: this is not FlyDollar", "You are looking at a copy (<b>%w</b>). It was stopped. Don't log in or type your password here."))}.replace("%w",w)+"<plaintext hidden>")})()`.replace(/<(?=\/?script)/gi, "\\x3C");
+const own = [...new Set([SITE_HOST.replace(/^www\./, ""), "fdollar.site", "translate.goog"])];
+if (process.env.VERCEL_ENV === "preview") own.push("vercel.app");
+if (process.env.NODE_ENV !== "production" || process.env.LOCAL_TEST === "1") own.push("localhost", "127.0.0.1");
+
+export const lockStyle = `body>*{display:none!important}body::before{content:"Error 403: this is not FlyDollar. This page is a copy, or scripts are switched off in your browser. The real site: ${SITE_HOST}";display:block;max-width:560px;margin:12vh auto;padding:0 20px;font:20px/1.5 Tahoma,Verdana,sans-serif;color:#E6ECF6}html,body{background:#0C131C!important}`;
+
+export const guardScript = `(function(){var l=document.getElementById("fd-lock");if(l){l.disabled=true;if(l.sheet)l.sheet.disabled=true}var h=location.hostname.toLowerCase(),web=/^https?:$/.test(location.protocol);if(web&&${JSON.stringify(own)}.some(function(x){return h===x||h.slice(-x.length-1)==="."+x}))return;var w=web&&h!=="localhost"?h.replace(/[^a-z0-9.-]/g,""):"a saved file";document.write(${JSON.stringify(errorPage("Error 403: this is not FlyDollar", "You are looking at a copy (<b>%w</b>). It was stopped. Don't log in or type your password here."))}.replace("%w",w)+"<plaintext hidden>")})()`.replace(/<(?=\/?script)/gi, "\\x3C");
