@@ -327,6 +327,17 @@ assert.equal((await a("/api/me")).points, 0);
   info = await k("/api/bonus"); assert.ok(info.codes.some((c) => c.code === pc) && !info.codes.some((c) => c.code === hid), "early codes, only the marked ones");
   ok(await k("/api/bonus", { code: pc }), "Gold redeems");
   assert.ok(!(await k("/api/bonus")).codes.some((c) => c.code === pc), "gone once used");
+  // offerwalls from a certain rank
+  const cw = (await admin("/api/admin/offerwalls")).offerwalls.find((w) => w.slug === "cpx").id, tier = (t) => admin(`/api/admin/offerwalls/${cw}`, { min_tier: t }, "PATCH");
+  for (const bad of [4, -1, 1.5, "2", null]) assert.equal((await tier(bad)).status, 400, `min_tier ${bad}`);
+  const seen = async (c) => (await c("/api/offerwalls")).offerwalls.find((w) => w.slug === "cpx");
+  ok(await tier(2), "from Gold");
+  assert.deepEqual([(await seen(low)).locked, (await seen(k)).locked, (await seen(low)).min_tier], [true, false, 2]);
+  assert.equal((await low("/api/offerwalls/cpx")).status, 403, "too low"); ok(await k("/api/offerwalls/cpx"), "Gold opens it");
+  assert.ok((await low("/api/profile")).walls.some((w) => w.min_tier === 2));
+  const LOW = (await low("/api/me")).user.id; await pb("cpx", cpxp(LOW, `lw-${run}`, 5)); assert.equal((await low("/api/me")).points, 5, "finished offers are still paid");
+  ok(await tier(3), "from Platinum"); assert.equal((await k("/api/offerwalls/cpx")).status, 403, "Gold too low");
+  ok(await tier(0), "everyone"); ok(await low("/api/offerwalls/cpx"), "opens"); assert.equal((await seen(low)).locked, false);
   // free Sunday points
   const isSunday = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", weekday: "short" }).format(new Date()) === "Sun";
   p0 = await pts(); assert.deepEqual((await prof()).claim, { points: 70, open: isSunday, claimed: false });

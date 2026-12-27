@@ -31,6 +31,9 @@ Change the numbers in `lib/rewards.ts`.
 Each network is **On**, **Disabled** (stays on the Earn page with a faded logo and can't be opened; offers members
 already finished are still paid if it was on) or **Hidden**.
 
+A network can also be opened from a certain rank only (`min_tier`): members below it see the card with "From Gold rank".
+Offers they already finished are still paid. Keep at least one open to everyone, or new members can't earn a rank.
+
 Each network is a row of settings (Admin → Offerwalls → Settings), so new networks can be added without code:
 
 - **Wall link** users open, with `{user_id}`, `{app_id}`, `{username}`, `{email}` and an optional signed `{sig}`.

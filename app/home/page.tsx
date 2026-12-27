@@ -32,11 +32,12 @@ export default function EarnPage() {
         <div aria-label="Loading" className="h-[260px] animate-pulse rounded-[12px] bg-deep" />
       ) : (
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3">
-          {sorted.filter((w) => !w.paused).map((w) => <EarnTile key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
+          {sorted.filter((w) => !w.paused && !w.locked).map((w) => <EarnTile key={w.slug} w={w} href={`/earn/${w.slug}`} />)}
           {game && (
             <EarnTile w={{ slug: "game", name: "FlyDollar Credits game", category: "bonus", logo: "/credits-logo.png", is_new: credits > 0 }} href="/game" caption="Play the game" />
           )}
           <BonusCode disabled={banned} />
+          {sorted.filter((w) => !w.paused && w.locked).map((w) => <EarnTile key={w.slug} w={w} />)}
           {sorted.filter((w) => w.paused).map((w) => <EarnTile key={w.slug} w={w} />)}
         </div>
       )}

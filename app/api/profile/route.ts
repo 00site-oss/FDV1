@@ -1,5 +1,5 @@
 import { route } from "@/lib/api";
-import { one } from "@/lib/db";
+import { one, query } from "@/lib/db";
 import { rankOf } from "@/lib/rank";
 import { perks, rankCounts, sundayClaim } from "@/lib/rankPerks";
 import { wallet } from "@/lib/rewards";
@@ -24,6 +24,7 @@ export const GET = route(async (_req, _ctx, user) => {
     user: { ...user, created_at: since?.created_at ?? null },
     rank,
     perks: p,
+    walls: await query("SELECT name, min_tier FROM offerwalls WHERE enabled AND NOT paused AND app_id <> '' AND min_tier > 0 ORDER BY sort, id"),
     claim: await sundayClaim(user.id, rank.tier, p),
     ...w,
     stats: { completed: stats?.completed ?? 0, cashedOut: stats?.cashed_out ?? 0 },

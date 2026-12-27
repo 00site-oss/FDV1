@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
-import RankCard, { type Claim } from "@/components/RankCard";
+import RankCard, { type Claim, type RankWall } from "@/components/RankCard";
 import type { Perks, Rank } from "@/lib/rank";
 import MemberRecords from "@/components/MemberRecords";
 import Flag, { countryName } from "@/components/Flag";
@@ -14,6 +14,7 @@ type Profile = {
   user: { name: string | null; email: string; created_at: string | null; country: string };
   rank: Rank;
   perks: Perks;
+  walls: RankWall[];
   claim: Claim;
   earned: number;
   stats: { completed: number; cashedOut: number };
@@ -56,7 +57,7 @@ function Body({ p }: { p: Profile }) {
         </div>
       </section>
 
-      <RankCard rank={p.rank} perks={p.perks} claim={p.claim} />
+      <RankCard rank={p.rank} perks={p.perks} walls={p.walls} claim={p.claim} />
 
       <dl className="divide-y divide-line border-y border-line">
         <Row k="Points earned" v={pts(p.earned)} />

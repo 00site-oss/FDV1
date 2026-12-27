@@ -16,7 +16,7 @@ const SECTIONS: LegalSection[] = [
     "If a partner reverses a survey or offer, for example because of false answers or fraud, we take those points back. This can make your balance negative.",
   ] },
   { title: "Ranks", body: [
-    "Your Profile shows your rank and what each rank gets, such as extra points on credited offers. Ranks go up and down with your activity: credited offers, staying in an offerwall until you are credited, chargebacks, and days without a credited offer.",
+    "Your Profile shows your rank and what each rank gets, such as extra points on credited offers or more offerwalls. Ranks go up and down with your activity: credited offers, staying in an offerwall until you are credited, chargebacks, and days without a credited offer.",
     "If a partner reverses an offer, the extra points you got for it are taken back too. We can change the ranks and their benefits. Changes don't affect points you already have.",
   ] },
   { title: "What points are", body: [

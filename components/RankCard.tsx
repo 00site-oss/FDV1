@@ -9,10 +9,14 @@ import { CHAT_TIER, RANKS, RANK_TOP, type Perks, type Rank, type Rate } from "@/
 
 export type Claim = { points: number; open: boolean; claimed: boolean };
 
+/** An offerwall that needs a rank. */
+export type RankWall = { name: string; min_tier: number };
+
 /** What a rank (1-3) gets, in words. */
-function benefits(tier: number, p: Perks) {
+function benefits(tier: number, p: Perks, walls: RankWall[]) {
   return [
     tier >= CHAT_TIER && "Use the chat",
+    ...walls.filter((w) => tier >= w.min_tier).map((w) => `Open ${w.name}`),
     p.bonus[tier - 1] > 0 && `+${p.bonus[tier - 1]}% points on every credited offer`,
     p.codes_from > 0 && tier >= p.codes_from && "Redeem bonus codes",
     tier >= p.preview_from && tier >= p.codes_from && "See new bonus codes early",
@@ -21,7 +25,7 @@ function benefits(tier: number, p: Perks) {
 }
 
 /** On Profile: the member's rank, a progress bar with a checkpoint for each rank, the rates behind it and the benefits. */
-export default function RankCard({ rank, perks, claim }: { rank: Rank; perks: Perks; claim: Claim }) {
+export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; perks: Perks; walls: RankWall[]; claim: Claim }) {
   const now = RANKS[rank.tier - 1];
   const next = RANKS.find((r) => rank.score < r.at);
   return (
@@ -55,7 +59,7 @@ export default function RankCard({ rank, perks, claim }: { rank: Rank; perks: Pe
 
       <div className="mt-4 grid gap-x-6 gap-y-4 border-t border-line pt-4 md:grid-cols-3">
         {RANKS.map((r, i) => {
-          const items = benefits(i + 1, perks);
+          const items = benefits(i + 1, perks, walls);
           return (
             <div key={r.name}>
               <h3 className="text-[14px]" style={{ color: r.color }}>{r.name}{rank.tier === i + 1 && <span className="ml-2 font-sans text-[12px] font-normal text-gray-600">Your rank</span>}</h3>
