@@ -97,7 +97,7 @@ function AuthFields({ mode }: { mode: Mode }) {
   };
 
   const label = "block font-semibold";
-  const field = "mt-1 h-11 w-full border border-field bg-deep px-3 text-[16px] font-normal text-ink outline-none focus:border-gold md:text-[14px]";
+  const field = "gl-field mt-1 h-12 w-full px-3 text-[16px] font-normal outline-none md:text-[15px]";
 
   return (
     <>
@@ -124,7 +124,7 @@ function AuthFields({ mode }: { mode: Mode }) {
               onChange={(e) => setPassword(e.target.value)}
               className={`${field} pr-16`}
             />
-            <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute bottom-0 right-0 h-11 px-3 text-[13px] font-semibold text-brand-400 hover:underline" aria-label={showPw ? "Hide password" : "Show password"}>
+            <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute bottom-0 right-0 h-12 px-3.5 text-[13px] font-semibold text-[#0F5F94] hover:underline" aria-label={showPw ? "Hide password" : "Show password"}>
               {showPw ? "Hide" : "Show"}
             </button>
           </div>
@@ -136,7 +136,7 @@ function AuthFields({ mode }: { mode: Mode }) {
           </p>
         )}
         {wait && <p role="status" className="bg-amber-300/10 px-3 py-2 text-amber-300">You didn&apos;t pass the welcome quiz. You can sign up again in {wait}.</p>}
-        {error && !quiz && <p role="alert" className="bg-red-500/15 px-3 py-2 text-red-300">{error}</p>}
+        {error && !quiz && <p role="alert" className="rounded-[6px] bg-[#7A1526]/70 px-3 py-2 text-[#FFD5DA]">{error}</p>}
         <button type="submit" disabled={busy || !!wait} className="fd-btn w-full py-3 text-[15px] disabled:opacity-60">
           {wait ? `Locked for ${wait}` : busy ? "Please wait…" : mode === "login" ? "Log in" : "Create your free account"}
         </button>

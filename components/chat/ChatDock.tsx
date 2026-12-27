@@ -34,9 +34,9 @@ export default function ChatDock() {
   if (!user) return null;
   const member = user.role === "user"; // the admin answers members in Admin → Support
   const shown = member ? side : "chat";
-  const tab = (on: boolean) => `-mb-px border-b-2 py-2.5 font-head text-[14px] font-bold transition-colors ${on ? "border-brand-500 text-ink" : "border-transparent text-gray-600 hover:text-ink"}`;
+  const tab = (on: boolean) => `px-3 py-3 font-head text-[14px] font-bold transition-colors ${on ? "gl-cell-on text-white" : "text-gray-700 hover:text-white"}`;
   const tabs = member ? (
-    <div className="flex flex-1 gap-4">
+    <div className="-ml-3 flex flex-1">
       <button type="button" aria-pressed={shown === "chat"} onClick={() => setDock({ side: "chat" })} className={tab(shown === "chat")}>Chat</button>
       <button type="button" aria-pressed={shown === "support"} onClick={() => setDock({ side: "support" })} className={tab(shown === "support")}>Support</button>
     </div>
@@ -55,7 +55,7 @@ export default function ChatDock() {
     >
       <button
         type="button" onClick={toggleDock} aria-expanded={open} aria-label="Chat"
-        className={`hidden flex-col items-center gap-2 rounded-l-[8px] border-2 border-r-0 border-seam px-2 py-3 font-head text-[13px] font-semibold transition-colors md:flex ${open ? "bg-[#2A4076]" : "bg-[#0A1430] hover:bg-panel-on"}`}
+        className="hidden flex-col items-center gap-2 rounded-l-[8px] border-2 border-r-0 border-[#C9D8EA] px-2 py-3 font-head text-[13px] font-semibold gl-orange transition-[filter] hover:brightness-110 md:flex"
       >
         <NavIcon name="chat" className="h-[18px] w-[18px]" />
         <span className="[writing-mode:vertical-rl]">Chat</span>
@@ -64,7 +64,7 @@ export default function ChatDock() {
         <section
           aria-label={member ? "Chat and support" : "Chat"}
           onPointerDown={() => { clearTimeout(leave.current); setDock({ open: true, pinned: true }); }}
-          className="flex h-full w-screen flex-col border-seam bg-[#0A1328] text-[14px] md:w-[360px] md:border-y-2 md:border-l-2"
+          className="flex h-full w-screen flex-col gl-line gl-dock text-[14px] md:w-[360px] md:rounded-l-[8px] md:border-y-2 md:border-l-2"
         >
           {used && (shown === "support"
             ? <SupportPanel key={user.id} active={open} tabs={tabs} close={close} />

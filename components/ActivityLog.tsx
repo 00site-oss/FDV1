@@ -17,7 +17,7 @@ const amount = (l: Log) =>
 const what = (l: Log) =>
   l.type === "chargeback" ? `${l.what} chargeback` : l.type === "cashout" ? `${l.what} ${l.pending ? "pending" : "cash-out"}` : l.what;
 const BIG = 500; // points from here on show in light blue
-const TONE = { earned: "text-[#FFC27A]", cashout: "text-ink", chargeback: "text-[#FF8A96]" };
+const TONE = { earned: "text-[#FFC27A]", cashout: "text-ink", chargeback: "text-[#FFB3BA]" };
 
 /** LIVE: a slim row of cards with what's happening on the site, newest first: avatar, partner, member and amount. Scrolls sideways. Visitors see it without names. */
 export default function ActivityLog() {

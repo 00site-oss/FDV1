@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
-import { HAIR, type Act, type SectionProps } from "@/components/admin/ui";
+import { type Act, type SectionProps } from "@/components/admin/ui";
 import Offerwalls from "@/components/admin/Offerwalls";
 import CashOuts from "@/components/admin/CashOuts";
 import Support, { type Thread } from "@/components/admin/Support";
@@ -89,7 +89,7 @@ export default function AdminPage() {
   return (
     <AppShell admin>
       <div className="md:grid md:grid-cols-[160px_minmax(0,1fr)] md:gap-6">
-        <nav aria-label="Admin" className={`hidden border-r ${HAIR} pr-4 md:block`}>
+        <nav aria-label="Admin" className={`hidden border-r-2 border-seam pr-4 md:block`}>
           <div className="sticky top-[73px] space-y-5">
             {MENU.map((g) => (
               <div key={g.title}>
@@ -100,7 +100,7 @@ export default function AdminPage() {
                     type="button"
                     aria-current={s.id === id ? "page" : undefined}
                     onClick={() => open(s.id)}
-                    className={`flex w-full items-center justify-between rounded-[4px] px-2.5 py-1.5 text-left font-medium transition-colors ${s.id === id ? "bg-panel-on text-ink" : "text-gray-700 hover:text-ink"}`}
+                    className={`flex w-full items-center justify-between rounded-[6px] px-2.5 py-1.5 text-left font-medium transition-colors ${s.id === id ? "gl-cell-on text-white" : "text-gray-700 hover:text-ink"}`}
                   >
                     {s.label}
                     {!!todo[s.id] && <span className="rounded-full bg-brand-600 px-1.5 text-[12px] font-semibold leading-[18px] text-white">{todo[s.id]}</span>}

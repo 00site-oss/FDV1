@@ -139,9 +139,9 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       {/* title bar */}
-      <div className="relative flex items-center gap-2 border-b border-line px-3.5">
+      <div className="relative flex items-center gap-2 border-b gl-line gl-cell px-3">
         {tabs}
-        <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-gray-700">
+        <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-[#8FE9FF]">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
           {state ? `${state.online.toLocaleString()} online` : "…"}
         </span>
@@ -194,7 +194,7 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
           </div>
 
           {unseen > 0 && (
-            <button type="button" onClick={toBottom} className="fd-btn absolute bottom-[60px] left-1/2 -translate-x-1/2 px-4 py-1.5 text-[13px]">
+            <button type="button" onClick={toBottom} className="fd-btn absolute bottom-[68px] left-1/2 -translate-x-1/2 px-4 py-1.5 text-[13px]">
               {unseen} new
             </button>
           )}
@@ -212,12 +212,13 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
           )}
 
           {/* message box */}
-          <div className="border-t border-line">
-            {err && <p role="alert" className="px-3.5 pt-2 text-red-300">{err}</p>}
+          <div className="gl-foot border-t gl-line">
+            {err && <p role="alert" className="px-3.5 pt-2 text-[#FFB3BA]">{err}</p>}
             {!state.canPost ? (
               <p className="px-3.5 py-3 text-gray-700">{state.reason || "You can't post right now."}</p>
             ) : (
-              <form onSubmit={send} className="relative flex">
+              <form onSubmit={send} className="relative flex gap-2 p-2">
+                <div className="flex min-w-0 flex-1 overflow-hidden rounded-[8px] border border-field bg-deep">
                 <input
                   ref={input}
                   value={text}
@@ -225,12 +226,13 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
                   maxLength={300}
                   aria-label="Message"
                   placeholder="Write a message"
-                  className="h-11 min-w-0 flex-1 bg-deep pl-3.5 text-[16px] text-ink outline-none md:text-[14px]"
+                  className="h-10 min-w-0 flex-1 bg-transparent pl-3 text-[16px] text-ink outline-none md:text-[14px]"
                 />
-                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji} className="bg-deep px-2.5 text-[20px] leading-none text-gray-700 hover:text-gold">☺</button>
+                <button type="button" onClick={() => setEmoji((v) => !v)} aria-label="Emoji" aria-expanded={emoji} className="px-2.5 text-[20px] leading-none text-gray-700 hover:text-gold">☺</button>
+                </div>
                 <SendButton disabled={busy || !text.trim()} />
                 {emoji && (
-                  <div className="absolute bottom-[48px] right-1 z-20 grid w-[232px] grid-cols-6 border border-line bg-pop p-1.5">
+                  <div className="absolute bottom-[58px] right-1 z-20 grid w-[232px] grid-cols-6 border border-line bg-pop p-1.5">
                     <button
                       type="button"
                       disabled={!state.canFly}
@@ -266,47 +268,47 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
 
 /** The arrow at the end of the message box. */
 export const SendButton = ({ disabled }: { disabled: boolean }) => (
-  <button disabled={disabled} aria-label="Send" title="Send" className="flex w-11 shrink-0 items-center justify-center bg-deep text-brand-500 transition-colors hover:text-white disabled:text-gray-500">
+  <button disabled={disabled} aria-label="Send" title="Send" className="gl-cell-on flex w-[42px] shrink-0 items-center justify-center rounded-[8px] text-[#FFC27A] transition-[filter] enabled:hover:brightness-110 disabled:opacity-60">
     <svg viewBox="0 0 24 24" aria-hidden className="h-[19px] w-[19px]" fill="currentColor"><path d="M3 20.5 21.5 12 3 3.5v6.6l11 1.9-11 1.9z" /></svg>
   </button>
 );
 
 /**
- * One message on a stepped line: avatar box, rank badge on the low line, then a step up to the flag and the message.
- * The avatar and the name open the member's card.
+ * One message on a stepped line: a box with avatar and rank badge, then a step up to the flag and the message.
+ * The avatar and the name open the member's card. Hovering shows when it was written.
  */
 function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; staff: boolean; onUser: () => void; meName?: string }) {
   const pingsMe = !!meName && !mine && m.body.toLowerCase().includes(`@${meName.toLowerCase()}`);
   const owner = m.chatRole === "owner";
-  const box = "flex h-[34px] shrink-0 items-center justify-center border-[#4A629A]";
+  const rank = RANKS[m.tier - 1];
   return (
-    <div className="flex items-start" title={new Date(m.created_at).toLocaleString()}>
-      <button type="button" onClick={onUser} aria-label={`Profile of ${m.name}`} className={`${box} w-[34px] border font-head text-[15px] font-bold hover:bg-panel-on ${mine ? "bg-[#2F4A8C]" : nameColor(m.user_id)}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {owner ? <img src="/mark.svg" alt="" className="h-[15px] w-auto" /> : m.name.trim().charAt(0).toUpperCase()}
-      </button>
-      <span title={owner ? "Owner" : RANKS[m.tier - 1] ? `${RANKS[m.tier - 1].name} rank` : "No rank"} className={`${box} w-[30px] border-b text-[13px] font-semibold text-gold`}>
-        {owner ? <svg viewBox="0 0 24 24" role="img" aria-label="Owner" className="h-[14px] w-[14px]" fill="currentColor"><path d="m12 2.5 2.9 6.3 6.9.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z" /></svg> : m.tier > 0 ? <Medal color={RANKS[m.tier - 1].color} className="h-[19px] w-[19px]" /> : null}
+    <div className="group relative flex items-start">
+      <span className="flex h-[38px] shrink-0 items-center rounded-[8px] border border-[#8FAFD0] bg-white/10 p-[3px]">
+        <button type="button" onClick={onUser} aria-label={`Profile of ${m.name}`} className={`flex h-[30px] w-[32px] items-center justify-center rounded-[5px] font-head text-[15px] font-bold text-white transition-[filter] hover:brightness-110 ${owner ? "gl-ava-logo" : "gl-ava"}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {owner ? <img src="/mark.svg" alt="" className="h-[16px] w-auto" /> : m.name.trim().charAt(0).toUpperCase()}
+        </button>
+        <span title={owner ? "Owner" : rank ? `${rank.name} rank` : "No rank"} className="flex w-[30px] items-center justify-center">
+          {owner ? <svg viewBox="0 0 24 24" role="img" aria-label="Owner" className="h-[19px] w-[19px]" fill="#FFC53D" stroke="#FFF0B8" strokeWidth=".8"><path d="m12 2.5 2.9 6.3 6.9.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z" /></svg> : rank ? <Medal solid color={rank.color} className="h-[21px] w-[21px]" /> : null}
+        </span>
       </span>
-      <span className={`${box} w-[34px] border-l border-t`}><Flag code={m.country} className="h-[12px] w-[17px]" /></span>
-      <p className={`min-h-[34px] min-w-0 flex-1 break-words border-l border-t border-[#4A629A] py-[6px] pl-2.5 pr-1 leading-[1.45] ${pingsMe ? "bg-gold-note/10" : ""}`}>
-        <button type="button" onClick={onUser} className={`mr-1.5 font-bold hover:underline ${mine ? "text-ink" : owner ? "text-brand-500" : nameColor(m.user_id)}`}>{m.name}</button>
+      <span className="flex h-[38px] w-[36px] shrink-0 items-center justify-center border-t border-[#7C9FC4]/70"><Flag code={m.country} className="h-[14px] w-[20px]" /></span>
+      <p className={`min-h-[38px] min-w-0 flex-1 break-words border-l border-t border-[#7C9FC4]/70 py-[8px] pl-2.5 pr-1 leading-[1.45] ${pingsMe ? "bg-white/15" : ""}`}>
+        <button type="button" onClick={onUser} className={`mr-1.5 font-bold hover:underline ${owner ? "text-[#FFA04A]" : "text-white"}`}>{m.name}</button>
         {m.chatRole === "mod" && <span className="mr-1.5 text-[12px] font-semibold text-gold">Mod</span>}
         {staff && m.muted && <span className="mr-1.5 text-[12px] text-gray-600">(muted)</span>}
         {highlight(m.body)}
       </p>
+      <time dateTime={m.created_at} className="pointer-events-none absolute -top-2.5 right-0 z-10 rounded-[6px] border border-[#8FAFD0] bg-[#3A618F] px-2 py-0.5 text-[12px] opacity-0 transition-opacity group-hover:opacity-100">{new Date(m.created_at).toLocaleString()}</time>
     </div>
   );
 }
-
-const NAME_COLORS = ["text-[#8CC8FF]", "text-[#8FE0B8]", "text-[#D9B0FF]", "text-[#FFBE85]", "text-[#7FDCE0]", "text-[#FFADC8]", "text-[#DDD98A]"];
-export const nameColor = (id: number) => NAME_COLORS[id % NAME_COLORS.length];
 
 /** Makes @mentions stand out and draws the FlyDollar emoji. */
 function highlight(body: string) {
   return body.split(/(:fly:|@[\p{L}\p{N}_.\-]{2,40})/gu).map((part, i) =>
     part === FLY ? <FlyEmoji key={i} />
-    : part.startsWith("@") ? <span key={i} className="font-semibold text-brand-300">{part}</span> : <React.Fragment key={i}>{part}</React.Fragment>
+    : part.startsWith("@") ? <span key={i} className="font-semibold text-gold">{part}</span> : <React.Fragment key={i}>{part}</React.Fragment>
   );
 }
 
@@ -315,9 +317,9 @@ function Locked({ score }: { score: number }) {
   const need = RANKS[CHAT_TIER - 1];
   return (
     <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center px-6 py-6 text-center">
-      <Medal color={need.color} className="h-14 w-14" />
+      <Medal solid color={need.color} className="h-14 w-14" />
       <p className="mt-3 font-head text-[17px] font-bold leading-tight">Chat is for {need.name} and higher</p>
-      <span aria-hidden className="mt-4 block h-2 w-full max-w-[220px] overflow-hidden rounded-full bg-[#1B2947]">
+      <span aria-hidden className="mt-4 block h-2 w-full max-w-[220px] overflow-hidden rounded-full bg-[#0D2F5E]">
         <span className="block h-full rounded-full bg-gold-note" style={{ width: `${Math.min(100, Math.round((score / need.at) * 100))}%` }} />
       </span>
       <p className="mt-2 text-[14px] text-gray-700">You have {score} of {need.at} rank points. Get credited for offers to reach {need.name}.</p>

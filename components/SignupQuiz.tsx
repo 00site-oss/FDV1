@@ -28,13 +28,13 @@ export function QuizWindow({ quiz, note, error, busy, onFinish, onClose }: { qui
             const on = answers[q.id] === o.id;
             return (
               <label key={o.id} className={`flex min-h-[46px] cursor-pointer items-center gap-3 rounded-[6px] border px-3.5 py-2.5 leading-snug transition-colors focus-within:border-gold ${on ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
-                <input type="radio" name={q.id} checked={on} onChange={() => setAnswers({ ...answers, [q.id]: o.id })} className="h-4 w-4 shrink-0 accent-[#E8CB85]" />
+                <input type="radio" name={q.id} checked={on} onChange={() => setAnswers({ ...answers, [q.id]: o.id })} className="h-4 w-4 shrink-0 accent-[#FF8A1E]" />
                 {o.text}
               </label>
             );
           })}
         </div>
-        {error && <p role="alert" className="mt-3 text-red-300">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-[#FFB3BA]">{error}</p>}
         <div className="mt-5 flex items-center justify-between gap-3">
           <button type="button" disabled={!at || busy} onClick={() => setAt(at - 1)} className="py-2 pr-4 font-semibold text-gray-700 hover:text-ink disabled:invisible">Back</button>
           <button disabled={!answers[q.id] || busy} className="fd-btn px-7 py-2.5 text-[15px] disabled:opacity-50">{busy ? "Checking…" : last ? "Finish" : "Next"}</button>
@@ -67,7 +67,7 @@ export function QuizResultWindow({ r, passed, points = 0, need = 0, wait, onDone
             <li key={x.text} className="py-3">
               <p className="font-semibold">{x.text}</p>
               <p className={`mt-1 ${x.right ? "text-gold" : "text-ink"}`}>{x.right ? "Right: " : "Right answer: "}{x.answer}</p>
-              {!x.right && <p className="text-[13px] text-[#FF8A96]">You chose: {x.yours}</p>}
+              {!x.right && <p className="text-[13px] text-[#FFB3BA]">You chose: {x.yours}</p>}
               {x.explain && <p className="mt-1 text-[13px] text-gray-600">{x.explain}</p>}
             </li>
           ))}
