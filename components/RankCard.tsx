@@ -29,19 +29,19 @@ export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; pe
   const now = RANKS[rank.tier - 1];
   const next = RANKS.find((r) => rank.score < r.at);
   return (
-    <section aria-label="Your rank" className="rounded-[10px] gl-card p-4 md:p-5">
+    <section aria-label="Your rank" className="gl-card !border-x-0 px-3 py-3 md:px-4">
       <div className="flex items-center gap-3">
         <Medal solid color={now?.color ?? "#7F98BB"} className="h-9 w-9" />
         <div className="min-w-0 flex-1">
           <h2 className="text-[17px] leading-tight">{now ? `${now.name} rank` : "No rank yet"}</h2>
           <p className="text-[13px] text-gray-600">{next ? `${next.at - rank.score} more to ${next.name}` : "You reached the top rank"}</p>
         </div>
-        <p className="gl-orange rounded-[6px] px-2.5 py-1 font-head text-[19px] font-bold tabular-nums">{rank.score}<span className="text-[14px] font-semibold"> / {RANK_TOP}</span></p>
+        <p className="gl-orange rounded-[3px] px-2.5 py-1 font-head text-[19px] font-bold tabular-nums">{rank.score}<span className="text-[14px] font-semibold"> / {RANK_TOP}</span></p>
       </div>
 
       <RankBar score={rank.score} />
 
-      <dl className="grid gap-x-6 gap-y-4 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-x-6 gap-y-3 border-t border-line pt-3 sm:grid-cols-2 lg:grid-cols-4">
         <RateRow name="Credited rate" r={rank.credited} hint="+1% for each offer or survey you get credited for." />
         <RateRow name="Completion rate" r={rank.completion} hint="-1% when you go back before you're credited, +1% when you stay until you are." />
         <RateRow name="Quality rate" r={rank.quality} hint="-1% for each chargeback." />
@@ -57,7 +57,7 @@ export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; pe
 
       {claim.points > 0 && <SundayClaim claim={claim} />}
 
-      <div className="mt-4 grid gap-x-6 gap-y-4 border-t border-line pt-4 md:grid-cols-3">
+      <div className="mt-3 grid gap-x-6 gap-y-3 border-t border-line pt-3 md:grid-cols-3">
         {RANKS.map((r, i) => {
           const items = benefits(i + 1, perks, walls);
           return (
@@ -91,7 +91,7 @@ function SundayClaim({ claim }: { claim: Claim }) {
     }
   };
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
       <p><b className="block">{state.points.toLocaleString()} free points</b><span role="status" className="text-[13px] text-gray-600">{err || (state.claimed ? "Claimed. Come back next Sunday." : state.open ? "Ready to claim today." : "You can claim these every Sunday (US Pacific time).")}</span></p>
       <button type="button" disabled={!state.open || busy} onClick={take} className="fd-btn px-5 py-2 text-[14px] disabled:opacity-50">{state.claimed ? "Claimed" : "Claim"}</button>
     </div>

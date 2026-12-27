@@ -123,7 +123,7 @@ export default function SupportThread({ path, other, staff = false, active = tru
           {msgs.map((m) => {
             const mine = m.from_staff === staff;
             return (
-              <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end rounded-[8px] gl-ava" : "self-start rounded-[8px] border border-[#8FAFD0] bg-white/10"}`}>
+              <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end rounded-[4px] gl-ava" : "self-start rounded-[4px] border border-[#8FAFD0] bg-white/10"}`}>
                 <b className="block text-[13px]">{mine ? "You" : staff ? other : "FlyDollar support"}</b>
                 {m.body}
                 {m.file && <Attachment file={m.file} onLoad={down} />}
@@ -151,7 +151,7 @@ export default function SupportThread({ path, other, staff = false, active = tru
           value={text} onChange={(e) => write(e.target.value)} maxLength={SUPPORT_MAX}
           onPaste={(e) => { const f = e.clipboardData.files[0]; if (f) { e.preventDefault(); attach(f); } }}
           aria-label={staff ? "Your reply" : "Write to support"} placeholder={staff ? "Your reply" : "Write to support"}
-          className="h-10 min-w-0 flex-1 rounded-[8px] border border-field bg-deep px-3 text-[16px] text-ink outline-none md:text-[14px]"
+          className="h-10 min-w-0 flex-1 rounded-[4px] border border-field bg-deep px-3 text-[16px] text-ink outline-none md:text-[14px]"
         />
         <SendButton disabled={busy || (!text.trim() && !file)} />
       </form>

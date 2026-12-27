@@ -62,7 +62,7 @@ export default function GameClient() {
         <p className="mt-3 text-[14px] text-gray-700">Flip 3 squares. Match all 3 to win points.</p>
 
         {g && (
-          <div className="mt-3 inline-flex items-center gap-2 rounded-[8px] gl-money px-3 py-1 text-[15px] text-gold-ink">
+          <div className="mt-3 inline-flex items-center gap-2 rounded-[4px] gl-money px-3 py-1 text-[15px] text-gold-ink">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/credit-mark.png" alt="" className="h-5 w-5" />
             <span className="font-extrabold">{g.credits.toLocaleString()}</span>
@@ -74,7 +74,7 @@ export default function GameClient() {
         {g && g.prizes.length > 0 && (
           <div className="mx-auto mt-3 flex max-w-2xl flex-wrap justify-center gap-2">
             {g.prizes.map((p) => (
-              <div key={p.symbol} className="flex items-center gap-2 rounded-[8px] gl-box px-2.5 py-1.5">
+              <div key={p.symbol} className="flex items-center gap-2 rounded-[4px] gl-box px-2.5 py-1.5">
                 <span className="flex items-center gap-0.5">
                   <Symbol s={p.symbol} size="text-base" /><Symbol s={p.symbol} size="text-base" /><Symbol s={p.symbol} size="text-base" />
                 </span>

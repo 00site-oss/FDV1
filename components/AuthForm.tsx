@@ -24,7 +24,7 @@ function timeLeft(until: string | null, now: number) {
 export default function AuthForm({ mode }: { mode: Mode }) {
   return (
     <Shell>
-      <div className="grid items-center gap-8 md:min-h-[394px] md:grid-cols-2">
+      <div className="grid items-center gap-6 md:grid-cols-2">
         <div>
           <h1 className="text-[22px] leading-tight">{mode === "login" ? "Welcome back" : "Join free"}</h1>
           <p className="mt-1 text-gray-700">
@@ -33,7 +33,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           <AuthFields mode={mode} />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/mark.svg" alt="" className="mx-auto hidden w-[200px] md:block" />
+        <img src="/mark.svg" alt="" className="mx-auto hidden w-[160px] md:block" />
       </div>
     </Shell>
   );
@@ -97,7 +97,7 @@ function AuthFields({ mode }: { mode: Mode }) {
   };
 
   const label = "block font-semibold";
-  const field = "gl-field mt-1 h-12 w-full px-3 text-[16px] font-normal outline-none md:text-[15px]";
+  const field = "gl-field mt-1 h-10 w-full px-3 text-[16px] font-normal outline-none md:text-[15px]";
 
   return (
     <>
@@ -124,7 +124,7 @@ function AuthFields({ mode }: { mode: Mode }) {
               onChange={(e) => setPassword(e.target.value)}
               className={`${field} pr-16`}
             />
-            <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute bottom-0 right-0 h-12 px-3.5 text-[13px] font-semibold text-[#0F5F94] hover:underline" aria-label={showPw ? "Hide password" : "Show password"}>
+            <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute bottom-0 right-0 h-10 px-3.5 text-[13px] font-semibold text-[#0F5F94] hover:underline" aria-label={showPw ? "Hide password" : "Show password"}>
               {showPw ? "Hide" : "Show"}
             </button>
           </div>
@@ -136,8 +136,8 @@ function AuthFields({ mode }: { mode: Mode }) {
           </p>
         )}
         {wait && <p role="status" className="bg-amber-300/10 px-3 py-2 text-amber-300">You didn&apos;t pass the welcome quiz. You can sign up again in {wait}.</p>}
-        {error && !quiz && <p role="alert" className="rounded-[6px] bg-[#7A1526]/70 px-3 py-2 text-[#FFD5DA]">{error}</p>}
-        <button type="submit" disabled={busy || !!wait} className="fd-btn w-full py-3 text-[15px] disabled:opacity-60">
+        {error && !quiz && <p role="alert" className="rounded-[3px] bg-[#7A1526]/70 px-3 py-2 text-[#FFD5DA]">{error}</p>}
+        <button type="submit" disabled={busy || !!wait} className="fd-btn w-full py-2.5 text-[15px] disabled:opacity-60">
           {wait ? `Locked for ${wait}` : busy ? "Please wait…" : mode === "login" ? "Log in" : "Create your free account"}
         </button>
         {mode === "signup" && (

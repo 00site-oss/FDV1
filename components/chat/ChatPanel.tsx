@@ -218,7 +218,7 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
               <p className="px-3.5 py-3 text-gray-700">{state.reason || "You can't post right now."}</p>
             ) : (
               <form onSubmit={send} className="relative flex gap-2 p-2">
-                <div className="flex min-w-0 flex-1 overflow-hidden rounded-[8px] border border-field bg-deep">
+                <div className="flex min-w-0 flex-1 overflow-hidden rounded-[4px] border border-field bg-deep">
                 <input
                   ref={input}
                   value={text}
@@ -268,7 +268,7 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
 
 /** The arrow at the end of the message box. */
 export const SendButton = ({ disabled }: { disabled: boolean }) => (
-  <button disabled={disabled} aria-label="Send" title="Send" className="gl-cell-on flex w-[42px] shrink-0 items-center justify-center rounded-[8px] text-[#FFC27A] transition-[filter] enabled:hover:brightness-110 disabled:opacity-60">
+  <button disabled={disabled} aria-label="Send" title="Send" className="gl-cell-on flex w-[42px] shrink-0 items-center justify-center rounded-[4px] text-[#FFC27A] transition-[filter] enabled:hover:brightness-110 disabled:opacity-60">
     <svg viewBox="0 0 24 24" aria-hidden className="h-[19px] w-[19px]" fill="currentColor"><path d="M3 20.5 21.5 12 3 3.5v6.6l11 1.9-11 1.9z" /></svg>
   </button>
 );
@@ -283,8 +283,8 @@ function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; st
   const rank = RANKS[m.tier - 1];
   return (
     <div className="group relative flex items-start">
-      <span className="flex h-[38px] shrink-0 items-center rounded-[8px] border border-[#8FAFD0] bg-white/10 p-[3px]">
-        <button type="button" onClick={onUser} aria-label={`Profile of ${m.name}`} className={`flex h-[30px] w-[32px] items-center justify-center rounded-[5px] font-head text-[15px] font-bold text-white transition-[filter] hover:brightness-110 ${owner ? "gl-ava-logo" : "gl-ava"}`}>
+      <span className="flex h-[38px] shrink-0 items-center rounded-[4px] border border-[#8FAFD0] bg-white/10 p-[3px]">
+        <button type="button" onClick={onUser} aria-label={`Profile of ${m.name}`} className={`flex h-[30px] w-[32px] items-center justify-center rounded-[3px] font-head text-[15px] font-bold text-white transition-[filter] hover:brightness-110 ${owner ? "gl-ava-logo" : "gl-ava"}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {owner ? <img src="/mark.svg" alt="" className="h-[16px] w-auto" /> : m.name.trim().charAt(0).toUpperCase()}
         </button>
@@ -299,7 +299,7 @@ function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; st
         {staff && m.muted && <span className="mr-1.5 text-[12px] text-gray-600">(muted)</span>}
         {highlight(m.body)}
       </p>
-      <time dateTime={m.created_at} className="pointer-events-none absolute -top-2.5 right-0 z-10 rounded-[6px] border border-[#8FAFD0] bg-[#3A618F] px-2 py-0.5 text-[12px] opacity-0 transition-opacity group-hover:opacity-100">{new Date(m.created_at).toLocaleString()}</time>
+      <time dateTime={m.created_at} className="pointer-events-none absolute -top-2.5 right-0 z-10 rounded-[3px] border border-[#8FAFD0] bg-[#3A618F] px-2 py-0.5 text-[12px] opacity-0 transition-opacity group-hover:opacity-100">{new Date(m.created_at).toLocaleString()}</time>
     </div>
   );
 }

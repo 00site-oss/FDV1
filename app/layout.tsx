@@ -4,9 +4,16 @@ import "./globals.css";
 import ChatDock from "@/components/chat/ChatDock";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 
-// Montserrat for headings and buttons, Open Sans for text.
-const montserrat = localFont({ src: "./fonts/montserrat.woff2", weight: "100 900", display: "swap", variable: "--font-head" });
-const openSans = localFont({ src: "./fonts/open-sans.woff2", weight: "300 800", display: "swap", variable: "--font-text" });
+// Old workshop lettering: Alfa Slab One for headings, buttons and the menu, Zilla Slab for text.
+const alfa = localFont({ src: "./fonts/alfa-slab-one.woff2", weight: "100 900", display: "swap", variable: "--font-head", declarations: [{ prop: "size-adjust", value: "92%" }] });
+const zilla = localFont({
+  src: [
+    { path: "./fonts/zilla-slab-500.woff2", weight: "100 500" },
+    { path: "./fonts/zilla-slab-600.woff2", weight: "600" },
+    { path: "./fonts/zilla-slab-700.woff2", weight: "700 900" },
+  ],
+  display: "swap", variable: "--font-text", declarations: [{ prop: "size-adjust", value: "107%" }],
+});
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.fdollar.site";
 const TITLE = "FlyDollar – Get Paid for Surveys & Offers";
@@ -27,7 +34,7 @@ export const viewport: Viewport = { themeColor: "#17478A" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${montserrat.variable} ${openSans.variable}`}>
+    <html lang="en" className={`${alfa.variable} ${zilla.variable}`}>
       <body>
         <AuthProvider>{children}<ChatDock /></AuthProvider>
       </body>

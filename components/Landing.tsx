@@ -18,7 +18,7 @@ const FAQ = [
   { q: "How do I cash out?", a: "Go to Cash out, choose one of the available options and enter where to send your payment. Gift cards marked Instant give you the code right away. Other requests are checked before they are paid." },
 ];
 
-const BAND = "scroll-mt-[52px] md:scroll-mt-[64px] border-t-2 border-seam px-4 py-6 md:px-6 md:py-7";
+const BAND = "scroll-mt-[48px] md:scroll-mt-[58px] border-t-2 border-seam p-3 md:p-4";
 
 /** A partner's logo, or its name when there is none (or it doesn't load). */
 function PartnerLogo({ p }: { p: PublicStats["partners"][number] }) {
@@ -35,7 +35,7 @@ const CHECK = <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 t
 /** A logo on the left, a short text on the right. */
 const LogoRow = ({ logo, text }: { logo: React.ReactNode; text: React.ReactNode }) => (
   <>
-    <span className="flex h-9 w-[112px] shrink-0 items-center">{logo}</span>
+    <span className="flex h-9 w-[100px] shrink-0 items-center">{logo}</span>
     <span className="min-w-0 flex-1 text-right leading-snug text-gray-700 md:max-[920px]:basis-full md:max-[920px]:text-left">{text}</span>
   </>
 );
@@ -43,19 +43,17 @@ const LogoRow = ({ logo, text }: { logo: React.ReactNode; text: React.ReactNode 
 /** One step: number, name and a card with what's in it. Steps are joined by a line (down on phones, across on desktop). */
 function Step({ n, id, title, text, items, empty }: { n: number; id: string; title: string; text: string; items?: { key: string | number; row: React.ReactNode }[]; empty: string }) {
   return (
-    <li id={id} className="relative flex scroll-mt-[65px] md:scroll-mt-[77px] flex-col text-center">
+    <li id={id} className="relative flex scroll-mt-[60px] md:scroll-mt-[70px] flex-col text-center">
       {n > 1 && (
-        <>
-          <span aria-hidden className="mx-auto mb-3 h-7 w-[3px] rounded-full gl-beam md:absolute md:-left-3 md:top-[22px] md:mb-0 md:h-[3px] md:w-14 md:-translate-x-1/2" />
-        </>
+        <span aria-hidden className="mx-auto h-4 w-[3px] gl-beam md:absolute md:left-0 md:top-[17px] md:h-[3px] md:w-[calc(100%-38px)] md:-translate-x-1/2" />
       )}
-      <span aria-hidden className="mx-auto flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full gl-ball font-head text-[19px] font-bold">{n}</span>
-      <h3 className="mt-2.5 text-[16px] uppercase leading-snug tracking-[.02em]">{title}</h3>
+      <span aria-hidden className="mx-auto flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full gl-ball font-head text-[17px]">{n}</span>
+      <h3 className="mt-1.5 text-[16px] uppercase leading-snug tracking-[.02em]">{title}</h3>
       <p className="text-gray-600">{text}</p>
-      {!items ? <div aria-label="Loading" className="mt-4 h-[170px] animate-pulse rounded-[10px] bg-white/10" /> : !items.length ? <p className="mt-4 flex-1 rounded-[10px] gl-glass px-4 py-5 text-gray-800">{empty}</p> : (
-        <ul className="mt-4 flex-1 divide-y divide-[#A5C2DF]/35 rounded-[10px] gl-glass p-1 text-left">
+      {!items ? <div aria-label="Loading" className="mt-2 h-[140px] animate-pulse rounded-[4px] bg-white/10" /> : !items.length ? <p className="mt-2 flex-1 gl-glass px-3 py-4 md:-mr-px text-gray-800">{empty}</p> : (
+        <ul className="mt-2 flex-1 divide-y divide-[#A5C2DF]/35 gl-glass p-1 md:-mr-px text-left">
           {items.map((x) => (
-            <li key={x.key}><Link href="/signup" className="flex min-h-[58px] items-center gap-3 px-4 py-2 transition-colors hover:bg-white/10 md:max-[920px]:flex-wrap md:max-[920px]:gap-y-0.5">{x.row}</Link></li>
+            <li key={x.key}><Link href="/signup" className="flex min-h-[48px] items-center gap-2.5 px-2.5 py-1.5 transition-colors hover:bg-white/10 md:max-[920px]:flex-wrap md:max-[920px]:gap-y-0.5">{x.row}</Link></li>
           ))}
         </ul>
       )}
@@ -63,28 +61,28 @@ function Step({ n, id, title, text, items, empty }: { n: number; id: string; tit
   );
 }
 
-/** One row under the headline, in two glass boxes: what you do on the left, with what on the right. */
-const Way = ({ act, what, href, last = false }: { act: string; what: string; href: string; last?: boolean }) => (
-  <Link href={href} className="group grid grid-cols-[2fr_3fr] gap-x-2.5 font-head text-[16px] font-bold leading-snug transition-[filter] hover:brightness-110 md:text-[19px]">
-    <span className={`gl-glass flex items-center px-4 py-4 text-gold md:px-6 md:py-5 ${last ? "rounded-bl-[10px]" : "rounded-tl-[10px]"}`}>{act}</span>
-    <span className={`gl-glass flex items-center px-4 py-4 md:px-6 md:py-5 ${last ? "rounded-br-[10px]" : "rounded-tr-[10px]"}`}>{what}</span>
+/** One row under the headline, in two joined glass boxes: what you do on the left, with what on the right. */
+const Way = ({ act, what, href }: { act: string; what: string; href: string }) => (
+  <Link href={href} className="grid grid-cols-[2fr_3fr] font-head text-[15px] leading-snug transition-[filter] hover:brightness-110 md:text-[18px]">
+    <span className="gl-glass -mr-px px-3 py-2.5 text-gold md:px-4">{act}</span>
+    <span className="gl-glass -mr-px px-3 py-2.5 md:px-4">{what}</span>
   </Link>
 );
 
-/** Top of the homepage: logo, the headline on a glass card, and two rows under it. */
+/** Top of the homepage: logo and headline on a glass card across the page, and two rows under it. */
 function Intro() {
   return (
-    <div className="mx-auto max-w-[620px] md:py-3">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/mark.svg" alt="" className="h-8 w-auto" />
-      <div className="gl-glass mt-3 rounded-[10px] px-4 py-6 [text-shadow:0_1px_3px_rgba(5,18,44,.55)] md:px-6 md:py-8">
-        <h1 className="[text-wrap:balance] text-[28px] leading-[1.15] tracking-[-0.02em] md:text-[36px]">Your spare minutes, paid</h1>
-        <p className="mt-2 [text-wrap:balance] text-gray-800 md:text-[15px]">Surveys, apps, games and quick tasks. Since 2026.</p>
+    <div className="gl-join -m-3 md:-m-4">
+      <div className="gl-glass flex items-center gap-4 px-3 py-4 [text-shadow:0_1px_3px_rgba(5,18,44,.55)] md:gap-5 md:px-4 md:py-5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mark.svg" alt="" className="h-9 w-auto shrink-0 md:h-12" />
+        <div>
+          <h1 className="[text-wrap:balance] text-[25px] leading-[1.12] md:text-[34px]">Your spare minutes, paid</h1>
+          <p className="mt-1 [text-wrap:balance] text-gray-800 md:text-[15px]">Surveys, apps, games and quick tasks. Since 2026.</p>
+        </div>
       </div>
-      <div className="mt-2.5 space-y-1">
-        <Way act="Complete" what="offers and surveys" href="/signup" />
-        <Way act="Redeem" what="for rewards" href="/#rewards" last />
-      </div>
+      <Way act="Complete" what="offers and surveys" href="/signup" />
+      <Way act="Redeem" what="for rewards" href="/#rewards" />
     </div>
   );
 }
@@ -105,7 +103,7 @@ export default function Landing() {
         <>
           <section id="how" className={BAND}>
             <h2 className="sr-only">How it works</h2>
-            <ol className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 md:grid-cols-3">
+            <ol className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-3">
               <Step
                 n={1} id="join" title="Join free" text="It takes no money to start." empty=""
                 items={stats ? ["No credit card needed", "For ages 18 and over", ...(stats.welcomePoints ? [`${stats.welcomePoints.toLocaleString()} free points for passing a short quiz`] : [])].map((t) => ({ key: t, row: <>{CHECK}<span className="min-w-0 flex-1 leading-snug text-gray-700">{t}</span></> })) : undefined}
@@ -127,22 +125,21 @@ export default function Landing() {
                 }))}
               />
             </ol>
-            <span aria-hidden className="mx-auto mt-7 hidden h-[3px] w-3/4 rounded-full gl-beam md:block" />
           </section>
 
           <section id="faq" className={`${BAND} bg-[#0D2A58]/70`}>
             <h2 className="text-[20px] leading-snug">FAQ</h2>
             {/* logo, arrow and question on a glossy bar; the answer opens under it */}
-            <div className="mt-3 space-y-2">
+            <div className="-mx-3 -mb-3 mt-2 border-t border-[#A5C2DF] md:-mx-4 md:-mb-4">
               {FAQ.map((f) => (
-                <details key={f.q} className="group overflow-hidden rounded-[8px] gl-box">
-                  <summary className="gl-title grid min-h-[48px] cursor-pointer list-none grid-cols-[54px_48px_minmax(0,1fr)] items-stretch divide-x divide-[#A5C2DF]/45 font-semibold transition-colors hover:text-gold [&::-webkit-details-marker]:hidden md:grid-cols-[64px_60px_minmax(0,1fr)]">
+                <details key={f.q} className="group border-b border-[#A5C2DF]/70 last:border-b-0">
+                  <summary className="gl-title !border-0 grid min-h-[40px] cursor-pointer list-none grid-cols-[54px_48px_minmax(0,1fr)] items-stretch divide-x divide-[#A5C2DF]/45 font-semibold transition-colors hover:text-gold [&::-webkit-details-marker]:hidden md:grid-cols-[64px_60px_minmax(0,1fr)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <span className="flex items-center justify-center"><img src="/mark.svg" alt="" className="h-[22px] w-auto" /></span>
                     <span className="flex items-center justify-center"><svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg></span>
-                    <span className="flex items-center px-4 py-2 md:px-5 md:text-[15px]">{f.q}</span>
+                    <span className="flex items-center px-3 py-1.5 font-head text-[14px] md:px-4 md:text-[15px]">{f.q}</span>
                   </summary>
-                  <p className="max-w-[72ch] px-4 py-3.5 text-gray-700 md:px-5">{f.a}</p>
+                  <p className="max-w-[72ch] px-3 py-2.5 text-gray-700 md:px-4">{f.a}</p>
                 </details>
               ))}
             </div>

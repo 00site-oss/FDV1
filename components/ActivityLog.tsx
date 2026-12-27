@@ -34,13 +34,13 @@ export default function ActivityLog() {
   }, [show]);
 
   return (
-    <section aria-label="Activity log" className="flex h-[54px] items-center gap-2.5 border-b-2 gl-line gl-live pr-4 text-[13px] md:rounded-b-[10px] md:border-x-2">
+    <section aria-label="Activity log" className="flex h-[46px] items-center border-b-2 gl-line gl-live pr-4 text-[13px] md:border-x-2">
       <h2 className="flex shrink-0 items-center self-stretch border-r-2 gl-line px-3 text-[13px] uppercase tracking-[.02em] md:px-4">Live:</h2>
-      <div tabIndex={0} role="region" aria-label="Recent activity" className="fd-fade no-scrollbar min-w-0 flex-1 overflow-x-auto">
-        {logs && logs.length === 0 && <p className="text-gray-600">{EMPTY[show] ?? "Nothing here yet."}</p>}
-        <ul className="flex gap-2 whitespace-nowrap pr-14">
+      <div tabIndex={0} role="region" aria-label="Recent activity" className="fd-fade no-scrollbar h-full min-w-0 flex-1 overflow-x-auto">
+        {logs && logs.length === 0 && <p className="px-3 py-3 text-gray-600">{EMPTY[show] ?? "Nothing here yet."}</p>}
+        <ul className="flex h-full whitespace-nowrap pr-14">
           {logs?.map((l) => (
-            <li key={l.id} title={timeAgo(l.at)} className="relative flex h-10 shrink-0 items-center gap-2 overflow-hidden rounded-[8px] gl-chip p-1">
+            <li key={l.id} title={timeAgo(l.at)} className="relative flex shrink-0 items-center gap-1 overflow-hidden gl-chip py-1 pl-1 pr-1.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/mark.svg" alt="" className="pointer-events-none absolute -bottom-2 left-[42%] h-[46px] w-auto -rotate-12 opacity-30" />
               <span aria-hidden className="relative flex h-[30px] w-[30px] shrink-0 items-center justify-center font-head text-[16px] font-bold text-white">
@@ -50,7 +50,7 @@ export default function ActivityLog() {
                 <span className="block max-w-[150px] truncate text-[11px] leading-[15px] text-gray-800">{what(l)}</span>
                 <span className="block max-w-[130px] truncate text-[13px] font-semibold leading-[17px]">{l.me ? "You" : l.name}</span>
               </span>
-              <span className={`relative ml-1 flex h-[30px] items-center rounded-[6px] bg-[#0C2550]/80 px-2 font-head text-[13px] font-bold tabular-nums ${l.type === "earned" && l.points >= BIG ? "text-[#6FE3FF]" : TONE[l.type]}`}>{amount(l)}</span>
+              <span className={`relative ml-1 flex h-[30px] items-center rounded-[3px] bg-[#0C2550]/80 px-2 font-head text-[13px] font-bold tabular-nums ${l.type === "earned" && l.points >= BIG ? "text-[#6FE3FF]" : TONE[l.type]}`}>{amount(l)}</span>
             </li>
           ))}
         </ul>

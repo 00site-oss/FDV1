@@ -8,7 +8,7 @@ import { useAuth } from "./providers/AuthProvider";
 import { useStats } from "./useStats";
 
 /**
- * The end of every page: a row of equal tiles with the cash-out options the admin has switched on (each opens Cash out with
+ * The end of every page: a row of joined tiles with the cash-out options the admin has switched on (each opens Cash out with
  * that option picked, guests go to sign up), then logo and legal links. `payouts` is off on the homepage, which has its own list.
  */
 export default function Footer({ payouts = true }: { payouts?: boolean }) {
@@ -20,15 +20,15 @@ export default function Footer({ payouts = true }: { payouts?: boolean }) {
   return (
     <footer className="text-[13px] text-gray-800">
       {methods.length > 0 && (
-        <section aria-label="Cash-out options" className="gl-line border-b-2 px-4 py-4 md:flex md:items-center md:gap-5 md:px-6">
-          <h2 className="shrink-0 font-sans !text-[14px] !font-semibold max-md:mb-2.5 max-md:text-center">Cash out with</h2>
-          <div className={`grid gap-2 md:flex md:flex-wrap ${cols}`}>
+        <section aria-label="Cash-out options" className="gl-line border-b-2 md:flex">
+          <h2 className="flex shrink-0 items-center px-3 !text-[14px] max-md:py-1.5 md:border-r md:border-[#A5C2DF] md:px-4">Cash out with</h2>
+          <div className={`gl-join min-w-0 flex-1 max-md:border-t max-md:border-[#A5C2DF] md:grid-cols-[repeat(auto-fit,minmax(120px,1fr))] ${cols}`}>
             {methods.map((m) => (
               <Link
                 key={m.id}
                 href={user ? `/wallet?option=${m.id}` : "/signup"}
                 title={`${m.name}, from ${m.from.toLocaleString()} points`}
-                className="flex h-11 min-w-0 items-center justify-center overflow-hidden rounded-[8px] gl-glass px-2 md:w-[130px]"
+                className="flex h-11 min-w-0 items-center justify-center overflow-hidden gl-glass px-2"
               >
                 <PayoutBadge name={m.name} logo={m.logo} className="!h-auto !w-auto max-w-full !gap-1.5 !border-0 !bg-transparent !px-0 [&_.font-bold]:!text-[13px] [&_img]:!max-h-[22px] [&_img]:max-w-full [&_[aria-hidden]]:!h-[22px] [&_[aria-hidden]]:!w-[22px]" />
               </Link>
@@ -36,9 +36,9 @@ export default function Footer({ payouts = true }: { payouts?: boolean }) {
           </div>
         </section>
       )}
-      <div className="flex flex-col items-center gap-x-6 gap-y-2.5 px-4 py-4 md:flex-row md:px-6">
+      <div className="flex flex-col items-center gap-x-6 gap-y-1.5 px-3 py-2.5 md:flex-row md:px-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="FlyDollar" className="h-[22px] w-auto md:mr-auto" />
+        <img src="/logo.png" alt="FlyDollar" className="h-[20px] w-auto md:mr-auto" />
         <nav aria-label="Legal" className="flex items-center gap-x-5">
           <LegalLinks className="py-1 hover:text-ink hover:underline" />
         </nav>

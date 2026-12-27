@@ -13,7 +13,7 @@ export default function NavTabs({ items, phone = false }: { items: NavItem[]; ph
   const pathname = usePathname();
   const { user } = useAuth();
   const chat = useDock().open;
-  const look = (on: boolean) => `flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 font-bold text-white ${phone ? "pb-1.5 pt-2 text-[12px]" : "pt-1.5 text-[12px] min-[900px]:text-[13px]"} ${on ? "gl-tab-on" : "gl-tab"}`;
+  const look = (on: boolean) => `flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-white ${phone ? "pb-1 pt-1.5 font-head text-[11px] min-[380px]:text-[12px]" : "pt-1 font-head text-[12px] min-[900px]:text-[13px]"} ${on ? "gl-tab-on" : "gl-tab"}`;
   const inside = (icon: string, label: string) => (
     <>
       <GlossIcon name={icon} className="h-[27px] w-[27px] drop-shadow-[0_1px_2px_rgba(4,16,42,.5)]" />
