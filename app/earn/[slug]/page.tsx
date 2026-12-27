@@ -65,7 +65,7 @@ export default function WallPage() {
           <iframe
             src={w.url}
             title={w.name}
-            className="h-[75vh] min-h-[520px] w-full bg-deep"
+            className="h-[75vh] min-h-[520px] md:h-[calc(100vh-220px)] w-full bg-deep"
             allow="clipboard-write"
           />
         </>
