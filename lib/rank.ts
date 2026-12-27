@@ -6,8 +6,8 @@
  */
 export const RANK_MAX = { credited: 30, completion: 15, quality: 10 };
 export const RANKS = [
-  { name: "Silver", at: 18, color: "#C9D3E6" },
-  { name: "Gold", at: 28, color: "#F0C963" },
+  { name: "Silver", at: 30, color: "#C9D3E6" },
+  { name: "Gold", at: 45, color: "#F0C963" },
   { name: "Platinum", at: 55, color: "#8FE3EE" },
 ];
 
