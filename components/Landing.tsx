@@ -155,7 +155,7 @@ export default function Landing() {
                 items={stats?.partners.map((p) => ({ key: p.slug, row: <LogoRow logo={<PartnerLogo p={p} />} text={p.description || (p.category === "surveys" ? "Surveys" : "Offers")} /> }))}
               />
               <Step
-                n={3} id="rewards" title="Cash out" text={stats?.card ? `From ${min} points, with an active game card.` : `Start from ${min} points.`} empty="Cash-out options are coming soon."
+                n={3} id="rewards" title="Cash out" text={stats?.card ? `From ${min} points, game card needed.` : `Start from ${min} points.`} empty="Cash-out options are coming soon."
                 items={stats?.payoutMethods.map((m) => ({
                   key: m.id,
                   row: (
