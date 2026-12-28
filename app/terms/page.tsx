@@ -20,7 +20,7 @@ const SECTIONS: LegalSection[] = [
     "If a partner reverses an offer, the extra points you got for it are taken back too. We can change the ranks and their benefits. Changes don't affect points you already have.",
   ] },
   { title: "What points are", body: [
-    "1,000 points are worth $1.00 when you cash out. Amounts in your own currency are for information and follow a daily exchange rate. Points are a reward. They are not money, a bank deposit or property, and you can't sell them or give them to someone else.",
+    "1,000 points are worth $1.00 when you cash out. Points are a reward. They are not money, a bank deposit or property, and you can't sell them or give them to someone else.",
     "If points were added by mistake, we can correct your balance.",
   ] },
   { title: "Cashing out", body: [
@@ -29,13 +29,6 @@ const SECTIONS: LegalSection[] = [
     "We check all other requests before paying, so they are usually not instant. Crypto that was sent can't be called back, so check your address before you send a request. If we reject a request, the points go back to your balance and we may add a note with the reason.",
     "Make sure the payment details you enter are correct. We may not be able to recover a payment sent to the wrong address you gave us. Payment providers can charge their own fees.",
     "Cash-out options and their minimums can change. Some are only offered in certain countries, and you see the ones for yours. You are responsible for any tax on what you earn.",
-  ] },
-  { title: "Virtual Game Card (VGC)", body: [
-    "Each member gets one Virtual Game Card. You need it, activated, for every cash-out, and you confirm the cash-out with its number, EXP date and PIN. It is not a bank or payment card, only works on FlyDollar and can't be given to someone else. The balance it shows is your points balance.",
-    "Activating the card costs points. The price depends on your rank, and you see it before you activate. The card then renews every Friday (US Pacific time) for the renewal fee shown on the Cash out page, also when you don't visit. The first renewal is on the first Friday at least 5 days after you activate. Fees are not returned.",
-    "If you don't have enough points for a renewal, the fee makes your balance negative and the card stops. No more fees are taken while it is stopped. It works again once your balance is back at zero or higher.",
-    "You can cancel the card any time on the Cash out page, and there are no renewals after that. Activating it again costs the activation fee of your rank, and never less than a renewal. If a card is never activated, no fees are taken.",
-    "Keep the PIN to yourself. After several wrong tries the card is locked for a short time. We can block a card if we see misuse. We can change the fees; a new renewal fee shows on the Cash out page before it is taken.",
   ] },
   { title: "Bonus codes, credits and the game", body: [
     "Bonus codes can be limited to certain ranks. Each member can use a bonus code once. Codes can run out or expire. Bonus points can be cashed out.",
@@ -75,5 +68,5 @@ const SECTIONS: LegalSection[] = [
 ];
 
 export default function Page() {
-  return <Legal href="/terms.cgi" updated="December 27, 2026" intro="These are the rules for using FlyDollar. By creating an account or using the site, you agree to them." sections={SECTIONS} />;
+  return <Legal href="/terms.cgi" updated="December 25, 2026" intro="These are the rules for using FlyDollar. By creating an account or using the site, you agree to them." sections={SECTIONS} />;
 }

@@ -36,7 +36,7 @@ function GuestButtons() {
             key={href} href={href} aria-label={label} title={label} aria-current={isActive(href, pathname) ? "page" : undefined}
             onClick={(e) => { if (!on) { e.preventDefault(); setOpen(href); } }}
             onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setOpen(href); }}
-            className={`${pill} !gap-0 px-2 ${on ? "fd-on" : ""}`}
+className={`${pill} !gap-0 px-2 ${on ? "fd-on" : ""}`}
           >
             <NavIcon name={icon} className="h-[19px] w-[19px]" />
             <span aria-hidden className={`overflow-hidden whitespace-nowrap transition-[max-width,padding] duration-200 motion-reduce:transition-none ${on ? "max-w-[80px] pl-2" : "max-w-0"}`}>{label}</span>
@@ -55,7 +55,7 @@ function GuestButtons() {
 export default function Shell({ children, below }: { children: React.ReactNode; below?: React.ReactNode }) {
   const pathname = usePath();
   const router = useRouter();
-  const { user, points, money, logout, gameOpen, banned, flag, completion } = useAuth();
+  const { user, points, logout, gameOpen, banned, flag, completion } = useAuth();
   const admin = user?.role === "admin";
   const guest = !user;
   const member = user?.role === "user";
@@ -97,9 +97,8 @@ export default function Shell({ children, below }: { children: React.ReactNode; 
             <button type="button" onClick={out} title="Log out" aria-label="Log out" className={`${pill} w-9`}><NavIcon name="logout" className="h-[19px] w-[19px]" /></button>
           )}
           {member && (
-            <Link href="/wallet.cgi" title="Your balance" className={`flex h-9 shrink-0 flex-col items-end justify-center whitespace-nowrap px-2.5 font-head leading-none transition-[filter] hover:brightness-125 md:px-3 ${points < 0 ? "fd-err" : "fd-money"}`}>
-              <span className="text-[15px] font-bold tabular-nums">{money(points)}</span>
-              <span className="mt-[3px] text-[10px] font-semibold tabular-nums">{Math.floor(points).toLocaleString()} pts</span>
+            <Link href="/wallet.cgi" title="Your points" className="flex h-9 shrink-0 items-center gap-1 whitespace-nowrap px-2.5 font-head text-[15px] font-bold transition-[filter] fd-money hover:brightness-125 md:px-3.5">
+              {Math.floor(points).toLocaleString()} <span className="text-[12px] font-semibold">pts</span>
             </Link>
           )}
         </header>

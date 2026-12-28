@@ -37,9 +37,6 @@ const admin = client(), a = client(), b = client();
 ok(await admin("/api/auth/login", { email: process.env.ADMIN_EMAIL ?? "admin@flydollar.test", password: process.env.ADMIN_PASSWORD ?? "admin123" }), "admin login");
 // new members are Silver: no rank extra until the rank tests, so the points below stay simple
 ok(await admin("/api/admin/ranks", { bonus: [0, 0, 0], sunday: [0, 0, 0], codes_from: 0, preview_from: 4 }, "PUT"), "no rank benefits");
-// cash-outs without a game card until its own tests at the end
-const VGC = { enabled: true, activation: [1000, 1000, 200, 0], renewal: 250 };
-ok(await admin("/api/admin/cards", { ...VGC, enabled: false }, "PUT"), "no game cards");
 // --- quiz before sign-up ---
 {
   const start = (await admin("/api/admin/quiz")).settings;
@@ -1004,89 +1001,6 @@ if (process.env.PLISIO_MOCK) {
   const spent = sends.length; assert.ok(spent > 5);
   ok(await put({ key: "", proxy: "", method_id: null }), "reset"); ok(await admin(`/api/admin/payout-methods/${mid}`, undefined, "DELETE"), "gone");
   mock.close(); proxy.close(); mock.closeAllConnections();
-}
-
-// --- Virtual Game Card and local currency (time is moved in the database) ---
-{
-  const { default: pg } = await import("pg");
-  const db = new pg.Client({ connectionString: process.env.DATABASE_URL }); await db.connect();
-  const sql = async (t, p) => (await db.query(t, p)).rows;
-  const C = "/api/admin/cards";
-  const mk = async (tag, points) => {
-    const c = client(); const email = `vgc${tag}${run}@t.co`;
-    await sql("UPDATE quiz_settings SET enabled = false"); ok(await c("/api/auth/signup", { email, password: "secret1" }), "vgc member");
-    c.id = (await c("/api/me")).user.id;
-    c.give = (n) => admin(`/api/admin/users/${c.id}`, { adjust: n, reason: "t" }, "PATCH");
-    if (points) ok(await c.give(points), "points");
-    c.me = () => c("/api/me"); c.fees = async () => (await sql("SELECT delta::float8 AS d FROM points_ledger WHERE user_id = $1 AND kind = 'card' ORDER BY id", [c.id])).map((x) => x.d);
-    c.card = async () => { const d = await c("/api/card"); return { number: d.number, exp: d.exp && `${d.exp.slice(5, 7)}/${d.exp.slice(8)}/${d.exp.slice(2, 4)}`, pin: d.pin }; };
-    c.back = (weeks) => sql(`UPDATE vgc_cards SET valid_until = valid_until - ($2 * interval '7 days') WHERE user_id = $1`, [c.id, weeks]); // moves the Friday
-    return c;
-  };
-  const tier = (c, credits) => sql("INSERT INTO offer_conversions (offerwall_id, txn_id, kind, user_id, points, in_wall) SELECT (SELECT min(id) FROM offerwalls), 'v' || $1::text || '-' || g, 'credit', $1::int, 1, true FROM generate_series(1, $2::int) g", [c.id, credits]);
-  const a1 = await mk("a", 5000);
-  assert.equal((await a1.me()).card, null, "off: no card"); assert.equal((await a1("/api/card", { action: "activate", fee: 1000 })).status, 409);
-  assert.equal((await a1(C)).status, 403); assert.equal((await a1(C, VGC, "PUT")).status, 403); assert.equal((await a1(C, { userId: String(a1.id), action: "activate" })).status, 403);
-  for (const bad of [{ ...VGC, renewal: -1 }, { ...VGC, activation: [1, 2, 3] }, { ...VGC, enabled: "x" }]) assert.equal((await admin(C, bad, "PUT")).status, 400);
-  ok(await admin(C, VGC, "PUT"), "cards on"); assert.deepEqual((await client()("/api/public/stats")).card, { activation: VGC.activation, renewal: 250 });
-  const pm = await admin("/api/admin/payout-methods", { name: `VGC${run}`, field_label: "Email", min_points: 100 }); ok(pm, "option");
-  const mid = pm.id ?? (await admin("/api/admin/payout-methods")).methods.find((x) => x.name === `VGC${run}`).id;
-  const pay = (c, card, points = 100) => c("/api/wallet/withdraw", { methodId: mid, points, account: "x@y.co", card });
-
-  // activating
-  let me = await a1.me(); assert.deepEqual([me.card.state, me.card.fee, me.card.renewal, me.card.exp], ["inactive", 1000, 250, null]);
-  assert.equal((await a1("/api/card")).status, 409, "details only once activated"); assert.match((await pay(a1, {})).declined, /isn't activated/);
-  assert.ok((await a1("/api/notifications")).items.some((x) => x.kind === "card_ready"));
-  assert.equal((await a1("/api/card", { action: "activate", fee: 0 })).status, 409, "the fee must be the one shown");
-  const five = await Promise.all([1, 2, 3, 4, 5].map(() => a1("/api/card", { action: "activate", fee: 1000 }))); assert.equal(five.filter((x) => x.status === 200).length, 1); assert.deepEqual(await a1.fees(), [-1000], "charged once");
-  me = await a1.me(); assert.deepEqual([me.points, me.card.state], [4000, "active"]);
-  assert.equal(new Date(`${me.card.exp}T12:00:00Z`).getUTCDay(), 5, "a Friday"); const away = (Date.parse(`${me.card.exp}T12:00:00Z`) - Date.now()) / 864e5; assert.ok(away > 4 && away < 12.6, `first renewal in ${away} days`);
-  const card = await a1.card(); assert.match(card.number, /^0012\d{12}$/); assert.match(card.pin, /^\d{4}$/);
-  assert.ok([...card.number].reverse().reduce((s, c, i) => { const d = c * (i % 2 ? 2 : 1); return s + (d > 9 ? d - 9 : d); }, 0) % 10, "never a valid bank card number");
-  assert.ok(!JSON.stringify([await admin(C), await admin("/api/admin/users")]).includes(card.number), "the admin never gets the full number"); assert.ok(!(await sql("SELECT pin_enc FROM vgc_cards WHERE user_id = $1", [a1.id]))[0].pin_enc.includes(card.pin));
-
-  // paying
-  const other = await mk("o", 5000); ok(await other("/api/card", { action: "activate", fee: 1000 }), "other card"); const oc = await other.card();
-  assert.match((await pay(a1, oc)).declined, /wrong/, "somebody else's card"); assert.equal((await a1.me()).points, 4000, "nothing taken");
-  let p = await pay(a1, { number: card.number.replace(/(.{4})/g, "$1 "), exp: card.exp, pin: card.pin }); assert.ok(p.id && !p.declined, "approved"); assert.equal((await a1.me()).points, 3900);
-  assert.equal((await pay(a1, card, 9999)).status, 409, "more than the balance"); assert.equal((await a1.me()).points, 3900);
-  const wrong = { ...card, pin: String((Number(card.pin) + 1) % 10000).padStart(4, "0") };
-  for (let i = 1; i <= 5; i++) assert.match((await pay(a1, wrong)).declined, i < 5 ? /wrong/ : /Too many/, `try ${i}`);
-  assert.match((await pay(a1, card)).declined, /Too many/, "locked, even with the right card");
-  await sql("UPDATE vgc_cards SET locked_until = now() - interval '1 minute' WHERE user_id = $1", [a1.id]); assert.ok((await pay(a1, card)).id, "works again"); assert.equal((await a1.me()).points, 3800);
-
-  // Fridays: three missed ones, asked for by many at once, are taken once each
-  const exp0 = (await a1.me()).card.exp; await a1.back(3); await Promise.all([1, 2, 3, 4, 5, 6].map(() => a1.me())); me = await a1.me();
-  const n1 = (await a1.fees()).length - 1; assert.ok(n1 === 2 || n1 === 3, `renewals ${n1}`); assert.equal(me.points, 3800 - n1 * 250); assert.ok(me.card.exp <= exp0 && Date.parse(`${me.card.exp}T23:59:59-08:00`) > Date.now() && me.card.state === "active");
-  // without the points: below zero once, then no more fees
-  const b1 = await mk("b", 1100); ok(await b1("/api/card", { action: "activate", fee: 1000 }), "b"); const bc = await b1.card(); await b1.back(5);
-  me = await b1.me(); assert.deepEqual([me.points, me.card.state], [-150, "stopped"]); await b1.back(9); me = await b1.me(); assert.deepEqual([me.points, (await b1.fees()).length], [-150, 2], "one unpaid fee only");
-  assert.match((await pay(b1, bc)).declined, /below zero/); ok(await b1.give(149), "almost"); assert.equal((await b1.me()).card.state, "stopped"); ok(await b1.give(301), "earned back");
-  me = await b1.me(); assert.deepEqual([me.points, me.card.state], [300, "active"]); assert.ok((await pay(b1, await b1.card())).id, "same card, new EXP");
-  // members who are away are charged by the sweep, suspended and blocked ones aren't
-  const s1 = await mk("s", 2000), s2 = await mk("t", 2000), s3 = await mk("u", 2000);
-  for (const c of [s1, s2, s3]) { ok(await c("/api/card", { action: "activate", fee: 1000 }), "sweep"); await c.back(2); }
-  await sql("UPDATE users SET banned = true WHERE id = $1", [s2.id]); await sql("UPDATE vgc_cards SET blocked = true WHERE user_id = $1", [s3.id]); const sw = await admin(C); ok(sw, "sweep");
-  assert.ok((await s1.fees()).length > 1); assert.deepEqual([(await s2.fees()).length, (await s3.fees()).length], [1, 1]);
-  assert.match((await pay(s3, {})).declined, /blocked/); ok(await admin(C, { userId: String(s3.id), action: "unblock" }), "unblock");
-  const old = await s3.card(); ok(await admin(C, { userId: String(s3.id), action: "new" }), "new number"); assert.match((await pay(s3, old)).declined, /wrong/); assert.ok((await pay(s3, await s3.card())).id);
-
-  // ranks, cancelling
-  const g = await mk("g", 1000); await tier(g, 25); me = await g.me(); assert.equal(me.card.fee, 200, "Gold"); ok(await g("/api/card", { action: "activate", fee: 200 }), "gold"); assert.equal((await g.me()).points, 800);
-  const pl = await mk("p"); await tier(pl, 40); me = await pl.me(); assert.equal(me.card.fee, 0, "Platinum"); ok(await pl("/api/card", { action: "activate", fee: 0 }), "free"); assert.equal((await pl.me()).points, 0);
-  ok(await pl("/api/card", { action: "cancel" }), "cancel"); me = await pl.me(); assert.deepEqual([me.card.state, me.card.fee], ["inactive", 250], "again: not cheaper than a renewal");
-  await pl.back(4); assert.equal((await pl.fees()).length, 0, "cancelled: no renewals"); assert.equal((await pl("/api/card", { action: "activate", fee: 250 })).status, 409, "no points");
-  const poor = await mk("x", 999); await poor.me(); assert.equal((await poor("/api/card", { action: "activate", fee: 1000 })).status, 409); ok(await admin(C, { userId: String(poor.id), action: "activate" }), "free from the admin"); me = await poor.me(); assert.deepEqual([me.points, me.card.state], [999, "active"]);
-
-  // switched off for a while: those Fridays are free
-  ok(await admin(C, { ...VGC, enabled: false }, "PUT"), "off"); await poor.back(3); ok(await pay(poor, undefined), "no card needed"); ok(await admin(C, VGC, "PUT"), "on"); assert.deepEqual([(await poor.me()).points, (await poor.fees()).length], [899, 0]);
-
-  // currency of the country, points stay the same
-  if (process.env.FX_MOCK) {
-    for (const [cc, cur, rate] of [["de", "EUR", 0.9], ["jp", "JPY", 150], ["us", "USD", 1], ["aq", "USD", 1]]) { await sql("UPDATE users SET country = $2 WHERE id = $1", [poor.id, cc]); me = await poor.me(); assert.deepEqual([me.fx, me.points], [{ currency: cur, rate }, 899], cc); }
-  } else assert.deepEqual((await poor.me()).fx, { currency: "USD", rate: 1 });
-  ok(await admin(`/api/admin/withdrawals/${p.id}`, { status: "rejected" }, "PATCH"), "tidy");
-  await db.end();
 }
 
 console.log("E2E OK — all assertions passed");

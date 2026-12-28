@@ -5,7 +5,6 @@ import { api } from "@/lib/client";
 
 export type PublicStats = {
   certificate: { cfn: string; issued: string | null } | null; // the admin's CFN#, null = none shown
-  card: { activation: number[]; renewal: number } | null; // fees of the Virtual Game Card (no rank, Silver, Gold, Platinum), null = not needed
   members: number;
   paidCents: number;
   offersDone: number;

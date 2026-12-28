@@ -17,8 +17,6 @@ function title(i: Item) {
     case "rank": return i.amount < 0 ? `${n(i.amount)} extra points taken back` : `${n(i.amount)} extra points for your rank`;
     case "reversal": return `Chargeback: ${n(i.amount)} points taken back`;
     case "admin": return `${n(i.amount)} points ${i.amount < 0 ? "removed" : "added"} by FlyDollar`;
-    case "card": return `Game card fee: ${n(i.amount)} points`;
-    case "card_ready": return "Your Virtual Game Card is ready";
     case "paid": return "Cash-out paid";
     case "rejected": return `Cash-out rejected, ${n(i.amount)} points returned`;
     default: return "Support replied";
@@ -73,7 +71,6 @@ export default function NotificationBell({ className }: { className: string }) {
   const go = (i: Item) => {
     setOpen(false);
     if (i.kind === "support") openSupport();
-    else if (i.kind.startsWith("card")) router.push("/wallet.cgi");
     else router.push("/profile.cgi"); // cash-out requests and the points history
   };
 
