@@ -1,6 +1,6 @@
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { ProxyAgent, fetch as request } from "undici";
 import { one, query, tx } from "./db";
-import { unlock } from "./lock";
 import { isLtcAddress } from "./ltc";
 
 /**
@@ -16,6 +16,25 @@ export type CryptoSettings = {
   max_cents: number; day_cents: number; first_waits: boolean;
 };
 export const cryptoSettings = async () => (await one<CryptoSettings>("SELECT * FROM crypto_settings WHERE id = 1"))!;
+
+// The key can spend money, so it isn't kept readable in the database.
+const secret = () => createHash("sha256").update(`crypto-payouts:${process.env.SESSION_SECRET ?? ""}`).digest();
+export function lock(text: string): string {
+  if (!text) return "";
+  const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", secret(), iv);
+  const body = Buffer.concat([c.update(text, "utf8"), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), body]).toString("base64");
+}
+function unlock(text: string): string {
+  if (!text) return "";
+  try {
+    const b = Buffer.from(text, "base64"), d = createDecipheriv("aes-256-gcm", secret(), b.subarray(0, 12));
+    d.setAuthTag(b.subarray(12, 28));
+    return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString("utf8");
+  } catch {
+    return ""; // SESSION_SECRET was changed: the key has to be entered again
+  }
+}
 
 /** `sure`: Plisio (or we) refused, so nothing was sent. Not sure: it may or may not have gone out. */
 class PayError extends Error { constructor(message: string, public sure: boolean) { super(message); } }

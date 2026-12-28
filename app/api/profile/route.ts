@@ -3,7 +3,6 @@ import { one, query } from "@/lib/db";
 import { rankOf } from "@/lib/rank";
 import { perks, rankCounts, sundayClaim } from "@/lib/rankPerks";
 import { wallet } from "@/lib/rewards";
-import { vgcSettings } from "@/lib/vgc";
 
 export const dynamic = "force-dynamic";
 
@@ -20,13 +19,12 @@ export const GET = route(async (_req, _ctx, user) => {
     ),
   ]);
   const rank = rankOf(stats!.counts);
-  const p = await perks(), vgc = await vgcSettings();
+  const p = await perks();
   return {
     user: { ...user, created_at: since?.created_at ?? null },
     hidden: !!since?.hide_profile,
     rank,
     perks: p,
-    cardFees: vgc.enabled ? vgc.activation : null,
     walls: await query("SELECT name, min_tier FROM offerwalls WHERE enabled AND NOT paused AND app_id <> '' AND min_tier > 0 ORDER BY sort, id"),
     claim: await sundayClaim(user.id, rank.tier, p),
     ...w,

@@ -16,7 +16,6 @@ type Profile = {
   hidden: boolean;
   rank: Rank;
   perks: Perks;
-  cardFees: number[] | null;
   walls: RankWall[];
   claim: Claim;
   earned: number;
@@ -24,6 +23,7 @@ type Profile = {
 };
 
 const pts = (n: number) => Math.floor(n).toLocaleString();
+const usd = (n: number) => (Math.max(0, n) / 1000).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
 
 export default function ProfilePage() {
   const [p, setP] = useState<Profile | null>(null);
@@ -38,7 +38,7 @@ export default function ProfilePage() {
 
 function Body({ p }: { p: Profile }) {
   const router = useRouter();
-  const { logout, money } = useAuth();
+  const { logout } = useAuth();
   const name = p.user.name || p.user.email.split("@")[0];
   const initial = name.trim().charAt(0).toUpperCase() || "?";
   const since = p.user.created_at ? new Date(p.user.created_at).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : null;
@@ -59,12 +59,12 @@ function Body({ p }: { p: Profile }) {
         </div>
       </section>
 
-      <RankCard rank={p.rank} perks={p.perks} walls={p.walls} cardFees={p.cardFees} claim={p.claim} />
+      <RankCard rank={p.rank} perks={p.perks} walls={p.walls} claim={p.claim} />
 
       <dl className="divide-y divide-line px-4 fd-glass fd-teal md:px-5">
         <Row k="Points earned" v={pts(p.earned)} />
         <Row k="Surveys and offers completed" v={p.stats.completed.toLocaleString()} />
-        <Row k="Cashed out" v={money(p.stats.cashedOut)} />
+        <Row k="Cashed out" v={usd(p.stats.cashedOut)} />
       </dl>
 
       <HideProfile start={p.hidden} />

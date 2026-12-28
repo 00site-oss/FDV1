@@ -4,14 +4,13 @@ import { countryOf } from "@/lib/country";
 import { FROM_POINTS, worksIn } from "@/lib/giftcards";
 import { quizSettings } from "@/lib/quiz";
 import { minCashout } from "@/lib/rewards";
-import { vgcSettings } from "@/lib/vgc";
 
 export const dynamic = "force-dynamic";
 
 /** Real numbers for the public pages. Names are masked to their first letter. */
 export const GET = route(async (req, _ctx, user) => {
   const country = countryOf(user, req);
-  const [[t], recent, methods, partners, min, quiz, certificate, vgc] = await Promise.all([
+  const [[t], recent, methods, partners, min, quiz, certificate] = await Promise.all([
     query(
       `SELECT
          (SELECT count(*)::int FROM users WHERE role = 'user' AND deleted_at IS NULL) AS members,
@@ -29,11 +28,9 @@ export const GET = route(async (req, _ctx, user) => {
     minCashout(country),
     quizSettings(),
     one("SELECT cfn, to_char(issued, 'YYYY-MM-DD') AS issued FROM certificate WHERE id = 1 AND shown AND cfn <> ''"),
-    vgcSettings(),
   ]);
   return {
     certificate: certificate ?? null, // number for the Authenticity page and the tag
-    card: vgc.enabled ? { activation: vgc.activation, renewal: vgc.renewal } : null, // fees of the Virtual Game Card
     members: t.members,
     paidCents: t.paid_cents,
     offersDone: t.offers_done,

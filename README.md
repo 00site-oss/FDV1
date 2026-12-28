@@ -167,18 +167,6 @@ the script in `lib/copyError.ts` at the top of every page replaces a saved copy 
 `components/CopyGuard.tsx` shows an error window when a visitor tries to save a page, open its code or copy a lot of it. To add a
 program, extend `COPIERS`. A production build opens only on the real address: for a local one, build with `LOCAL_TEST=1`.
 
-## Virtual Game Card and local currency
-
-While it is on (Admin → Game cards), members need their Virtual Game Card (VGC) to cash out: number, EXP date and PIN. The rules are in
-`lib/vgc.ts`. Points stay the only balance; fees are `points_ledger` rows of kind `card`. Members activate the card themselves (fee by
-rank), it renews on Fridays (US Pacific), and an unpaid renewal is taken once, makes the balance negative and stops the card until the
-balance is back at zero. There is no cron job: renewals that are due are taken when the member visits, and for everyone else along with
-the LIVE line (`renewDue`, at most every 5 minutes). PINs are encrypted with `SESSION_SECRET` (`lib/lock.ts`); if that changes, a member
-gets a new PIN the next time they press Show details.
-
-Balances are shown in the currency of the member's country. Rates come from open.er-api.com once a day (`lib/fx.ts`, table `fx_rates`; the
-credit link on the Cash out page is required). Without rates, dollars are shown. `FX_URL` replaces the address in tests.
-
 ## Look
 
 Every page uses the same frame, `components/Shell.tsx`: near-black with red, teal, blue and violet light behind it
