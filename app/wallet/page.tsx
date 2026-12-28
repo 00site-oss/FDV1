@@ -2,18 +2,16 @@
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
-import Dialog from "@/components/Dialog";
-import CopyCode from "@/components/CopyCode";
+import Checkout, { type Order } from "@/components/Checkout";
+import GameCard from "@/components/GameCard";
 import Flag, { Flags, countryName } from "@/components/Flag";
-import { money } from "@/lib/money";
+import { money as face } from "@/lib/money";
 import PayoutBadge from "@/components/PayoutBadge";
 
 type Method = { id: number; name: string; description: string; field_label: string; min_points: number; logo: string; kind: "payout" | "credits" | "giftcard"; points_per_credit: number; currency: string; countries: string[]; amounts: { cents: number; points: number }[] };
-type Gift = { id: number; code: string; face: string; declined?: undefined } | { declined: string; short?: boolean };
 type Wallet = {
   balance: number;
   minCashout: number;
@@ -30,15 +28,13 @@ export default function WalletPage() {
 function CashOut() {
   const router = useRouter();
   const picked = Number(useSearchParams().get("option")) || null; // from the cash-out row
-  const { refresh, banned } = useAuth();
+  const { refresh, banned, card: vgc, money, currency } = useAuth();
   const [w, setW] = useState<Wallet | null>(null);
   const [methodId, setMethodId] = useState<number | null>(null); // the form shows once an option is picked
   const [amount, setAmount] = useState("");
   const [account, setAccount] = useState("");
   const [cents, setCents] = useState<number | null>(null); // gift card: the chosen amount
-  const [gift, setGift] = useState<{ m: Method; r: Gift } | null>(null); // gift card: the code, or why it was declined
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [order, setOrder] = useState<Order | null>(null); // being paid for
 
   const load = useCallback(async () => {
     const d = await api<Wallet>("/api/wallet");
@@ -68,59 +64,25 @@ function CashOut() {
   const n = isCredits ? Number(amount) * (m?.points_per_credit ?? 0) : Number(amount);
   const ready = !!m && n >= min && n <= w.balance && (isCredits ? Number(amount) >= 1 : !!account.trim());
 
-  const redeem = async () => {
-    if (!m || !card) return;
-    setBusy(true);
-    setMsg(null);
-    try {
-      const r = await api<Gift>("/api/wallet/withdraw", { body: { methodId: m.id, amount: card.cents, points: card.points } });
-      setGift({ m, r });
-      if (!r.declined) choose(null);
-      await Promise.all([load(), refresh()]).catch(() => {});
-    } catch (e) {
-      setMsg({ ok: false, text: `${(e as Error).message} Check your Profile before you try again.` });
-    } finally {
-      setBusy(false);
-    }
-  };
+  const usable = !vgc || vgc.state === "active";
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isGift) return redeem();
-    if (!m) return;
-    const ask = isCredits
-      ? `Swap ${n.toLocaleString()} points for ${Number(amount).toLocaleString()} FlyDollar Credit${Number(amount) === 1 ? "" : "s"}?`
-      : `Cash out ${n.toLocaleString()} points (${usd(Math.round(n / 10))}) via ${m.name} to ${account}?`;
-    if (!confirm(ask)) return;
-    setBusy(true);
-    setMsg(null);
-    try {
-      const r = await api<{ id: number; sent?: { ltc: string } }>("/api/wallet/withdraw", { body: { methodId: m.id, points: n, account } });
-      setMsg({
-        ok: true,
-        text: isCredits
-          ? `Request #${r.id} sent. Once the admin approves it, your code shows in your Profile. Press Redeem there to add the credits.`
-          : r.sent ? `${r.sent.ltc} LTC is on its way to your wallet. It can take a few minutes to arrive.`
-          : `Request #${r.id} sent. You can follow it in your Profile.`,
-      });
-      choose(null);
-      await Promise.all([load(), refresh()]);
-    } catch (e2) {
-      setMsg({ ok: false, text: (e2 as Error).message });
-    } finally {
-      setBusy(false);
-    }
+    if (!m || !usable) return;
+    const base = { name: m.name, logo: m.logo };
+    if (isGift) {
+      if (card) setOrder({ ...base, points: card.points, gets: `${face(card.cents, m.currency)} ${m.name} gift card`, body: { methodId: m.id, amount: card.cents, points: card.points } });
+    } else if (isCredits) setOrder({ ...base, points: n, credits: true, gets: `${Number(amount).toLocaleString()} FlyDollar Credit${Number(amount) === 1 ? "" : "s"}`, body: { methodId: m.id, points: n } });
+    else setOrder({ ...base, points: n, gets: `${usd(Math.round(n / 10))} by ${m.name}`, to: account.trim(), body: { methodId: m.id, points: n, account } });
   };
 
   return (
     <AppShell title="Cash out">
-      {msg && (
-        <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "fd-ok" : "fd-err"}`}>{msg.text} {msg.ok && <Link href="/profile.cgi" className="font-semibold underline">Open Profile</Link>}</p>
-      )}
+      <GameCard />
 
       <section id="request" className="scroll-mt-[72px] p-4 fd-glass fd-violet md:p-5">
         <h2 className="text-[17px] leading-tight">Request a cash out</h2>
-        {!m && !banned && w.methods.length > 0 && <p className="mt-1 text-gray-600">1,000 points is $1. You can cash out from {w.minCashout.toLocaleString()} points. Pick an option to start.</p>}
+        {!m && !banned && w.methods.length > 0 && <p className="mt-1 text-gray-600">1,000 points is $1{currency !== "USD" && ` (about ${money(1000, true)})`}. You can cash out from {w.minCashout.toLocaleString()} points. Pick an option to start.</p>}
         {banned ? (
           <p className="mt-2 text-[14px] text-[#FF9AA5]">Not available while your account is suspended.</p>
         ) : w.methods.length === 0 ? (
@@ -139,12 +101,13 @@ function CashOut() {
                     aria-label={x.name}
                     key={x.id}
                     disabled={out}
-                    onClick={() => { setMsg(null); choose(on ? null : x.id); }}
+                    onClick={() => choose(on ? null : x.id)}
                     className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 px-2 py-2 fd-glass fd-press disabled:opacity-60 ${on ? "fd-on" : ""}`}
                   >
                     {on && <svg viewBox="0 0 24 24" aria-hidden className="absolute -right-1.5 -top-1.5 h-[18px] w-[18px] rounded-full bg-gold-note p-0.5 text-bg" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                     <PayoutBadge name={x.name} logo={x.logo} className="!h-[38px] !w-auto max-w-full !border-0 !bg-transparent !px-0" />
                     <span className="text-[13px] text-gray-700">{out ? "Out of stock" : `From ${from.toLocaleString()} points`}</span>
+                    {!out && x.kind !== "credits" && <span className="text-[12px] text-gray-600">{money(from, true)}</span>}
                     {(x.countries.length > 0 || x.kind === "giftcard") && (
                       <span className="mt-0.5 flex items-center gap-2 text-[12px] font-semibold text-gold">{x.kind === "giftcard" && "Instant"}<Flags codes={x.countries} /></span>
                     )}
@@ -164,7 +127,7 @@ function CashOut() {
                 {m.amounts.map((x) => (
                   <button key={x.cents} type="button" role="radio" aria-checked={x.cents === cents} onClick={() => setCents(x.cents)}
                     className={`px-3 py-2.5 text-left fd-glass fd-press ${x.cents === cents ? "fd-on" : ""}`}>
-                    <span className="block text-[17px] font-bold">{money(x.cents, m.currency)}</span>
+                    <span className="block text-[17px] font-bold">{face(x.cents, m.currency)}</span>
                     <span className="block text-[13px] text-gray-600">{x.points.toLocaleString()} points</span>
                   </button>
                 ))}
@@ -193,7 +156,7 @@ function CashOut() {
                   Points to cash out (min {min.toLocaleString()})
                   <input className={`${input} mt-1`} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} placeholder={String(min)} />
                   <span className="mt-1 block text-[14px] text-gray-500">
-                    {n > 0 ? `= ${usd(Math.round(n / 10))}` : " "}
+                    {n > 0 ? `= ${usd(Math.round(n / 10))}${currency !== "USD" ? ` (about ${money(n, true)})` : ""}` : " "}
                     <button type="button" className="ml-2 text-brand-400 hover:underline" onClick={() => setAmount(String(Math.floor(w.balance)))}>Use all</button>
                   </span>
                 </label>
@@ -204,45 +167,22 @@ function CashOut() {
               </div>
             )}
             {m && !isGift && w.balance < min && <p className="text-[13px] text-gold">You need {Math.ceil(min - w.balance).toLocaleString()} more points for {m.name}.</p>}
+            {m && !usable && <p className="text-[13px] text-gold">{vgc!.state === "inactive" ? "Activate your game card first, at the top of this page." : "Your game card can't be used right now, see the top of this page."}</p>}
             {isGift && (
-              <button disabled={busy || !card} className="fd-btn px-5 py-2.5 text-[15px] disabled:opacity-50">
-                {busy ? "One moment…" : card ? `Redeem for ${card.points.toLocaleString()} points` : "Choose an amount"}
+              <button disabled={!usable || !card} className="fd-btn px-5 py-2.5 text-[15px] disabled:opacity-50">
+                {card ? `Redeem for ${card.points.toLocaleString()} points` : "Choose an amount"}
               </button>
             )}
             {m && !isGift && (
-              <button disabled={busy || !can || !ready} className="fd-btn px-5 py-2.5 text-[15px] disabled:opacity-50">
+              <button disabled={!usable || !can || !ready} className="fd-btn px-5 py-2.5 text-[15px] disabled:opacity-50">
                 {isCredits ? "Get FlyDollar Credits" : "Request cash out"}
               </button>
             )}
           </form>
         )}
       </section>
-      {gift && <GiftResult m={gift.m} r={gift.r} onClose={() => setGift(null)} />}
+      {currency !== "USD" && <p className="mt-3 text-[12px] text-gray-500">Amounts in {currency} are for information and follow the daily rate. Cash-outs are worked out in US dollars. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="hover:underline">Rates By Exchange Rate API</a></p>}
+      {order && <Checkout order={order} onClose={() => setOrder(null)} onDone={async () => { await Promise.all([load(), refresh()]); }} />}
     </AppShell>
-  );
-}
-
-/** The claim code, or "Declined" like a card payment. */
-function GiftResult({ m, r, onClose }: { m: Method; r: Gift; onClose: () => void }) {
-  const badge = <PayoutBadge name={m.name} logo={m.logo} className="!h-[38px] !w-auto !border-0 !bg-transparent !px-0" />;
-  if (r.declined !== undefined)
-    return (
-      <Dialog label="Declined" onClose={onClose}>
-        <div className="flex">{badge}</div>
-        <h2 className="mt-4 text-[22px] leading-tight text-[#FF8A96]">Declined</h2>
-        <p className="mt-2 text-gray-700">{r.declined} No points were taken.</p>
-        {r.short
-          ? <Link href="/home.cgi" className="fd-btn mt-5 block w-full py-2.5 text-center text-[15px]">Earn more points</Link>
-          : <button type="button" onClick={onClose} className="fd-btn mt-5 w-full py-2.5 text-[15px]">Close</button>}
-      </Dialog>
-    );
-  return (
-    <Dialog label="Your gift card" onClose={onClose}>
-      <div className="flex">{badge}</div>
-      <h2 className="mt-4 text-[22px] leading-tight">Your {r.face} gift card is ready</h2>
-      <div className="mt-4"><CopyCode code={r.code} /></div>
-      <p className="mt-3 text-gray-700">The code is also saved in your Profile.</p>
-      <Link href="/profile.cgi" className="fd-btn mt-5 block w-full py-2.5 text-center text-[15px]">Open Profile</Link>
-    </Dialog>
   );
 }

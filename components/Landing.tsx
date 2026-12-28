@@ -118,6 +118,17 @@ function Intro() {
   );
 }
 
+/** What the game card costs, said before anyone signs up. */
+function cardFaq(c?: PublicStats["card"]) {
+  if (!c) return [];
+  const cost = (n: number) => (n ? `${n.toLocaleString("en-US")} points` : "free");
+  const same = c.activation.every((n) => n === c.activation[0]);
+  return [{
+    q: "What is the Virtual Game Card?",
+    a: `Your own card on FlyDollar that you need to cash out. It isn't a bank card and only works here. Activating it costs ${cost(c.activation[0])}${same ? "" : ` (Silver ${cost(c.activation[1])}, Gold ${cost(c.activation[2])}, Platinum ${cost(c.activation[3])})`}. It renews every Friday${c.renewal ? ` for ${cost(c.renewal)}, and you can cancel it any time` : " for free"}. You pay with points, never with money.`,
+  }];
+}
+
 /** Public homepage, in the same frame as the rest of the site. Sends signed-in visitors to their own page. */
 export default function Landing() {
   const router = useRouter();
@@ -144,7 +155,7 @@ export default function Landing() {
                 items={stats?.partners.map((p) => ({ key: p.slug, row: <LogoRow logo={<PartnerLogo p={p} />} text={p.description || (p.category === "surveys" ? "Surveys" : "Offers")} /> }))}
               />
               <Step
-                n={3} id="rewards" title="Cash out" text={`Start from ${min} points.`} empty="Cash-out options are coming soon."
+                n={3} id="rewards" title="Cash out" text={stats?.card ? `From ${min} points, with an active game card.` : `Start from ${min} points.`} empty="Cash-out options are coming soon."
                 items={stats?.payoutMethods.map((m) => ({
                   key: m.id,
                   row: (
@@ -162,7 +173,7 @@ export default function Landing() {
           <section id="faq" className={BAND}>
             <h2 className="text-[20px] leading-snug">FAQ</h2>
             <div className="mt-3.5 space-y-2">
-              {FAQ.map((f, i) => (
+              {[...FAQ, ...cardFaq(stats?.card)].map((f, i) => (
                 <details key={f.q} className={`group overflow-hidden fd-glass ${i % 2 ? "fd-violet" : "fd-teal"}`}>
                   <summary className="grid min-h-[50px] cursor-pointer list-none grid-cols-[52px_48px_minmax(0,1fr)] font-semibold transition-colors hover:bg-panel-on md:grid-cols-[60px_60px_minmax(0,1fr)] [&::-webkit-details-marker]:hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

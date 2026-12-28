@@ -1,5 +1,6 @@
 import { route } from "@/lib/api";
 import { query } from "@/lib/db";
+import { renewDue } from "@/lib/vgc";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ const TYPES = ["earned", "cashout", "chargeback"];
  * Visitors only get points earned with partners and paid cash-outs, without names.
  */
 export const GET = route(async (req, _ctx, user) => {
+  await renewDue().catch((e) => console.error("Card renewals:", e)); // every page asks for this list, so it doubles as the clock
   const show = new URL(req.url).searchParams.get("show") ?? "all";
   const mine = !!user && show === "mine";
   const type = TYPES.includes(show) ? show : null;

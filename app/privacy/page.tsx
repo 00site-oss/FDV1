@@ -9,7 +9,7 @@ const SECTIONS: LegalSection[] = [
   { title: "What we collect", body: [
     [
       "Account: your email address, your name if you give one, and your password. The password is stored only in a scrambled (hashed) form that we can't read.",
-      "Country: worked out from your internet connection. It decides which cash-out options you see.",
+      "Country: worked out from your internet connection. It decides which cash-out options you see and the currency your balance is shown in.",
       "Earnings: the surveys and offers you complete, your points, bonus codes and games. While you have a partner's page open on FlyDollar, we note which one it is and whether you go back early, to work out your rank.",
       "Cash-outs: the option you choose and the payment details you enter, such as a PayPal email or wallet address. For instant gift cards, which claim code you received.",
       "Messages: what you write in chat and to Support, the pictures and PDFs you send to Support, and when you last had the chat open.",
@@ -17,7 +17,7 @@ const SECTIONS: LegalSection[] = [
       "Sign-up quiz: if you don't pass, your email address and connection are kept for up to 30 days so we know when you can try again.",
       "Technical data: our hosting company handles your IP address and browser details to deliver the site and keep it secure.",
     ],
-    "We don't ask for your card number. Answers you give in a survey go to the survey partner, not to us.",
+    "We don't ask for your bank card number. Your Virtual Game Card has a number and PIN that we make for you; the PIN is stored encrypted. Answers you give in a survey go to the survey partner, not to us.",
   ] },
   { title: "Why we use it", body: [
     [
@@ -64,5 +64,5 @@ const SECTIONS: LegalSection[] = [
 ];
 
 export default function Page() {
-  return <Legal href="/privacy.cgi" updated="December 25, 2026" intro="This page explains what FlyDollar knows about you, why, and who else sees it." sections={SECTIONS} />;
+  return <Legal href="/privacy.cgi" updated="December 27, 2026" intro="This page explains what FlyDollar knows about you, why, and who else sees it." sections={SECTIONS} />;
 }

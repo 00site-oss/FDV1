@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS quiz_attempts (
 CREATE INDEX IF NOT EXISTS quiz_attempts_at_idx ON quiz_attempts(created_at);
 
 -- Every change to a user's points. Balance = SUM(delta).
--- kind: offer (offerwall credit), reversal (chargeback), withdrawal, refund (rejected withdrawal), admin
+-- kind: offer (offerwall credit), reversal (chargeback), withdrawal, refund (rejected withdrawal), admin, card (game card fees)
 CREATE TABLE IF NOT EXISTS points_ledger (
   id         SERIAL PRIMARY KEY,
   user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -248,6 +248,30 @@ CREATE TABLE IF NOT EXISTS rank_claims (  -- free Sunday points that were taken
 );
 ALTER TABLE offer_conversions ADD COLUMN IF NOT EXISTS rank_bonus NUMERIC(14,2) NOT NULL DEFAULT 0; -- extra points for the member's rank
 ALTER TABLE bonus_codes ADD COLUMN IF NOT EXISTS preview BOOLEAN NOT NULL DEFAULT false; -- shown early to high ranks
+
+-- Virtual Game Card (lib/vgc.ts): each member's own card, needed to cash out while it's switched on in Admin → Game cards.
+-- state: inactive (not activated yet) | active | stopped (a renewal took the balance below zero). activation: no rank, Silver, Gold, Platinum.
+CREATE TABLE IF NOT EXISTS vgc_settings (
+  id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  enabled    BOOLEAN NOT NULL DEFAULT true,
+  activation INT[] NOT NULL DEFAULT '{1000,1000,200,0}',
+  renewal    INT NOT NULL DEFAULT 250
+);
+INSERT INTO vgc_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+CREATE TABLE IF NOT EXISTS vgc_cards (
+  user_id      INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  number       TEXT NOT NULL UNIQUE,
+  pin_enc      TEXT NOT NULL,                -- encrypted
+  state        TEXT NOT NULL DEFAULT 'inactive' CHECK (state IN ('inactive','active','stopped')),
+  blocked      BOOLEAN NOT NULL DEFAULT false, -- by the admin
+  valid_until  TIMESTAMPTZ,                  -- the Friday it renews on
+  fails        INT NOT NULL DEFAULT 0,       -- wrong details in a row
+  locked_until TIMESTAMPTZ,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS vgc_cards_due_idx ON vgc_cards(valid_until) WHERE state = 'active';
+-- What $1 is in every currency, updated once a day (lib/fx.ts)
+CREATE TABLE IF NOT EXISTS fx_rates (id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1), rates JSONB NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now());
 
 -- Every postback request, accepted or not, for troubleshooting.
 CREATE TABLE IF NOT EXISTS postback_log (
