@@ -11,7 +11,7 @@ import EarnTile, { type EarnItem } from "@/components/EarnTile";
 import BonusCode from "@/components/BonusCode";
 
 export default function EarnPage() {
-  const { points, banned, refresh, gameOpen, credits } = useAuth();
+  const { points, card, money, currency, banned, refresh, gameOpen, credits } = useAuth();
   const min = useStats()?.minCashout;
   const [walls, setWalls] = useState<EarnItem[] | null>(null);
 
@@ -21,7 +21,8 @@ export default function EarnPage() {
   }, [refresh]);
 
   const sorted = [...(walls ?? [])].sort((a, b) => Number(b.category === "surveys") - Number(a.category === "surveys"));
-  const left = min === undefined ? 0 : Math.ceil(min - points);
+  const fee = card?.state === "inactive" ? card.fee : 0; // the game card comes first
+  const left = min === undefined ? 0 : Math.ceil(min + fee - points);
 
   const game = gameOpen && !banned;
 
@@ -43,8 +44,8 @@ export default function EarnPage() {
       )}
       {walls?.length === 0 && <p className="mt-4 text-gray-700">No surveys or offers are available yet. Check back soon.</p>}
       <p className="mt-4 text-gray-700">
-        1,000 points is $1.{" "}
-        {min !== undefined && (left > 0 ? `You need ${left.toLocaleString()} more to cash out.` : <Link href="/wallet.cgi" className="font-semibold text-brand-400 hover:underline">You can cash out now.</Link>)}
+        1,000 points is $1{currency !== "USD" && ` (about ${money(1000, true)})`}.{" "}
+        {min !== undefined && (left > 0 ? `You need ${left.toLocaleString()} more points to cash out${fee ? `, with the ${fee.toLocaleString()} to activate your game card` : ""}.` : <Link href="/wallet.cgi" className="font-semibold text-brand-400 hover:underline">You can cash out now.</Link>)}
       </p>
       <p className="mt-1 text-[13px] text-gray-500">
         Some partners take a few minutes or longer to confirm. Points can be taken back if a partner reverses an offer.

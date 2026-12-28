@@ -7,17 +7,19 @@ import { money } from "@/lib/money";
 import { payLtc } from "@/lib/cryptopay";
 import { isLtcAddress } from "@/lib/ltc";
 import { pointsToCents, wallet } from "@/lib/rewards";
+import { checkCard } from "@/lib/vgc";
 
 export const maxDuration = 45;
 
 /**
  * Request a cash-out. Points are taken right away and given back if the admin rejects it.
  * Gift cards are instant: the answer holds the claim code, or `declined` with the reason (nothing is taken then).
+ * While game cards are on, the card's number, EXP and PIN must be right; otherwise the answer is `declined` too.
  * LTC can go out by itself (lib/cryptopay.ts); the answer then holds `sent`.
  */
 export const POST = route(async (req, _ctx, user) => {
   if (user.role !== "user") throw new HttpError(403, "Only users can cash out.");
-  const b = await body<{ methodId?: number; points?: number; account?: string; amount?: number }>(req);
+  const b = await body<{ methodId?: number; points?: number; account?: string; amount?: number; card?: { number?: string; exp?: string; pin?: string } }>(req);
   const points = Number(b.points);
   const account = String(b.account ?? "").trim().slice(0, 200);
   if (!Number.isInteger(points) || points <= 0) throw new HttpError(400, "Enter a whole number of points.");
@@ -28,6 +30,8 @@ export const POST = route(async (req, _ctx, user) => {
     const [m] = await q(`SELECT m.id, m.name, m.min_points, m.kind, m.points_per_credit, ${worksIn("$2")} AS here FROM payout_methods m WHERE m.id = $1 AND m.enabled`, [Number(b.methodId), countryOf(user, req)]);
     if (!m) throw new HttpError(400, "Choose a cash-out option.");
     if (!m.here) throw new HttpError(403, `${m.name} is not available in your country.`);
+    const refused = await checkCard(q, user.id, b.card);
+    if (refused) return { declined: refused };
     if (m.kind === "credits") {
       // swap points for FlyDollar Credits: whole credits only, the admin approves and a personal code is made
       const credits = Math.floor(points / m.points_per_credit);

@@ -1,6 +1,7 @@
 import { route, body, HttpError } from "@/lib/api";
 import { one, query } from "@/lib/db";
-import { cryptoSettings, lock, ltcBalance } from "@/lib/cryptopay";
+import { cryptoSettings, ltcBalance } from "@/lib/cryptopay";
+import { lock } from "@/lib/lock";
 
 export const dynamic = "force-dynamic";
 
