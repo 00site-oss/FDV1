@@ -34,13 +34,13 @@ export default function ChatDock() {
   if (!user) return null;
   const member = user.role === "user"; // the admin answers members in Admin → Support
   const shown = member ? side : "chat";
-  const tab = (on: boolean) => `rounded-[8px] border px-3 py-1 font-head text-[13px] font-bold transition-colors ${on ? "fd-on text-ink" : "border-transparent text-gray-600 hover:text-ink"}`;
+  const tab = (on: boolean) => `-mb-px border-b-2 py-2.5 font-head text-[14px] font-bold transition-colors ${on ? "border-brand-500 text-ink" : "border-transparent text-gray-600 hover:text-ink"}`;
   const tabs = member ? (
-    <div className="flex flex-1 gap-1 py-2">
+    <div className="flex flex-1 gap-4">
       <button type="button" aria-pressed={shown === "chat"} onClick={() => setDock({ side: "chat" })} className={tab(shown === "chat")}>Chat</button>
       <button type="button" aria-pressed={shown === "support"} onClick={() => setDock({ side: "support" })} className={tab(shown === "support")}>Support</button>
     </div>
-  ) : <h2 className="flex-1 py-3 font-head text-[14px] font-bold">Chat</h2>;
+  ) : <h2 className="flex-1 py-2.5 text-[14px] font-bold">Chat</h2>;
   const close = (
     <button type="button" onClick={(e) => { e.stopPropagation(); closeDock(); }} aria-label="Close chat" className="-mr-1.5 p-1.5 text-gray-600 hover:text-gold">
       <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -51,12 +51,12 @@ export default function ChatDock() {
     <div
       onPointerEnter={(e) => { if (e.pointerType === "mouse") clearTimeout(leave.current); }}
       onPointerLeave={(e) => { if (e.pointerType !== "mouse" || pinned) return; clearTimeout(leave.current); leave.current = setTimeout(closeDock, 300); }}
-      className="pointer-events-none fixed right-0 top-[56px] z-[25] flex items-center max-md:bottom-[calc(63px+env(safe-area-inset-bottom))] md:bottom-7 md:top-[80px]"
+      className="pointer-events-none fixed right-0 top-[52px] z-[25] flex items-center max-md:bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-7 md:top-[88px]"
     >
       <button
         type="button" onClick={toggleDock} aria-expanded={open} aria-label="Chat"
         onPointerEnter={(e) => { if (e.pointerType === "mouse" && !open) setDock({ open: true }); }}
-        className={`pointer-events-auto hidden flex-col items-center gap-2 !rounded-r-none border-r-0 px-2 py-3 font-head text-[13px] font-semibold transition-[filter] fd-pop hover:brightness-125 md:flex [&>svg]:text-glow-red`}
+        className={`pointer-events-auto hidden flex-col items-center gap-2 rounded-l-[8px] border-2 border-r-0 border-seam px-2 py-3 font-head text-[13px] font-semibold transition-colors md:flex ${open ? "bg-[#2A4076]" : "bg-[#0A1430] hover:bg-panel-on"}`}
       >
         <NavIcon name="chat" className="h-[18px] w-[18px]" />
         <span className="[writing-mode:vertical-rl]">Chat</span>
@@ -65,7 +65,7 @@ export default function ChatDock() {
         <section
           aria-label={member ? "Chat and support" : "Chat"}
           onPointerDown={() => { clearTimeout(leave.current); setDock({ open: true, pinned: true }); }}
-          className="flex h-full w-screen flex-col !rounded-r-none text-[14px] fd-pop max-md:!rounded-none max-md:border-0 md:w-[360px] md:border-r-0"
+          className="flex h-full w-screen flex-col border-seam bg-[#0A1328] text-[14px] md:w-[360px] md:border-y-2 md:border-l-2"
         >
           {used && (shown === "support"
             ? <SupportPanel key={user.id} active={open} tabs={tabs} close={close} />

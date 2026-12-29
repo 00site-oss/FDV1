@@ -29,13 +29,13 @@ export default function Authenticity() {
     <Shell>
       <PageTitle>Authenticity</PageTitle>
       {from && (
-        <p role="alert" className="mb-4 px-4 py-3 fd-err">
+        <p role="alert" className="mb-3 rounded-[6px] bg-[#FFD9DD] text-[#5A0A16] px-4 py-3">
           <b>You came from {from}. That address is not FlyDollar.</b> If it looked like our site, it is a copy: don&apos;t log in there. You are on the real site now.
         </p>
       )}
 
       <section aria-label="Certificate">
-        <div className="overflow-hidden px-4 fd-glass fd-blue py-5 md:px-5">
+        <div className="relative overflow-hidden rounded-[12px] border border-line bg-[#070B18]/80 px-4 py-5 md:px-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mark.svg" alt="" className="pointer-events-none absolute -bottom-8 -right-6 w-[190px] -rotate-12 opacity-[.08]" />
           <div className="relative flex items-center gap-4 border-b border-line pb-4">
@@ -52,14 +52,14 @@ export default function Authenticity() {
             <Line k="Owner">FlyDollar</Line>
             {cert?.issued && <Line k="Issued">{new Date(`${cert.issued}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" })}</Line>}
           </dl>
-          <p className="relative mt-5 inline-block rounded-[7px] border border-brand-500 bg-[#CF2039]/15 px-3 py-1 font-head text-[14px] font-bold text-[#FF8A96]">Copying prohibited</p>
+          <p className="relative mt-5 inline-block rounded-[4px] border-2 border-brand-500 px-3 py-1 font-head text-[14px] font-bold text-[#FF8A96]">Copying prohibited</p>
           <p className="relative mt-2 max-w-[62ch] text-[13px] text-gray-600">The FlyDollar name, logo, pages and this certificate may not be copied or used on another site. The number is only valid together with our address.</p>
         </div>
       </section>
 
       <Check cfn={cert?.cfn} loading={!stats} />
 
-      <section className="mt-5 px-4 fd-glass fd-violet py-4 md:px-5">
+      <section className="mt-5 rounded-[12px] border border-line bg-[#070B18]/80 px-4 py-4 md:px-5">
         <h2 className="mb-2 text-[17px] leading-tight">How to spot a copy</h2>
         {TIPS.map((t) => (
           <details key={t.q} className="group border-t border-line">
@@ -95,11 +95,11 @@ function Check({ cfn, loading }: { cfn?: string; loading: boolean }) {
       <label className="block font-semibold">
         Check a site or a CFN#
         <span className="mt-1 flex gap-2">
-          <input value={text} onChange={(e) => { setText(e.target.value); setR(null); }} maxLength={300} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="Paste its address or number" className="h-11 fd-field min-w-0 flex-1 px-3 text-[16px] font-normal outline-none md:text-[15px]" />
+          <input value={text} onChange={(e) => { setText(e.target.value); setR(null); }} maxLength={300} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="Paste its address or number" className="h-11 rounded-[3px] border border-field bg-deep focus:border-gold min-w-0 flex-1 px-3 text-[16px] font-normal outline-none md:text-[15px]" />
           <button disabled={!text.trim() || loading} className="fd-btn px-6 text-[15px]">Check</button>
         </span>
       </label>
-      {r && <p role="status" className={`mt-2 break-words px-3 py-2 font-semibold ${r.ok ? "fd-ok" : "fd-err"}`}>{r.text}</p>}
+      {r && <p role="status" className={`mt-2 break-words px-3 py-2 font-semibold ${r.ok ? "bg-pine text-gold" : "bg-red-500/15 text-red-300"}`}>{r.text}</p>}
     </form>
   );
 }

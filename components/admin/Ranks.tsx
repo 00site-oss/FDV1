@@ -67,7 +67,7 @@ export default function Ranks({ act, tick }: SectionProps) {
           {members.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
               <div className="min-w-[180px] flex-1">
-                <p className="flex flex-wrap items-center gap-x-3"><b className="font-semibold">{m.name || "No name"}</b><span className="text-[13px] font-semibold" style={{ color: RANKS[m.rank.tier - 1]?.color ?? "#8D96AB" }}>{RANKS[m.rank.tier - 1]?.name ?? "No rank"}</span>{m.banned && <Status tone="bad">Suspended</Status>}</p>
+                <p className="flex flex-wrap items-center gap-x-3"><b className="font-semibold">{m.name || "No name"}</b><span className="text-[13px] font-semibold" style={{ color: RANKS[m.rank.tier - 1]?.color ?? "#8B9AC0" }}>{RANKS[m.rank.tier - 1]?.name ?? "No rank"}</span>{m.banned && <Status tone="bad">Suspended</Status>}</p>
                 <p className="break-all text-[13px] text-gray-500">{m.email}, #{m.id}</p>
               </div>
               <dl className={`grid w-full grid-cols-3 gap-x-4 gap-y-2 border-t ${HAIR} pt-2 sm:w-[430px] sm:grid-cols-5 sm:border-0 sm:pt-0`}>

@@ -21,7 +21,7 @@ type Wallet = {
 };
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
-const input = "w-full px-3 py-2 text-[16px] text-ink outline-none fd-field md:text-[14px]";
+const input = "w-full border border-field bg-deep px-3 py-2 text-[16px] md:text-[14px] text-ink outline-none focus:border-gold";
 
 export default function WalletPage() {
   return <Suspense><CashOut /></Suspense>; // useSearchParams needs it
@@ -115,14 +115,14 @@ function CashOut() {
   return (
     <AppShell title="Cash out">
       {msg && (
-        <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "fd-ok" : "fd-err"}`}>{msg.text} {msg.ok && <Link href="/profile.cgi" className="font-semibold underline">Open Profile</Link>}</p>
+        <p className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-red-500/15 text-red-300"}`}>{msg.text} {msg.ok && <Link href="/profile.cgi" className="font-semibold underline">Open Profile</Link>}</p>
       )}
 
-      <section id="request" className="scroll-mt-[72px] p-4 fd-glass fd-violet md:p-5">
+      <section id="request" className="scroll-mt-[65px] bg-panel-dark p-4">
         <h2 className="text-[17px] leading-tight">Request a cash out</h2>
         {!m && !banned && w.methods.length > 0 && <p className="mt-1 text-gray-600">1,000 points is $1. You can cash out from {w.minCashout.toLocaleString()} points. Pick an option to start.</p>}
         {banned ? (
-          <p className="mt-2 text-[14px] text-[#FF9AA5]">Not available while your account is suspended.</p>
+          <p className="mt-2 text-[14px] text-red-400">Not available while your account is suspended.</p>
         ) : w.methods.length === 0 ? (
           <p className="mt-2 text-[14px] text-gray-600">There are no cash-out options for your country right now. Keep earning, your points are safe.</p>
         ) : (
@@ -140,9 +140,9 @@ function CashOut() {
                     key={x.id}
                     disabled={out}
                     onClick={() => { setMsg(null); choose(on ? null : x.id); }}
-                    className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 px-2 py-2 fd-glass fd-press disabled:opacity-60 ${on ? "fd-on" : ""}`}
+                    className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 rounded-[8px] border-2 px-2 py-2 transition-colors ${on ? "border-gold-note bg-pine" : "border-line bg-deep enabled:hover:border-field disabled:opacity-60"}`}
                   >
-                    {on && <svg viewBox="0 0 24 24" aria-hidden className="absolute -right-1.5 -top-1.5 h-[18px] w-[18px] rounded-full bg-gold-note p-0.5 text-bg" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+                    {on && <svg viewBox="0 0 24 24" aria-hidden className="absolute right-1.5 top-1.5 h-4 w-4 rounded-full bg-gold-note p-0.5 text-gold-ink" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                     <PayoutBadge name={x.name} logo={x.logo} className="!h-[38px] !w-auto max-w-full !border-0 !bg-transparent !px-0" />
                     <span className="text-[13px] text-gray-700">{out ? "Out of stock" : `From ${from.toLocaleString()} points`}</span>
                     {(x.countries.length > 0 || x.kind === "giftcard") && (
@@ -163,7 +163,7 @@ function CashOut() {
               <div role="radiogroup" aria-label="Amount" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {m.amounts.map((x) => (
                   <button key={x.cents} type="button" role="radio" aria-checked={x.cents === cents} onClick={() => setCents(x.cents)}
-                    className={`px-3 py-2.5 text-left fd-glass fd-press ${x.cents === cents ? "fd-on" : ""}`}>
+                    className={`rounded-[6px] border px-3 py-2.5 text-left transition-colors ${x.cents === cents ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
                     <span className="block text-[17px] font-bold">{money(x.cents, m.currency)}</span>
                     <span className="block text-[13px] text-gray-600">{x.points.toLocaleString()} points</span>
                   </button>
@@ -180,7 +180,7 @@ function CashOut() {
                     <button type="button" className="ml-2 text-brand-400 hover:underline" onClick={() => setAmount(String(Math.min(1000, Math.floor(w.balance / m.points_per_credit))))}>Max</button>
                   </span>
                 </label>
-                <div className="rounded-[8px] bg-deep p-3 text-[14px] text-gray-500">
+                <div className="bg-deep p-3 text-[14px] text-gray-500">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/credits-logo.png" alt="FlyDollar Credits" className="mb-2 h-7 w-auto" />
                   Use credits to play the FlyDollar game. After the admin approves, a code appears in your Profile. Press <b className="text-ink">Redeem</b> there to add the credits.
@@ -203,7 +203,7 @@ function CashOut() {
                 </label>
               </div>
             )}
-            {m && !isGift && w.balance < min && <p className="text-[13px] text-gold">You need {Math.ceil(min - w.balance).toLocaleString()} more points for {m.name}.</p>}
+            {m && !isGift && w.balance < min && <p className="text-[13px] text-amber-300">You need {Math.ceil(min - w.balance).toLocaleString()} more points for {m.name}.</p>}
             {isGift && (
               <button disabled={busy || !card} className="fd-btn px-5 py-2.5 text-[15px] disabled:opacity-50">
                 {busy ? "One moment…" : card ? `Redeem for ${card.points.toLocaleString()} points` : "Choose an amount"}
