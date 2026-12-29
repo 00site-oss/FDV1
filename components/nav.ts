@@ -1,6 +1,6 @@
 export type NavItem = { href: string; label: string; icon: string };
 
-/** Menu items (header on larger screens, bottom bar on phones). `icon` names come from NavIcon. */
+/** Menu items (top bar on larger screens, bottom bar on phones). `icon` names come from NavIcon. */
 export const GUEST_NAV: NavItem[] = [
   { href: "/index.cgi", label: "Home", icon: "home" },
   { href: "/index.cgi#how", label: "How it works", icon: "how" },

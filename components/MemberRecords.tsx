@@ -26,7 +26,7 @@ export default function MemberRecords() {
   const load = useCallback(async () => setW(await api<Data>("/api/wallet")), []);
   useEffect(() => { load().catch(() => {}); }, [load]);
 
-  if (!w) return <div aria-label="Loading" className="h-[116px] animate-pulse rounded-[10px] bg-deep" />;
+  if (!w) return <div aria-label="Loading" className="h-[116px] animate-pulse bg-panel-dark" />;
 
   // shown on the closed drop-down, so a code or an open request isn't overlooked
   const codes = w.withdrawals.filter((x) => x.code && !x.code_used).length;
@@ -49,7 +49,7 @@ export default function MemberRecords() {
 
   return (
     <div>
-      {msg && <p role="status" className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "fd-ok" : "fd-err"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`mb-3 px-4 py-3 text-[14px] ${msg.ok ? "bg-pine text-gold" : "bg-red-500/15 text-red-300"}`}>{msg.text}</p>}
       {w.giftCards.length > 0 && (
         <Drop title="Your gift cards" open>
           <ul className="fd-scroll max-h-[420px] divide-y divide-line overflow-y-auto">
@@ -82,11 +82,11 @@ export default function MemberRecords() {
                     <td className="whitespace-nowrap py-2 pr-5 max-sm:hidden">{x.points.toLocaleString()}</td>
                     <td className="whitespace-nowrap py-2 pr-3 sm:pr-5">{x.credits > 0 ? `${x.credits.toLocaleString()} credit${x.credits === 1 ? "" : "s"}` : usd(x.usd_cents)}</td>
                     <td className="py-2">
-                      <span className={`rounded-full px-2 py-0.5 text-[14px] font-semibold ${x.status === "paid" ? "bg-emerald-500/10 text-emerald-400" : x.status === "rejected" ? "bg-[#CF2039]/20 text-[#FF9AA5]" : "bg-gold-note/10 text-gold"}`}>{x.status}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[14px] font-semibold ${x.status === "paid" ? "bg-emerald-500/10 text-emerald-400" : x.status === "rejected" ? "bg-red-500/10 text-red-400" : "bg-amber-500/10 text-amber-300"}`}>{x.status}</span>
                       {x.note && <span className="break-words text-[13px] text-gray-500 max-sm:mt-1 max-sm:block sm:ml-2">{x.note}{x.tx_url && <> <a href={x.tx_url} target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:underline">Transaction</a></>}</span>}
                       {x.code && (
                         <span className="mt-1.5 flex flex-wrap items-center gap-2">
-                          <code className="rounded bg-black/30 px-1.5 py-0.5 break-all sm:px-2 font-mono text-[11px] font-bold text-gold sm:text-[14px]">{x.code}</code>
+                          <code className="rounded bg-black/30 px-1.5 py-0.5 break-all sm:px-2 font-mono text-[11px] font-bold text-amber-200 sm:text-[14px]">{x.code}</code>
                           {x.code_used ? (
                             <Link href="/game.cgi" className="text-[14px] font-bold text-emerald-400 hover:underline">Redeemed. Play</Link>
                           ) : (
@@ -116,7 +116,7 @@ export default function MemberRecords() {
                   <span className="block truncate text-ink">{h.reason}</span>
                   <span className="text-[14px] text-gray-500">{new Date(h.created_at).toLocaleString()}</span>
                 </span>
-                <span className={`shrink-0 font-semibold ${h.delta >= 0 ? "text-emerald-400" : "text-[#FF9AA5]"}`}>
+                <span className={`shrink-0 font-semibold ${h.delta >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                   {h.delta >= 0 ? "+" : ""}{h.delta.toLocaleString()}
                 </span>
               </li>
@@ -131,10 +131,10 @@ export default function MemberRecords() {
 /** A section that stays closed until it's opened (unless `open`). The hint shows what's waiting inside. */
 function Drop({ title, hint, open, children }: { title: string; hint?: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className="group mb-3 fd-glass last:mb-0">
+    <details open={open} className="group mb-3 bg-panel-dark last:mb-0">
       <summary className="flex cursor-pointer list-none items-center gap-3 p-4 transition-colors hover:text-gold [&::-webkit-details-marker]:hidden">
         <h2 className="min-w-0 flex-1 text-[17px] leading-tight">{title}</h2>
-        {hint && <span className="text-[13px] font-semibold text-gold">{hint}</span>}
+        {hint && <span className="text-[13px] font-semibold text-amber-300">{hint}</span>}
         <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0 text-gray-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
       </summary>
       <div className="px-4 pb-4">{children}</div>

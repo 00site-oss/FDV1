@@ -7,31 +7,43 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // Near-black with red, teal and violet light behind everything. Panels are see-through glass; red for actions, gold for money and links.
+      // One navy picture with red and gold ribbons behind everything. Panels are see-through navy; red for actions, gold for money and links.
       colors: {
-        bg: "#06080F", // behind everything
-        bar: "#0A0D16", // header and LIVE line (solid: the page scrolls under the header)
-        deep: "rgba(214,224,250,.05)", // opened settings, loading blocks
-        panel: { on: "rgba(140,165,240,.18)" }, // selected, hover
-        pop: "#11141F", // menus and windows that lie over the page (solid)
-        line: "rgba(178,194,228,.18)", // borders and dividers
-        field: "#75809B", // text field borders
-        ink: "#F4F6FB", // main text
-        gold: { DEFAULT: "#F3D48F", note: "#E8BE6A" }, // money, links and highlights
-        glow: { blue: "#7FB4E8", teal: "#5CC6CF", violet: "#A583F0", gold: "#E8BE6A", red: "#F0566A" }, // lit edges
-        brand: { 300: "#F3D48F", 400: "#F0CB80", 500: "#FF5468", 600: "#CF2039" },
-        // Neutrals: low = subtle fills, high = light text.
+        bg: "#0C1630", // behind everything
+        deep: "rgba(4,9,24,.5)", // inputs, opened settings
+        panel: { DEFAULT: "rgba(9,16,38,.82)", dark: "rgba(8,14,34,.88)", on: "#24365F" }, // main, side and cards, selected
+        pop: "#101C3B", // menus and windows that lie over the page (solid)
+        line: "rgba(200,212,245,.16)", // borders and dividers
+        seam: "#3B5184", // drawn lines and frames
+        field: "#7C8DB8", // text field borders
+        ink: "#F5F7FD", // main text
+        gold: { DEFAULT: "#F3DFA8", note: "#E8CB85", ink: "#1C1503" }, // money, links and highlights
+        pine: { DEFAULT: "#0A1228", card: "#122045", line: "#3B5184" }, // deep panels
+        brand: {
+          50: "rgba(255,84,104,.07)",
+          100: "rgba(255,84,104,.14)",
+          200: "rgba(255,84,104,.26)",
+          300: "#F3DFA8", // card headings
+          400: "#EBCB82", // links
+          500: "#FF5468", // progress, focus
+          600: "#D9172F", // primary buttons
+          700: "#B80F26", // primary buttons, hover
+        },
+        // Neutrals tinted to the navy: low = subtle fills, high = light text.
         gray: {
-          100: "rgba(214,224,250,.1)",
-          300: "#4C5468",
-          400: "#8D96AB",
-          500: "#A3ACBF",
-          600: "#B7BFCF",
-          700: "#CED4E0",
-          800: "#E4E8F0",
+          50: "rgba(214,224,250,.05)",
+          100: "rgba(214,224,250,.11)",
+          200: "rgba(200,212,245,.16)",
+          300: "#55668F",
+          400: "#98A5C4",
+          500: "#AEBAD6",
+          600: "#C4CDE3",
+          700: "#D5DCED",
+          800: "#E7EBF6",
+          900: "#F5F7FD",
         },
         // "Good news" green.
-        emerald: { 400: "#74DDB4", 500: "#4FB98A" },
+        emerald: { 300: "#C9F0DC", 400: "#8FE0B8", 500: "#4FB98A", 600: "#2F8F6B" },
       },
       fontFamily: {
         sans: ["var(--font-text)", "system-ui", "sans-serif"],
