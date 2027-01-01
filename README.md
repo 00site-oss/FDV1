@@ -176,5 +176,8 @@ loaded in `app/layout.tsx`). The picture
 `tailwind.config.ts` to make it lighter or darker. The link preview is `app/opengraph-image.jpg`
 (same file as `app/twitter-image.jpg`).
 
+The Earn page (`/home.cgi`) is the exception: it has its own 2009-style frame, `components/retro/RetroHome.tsx`, with its look in
+`retro.module.css` next to it and its pictures in `public/retro`.
+
 The homepage is `components/Landing.tsx`. The logo mark on its own (homepage, log in, 404) is `public/mark.svg`.
 The logo comes from `public/logo.png` (transparent PNG). Replace that file to change it.

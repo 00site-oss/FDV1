@@ -22,8 +22,8 @@ function title(i: Item) {
   }
 }
 
-/** Bell in the top bar: a red dot when something new happened, and the list. */
-export default function NotificationBell({ className }: { className: string }) {
+/** Bell in the top bar: a red dot when something new happened, and the list. With `text` it is a "Messages (2)" link instead. */
+export default function NotificationBell({ className, text }: { className: string; text?: boolean }) {
   const { refresh } = useAuth();
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
@@ -74,15 +74,15 @@ export default function NotificationBell({ className }: { className: string }) {
   };
 
   return (
-    <div ref={box} className="flex">
+    <div ref={box} className={text ? "inline" : "flex"}>
       <button type="button" onClick={toggle} aria-expanded={open} aria-label={unread ? `Notifications, ${unread} new` : "Notifications"} className={className}>
-        <span className="relative">
+        {text ? `Messages (${unread})` : <span className="relative">
           <svg viewBox="0 0 24 24" aria-hidden className="h-[21px] w-[21px]" fill="currentColor"><path d="M12 2a2 2 0 0 0-2 2v.6A6.5 6.5 0 0 0 5.5 11v5L3.5 18v1h17v-1l-2-2v-5A6.5 6.5 0 0 0 14 4.6V4a2 2 0 0 0-2-2zM9.5 20a2.5 2.5 0 0 0 5 0z" /></svg>
           {unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-panel bg-[#FF3B52] box-content" />}
-        </span>
+        </span>}
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-px w-[320px] max-w-full border border-line bg-pop text-[14px] text-ink shadow-[0_12px_28px_rgba(0,0,0,.45)]">
+        <div className="absolute right-0 top-full z-30 mt-px w-[320px] max-w-full border border-line bg-pop text-left text-[14px] text-ink [text-shadow:none] shadow-[0_12px_28px_rgba(0,0,0,.45)]">
           <h2 className="border-b border-line px-4 py-2.5 text-[14px]">Notifications</h2>
           {items.length === 0 ? (
             <p className="px-4 py-5 text-gray-700">Nothing yet. Points, cash-outs and support replies will show here.</p>

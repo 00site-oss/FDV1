@@ -13,6 +13,7 @@ type Props = {
   backLabel?: string;
   onBack?: () => void; // just before going back
   admin?: boolean;
+  bare?: boolean; // only the sign-in check: the page brings its own frame (the Earn page)
   children: React.ReactNode;
 };
 
@@ -22,6 +23,7 @@ export default function AppShell({
   backLabel,
   onBack,
   admin,
+  bare,
   children,
 }: Props) {
   const router = useRouter();
@@ -38,6 +40,8 @@ export default function AppShell({
   if (loading || !user || (admin ? user.role !== "admin" : user.role === "admin")) {
     return <div className="fd-backdrop" />;
   }
+
+  if (bare) return <>{children}</>;
 
   return (
     <Shell>

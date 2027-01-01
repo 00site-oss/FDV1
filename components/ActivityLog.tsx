@@ -5,12 +5,12 @@ import { api } from "@/lib/client";
 import { timeAgo } from "@/lib/format";
 import { useAuth } from "./providers/AuthProvider";
 
-type Log = { id: string; type: "earned" | "cashout" | "chargeback"; what: string; points: number; cents: number; credits: number; pending: boolean; at: string; me: boolean; name: string };
+export type Log = { id: string; type: "earned" | "cashout" | "chargeback"; what: string; points: number; cents: number; credits: number; pending: boolean; at: string; me: boolean; name: string };
 
 const SHOW = [["all", "All"], ["earned", "Earned"], ["cashout", "Cashed out"], ["chargeback", "Chargebacks"], ["mine", "Only mine"]] as const;
 const EMPTY: Record<string, string> = { chargeback: "You have no chargebacks.", mine: "Nothing from you yet." };
 
-const amount = (l: Log) =>
+export const amount = (l: Log) =>
   l.type === "earned" ? `+${Math.floor(l.points).toLocaleString()}`
   : l.type === "chargeback" ? `−${Math.floor(l.points).toLocaleString()}`
   : l.credits > 0 ? `${l.credits.toLocaleString()} credit${l.credits === 1 ? "" : "s"}` : `$${(l.cents / 100).toFixed(2)}`;
