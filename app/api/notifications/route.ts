@@ -1,5 +1,6 @@
 import { route } from "@/lib/api";
 import { query } from "@/lib/db";
+import { ARRIVED } from "@/lib/rewards";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +13,8 @@ export const GET = route(async (_req, _ctx, user) => {
   if (user.role !== "user") return { items: [], unread: 0 };
   const rows = await query(
     `WITH ev AS (
-       (SELECT 'p' || id AS id, kind, delta::float8 AS amount, reason AS text, created_at AS at
-        FROM points_ledger WHERE user_id = $1 AND kind IN ('offer','reversal','admin','rank') ORDER BY id DESC LIMIT 20)
+       (SELECT 'p' || id AS id, kind, delta::float8 AS amount, reason AS text, COALESCE(available_at, created_at) AS at
+        FROM points_ledger WHERE user_id = $1 AND kind IN ('offer','reversal','admin','rank') AND ${ARRIVED} ORDER BY COALESCE(available_at, created_at) DESC, id DESC LIMIT 20)
        UNION ALL
        (SELECT 'w' || id, status, points::float8, method_name || COALESCE(': ' || note, ''), handled_at
         FROM withdrawals WHERE user_id = $1 AND status <> 'pending' AND handled_at IS NOT NULL

@@ -1,7 +1,7 @@
 import { route, body, HttpError } from "@/lib/api";
 import { one, query } from "@/lib/db";
 import { chatAccess, type ChatRole } from "@/lib/chatAccess";
-import { CHAT_TIER, RANKS, rankOf, type RankCounts } from "@/lib/rank";
+import { rankOf, type RankCounts } from "@/lib/rank";
 import { rankCounts } from "@/lib/rankPerks";
 import { FLY, FLY_UNLOCK } from "@/lib/chatEmoji";
 
@@ -17,7 +17,6 @@ export const GET = route(async (req, _ctx, user) => {
   const on = await one(`SELECT count(*)::int AS n FROM users WHERE last_seen_at > now() - interval '${ONLINE_WINDOW}' AND NOT banned`);
   const base = { ...a, isAdmin: user.role === "admin", me: user.id, online: on?.n ?? 1 };
   const staff = a.myRole !== "user";
-  if (!a.unlocked) return { ...base, messages: [] };
   const sp = new URL(req.url).searchParams;
   const after = Number(sp.get("after") ?? 0) || 0;
   const rows = await query(
@@ -47,7 +46,6 @@ export const GET = route(async (req, _ctx, user) => {
 
 export const POST = route(async (req, _ctx, user) => {
   const a = await chatAccess(user);
-  if (!a.unlocked) throw new HttpError(403, `Chat is for ${RANKS[CHAT_TIER - 1].name} rank and higher.`);
   if (!a.canPost) throw new HttpError(403, a.reason || "You can't post right now.");
   const text = String((await body<{ body?: string }>(req)).body ?? "").replace(/\s+/g, " ").trim();
   if (!text) throw new HttpError(400, "Write a message first.");

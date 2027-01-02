@@ -28,7 +28,7 @@ export const GET = route(async (req, _ctx, user) => {
       [user.id]
     ),
     query(
-      `SELECT id, delta::float8 AS delta, reason, kind, created_at FROM points_ledger
+      `SELECT id, delta::float8 AS delta, reason, kind, created_at, CASE WHEN available_at > now() THEN available_at END AS arrives FROM points_ledger
        WHERE user_id = $1 ORDER BY id DESC LIMIT 40`,
       [user.id]
     ),

@@ -9,6 +9,7 @@ export type PublicStats = {
   paidCents: number;
   offersDone: number;
   minCashout: number;
+  waits: string; // how long members without a rank wait for points, "" = not at all
   welcomePoints: number; // for passing the sign-up quiz, 0 = none
   payoutMethods: { id: number; name: string; logo: string; credits: boolean; countries: string[]; from: number }[];
   partners: { slug: string; name: string; category: "offers" | "surveys"; description: string; logo: string; logo_dark: boolean | null }[];

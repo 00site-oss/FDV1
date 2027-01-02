@@ -24,27 +24,39 @@ export default function Ranks({ act, tick }: SectionProps) {
   if (!f) return <><Head title="Ranks" /><Loading /></>;
   const dirty = JSON.stringify(f) !== saved;
   const save = () => act(async () => { await api("/api/admin/ranks", { method: "PUT", body: f }); await load(true); return "Ranks saved."; });
-  const cell = (k: "bonus" | "sunday", i: number, what: string, max: number) => (
+  const cell = (k: "bonus" | "sunday" | "tokens" | "days", i: number, what: string, max: number) => (
     <label className={label}>
       {what}
       <input aria-label={`${RANKS[i].name}: ${what}`} className={`${input} mt-1`} type="number" min={0} max={max} value={f[k][i]} onChange={(e) => setF({ ...f, [k]: f[k].map((v, j) => (j === i ? Number(e.target.value) : v)) })} />
     </label>
   );
 
+  const number = (k: "wait" | "wait_big" | "big", what: string, min: number, max: number) => (
+    <label className={label}>{what}<input className={`${input} mt-1`} type="number" min={min} max={max} value={f[k]} onChange={(e) => setF({ ...f, [k]: Number(e.target.value) })} /></label>
+  );
+
   return (
     <>
       <Head title="Ranks" action={<div className="flex items-center gap-3">{dirty && <Status tone="wait">Not saved yet</Status>}<button type="button" className={btn} disabled={!dirty} onClick={save}>Save</button></div>}>
-        Benefits for Silver, Gold and Platinum members. The extra points come from your own share, on top of what the partner credits.
+        Benefits for Silver, Gold and Platinum members. Extra points come from your own share: 50% is 1.5x, 200% is 3x what the partner credits. Tokens and missed days are given once; the highest rank a member reached counts.
       </Head>
 
       <div className={`${box} mb-6 divide-y divide-line`}>
         {RANKS.map((r, i) => (
-          <div key={r.name} className="grid items-end gap-3 px-4 py-3 sm:grid-cols-[130px_1fr_1fr]">
+          <div key={r.name} className="grid items-end gap-3 px-4 py-3 sm:grid-cols-[130px_1fr_1fr_1fr_1fr]">
             <p className="self-center font-semibold">{r.name}<span className="block text-[13px] font-normal text-gray-500">From {r.at} points</span></p>
-            {cell("bonus", i, "Extra on each credited offer (%)", 100)}
-            {cell("sunday", i, "Free points every Sunday (0 = none)", 10000)}
+            {cell("bonus", i, "Extra points (%)", 500)}
+            {cell("sunday", i, "Sunday points", 10000)}
+            {cell("tokens", i, "Chargeback tokens", 20)}
+            {cell("days", i, "Missed days", 100)}
           </div>
         ))}
+        <div className="grid items-end gap-3 px-4 py-3 sm:grid-cols-[130px_1fr_1fr_1fr]">
+          <p className="self-center font-semibold">No rank<span className="block text-[13px] font-normal text-gray-500">Points arrive later</span></p>
+          {number("wait", "Wait for points (hours, 0 = none)", 0, 720)}
+          {number("wait_big", "Wait for big offers (hours)", 0, 720)}
+          {number("big", "Big offers: over this many points", 1, 1000000)}
+        </div>
         <div className="grid gap-3 px-4 py-3 sm:grid-cols-2">
           <label className={label}>
             Who can redeem bonus codes

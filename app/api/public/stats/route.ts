@@ -3,6 +3,8 @@ import { one, query } from "@/lib/db";
 import { countryOf } from "@/lib/country";
 import { FROM_POINTS, worksIn } from "@/lib/giftcards";
 import { quizSettings } from "@/lib/quiz";
+import { waitText } from "@/lib/rank";
+import { perks } from "@/lib/rankPerks";
 import { minCashout } from "@/lib/rewards";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +12,7 @@ export const dynamic = "force-dynamic";
 /** Real numbers for the public pages. Names are masked to their first letter. */
 export const GET = route(async (req, _ctx, user) => {
   const country = countryOf(user, req);
-  const [[t], recent, methods, partners, min, quiz, certificate] = await Promise.all([
+  const [[t], recent, methods, partners, min, quiz, certificate, p] = await Promise.all([
     query(
       `SELECT
          (SELECT count(*)::int FROM users WHERE role = 'user' AND deleted_at IS NULL) AS members,
@@ -28,6 +30,7 @@ export const GET = route(async (req, _ctx, user) => {
     minCashout(country),
     quizSettings(),
     one("SELECT cfn, to_char(issued, 'YYYY-MM-DD') AS issued FROM certificate WHERE id = 1 AND shown AND cfn <> ''"),
+    perks(),
   ]);
   return {
     certificate: certificate ?? null, // number for the Authenticity page and the tag
@@ -35,6 +38,7 @@ export const GET = route(async (req, _ctx, user) => {
     paidCents: t.paid_cents,
     offersDone: t.offers_done,
     minCashout: min, // lowest minimum among the enabled cash-out options
+    waits: waitText(p), // how long members without a rank wait for points, "" = not at all
     welcomePoints: quiz.enabled ? quiz.points : 0,
     payoutMethods: methods.filter((m) => m.from !== null).map((m) => ({
       id: m.id as number, name: m.name as string, logo: m.logo as string,

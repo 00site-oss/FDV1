@@ -1,5 +1,4 @@
 import { route, toId, HttpError } from "@/lib/api";
-import { chatAccess } from "@/lib/chatAccess";
 import { one } from "@/lib/db";
 import { rankOf, type RankCounts } from "@/lib/rank";
 import { rankCounts } from "@/lib/rankPerks";
@@ -7,10 +6,9 @@ import { wallet } from "@/lib/rewards";
 
 export const dynamic = "force-dynamic";
 
-/** The card of someone who wrote in the chat, for people who can use the chat. No email, chargebacks or cash-outs. */
+/** The card of someone who wrote in the chat, for members. No email, chargebacks or cash-outs. */
 export const GET = route(async (_req, ctx, user) => {
   const id = toId(ctx.params.id);
-  if (!(await chatAccess(user)).unlocked) throw new HttpError(403, "Chat isn't open for you yet.");
   const u = await one(
     `SELECT u.role, u.created_at, u.hide_profile, ${rankCounts("u.id")} AS counts,
             (SELECT count(*)::int FROM offer_conversions c WHERE c.user_id = u.id AND c.kind = 'credit' AND NOT c.reversed) AS completed

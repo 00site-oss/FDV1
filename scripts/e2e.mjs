@@ -36,7 +36,7 @@ const pb = async (slug, params, init = {}) => {
 const admin = client(), a = client(), b = client();
 ok(await admin("/api/auth/login", { email: process.env.ADMIN_EMAIL ?? "admin@flydollar.test", password: process.env.ADMIN_PASSWORD ?? "admin123" }), "admin login");
 // new members are Silver: no rank extra until the rank tests, so the points below stay simple
-ok(await admin("/api/admin/ranks", { bonus: [0, 0, 0], sunday: [0, 0, 0], codes_from: 0, preview_from: 4 }, "PUT"), "no rank benefits");
+ok(await admin("/api/admin/ranks", { bonus: [0, 0, 0], sunday: [0, 0, 0], tokens: [0, 0, 0], days: [0, 0, 0], codes_from: 0, preview_from: 4, wait: 0, wait_big: 0, big: 4000 }, "PUT"), "no rank benefits");
 // --- quiz before sign-up ---
 {
   const start = (await admin("/api/admin/quiz")).settings;
@@ -160,28 +160,24 @@ r = await fetch(`${BASE}/api/postback/cpx`, { method: "POST", body, headers: { "
 assert.equal(r.status, 200, "cpx credit via POST");
 assert.deepEqual([(await a("/api/me")).points, (await a("/api/me")).earned], [550, 550]);
 
-// ---- chat is for Silver and higher ----
+// ---- chat is for every member ----
 const ca = client();
 ok(await ca("/api/auth/signup", { email: `chat${run}@t.co`, password: "secret1", name: "Alice" }), "signup chat");
 const CA = (await ca("/api/me")).user.id;
 for (let i = 0; i < 5; i++) await pb("cpx", cpxp(CA, `ca${i}-${run}`, 1)); // 50 + 5 = Silver
 let ch = await ca("/api/chat");
-assert.deepEqual([ch.unlocked, ch.canPost], [true, true]);
+assert.equal(ch.canPost, true);
 ok(await ca("/api/chat", { body: "hello everyone" }), "a posts");
 assert.equal((await ca("/api/chat", { body: "again" })).status, 429, "rate limit");
 assert.equal((await ca("/api/chat", { body: "x".repeat(301) })).status, 400);
 {
   const nr = client();
   ok(await nr("/api/auth/signup", { email: `nr${run}@t.co`, password: "secret1" }), "signup no rank");
-  const NR = (await nr("/api/me")).user.id;
+  assert.equal((await nr("/api/me")).banned, false);
   ch = await nr("/api/chat");
-  assert.deepEqual([ch.unlocked, ch.canPost, ch.score, ch.messages.length], [false, false, 50, 0], "new member, no rank: closed, sees nothing");
-  assert.equal((await nr("/api/chat", { body: "hi" })).status, 403);
-  for (let i = 0; i < 5; i++) { assert.equal((await nr("/api/chat")).unlocked, false); await pb("cpx", cpxp(NR, `nr${i}-${run}`, 1)); }
-  assert.equal((await nr("/api/chat")).unlocked, true, "opens at Silver, 55");
-  ok(await nr("/api/chat", { body: "back" }), "posts");
-  await pb("cpx", cpxp(NR, `nr0-${run}`, 1, "2"));
-  assert.equal((await nr("/api/chat")).unlocked, false, "a chargeback can close it again");
+  assert.ok(ch.canPost && ch.messages.some((m) => m.body === "hello everyone"), "new member, no rank: reads and writes");
+  ok(await nr("/api/chat", { body: "hi" }), "posts without a rank");
+  assert.equal((await client()("/api/chat")).status, 401, "signed out: closed");
 }
 const adminChat = await admin("/api/chat");
 const myMsg = adminChat.messages.find((m) => m.body === "hello everyone");
@@ -208,7 +204,7 @@ ok(await admin(`/api/admin/users/${CA}`, { chat_muted: false }, "PATCH"), "unmut
   const card = await see(`/api/members/${CA}`);
   assert.deepEqual([card.score, card.completed, card.earned, card.active, card.days, card.hidden], [55, 5, 5, 0, 0, false]);
   assert.ok(!JSON.stringify(card).includes("@") && !("counts" in card), "nothing private");
-  assert.equal((await no(`/api/members/${CA}`)).status, 403, "no rank, no cards"); assert.equal((await client()(`/api/members/${CA}`)).status, 401);
+  assert.equal((await no(`/api/members/${CA}`)).status, 200, "cards without a rank"); assert.equal((await client()(`/api/members/${CA}`)).status, 401);
   assert.equal((await see(`/api/members/${SEE}`)).status, 404, "never wrote in chat");
   const own = (await admin("/api/me")).user.id; assert.deepEqual((await see(`/api/members/${own}`)).owner, true);
   const name = async (c) => (await c("/api/logs?show=earned")).logs.find((l) => l.name === "Alice" || l.name === "A***")?.name;
@@ -287,10 +283,10 @@ assert.equal((await a("/api/me")).points, 0);
 
 // ---- rank benefits ----
 {
-  const D = { bonus: [5, 15, 30], sunday: [0, 0, 100], codes_from: 2, preview_from: 3 };
+  const D = { bonus: [5, 15, 30], sunday: [0, 0, 100], tokens: [1, 2, 3], days: [0, 1, 3], codes_from: 2, preview_from: 3, wait: 0, wait_big: 0, big: 4000 };
   const put = (x) => admin("/api/admin/ranks", { ...D, ...x }, "PUT");
   ok(await put({}), "defaults");
-  for (const bad of [{ bonus: [5, 15] }, { bonus: [5, 15, 101] }, { bonus: [-1, 0, 0] }, { sunday: [0, 0, 1.5] }, { codes_from: 4 }, { preview_from: 0 }]) assert.equal((await put(bad)).status, 400, JSON.stringify(bad));
+  for (const bad of [{ bonus: [5, 15] }, { bonus: [5, 15, 501] }, { tokens: [1, 2] }, { days: [0, 1, 101] }, { wait: -1 }, { wait_big: 721 }, { big: 0 }, { bonus: [-1, 0, 0] }, { sunday: [0, 0, 1.5] }, { codes_from: 4 }, { preview_from: 0 }]) assert.equal((await put(bad)).status, 400, JSON.stringify(bad));
   const k = client(), low = client();
   ok(await k("/api/auth/signup", { email: `perk${run}@t.co`, password: "secret1" }), "signup perk");
   ok(await low("/api/auth/signup", { email: `perk2${run}@t.co`, password: "secret1" }), "signup low");
@@ -372,6 +368,45 @@ assert.equal((await a("/api/me")).points, 0);
   same(await pts(), p0 + (isSunday ? 70 : 0), isSunday ? "claimed once" : "only on Sunday");
   if (isSunday) console.log("(Sunday claim tested)");
   ok(await put({ bonus: [0, 0, 0], codes_from: 0 }), "no extra and codes for everyone in the tests below");
+}
+
+// ---- points wait without a rank; multipliers; chargeback tokens ----
+{
+  const N = { bonus: [0, 50, 200], sunday: [0, 0, 0], tokens: [1, 2, 3], days: [0, 1, 3], codes_from: 0, preview_from: 4, wait: 24, wait_big: 72, big: 4000 };
+  ok(await admin("/api/admin/ranks", N, "PUT"), "new benefits");
+  const k = client(); ok(await k("/api/auth/signup", { email: `wait${run}@t.co`, password: "secret1" }), "signup wait");
+  const K = (await k("/api/me")).user.id, me = () => k("/api/me"), prof = () => k("/api/profile"), cover = (kind, c = k) => c("/api/rank/cover", { kind });
+  let n = 0; const credit = async (x) => { const t = `wt${n++}-${run}`; ok(await pb("cpx", cpxp(K, t, x)), "credit"); return t; };
+  const hours = (at) => Math.round((Date.parse(at) - Date.now()) / 36e5);
+  const small = await credit(100); await credit(4000); const big = await credit(4001);
+  assert.match((await me()).waits, /^24 hours, or 3 days for offers over 4,000 points$/);
+  let p = await prof(); assert.deepEqual([(await me()).points, (await me()).earned, p.waiting], [0, 0, 8101], "nothing to spend yet");
+  assert.deepEqual((await k("/api/wallet")).history.map((h) => hours(h.arrives)), [72, 24, 24], "only over 4,000 waits longer");
+  assert.ok(!(await k("/api/notifications")).items.length, "no news before they arrive");
+  assert.equal((await admin("/api/admin/users")).users.find((u) => u.id === K).balance, 0);
+  await pb("cpx", cpxp(K, small, 100, "2")); p = await prof();
+  assert.deepEqual([p.balance, p.waiting], [0, 8001], "a chargeback while waiting leaves nothing owed");
+  assert.equal((await cover("chargeback")).status, 403, "no rank yet, no tokens");
+  await credit(10); await credit(10); await credit(10); // 49 + 6 = Silver
+  p = await prof(); assert.deepEqual([p.rank.score, p.rank.tier, p.balance, p.waiting], [55, 1, 8031, 0], "Silver: everything arrives");
+  assert.equal((await me()).waits, ""); assert.ok((await k("/api/notifications")).items.length);
+  await credit(5000); assert.equal((await me()).points, 13031, "Silver: instant, no extra points");
+  assert.deepEqual(p.covers, { chargeback: { left: 1, open: 1 }, day: { left: 0, open: 0 } });
+  assert.equal((await cover("nope")).status, 400); assert.equal((await cover("day")).status, 403, "Silver covers no days");
+  const two = await Promise.all([cover("chargeback"), cover("chargeback")]); assert.deepEqual(two.map((x) => x.status).sort(), [200, 403], "one token, used once");
+  p = await prof(); assert.deepEqual([p.rank.quality.rate, p.covers.chargeback, p.balance], [100, { left: 0, open: 0 }, 13031], "rating back, no points given");
+  for (let i = 0; i < 18; i++) await credit(1);
+  assert.equal((await prof()).rank.tier, 2, "Gold"); let b = (await me()).points;
+  const g = await credit(1000); assert.equal((await me()).points, b + 1500, "Gold 1.5x");
+  assert.equal((await cover("chargeback")).status, 409, "nothing to cover"); assert.equal((await cover("day")).status, 409, "no missed days");
+  await pb("cpx", cpxp(K, g, 1000, "2")); assert.equal((await me()).points, b, "a chargeback takes the extra back");
+  p = await prof(); assert.deepEqual(p.covers.chargeback, { left: 1, open: 1 }, "2 in total, 1 used"); ok(await cover("chargeback"), "second token");
+  assert.equal((await cover("chargeback")).status, 403, "no more");
+  for (let i = 0; i < 12; i++) await credit(1);
+  assert.equal((await prof()).rank.tier, 3, "Platinum"); b = (await me()).points; await credit(1000); assert.equal((await me()).points, b + 3000, "Platinum 3x");
+  p = await prof(); assert.deepEqual([p.covers.chargeback.left, p.covers.day.left], [1, 3]);
+  assert.equal((await cover("day", admin)).status, 403, "members only");
+  ok(await admin("/api/admin/ranks", { ...N, bonus: [0, 0, 0], wait: 0, wait_big: 0 }, "PUT"), "off for the tests below");
 }
 
 // ---- cash out ----
@@ -528,7 +563,7 @@ assert.equal((await us("/api/chat/moderate", { userId: MO, action: "mute" })).st
 assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).status, 403, "not a mod yet");
 ok(await admin("/api/chat/moderate", { userId: MO, action: "mod" }), "owner makes MOD");
 const modView = await mo("/api/chat");
-assert.equal(modView.myRole, "mod"); assert.equal(modView.unlocked, true, "mods can use chat");
+assert.equal(modView.myRole, "mod"); assert.equal(modView.canPost, true, "mods can use chat");
 assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mod" })).status, 403, "MOD can't make MODs");
 const ownerId = (await admin("/api/me")).user.id;
 assert.equal((await mo("/api/chat/moderate", { userId: ownerId, action: "mute" })).status, 403, "MOD can't mute owner");

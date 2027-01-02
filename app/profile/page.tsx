@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
-import RankCard, { type Claim, type RankWall } from "@/components/RankCard";
+import RankCard, { type Claim, type Covers, type RankWall } from "@/components/RankCard";
 import type { Perks, Rank } from "@/lib/rank";
 import { Switch } from "@/components/admin/ui";
 import MemberRecords from "@/components/MemberRecords";
@@ -18,6 +18,8 @@ type Profile = {
   perks: Perks;
   walls: RankWall[];
   claim: Claim;
+  covers: Covers;
+  waiting: number;
   earned: number;
   stats: { completed: number; cashedOut: number };
 };
@@ -27,18 +29,19 @@ const usd = (n: number) => (Math.max(0, n) / 1000).toLocaleString("en-US", { sty
 
 export default function ProfilePage() {
   const [p, setP] = useState<Profile | null>(null);
-  useEffect(() => { api<Profile>("/api/profile").then(setP).catch(() => {}); }, []);
+  const load = useCallback(async () => setP(await api<Profile>("/api/profile")), []);
+  useEffect(() => { load().catch(() => {}); }, [load]);
 
   return (
     <AppShell open>
-      {!p ? <Skeleton /> : <Body p={p} />}
+      {!p ? <Skeleton /> : <Body p={p} reload={load} />}
     </AppShell>
   );
 }
 
 /** Account: balance first, then the rank, the history and one setting. */
-function Body({ p }: { p: Profile }) {
-  const { points } = useAuth();
+function Body({ p, reload }: { p: Profile; reload: () => Promise<void> }) {
+  const { points, waits } = useAuth();
   const name = p.user.name || p.user.email.split("@")[0];
   const since = p.user.created_at ? new Date(p.user.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : null;
 
@@ -56,6 +59,7 @@ function Body({ p }: { p: Profile }) {
           <p><span className="block text-[13px] text-gray-500">Balance</span><b className="font-head text-[28px] leading-tight text-gold">{pts(points)}</b> <span className="text-gray-600">points, {usd(points)}</span></p>
           <Link href="/wallet.cgi" className="fd-btn shrink-0 px-5 py-2.5 text-[15px]">Cash out</Link>
         </div>
+        {waits && <p className="mt-2 text-[13px] text-gray-600">{p.waiting > 0 && <b className="text-amber-300">{pts(p.waiting)} points on the way. </b>}Without a rank, points arrive after {waits}. They come right away from Silver on.</p>}
         <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-3">
           <Stat k="Earned" v={pts(p.earned)} />
           <Stat k="Completed" v={p.stats.completed.toLocaleString()} />
@@ -63,7 +67,7 @@ function Body({ p }: { p: Profile }) {
         </dl>
       </section>
 
-      <RankCard rank={p.rank} perks={p.perks} walls={p.walls} claim={p.claim} />
+      <RankCard rank={p.rank} perks={p.perks} walls={p.walls} claim={p.claim} covers={p.covers} reload={reload} />
       <MemberRecords />
       <HideProfile start={p.hidden} />
     </div>

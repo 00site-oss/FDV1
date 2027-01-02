@@ -11,10 +11,10 @@ import { useStats } from "./useStats";
 
 /* Content kept true to how BNDBUX actually works. */
 
-const FAQ = [
+const faq = (waits: string) => [
   { q: "Is BNDBUX free?", a: "Yes. Joining, taking surveys and completing offers is free." },
   { q: "How do I earn points?", a: "Open a survey or offer wall from your Home page and complete surveys, app installs, games or tasks. Each partner shows how many points you'll get before you start." },
-  { q: "When do points arrive?", a: "Automatically, as soon as the partner confirms you completed it. That's usually within minutes, sometimes longer. If a partner reverses an offer (for example for fraud or false answers), those points are taken back." },
+  { q: "When do points arrive?", a: "Automatically, as soon as the partner confirms you completed it. That's usually within minutes, sometimes longer." + (waits ? ` Members without a rank then wait ${waits}. From Silver rank on, points arrive right away.` : "") + " If a partner reverses an offer (for example for fraud or false answers), those points are taken back." },
   { q: "How do I cash out?", a: "Go to Payouts, choose one of the available options and enter where to send your payment. Gift cards marked Instant give you the code right away. Other requests are checked before they are paid." },
 ];
 
@@ -56,7 +56,7 @@ export default function Landing() {
 
       <section id="faq" className="fd-panel scroll-mt-4 px-4 pb-2 pt-4">
         <h2 className="text-[20px] leading-tight text-[#9DB9FF]">FAQ</h2>
-        {FAQ.map((f) => (
+        {faq(stats?.waits ?? "").map((f) => (
           <details key={f.q} className="group border-b border-line last:border-0">
             <summary className="flex min-h-[46px] cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold hover:text-gold [&::-webkit-details-marker]:hidden">{f.q}
               <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>

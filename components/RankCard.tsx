@@ -4,8 +4,9 @@ import React, { useState } from "react";
 import { api } from "@/lib/client";
 import Medal from "./Medal";
 import { useAuth } from "./providers/AuthProvider";
-import { CHAT_TIER, RANKS, RANK_TOP, type Perks, type Rank } from "@/lib/rank";
+import { RANKS, RANK_TOP, type Perks, type Rank } from "@/lib/rank";
 
+export type Covers = Record<"chargeback" | "day", { left: number; open: number }>;
 export type Claim = { points: number; open: boolean; claimed: boolean };
 
 /** An offerwall that needs a rank. */
@@ -13,18 +14,23 @@ export type RankWall = { name: string; min_tier: number };
 
 /** What a rank (1-3) gets, in words. */
 function benefits(tier: number, p: Perks, walls: RankWall[]) {
+  const i = tier - 1;
+  const big = p.big.toLocaleString();
   return [
-    tier >= CHAT_TIER && "Use the chat",
+    p.bonus[i] > 0 && `${1 + p.bonus[i] / 100}x points`,
+    p.wait > 0 && "Instant credit on every survey and offer",
+    p.wait_big > 0 && `Instant priority on offers over ${big}`,
+    p.tokens[i] > 0 && `${p.tokens[i]} chargeback token${p.tokens[i] === 1 ? "" : "s"}, one time`,
+    p.days[i] > 0 && `Cover ${p.days[i]} missed day${p.days[i] === 1 ? "" : "s"}, one time`,
     ...walls.filter((w) => tier >= w.min_tier).map((w) => `Open ${w.name}`),
-    p.bonus[tier - 1] > 0 && `+${p.bonus[tier - 1]}% points on every credited offer`,
     p.codes_from > 0 && tier >= p.codes_from && "Redeem bonus codes",
     tier >= p.preview_from && tier >= p.codes_from && "See new bonus codes early",
-    p.sunday[tier - 1] > 0 && `${p.sunday[tier - 1].toLocaleString()} free points every Sunday`,
+    p.sunday[i] > 0 && `${p.sunday[i].toLocaleString()} free points every Sunday`,
   ].filter(Boolean) as string[];
 }
 
 /** On Account: the member's rank, how far the next one is and what it gives. How the score is made up and every rank are folded away. */
-export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; perks: Perks; walls: RankWall[]; claim: Claim }) {
+export default function RankCard({ rank, perks, walls, claim, covers, reload }: { rank: Rank; perks: Perks; walls: RankWall[]; claim: Claim; covers: Covers; reload: () => Promise<void> }) {
   const now = RANKS[rank.tier - 1];
   const next = RANKS.find((r) => rank.score < r.at);
   const list = (tier: number) => benefits(tier, perks, walls);
@@ -49,6 +55,8 @@ export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; pe
       )}
 
       {claim.points > 0 && <SundayClaim claim={claim} />}
+      <Cover kind="chargeback" c={covers.chargeback} reload={reload} />
+      <Cover kind="day" c={covers.day} reload={reload} />
 
       <details className="group mt-3">
         <summary className="flex cursor-pointer list-none items-center gap-1 py-1 text-[13px] font-semibold text-brand-400 hover:underline [&::-webkit-details-marker]:hidden">
@@ -65,7 +73,7 @@ export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; pe
           {RANKS.map((r, i) => (
             <div key={r.name} className="flex gap-3">
               <dt className="w-[88px] shrink-0 font-semibold" style={{ color: r.color }}>{r.name} {r.at}</dt>
-              <dd className="text-gray-700">{list(i + 1).join(", ") || "No benefits yet"}</dd>
+              <dd className="text-gray-700">{list(i + 1).join(". ") || "No benefits yet"}</dd>
             </div>
           ))}
         </dl>
@@ -96,6 +104,30 @@ function SundayClaim({ claim }: { claim: Claim }) {
     <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
       <p><b className="block">{state.points.toLocaleString()} free points</b><span role="status" className="text-[13px] text-gray-600">{err || (state.claimed ? "Claimed. Come back next Sunday." : state.open ? "Ready to claim today." : "Every Sunday, US Pacific time.")}</span></p>
       <button type="button" disabled={!state.open || busy} onClick={take} className="fd-btn px-5 py-2 text-[14px] disabled:opacity-50">{state.claimed ? "Claimed" : "Claim"}</button>
+    </div>
+  );
+}
+
+const COVER = {
+  chargeback: { name: "chargeback token", hint: "Keeps one chargeback from counting for your rank. The points stay taken back.", none: "No chargebacks to cover.", ask: "Use a token on one chargeback? You don't get it back.", button: "Use token" },
+  day: { name: "missed day", hint: "Covers one day without a credited offer.", none: "No missed days to cover.", ask: "Cover one missed day? You don't get it back.", button: "Cover a day" },
+};
+/** One-time covers the member still has. */
+function Cover({ kind, c, reload }: { kind: keyof typeof COVER; c: Covers["day"]; reload: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const t = COVER[kind];
+  if (!c.left) return null;
+  const use = async () => {
+    if (!confirm(t.ask)) return;
+    setBusy(true);
+    setErr("");
+    try { await api("/api/rank/cover", { body: { kind } }); await reload(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  };
+  return (
+    <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+      <p><b className="block">{c.left} {t.name}{c.left === 1 ? "" : "s"}{kind === "day" && " to cover"}</b><span role="status" className="text-[13px] text-gray-600">{err || (c.open ? t.hint : t.none)}</span></p>
+      <button type="button" disabled={!c.open || busy} onClick={use} className="fd-btn-line shrink-0 px-4 py-1.5 text-[13px] disabled:opacity-40">{t.button}</button>
     </div>
   );
 }

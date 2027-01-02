@@ -21,7 +21,8 @@ Local dev: copy `.env.example` to `.env.local`, then `npm install && npm run dev
 |---|---|
 | Point value | 1,000 points = $1.00 |
 | Cash out | needs a balance of at least **1,000 points**; each cash-out option can ask for more |
-| Chat | Silver rank or higher (`CHAT_TIER` in `lib/rank.ts`); moderators always can |
+| Chat | every member |
+| Points without a rank | wait 24 hours, 3 days for offers over 4,000 points (Admin → Ranks) |
 | Reversals | when a network reverses/charges back an offer, its points are taken back |
 
 Change the numbers in `lib/rewards.ts`.
@@ -126,7 +127,7 @@ log out, the menu bar, the LIVE activity line, the page, and a one-line footer. 
   Reply, Delete and Mute where allowed. Members can hide it with **Hide my profile** in their Profile, which also shortens their name in LIVE.
 - **Chat**: the BNDBUX emoji (`public/mark.svg`) unlocks at 1,000 points from surveys and offers. Change it in
   `lib/chatEmoji.ts`.
-- **Support**: members write from the Support side of the chat panel (also when chat is locked or they are
+- **Support**: members write from the Support side of the chat panel (also when they are
   suspended). Answer in **Admin → Support**; members get a notification. Both sides
   can send pictures and PDFs (up to 4 MB, 10 a day per member; photos are made smaller first, kept in `support_files`) and see
   when the other one is typing. Limits: `lib/supportLimits.ts`, `lib/support.ts`.
@@ -139,8 +140,11 @@ log out, the menu bar, the LIVE activity line, the page, and a one-line footer. 
   1% and 1 point per whole day (US Pacific) without a credited offer since the member joined. Silver 55, Gold 75, Platinum 85
   (`lib/rank.ts`). Members see a warning on every page from a Completion rate of 95% down. Below 90% they show under
   **Admin → Users → To review**, where the admin can suspend the account or reset the rate; nothing is suspended automatically.
-  Benefits are set in **Admin → Ranks**: extra % on credited offers (its own line in the points history, taken back with
-  a chargeback, doesn't count as earned), free Sunday points, and who can redeem bonus codes or sees them early (`lib/rankPerks.ts`).
+  Benefits are set in **Admin → Ranks** (`lib/rankPerks.ts`): extra points on credited offers (their own line in the points history, taken
+  back with a chargeback, don't count as earned; 50% = 1.5x, 200% = 3x), free Sunday points, who can redeem bonus codes or sees them early.
+  Without a rank the points of an offer wait (`points_ledger.available_at`); they arrive early when the member reaches a rank (`reached`).
+  Chargeback tokens and missed days to cover are given once: the highest rank a member reached (`users.best_tier`) decides how many in total.
+  A token keeps one chargeback from counting for the rank; the points stay taken back (`app/api/rank/cover`).
 - **LIVE line**: members see who earned and who was paid. Chargebacks and pending cash-outs are shown only to the
   member they belong to (the admin sees all chargebacks). Members without a name appear as "Member 12", and visitors see no names at all.
   The rules are in `app/api/logs/route.ts`.

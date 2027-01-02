@@ -11,7 +11,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 type Data = {
   withdrawals: { id: number; method_name: string; points: number; usd_cents: number; account: string; status: string; note: string | null; created_at: string; credits: number; code: string | null; code_used: boolean; tx_url: string }[];
   giftCards: { id: number; method_name: string; logo: string; points: number; created_at: string; code: string; amount_cents: number; currency: string }[];
-  history: { id: number; delta: number; reason: string; kind: string; created_at: string }[];
+  history: { id: number; delta: number; reason: string; kind: string; created_at: string; arrives: string | null }[];
 };
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
@@ -74,8 +74,8 @@ export default function MemberRecords() {
         {rows === 0 && <li className="py-4 text-center text-gray-600">Nothing yet. <Link href={tab === "cash" ? "/wallet.cgi" : "/home.cgi"} className="text-brand-400 hover:underline">{tab === "cash" ? "Cash out" : "Start earning"}</Link></li>}
         {tab === "points" && cut(w.history).map((h) => (
           <li key={h.id} className="flex items-center justify-between gap-3 py-2.5">
-            <span className="min-w-0"><span className="block truncate">{h.reason}</span><span className="text-[12px] text-gray-500">{when(h.created_at)}</span></span>
-            <b className={`shrink-0 tabular-nums ${h.delta >= 0 ? "text-emerald-400" : "text-red-400"}`}>{h.delta >= 0 ? "+" : ""}{h.delta.toLocaleString()}</b>
+            <span className="min-w-0"><span className="block truncate">{h.reason}</span><span className="text-[12px] text-gray-500">{when(h.created_at)}{h.arrives && <span className="text-amber-300">, arrives {when(h.arrives)}</span>}</span></span>
+            <b className={`shrink-0 tabular-nums ${h.arrives ? "text-amber-300" : h.delta >= 0 ? "text-emerald-400" : "text-red-400"}`}>{h.delta >= 0 ? "+" : ""}{h.delta.toLocaleString()}</b>
           </li>
         ))}
         {tab === "cash" && cut(w.withdrawals).map((x) => (
