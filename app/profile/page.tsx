@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { api } from "@/lib/client";
@@ -9,7 +9,7 @@ import RankCard, { type Claim, type RankWall } from "@/components/RankCard";
 import type { Perks, Rank } from "@/lib/rank";
 import { Switch } from "@/components/admin/ui";
 import MemberRecords from "@/components/MemberRecords";
-import Flag, { countryName } from "@/components/Flag";
+import Flag from "@/components/Flag";
 
 type Profile = {
   user: { name: string | null; email: string; created_at: string | null; country: string };
@@ -30,48 +30,42 @@ export default function ProfilePage() {
   useEffect(() => { api<Profile>("/api/profile").then(setP).catch(() => {}); }, []);
 
   return (
-    <AppShell>
+    <AppShell open>
       {!p ? <Skeleton /> : <Body p={p} />}
     </AppShell>
   );
 }
 
+/** Account: balance first, then the rank, the history and one setting. */
 function Body({ p }: { p: Profile }) {
-  const router = useRouter();
-  const { logout } = useAuth();
+  const { points } = useAuth();
   const name = p.user.name || p.user.email.split("@")[0];
-  const initial = name.trim().charAt(0).toUpperCase() || "?";
-  const since = p.user.created_at ? new Date(p.user.created_at).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : null;
+  const since = p.user.created_at ? new Date(p.user.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : null;
 
   return (
-    <div className="space-y-4">
-      <section className="flex items-center gap-4 md:gap-6">
-        <div aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-600 font-head text-[25px] font-bold text-[#E6EDFF]">{initial}</div>
-        <div className="min-w-0">
-          <h1 className="break-words text-[22px] leading-tight">{name}</h1>
-          <p className="mt-0.5 break-all text-[14px] text-gray-700">{p.user.email}</p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-gray-700">
-            <span className="inline-flex items-center gap-2">
-              {p.user.country ? <><Flag code={p.user.country} className="h-3.5 w-[21px]" /> {countryName(p.user.country)}</> : "Country not detected yet"}
-            </span>
-            {since && <span>Member since {since}</span>}
-          </p>
+    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-3">
+      <section className="fd-panel p-4">
+        <div className="flex items-center gap-3">
+          <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600 font-head text-[19px] font-bold text-[#E6EDFF]">{name.trim().charAt(0).toUpperCase() || "?"}</span>
+          <div className="min-w-0">
+            <h1 className="flex items-center gap-2 text-[18px] leading-tight"><span className="truncate">{name}</span>{p.user.country && <Flag code={p.user.country} className="h-3 w-[18px]" />}</h1>
+            <p className="truncate text-[13px] text-gray-500">{p.user.email}{since && `, since ${since}`}</p>
+          </div>
         </div>
+        <div className="mt-4 flex items-center justify-between gap-4">
+          <p><span className="block text-[13px] text-gray-500">Balance</span><b className="font-head text-[28px] leading-tight text-gold">{pts(points)}</b> <span className="text-gray-600">points, {usd(points)}</span></p>
+          <Link href="/wallet.cgi" className="fd-btn shrink-0 px-5 py-2.5 text-[15px]">Cash out</Link>
+        </div>
+        <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-3">
+          <Stat k="Earned" v={pts(p.earned)} />
+          <Stat k="Completed" v={p.stats.completed.toLocaleString()} />
+          <Stat k="Cashed out" v={usd(p.stats.cashedOut)} />
+        </dl>
       </section>
 
       <RankCard rank={p.rank} perks={p.perks} walls={p.walls} claim={p.claim} />
-
-      <dl className="divide-y divide-line border-y border-line">
-        <Row k="Points earned" v={pts(p.earned)} />
-        <Row k="Surveys and offers completed" v={p.stats.completed.toLocaleString()} />
-        <Row k="Cashed out" v={usd(p.stats.cashedOut)} />
-      </dl>
-
-      <HideProfile start={p.hidden} />
-
       <MemberRecords />
-
-      <button type="button" onClick={async () => { await logout(); router.push("/index.cgi"); }} className="fd-btn-line w-full py-2.5 text-[15px] md:hidden">Log out</button>
+      <HideProfile start={p.hidden} />
     </div>
   );
 }
@@ -86,10 +80,10 @@ function HideProfile({ start }: { start: boolean }) {
     try { await api("/api/profile", { method: "PATCH", body: { hidden: v } }); } catch (e) { setOn(!v); setErr((e as Error).message); }
   };
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-line pb-3">
+    <div className="fd-panel flex items-center justify-between gap-4 px-4 py-3">
       <div>
         <p className="font-semibold">Hide my profile</p>
-        <p className="text-[13px] text-gray-600">The LIVE line shows only the first letter of your name, and other members can&apos;t open your stats in chat. Your name still shows next to your own chat messages.</p>
+        <p className="text-[13px] text-gray-600">Others see only your first letter in LIVE and can&apos;t open your stats.</p>
         {err && <p role="alert" className="text-[13px] text-red-300">{err}</p>}
       </div>
       <Switch on={on} name="Hide my profile" onChange={change} />
@@ -97,20 +91,14 @@ function HideProfile({ start }: { start: boolean }) {
   );
 }
 
-const Row = ({ k, v }: { k: string; v: string }) => (
-  <div className="flex items-baseline justify-between gap-4 py-2.5">
-    <dt className="text-gray-700">{k}</dt>
-    <dd className="font-semibold tabular-nums">{v}</dd>
-  </div>
+const Stat = ({ k, v }: { k: string; v: string }) => (
+  <div><dt className="text-[12px] text-gray-500">{k}</dt><dd className="text-[16px] font-semibold tabular-nums">{v}</dd></div>
 );
 
 function Skeleton() {
   return (
-    <div className="space-y-4" aria-label="Loading">
-      {[56, 250, 130].map((h, i) => (
-        <div key={i} className={"animate-pulse bg-panel-dark"} style={{ height: h }} />
-      ))}
+    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-3" aria-label="Loading">
+      {[196, 170, 260].map((h) => <div key={h} className="fd-panel animate-pulse" style={{ height: h }} />)}
     </div>
   );
 }
-
