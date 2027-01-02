@@ -92,7 +92,7 @@ export default function AdminPage() {
     <AppShell admin>
       <div className="md:grid md:grid-cols-[160px_minmax(0,1fr)] md:gap-6">
         <nav aria-label="Admin" className={`hidden border-r ${HAIR} pr-4 md:block`}>
-          <div className="sticky top-[73px] space-y-5">
+          <div className="fd-scroll sticky top-[164px] max-h-[calc(100vh-180px)] space-y-5 overflow-y-auto">
             {MENU.map((g) => (
               <div key={g.title}>
                 <p className="mb-1 px-2.5 text-[12px] text-gray-500">{g.title}</p>
