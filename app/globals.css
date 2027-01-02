@@ -5,7 +5,8 @@
 :root { --bg: #0F1529; --deep: #0B1020; --panel: #161F3C; --paneldark: #131B34; --panelon: #24356B; --pop: #18223F; --line: rgba(160,182,240,.16); --seam: #2A3A69; --field: #55689F; --ink: #DCE5FB; --gold: #C6FF4A; --note: #C6FF4A; --pine: #1B2A4F; --link: #8FB0FF; --action: #1F55EE; --g50: rgba(160,182,240,.05); --g100: rgba(160,182,240,.1); --g200: rgba(160,182,240,.16); --g300: #46568A; --g400: #8191BC; --g500: #93A3CC; --g600: #A5B4DA; --g700: #B6C3E6; --g800: #CBD6F3; --g900: #DCE5FB; --good: #86E0AE; --bad: #FF8A96; --warn: #FFC76B; }
 
 [hidden] { display: none !important; }
-html { color-scheme: dark; scroll-behavior: smooth; }
+html { color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: 84px; } /* links to a part of the page stop below the fixed header */
+@media (min-width: 768px) { html { scroll-padding-top: 146px; } }
 html, body { height: 100%; }
 body { @apply bg-bg font-sans text-ink antialiased; }
 
