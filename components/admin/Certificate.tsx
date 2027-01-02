@@ -6,7 +6,7 @@ import { Head, Loading, Status, Switch, box, btn, btn2, input, label, type Secti
 
 type Cert = { cfn: string; issued: string; shown: boolean };
 
-/** The certificate number (CFN#) for the Authenticity page and the tag on every page. */
+/** The certificate number (CFN#) for the Authenticity page and the "Authentic site" link on every page. */
 export default function Certificate({ act }: SectionProps) {
   const [f, setF] = useState<Cert | null>(null);
   const [saved, setSaved] = useState("");

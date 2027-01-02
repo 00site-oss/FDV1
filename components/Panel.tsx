@@ -39,6 +39,5 @@ export function Hero({ title, text, facts, children }: { title: string; text: st
 
 const icon = (d: string, color: string) => <svg viewBox="0 0 24 24" aria-hidden className="h-[22px] w-[22px] shrink-0" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 export const TasksIcon = icon("M4 5h16v16H4zM4 9.5h16M8 3v4M16 3v4M8.500 15l2.500 2.500 4.500-5", "#5B9BFF");
-export const MoneyIcon = icon("M3 8h18v11H3zM5.500 5h13M12 10.800a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400zM6 13.500h.01M18 13.500h.01", "#6FD08C");
 export const PersonIcon = icon("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.500c0-4 3.500-6 8-6s8 2 8 6", "#5B9BFF");
 export const TagIcon = icon("M3.500 3.500h8l9 9-8 8-9-9zM8 8h.01", "#5B9BFF");
