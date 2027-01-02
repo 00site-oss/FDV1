@@ -17,6 +17,8 @@ const SECTIONS: LegalSection[] = [
   ] },
   { title: "Ranks", body: [
     "Your Profile shows your rank and what each rank gets, such as extra points on credited offers or more offerwalls. Ranks go up and down with your activity: credited offers, staying in an offerwall until you are credited, chargebacks, and days without a credited offer.",
+    "Members without a rank wait before points from an offer arrive, and longer for big offers. Home shows how long. Waiting points can't be cashed out. They arrive right away when you reach a rank.",
+    "Some ranks give you chargeback tokens and missed days to cover. You get them once: what you have used doesn't come back, and the highest rank you reached decides how many you get in total. A token keeps a chargeback from counting for your rank. The points the partner took back stay taken.",
     "If a partner reverses an offer, the extra points you got for it are taken back too. We can change the ranks and their benefits. Changes don't affect points you already have.",
   ] },
   { title: "What points are", body: [
@@ -45,7 +47,7 @@ const SECTIONS: LegalSection[] = [
     ],
   ] },
   { title: "Chat", body: [
-    "Chat is open to members with Silver rank or higher. If you lose your rank, chat closes until you reach Silver again. Support stays open to everyone.",
+    "Chat is open to every member. We can mute members who break the rules. Support stays open to everyone.",
     "Be decent to other members. Don't post threats, hate, sexual content, scams, advertising or anyone's private information. Moderators can delete messages and mute members.",
   ] },
   { title: "Breaking the rules", body: [

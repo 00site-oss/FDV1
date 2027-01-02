@@ -10,7 +10,7 @@ type Wall = { name: string; category: string; description: string; url: string }
 
 export default function WallPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { refresh } = useAuth();
+  const { refresh, waits } = useAuth();
   const [w, setW] = useState<Wall | null>(null);
   const [err, setErr] = useState("");
 
@@ -57,7 +57,7 @@ export default function WallPage() {
       {w && (
         <>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-[14px] text-gray-700">
-            <span>Points are added to your balance automatically after {w.name} confirms them. Stay on this page until then for +1% Completion rate. Going back before that is -1%.</span>
+            <span>Points are added to your balance automatically after {w.name} confirms them{waits && `. Without a rank that takes ${waits} more`}. Stay on this page until then for +1% Completion rate. Going back before that is -1%.</span>
             <a href={w.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-400 hover:underline">
               Open in a new tab
             </a>

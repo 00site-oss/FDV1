@@ -1,14 +1,13 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { api } from "@/lib/client";
 import Flag from "@/components/Flag";
 import Medal from "@/components/Medal";
 import MemberCard from "./MemberCard";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { FLY, FLY_UNLOCK } from "@/lib/chatEmoji";
-import { CHAT_TIER, RANKS } from "@/lib/rank";
+import { RANKS } from "@/lib/rank";
 
 export type ChatMsg = {
   id: number; body: string; created_at: string; user_id: number; role: string; name: string; country: string; tier: number;
@@ -16,7 +15,7 @@ export type ChatMsg = {
 };
 export type Role = "owner" | "mod" | "user";
 type ChatRes = {
-  unlocked: boolean; canPost: boolean; canFly: boolean; earned: number; score: number; reason: string; isAdmin: boolean;
+  canPost: boolean; canFly: boolean; earned: number; reason: string; isAdmin: boolean;
   me: number; online: number; myRole: Role; canDeleteOwn: boolean; messages: ChatMsg[]; removed?: number[];
 };
 type ChatState = Omit<ChatRes, "messages" | "removed">;
@@ -166,8 +165,6 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
 
       {!state ? (
         <div className="flex-1 p-4 text-[14px] text-gray-500">Loading chat…</div>
-      ) : !state.unlocked ? (
-        <Locked score={state.score} />
       ) : (
         <>
           {/* messages */}
@@ -348,21 +345,5 @@ function highlight(body: string, mine = false) {
   return body.split(/(:fly:|@[\p{L}\p{N}_.\-]{2,40})/gu).map((part, i) =>
     part === FLY ? <FlyEmoji key={i} className={mine ? "rounded-[4px] ring-1 ring-[#E6EDFF]/60" : ""} />
     : part.startsWith("@") ? <span key={i} className={`font-semibold ${mine ? "" : "text-brand-300"}`}>{part}</span> : <React.Fragment key={i}>{part}</React.Fragment>
-  );
-}
-
-/** What members below the needed rank see instead of the chat. */
-function Locked({ score }: { score: number }) {
-  const need = RANKS[CHAT_TIER - 1];
-  return (
-    <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center px-6 py-6 text-center">
-      <Medal color={need.color} className="h-14 w-14" />
-      <p className="mt-3 font-head text-[17px] font-bold leading-tight">Chat is for {need.name} and higher</p>
-      <span aria-hidden className="mt-4 block h-2 w-full max-w-[220px] overflow-hidden rounded-full bg-[#1B2947]">
-        <span className="block h-full rounded-full bg-gold-note" style={{ width: `${Math.min(100, Math.round((score / need.at) * 100))}%` }} />
-      </span>
-      <p className="mt-2 text-[14px] text-gray-700">You have {score} of {need.at} rank points. Get credited for offers to reach {need.name}.</p>
-      <Link href="/profile.cgi" className="fd-btn mt-4 px-5 py-2 text-[14px]">See your rank</Link>
-    </div>
   );
 }

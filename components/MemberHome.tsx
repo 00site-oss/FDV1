@@ -15,7 +15,7 @@ const wallHref = (w: EarnItem) => `/earn/${w.slug}.cgi`;
 
 /** Home for members: start a survey, what there is to do, their account and every partner. */
 export default function MemberHome() {
-  const { points, banned, refresh, gameOpen, credits } = useAuth();
+  const { points, banned, refresh, gameOpen, credits, waits } = useAuth();
   const min = useStats()?.minCashout;
   const [walls, setWalls] = useState<EarnItem[] | null>(null);
   const [rank, setRank] = useState<Rank | null>(null);
@@ -77,7 +77,7 @@ export default function MemberHome() {
           </div>
         )}
         {walls?.length === 0 && <p className="mt-3 text-gray-700">No surveys or offers are available yet. Check back soon.</p>}
-        <p className="mt-3 text-[13px] text-gray-600">Some partners take a few minutes or longer to confirm. Points can be taken back if a partner reverses an offer.</p>
+        <p className="mt-3 text-[13px] text-gray-600">{waits && `Without a rank, points arrive after ${waits}. From Silver on, they arrive right away. `}Some partners take a few minutes or longer to confirm. Points can be taken back if a partner reverses an offer.</p>
       </Panel>
     </>
   );

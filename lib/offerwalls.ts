@@ -1,5 +1,5 @@
 import { RANKS } from "./rank";
-import { perks, rankFor } from "./rankPerks";
+import { perks, rankFor, reached } from "./rankPerks";
 import crypto from "node:crypto";
 import { query as defaultQuery, tx } from "./db";
 import { round2 } from "./rewards";
@@ -158,6 +158,7 @@ async function processPostback(w: Offerwall | undefined, p: Record<string, strin
 
     if (!isReversal) {
       const { tier } = await rankFor(userId, q); // the rank they have before this offer counts
+      const p = await perks(q);
       if (points <= 0) return { status: 200, body: w.ok_response, ok: true, note: "zero amount, nothing credited" };
       const ins = await q(
         `INSERT INTO offer_conversions (offerwall_id, txn_id, kind, user_id, points, usd, offer_name, ip, in_wall)
@@ -168,19 +169,22 @@ async function processPostback(w: Offerwall | undefined, p: Record<string, strin
         [w.id, txn, userId, points, usd, offerName, ip]
       );
       if (!ins.length) return { status: 200, body: "DUP", ok: true, note: `duplicate ${txn}` };
-      await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'offer')", [
-        userId, points, `${w.name}${offerName ? `: ${offerName}` : ""}`.slice(0, 200),
+      const hours = tier ? 0 : points > p.big ? p.wait_big : p.wait; // without a rank the points arrive later
+      await q("INSERT INTO points_ledger (user_id, delta, reason, kind, conversion_id, available_at) VALUES ($1,$2,$3,'offer',$4, CASE WHEN $5::int > 0 THEN now() + $5::int * interval '1 hour' END)", [
+        userId, points, `${w.name}${offerName ? `: ${offerName}` : ""}`.slice(0, 200), ins[0].id, hours,
       ]);
-      const pct = tier ? (await perks(q)).bonus[tier - 1] : 0;
+      await reached(userId, (await rankFor(userId, q)).tier, q);
+      const pct = tier ? p.bonus[tier - 1] : 0;
       const extra = round2((points * pct) / 100);
       if (extra > 0) {
         await q("UPDATE offer_conversions SET rank_bonus = $1 WHERE id = $2", [extra, ins[0].id]);
-        await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'rank')", [userId, extra, `${RANKS[tier - 1].name} rank +${pct}%: ${w.name}`]);
+        await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'rank')", [userId, extra, `${RANKS[tier - 1].name} ${1 + pct / 100}x points: ${w.name}`]);
       }
-      return { status: 200, body: w.ok_response, ok: true, note: `credited ${points} to user ${userId}` };
+      return { status: 200, body: w.ok_response, ok: true, note: `credited ${points} to user ${userId}${hours ? `, arrives in ${hours} h unless they get a rank` : ""}` };
     }
 
     // reversal: take back what was credited for this transaction (or the sent amount if none)
+    await reached(userId, (await rankFor(userId, q)).tier, q); // before the rank can drop, so their tokens stay
     const [credit] = await q(
       "SELECT id, user_id, points::float8 AS points, rank_bonus::float8 AS rank_bonus, reversed FROM offer_conversions WHERE offerwall_id = $1 AND txn_id = $2 AND kind = 'credit' FOR UPDATE",
       [w.id, txn]
@@ -192,7 +196,10 @@ async function processPostback(w: Offerwall | undefined, p: Record<string, strin
       [w.id, txn, userId, -take, usd, offerName, ip]
     );
     if (!ins.length) return { status: 200, body: "DUP", ok: true, note: `duplicate reversal ${txn}` };
-    if (credit) await q("UPDATE offer_conversions SET reversed = true WHERE id = $1", [credit.id]);
+    if (credit) {
+      await q("UPDATE offer_conversions SET reversed = true WHERE id = $1", [credit.id]);
+      await q("UPDATE points_ledger SET available_at = NULL WHERE conversion_id = $1", [credit.id]); // still waiting: both lines cancel out
+    }
     if (take > 0)
       await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'reversal')", [
         userId, -take, `${w.name} reversal${offerName ? `: ${offerName}` : ""}`.slice(0, 200),

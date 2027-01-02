@@ -12,6 +12,7 @@ const day = (t: string) => `(${t} AT TIME ZONE '${ZONE}')::date`;
 export const rankCounts = (id: string) => `(SELECT json_build_object(
   'credited', count(*) FILTER (WHERE rc.kind = 'credit'), 'stayed', count(*) FILTER (WHERE rc.kind = 'credit' AND rc.in_wall),
   'chargebacks', count(*) FILTER (WHERE rc.kind = 'reversal'), 'leaves', (SELECT ru.early_leaves FROM users ru WHERE ru.id = ${id}),
+  'tokensUsed', (SELECT ru.tokens_used FROM users ru WHERE ru.id = ${id}), 'daysUsed', (SELECT ru.days_used FROM users ru WHERE ru.id = ${id}),
   'days', (SELECT ${day("now()")} - ${day("ru.created_at")} FROM users ru WHERE ru.id = ${id}),
   'active', count(DISTINCT ${day("rc.created_at")}) FILTER (WHERE rc.kind = 'credit' AND ${day("rc.created_at")} < ${day("now()")}))
   FROM offer_conversions rc WHERE rc.user_id = ${id})`;
@@ -23,7 +24,9 @@ export async function rankFor(userId: number, q: Q = defaultQuery) {
 
 export async function perks(q: Q = defaultQuery): Promise<Perks> {
   const [r] = await q("SELECT perks FROM rank_settings WHERE id = 1");
-  return { ...DEFAULT_PERKS, ...(r?.perks ?? {}) };
+  const saved = r?.perks ?? {};
+  // settings saved before the tokens came (January 2027) still have the old extra points
+  return { ...DEFAULT_PERKS, ...saved, ...(saved.tokens ? {} : { bonus: DEFAULT_PERKS.bonus }) };
 }
 
 /** Checks what the admin typed. */
@@ -37,7 +40,15 @@ export function cleanPerks(b: Partial<Perks>): Perks {
     if (typeof v !== "number" || !Number.isInteger(v) || v < min || v > max) throw new HttpError(400, "Pick a rank.");
     return v;
   };
-  return { bonus: three(b.bonus, 100, "Extra points (%)"), sunday: three(b.sunday, 10_000, "Sunday points"), codes_from: tier(b.codes_from, 0, 3), preview_from: tier(b.preview_from, 1, 4) };
+  const whole = (v: unknown, min: number, max: number, what: string) => {
+    if (typeof v !== "number" || !Number.isInteger(v) || v < min || v > max) throw new HttpError(400, `${what} must be a whole number from ${min} to ${max.toLocaleString()}.`);
+    return v;
+  };
+  return {
+    bonus: three(b.bonus, 500, "Extra points (%)"), sunday: three(b.sunday, 10_000, "Sunday points"), tokens: three(b.tokens, 20, "Chargeback tokens"), days: three(b.days, 100, "Missed days"),
+    wait: whole(b.wait, 0, 720, "Waiting time (hours)"), wait_big: whole(b.wait_big, 0, 720, "Waiting time (hours)"), big: whole(b.big, 1, 1_000_000, "Points of a big offer"),
+    codes_from: tier(b.codes_from, 0, 3), preview_from: tier(b.preview_from, 1, 4),
+  };
 }
 
 /** Sundays follow the site's own time zone. */
@@ -53,3 +64,22 @@ export async function sundayClaim(userId: number, tier: number, p: Perks) {
   const claimed = !!day && !!(await one("SELECT 1 FROM rank_claims WHERE user_id = $1 AND day = $2", [userId, day]));
   return { points, open: points > 0 && !!day && !claimed, claimed };
 }
+
+/** Call when the member's rank is known: remembers the highest one, and points that were waiting arrive once they have a rank. */
+export async function reached(userId: number, tier: number, q: Q = defaultQuery) {
+  if (!tier) return;
+  await q("UPDATE users SET best_tier = $2 WHERE id = $1 AND best_tier < $2", [userId, tier]);
+  await q("UPDATE points_ledger SET available_at = now() WHERE user_id = $1 AND available_at > now()", [userId]);
+}
+
+/** What the member can cover, once in total: `left` covers, and `open` chargebacks or missed days that still count. */
+export async function covers(userId: number, p: Perks, q: Q = defaultQuery) {
+  const [u] = await q(`SELECT best_tier, tokens_used, days_used, ${rankCounts("$1::int")} AS counts FROM users WHERE id = $1`, [userId]);
+  const c = u.counts as RankCounts;
+  const best = Math.max(u.best_tier, rankOf(c).tier);
+  return {
+    chargeback: { left: Math.max(0, (p.tokens[best - 1] ?? 0) - u.tokens_used), open: Math.max(0, c.chargebacks - u.tokens_used) },
+    day: { left: Math.max(0, (p.days[best - 1] ?? 0) - u.days_used), open: rankOf(c).missing.rate },
+  };
+}
+export type Covers = Awaited<ReturnType<typeof covers>>;

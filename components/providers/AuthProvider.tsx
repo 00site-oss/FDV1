@@ -11,6 +11,7 @@ type Ctx = {
   earned: number; // lifetime points from offers and surveys
   banned: boolean; // suspended: can't earn, chat or cash out
   flag: string; // why, when an automatic check did it: 'vpn' | 'household'
+  waits: string; // how long points take without a rank, "" with one
   completion: number; // Completion rate in %, for the warning
   credits: number; // BNDBUX Credits (game)
   gameOpen: boolean; // the game button shows only when this is true
@@ -27,6 +28,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [earned, setEarned] = useState(0);
   const [banned, setBanned] = useState(false);
   const [flag, setFlag] = useState("");
+  const [waits, setWaits] = useState("");
   const [completion, setCompletion] = useState(100);
   const [credits, setCredits] = useState(0);
   const [gameOpen, setGameOpen] = useState(false);
@@ -34,12 +36,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      const d = await api<{ user: User; points: number; earned: number; banned: boolean; flag?: string; completion?: number; credits?: number; gameOpen?: boolean }>("/api/me");
+      const d = await api<{ user: User; points: number; earned: number; banned: boolean; flag?: string; waits?: string; completion?: number; credits?: number; gameOpen?: boolean }>("/api/me");
       setUser(d.user);
       setPoints(d.points);
       setEarned(d.earned);
       setBanned(d.banned);
       setFlag(d.flag ?? "");
+      setWaits(d.waits ?? "");
       setCompletion(d.completion ?? 100);
       setCredits(d.credits ?? 0);
       setGameOpen(!!d.gameOpen);
@@ -62,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, points, earned, banned, flag, completion, credits, gameOpen, loading, refresh, logout }}>
+    <AuthContext.Provider value={{ user, points, earned, banned, flag, waits, completion, credits, gameOpen, loading, refresh, logout }}>
       {children}
     </AuthContext.Provider>
   );
