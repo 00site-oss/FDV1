@@ -7,7 +7,7 @@ import { Figure, Head, Loading, TableBox, box, btn, input, num, type SectionProp
 type Prize = { symbol: string; points: number; weight: number };
 type Settings = { win_pct: number; prizes: Prize[] };
 type Data = { settings: Settings; stats: { plays: number; wins: number; points_paid: number; credits_given: number } };
-const SYMBOL_NAMES: Record<string, string> = { fly: "FlyDollar @ (jackpot)", gem: "Diamond", gold: "Gold coin", cash: "Cash" };
+const SYMBOL_NAMES: Record<string, string> = { fly: "BNDBUX coin (jackpot)", gem: "Diamond", gold: "Gold coin", cash: "Cash" };
 
 export default function GameAdmin({ act, tick }: SectionProps) {
   const [d, setD] = useState<Data | null>(null);
@@ -24,7 +24,7 @@ export default function GameAdmin({ act, tick }: SectionProps) {
   return (
     <>
       <Head title="Game" action={<button type="button" className={btn} onClick={() => act(async () => { await api("/api/admin/game", { method: "PUT", body: f }); return "Game settings saved."; })}>Save</button>}>
-        A game costs 1 FlyDollar Credit: flip 3 of 27 squares, win if all 3 match. The game stays hidden from members without credits.
+        A game costs 1 BNDBUX Credit: flip 3 of 27 squares, win if all 3 match. The game stays hidden from members without credits.
       </Head>
       <dl className={`${box} mb-3 grid grid-cols-2 gap-x-4 gap-y-3 px-4 py-3 sm:grid-cols-4`}>
         <Figure k="Games played">{num(plays)}</Figure>

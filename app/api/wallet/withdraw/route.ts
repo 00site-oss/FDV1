@@ -29,7 +29,7 @@ export const POST = route(async (req, _ctx, user) => {
     if (!m) throw new HttpError(400, "Choose a cash-out option.");
     if (!m.here) throw new HttpError(403, `${m.name} is not available in your country.`);
     if (m.kind === "credits") {
-      // swap points for FlyDollar Credits: whole credits only, the admin approves and a personal code is made
+      // swap points for BNDBUX Credits: whole credits only, the admin approves and a personal code is made
       const credits = Math.floor(points / m.points_per_credit);
       if (credits < 1) throw new HttpError(400, `1 credit costs ${m.points_per_credit.toLocaleString()} points.`);
       if (credits > 1000) throw new HttpError(400, "You can get at most 1,000 credits at a time.");
@@ -39,11 +39,11 @@ export const POST = route(async (req, _ctx, user) => {
       if (cost > balance) throw new HttpError(409, `You only have ${balance.toLocaleString()} points.`);
       const [w] = await q(
         `INSERT INTO withdrawals (user_id, method_id, method_name, points, usd_cents, account, credits)
-         VALUES ($1,$2,$3,$4,0,'FlyDollar Credits',$5) RETURNING id`,
+         VALUES ($1,$2,$3,$4,0,'BNDBUX Credits',$5) RETURNING id`,
         [user.id, m.id, m.name, cost, credits]
       );
       await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1,$2,$3,'withdrawal')", [
-        user.id, -cost, `Cash out #${w.id} (${credits} FlyDollar Credit${credits === 1 ? "" : "s"})`,
+        user.id, -cost, `Cash out #${w.id} (${credits} BNDBUX Credit${credits === 1 ? "" : "s"})`,
       ]);
       return { id: w.id, credits, points: cost };
     }

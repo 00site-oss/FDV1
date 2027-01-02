@@ -14,13 +14,13 @@ type Game = {
   play: { id: number; picks: Pick[]; status: "active" | "won" | "lost"; prize: number } | null;
 };
 
-const NAMES: Record<Sym, string> = { fly: "FlyDollar", gem: "Diamond", gold: "Gold", cash: "Cash", star: "Star", clover: "Clover" };
+const NAMES: Record<Sym, string> = { fly: "BNDBUX", gem: "Diamond", gold: "Gold", cash: "Cash", star: "Star", clover: "Clover" };
 const EMOJI: Record<Exclude<Sym, "fly">, string> = { gem: "💎", gold: "🪙", cash: "💵", star: "⭐", clover: "🍀" };
 
 function Symbol({ s, size = "text-xl sm:text-2xl" }: { s: Sym; size?: string }) {
   if (s === "fly")
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src="/credit-mark.png" alt="FlyDollar" className="h-6 w-6 sm:h-7 sm:w-7" />;
+    return <img src="/mark.svg" alt="BNDBUX" className="h-6 w-6 sm:h-7 sm:w-7" />;
   return <span className={`${size} leading-none`}>{EMOJI[s]}</span>;
 }
 
@@ -58,13 +58,13 @@ export default function GameClient() {
       <section className="text-center">
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/credits-logo.png" alt="FlyDollar Credits" className="mx-auto w-full max-w-[260px]" />
+        <img src="/credits-logo.svg" alt="BNDBUX Credits" className="mx-auto h-[44px] w-auto" />
         <p className="mt-3 text-[14px] text-gray-700">Flip 3 squares. Match all 3 to win points.</p>
 
         {g && (
           <div className="mt-3 inline-flex items-center gap-2 bg-gold-note px-3 py-1 text-[15px] text-gold-ink">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/credit-mark.png" alt="" className="h-5 w-5" />
+            <img src="/mark.svg" alt="" className="h-5 w-5" />
             <span className="font-extrabold">{g.credits.toLocaleString()}</span>
             <span className="font-medium">credit{g.credits === 1 ? "" : "s"}</span>
           </div>
@@ -104,7 +104,7 @@ export default function GameClient() {
                   <span className="fd-flip absolute inset-0 flex items-center justify-center"><Symbol s={s} /></span>
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src="/credit-mark.png" alt="" className="absolute inset-0 m-auto h-1/2 w-1/2 opacity-50 transition group-hover:opacity-100" />
+                  <img src="/mark.svg" alt="" className="absolute inset-0 m-auto h-1/2 w-1/2 opacity-50 transition group-hover:opacity-100" />
                 )}
               </button>
             );
@@ -141,7 +141,7 @@ export default function GameClient() {
               ) : (
                 <>
                   <p className="mt-3 text-[14px] text-gray-700">
-                    That was your last credit. The game is hidden until you get more FlyDollar Credits.
+                    That was your last credit. The game is hidden until you get more BNDBUX Credits.
                   </p>
                   <Link href="/wallet.cgi" className="fd-btn mt-3 inline-block px-5 py-2 text-[15px]">Get more credits</Link>
                 </>
@@ -156,7 +156,7 @@ export default function GameClient() {
             <div>
               <p className="text-[17px] font-bold">The game is locked</p>
               <p className="mt-2 text-[14px] text-gray-700">{g.reason}</p>
-              <Link href="/wallet.cgi" className="fd-btn mt-3 inline-block px-5 py-2 text-[15px]">Get FlyDollar Credits</Link>
+              <Link href="/wallet.cgi" className="fd-btn mt-3 inline-block px-5 py-2 text-[15px]">Get BNDBUX Credits</Link>
             </div>
           )}
         </div>

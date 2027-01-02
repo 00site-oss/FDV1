@@ -2,47 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
-html { color-scheme: dark; scroll-behavior: smooth; }
+:root { --bg: #FFFFFF; --deep: #F3F6FF; --panel: rgba(255,255,255,.92); --paneldark: #F7F9FF; --panelon: #DFE8FF; --pop: #FFFFFF; --line: rgba(18,70,224,.18); --seam: #BFCDF6; --field: #8494C4; --ink: #0B1233; --gold: #1246E0; --note: #C6FF4A; --pine: #E8EEFF; --link: #1246E0; --action: #1246E0; --g50: rgba(18,70,224,.04); --g100: rgba(18,70,224,.08); --g200: rgba(18,70,224,.16); --g300: #A3B1D9; --g400: #7B89B2; --g500: #56628A; --g600: #465279; --g700: #333E63; --g800: #1E2848; --g900: #0B1233; --good: #0F7A43; --bad: #B3152A; --warn: #875000; }
+/* Dark parts on the light pages */
+.fd-dark { --bg: #0B1540; --deep: rgba(3,8,32,.45); --panel: rgba(11,21,64,.9); --paneldark: #0A1238; --panelon: #23397F; --pop: #0B1748; --line: rgba(200,212,245,.18); --seam: #3B5184; --field: #7C8DB8; --ink: #F5F7FD; --gold: #C6FF4A; --note: #C6FF4A; --pine: #0A1238; --link: #C6FF4A; --action: #2F62F0; --g50: rgba(214,224,250,.05); --g100: rgba(214,224,250,.11); --g200: rgba(200,212,245,.16); --g300: #55668F; --g400: #98A5C4; --g500: #AEBAD6; --g600: #C4CDE3; --g700: #D5DCED; --g800: #E7EBF6; --g900: #F5F7FD; --good: #8FE0B8; --bad: #FF8A96; --warn: #FFC76B; color: var(--ink); color-scheme: dark; }
+
+html { color-scheme: light; scroll-behavior: smooth; }
 html, body { height: 100%; }
 body { @apply bg-bg font-sans text-ink antialiased; }
 
-input[type="checkbox"] { accent-color: #D9172F; width: 16px; height: 16px; }
-::placeholder { color: #93A0C2; opacity: 1; }
-select option { background: #101C3B; color: #F5F7FD; }
-/* text fields turn their border gold instead */
-:is(a, button, summary, input[type="checkbox"]):focus-visible { outline: 3px solid #F3DFA8; outline-offset: 3px; }
+input[type="checkbox"] { accent-color: #1246E0; width: 16px; height: 16px; }
+::placeholder { color: var(--g500); opacity: 1; }
+select option { background: var(--pop); color: var(--ink); }
+/* text fields turn their border blue instead */
+:is(a, button, summary, input[type="checkbox"]):focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Buttons: solid red for the main action, outlined for the second one */
-.fd-btn, .fd-btn-line { border-radius: 3px; font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; text-align: center; transition: background-color .15s, color .15s, border-color .15s; }
-.fd-btn { background: #D9172F; color: #fff; }
-.fd-btn:hover:not(:disabled) { background: #F3DFA8; color: #1C1503; }
+/* Buttons: lime pill for the main action, outlined for the second one */
+.fd-btn, .fd-btn-line { border-radius: 999px; font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; text-align: center; transition: background-color .15s, color .15s, border-color .15s; }
+.fd-btn { background: linear-gradient(#C9F558, #A5DC2B); border: 1px solid #7FB414; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 1px 3px rgba(11,18,51,.25); color: #0B1F66; }
+.fd-btn:hover:not(:disabled) { background: #C6FF4A; }
 .fd-btn-line { border: 2px solid currentColor; }
-.fd-btn-line:hover:not(:disabled) { background: #F5F7FD; border-color: #F5F7FD; color: #1C1503; }
+.fd-btn-line:hover:not(:disabled) { background: #1246E0; border-color: #1246E0; color: #fff; }
 
-/* Every page: one navy, red and gold picture that fills the whole screen. */
+/* Every page: white with the logo's line running behind it. */
 .fd-app { font-size: 14px; line-height: 1.45; }
-.fd-backdrop { position: fixed; inset: 0; z-index: -1; background: #0C1630 url(/background.webp) center / cover; }
-/* Top bar: solid, so the page doesn't show through while scrolling. On larger screens it carries the same picture, lined up with the backdrop. */
-.fd-bar { background: #0C1630; }
-@media (min-width: 768px) and (hover: hover) { .fd-bar { background: #0C1630 url(/background.webp) center / cover fixed; } }
-.fd-app :is(h1, h2, h3) { font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; }
+.fd-backdrop { position: fixed; inset: 0; z-index: -1; background: #fff url(/background.svg) center top / cover; }
+/* Boxes: white, rounded, thin blue frame */
+.fd-panel { border: 1px solid var(--seam); border-radius: 12px; background: linear-gradient(rgba(255,255,255,.95), rgba(246,249,255,.9)); box-shadow: 0 1px 4px rgba(18,70,224,.14); }
+/* The blue menu bar */
+.fd-nav { border: 1px solid #0D37B8; border-radius: 9px; background: linear-gradient(#3B70F5, #1246E0 55%, #0F3DC9); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 1px 3px rgba(11,18,51,.25); color: #fff; }
+.fd-app :is(h1, h2, h3) {  font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; }
 .fd-app :is(a, button):focus-visible { outline-offset: -3px; }
 
 /* Phones: the page behind the open chat doesn't scroll */
 @media (max-width: 767px) { .fd-chat-open, .fd-chat-open body { overflow: hidden; } }
 
 /* Slim scrollbars for the chat */
-.fd-scroll { scrollbar-width: thin; scrollbar-color: #55668F transparent; }
+.fd-scroll { scrollbar-width: thin; scrollbar-color: #98A5C4 transparent; }
 .fd-scroll::-webkit-scrollbar { width: 8px; }
-.fd-scroll::-webkit-scrollbar-thumb { background: #55668F; border-radius: 8px; }
+.fd-scroll::-webkit-scrollbar-thumb { background: #98A5C4; border-radius: 8px; }
 
-/* FlyDollar Credits game squares */
-.fd-tile { border: 2px solid #55668F; background: #101C3B; transition: transform .15s ease, border-color .15s ease; }
-.fd-tile-open { background: #122045; border-color: #3B5184; }
-.fd-tile-win { background: #2B4380; border-color: #F3DFA8; }
+/* BNDBUX Credits game squares */
+.fd-tile { border: 2px solid #BFCDF6; border-radius: 6px; background: #F3F6FF; transition: transform .15s ease, border-color .15s ease; }
+.fd-tile-open { background: #FFFFFF; border-color: #1246E0; }
+.fd-tile-win { background: #E9FFBF; border-color: #7FB414; }
 .fd-flip { animation: fd-flip .35s ease-out; }
 @keyframes fd-flip { from { transform: rotateY(90deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 

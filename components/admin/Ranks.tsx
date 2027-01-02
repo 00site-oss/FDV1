@@ -40,7 +40,7 @@ export default function Ranks({ act, tick }: SectionProps) {
       <div className={`${box} mb-6 divide-y divide-line`}>
         {RANKS.map((r, i) => (
           <div key={r.name} className="grid items-end gap-3 px-4 py-3 sm:grid-cols-[130px_1fr_1fr]">
-            <p className="self-center font-semibold" style={{ color: r.color }}>{r.name}<span className="block text-[13px] font-normal text-gray-500">From {r.at} points</span></p>
+            <p className="self-center font-semibold">{r.name}<span className="block text-[13px] font-normal text-gray-500">From {r.at} points</span></p>
             {cell("bonus", i, "Extra on each credited offer (%)", 100)}
             {cell("sunday", i, "Free points every Sunday (0 = none)", 10000)}
           </div>

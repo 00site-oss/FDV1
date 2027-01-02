@@ -57,7 +57,7 @@ export default function CopyGuard() {
   return (
     <Dialog label="Error 403" onClose={() => setOpen(false)}>
       <h2 className="text-[18px] leading-tight">Copying is not allowed</h2>
-      <p className="mt-2 text-gray-700">The pages, pictures and code of FlyDollar are protected.</p>
+      <p className="mt-2 text-gray-700">The pages, pictures and code of BNDBUX are protected.</p>
       <button type="button" onClick={() => setOpen(false)} className="fd-btn mt-4 px-8 py-2 text-[15px]">OK</button>
     </Dialog>
   );

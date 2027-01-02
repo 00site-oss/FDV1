@@ -7,43 +7,23 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // One navy picture with red and gold ribbons behind everything. Panels are see-through navy; red for actions, gold for money and links.
+      // White with cobalt and lime. The values are in app/globals.css: light ones for the pages, dark ones inside .fd-dark (chat, partner tiles, rank card).
       colors: {
-        bg: "#0C1630", // behind everything
-        deep: "rgba(4,9,24,.5)", // inputs, opened settings
-        panel: { DEFAULT: "rgba(9,16,38,.82)", dark: "rgba(8,14,34,.88)", on: "#24365F" }, // main, side and cards, selected
-        pop: "#101C3B", // menus and windows that lie over the page (solid)
-        line: "rgba(200,212,245,.16)", // borders and dividers
-        seam: "#3B5184", // drawn lines and frames
-        field: "#7C8DB8", // text field borders
-        ink: "#F5F7FD", // main text
-        gold: { DEFAULT: "#F3DFA8", note: "#E8CB85", ink: "#1C1503" }, // money, links and highlights
-        pine: { DEFAULT: "#0A1228", card: "#122045", line: "#3B5184" }, // deep panels
-        brand: {
-          50: "rgba(255,84,104,.07)",
-          100: "rgba(255,84,104,.14)",
-          200: "rgba(255,84,104,.26)",
-          300: "#F3DFA8", // card headings
-          400: "#EBCB82", // links
-          500: "#FF5468", // progress, focus
-          600: "#D9172F", // primary buttons
-          700: "#B80F26", // primary buttons, hover
-        },
-        // Neutrals tinted to the navy: low = subtle fills, high = light text.
-        gray: {
-          50: "rgba(214,224,250,.05)",
-          100: "rgba(214,224,250,.11)",
-          200: "rgba(200,212,245,.16)",
-          300: "#55668F",
-          400: "#98A5C4",
-          500: "#AEBAD6",
-          600: "#C4CDE3",
-          700: "#D5DCED",
-          800: "#E7EBF6",
-          900: "#F5F7FD",
-        },
-        // "Good news" green.
-        emerald: { 300: "#C9F0DC", 400: "#8FE0B8", 500: "#4FB98A", 600: "#2F8F6B" },
+        bg: "var(--bg)", // behind everything
+        deep: "var(--deep)", // inputs, opened settings
+        panel: { DEFAULT: "var(--panel)", dark: "var(--paneldark)", on: "var(--panelon)" }, // main, boxes in it, selected
+        pop: "var(--pop)", // menus and windows that lie over the page (solid)
+        line: "var(--line)", // borders and dividers
+        seam: "var(--seam)", // frames
+        field: "var(--field)", // text field borders
+        ink: "var(--ink)", // main text
+        gold: { DEFAULT: "var(--gold)", note: "var(--note)", ink: "#0B1233" }, // points and highlights
+        pine: { DEFAULT: "var(--pine)", card: "var(--pop)", line: "var(--seam)" }, // good news
+        brand: { 50: "var(--g50)", 100: "var(--g100)", 200: "var(--g200)", 300: "var(--link)", 400: "var(--link)", 500: "var(--link)", 600: "var(--action)", 700: "#0D37B8" },
+        gray: { 50: "var(--g50)", 100: "var(--g100)", 200: "var(--g200)", 300: "var(--g300)", 400: "var(--g400)", 500: "var(--g500)", 600: "var(--g600)", 700: "var(--g700)", 800: "var(--g800)", 900: "var(--g900)" }, // low = subtle fills, high = text
+        emerald: { 300: "var(--good)", 400: "var(--good)", 500: "#4FB98A", 600: "#2F8F6B" },
+        red: { 300: "var(--bad)", 400: "var(--bad)" },
+        amber: { 200: "var(--warn)", 300: "var(--warn)" },
       },
       fontFamily: {
         sans: ["var(--font-text)", "system-ui", "sans-serif"],

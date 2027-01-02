@@ -12,7 +12,7 @@ export default function Dialog({ label, onClose, children }: { label: string; on
     return () => { document.body.style.overflow = before; };
   }, []);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#040816]/80 p-4 text-left">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1540]/80 p-4 text-left">
       <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label} className="fd-scroll relative max-h-full w-full max-w-[480px] overflow-y-auto rounded-[10px] border border-line bg-pop p-5 outline-none md:p-6">
         {onClose && (
           <button type="button" onClick={onClose} aria-label="Close" className="absolute right-2.5 top-2.5 p-2.5 text-gray-600 hover:text-gold">

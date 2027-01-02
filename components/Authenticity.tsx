@@ -30,36 +30,36 @@ export default function Authenticity() {
       <PageTitle>Authenticity</PageTitle>
       {from && (
         <p role="alert" className="mb-3 rounded-[6px] bg-[#FFD9DD] text-[#5A0A16] px-4 py-3">
-          <b>You came from {from}. That address is not FlyDollar.</b> If it looked like our site, it is a copy: don&apos;t log in there. You are on the real site now.
+          <b>You came from {from}. That address is not BNDBUX.</b> If it looked like our site, it is a copy: don&apos;t log in there. You are on the real site now.
         </p>
       )}
 
       <section aria-label="Certificate">
-        <div className="relative overflow-hidden rounded-[12px] border border-line bg-[#070B18]/80 px-4 py-5 md:px-5">
+        <div className="relative overflow-hidden rounded-[12px] border border-line bg-pop px-4 py-5 md:px-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/mark.svg" alt="" className="pointer-events-none absolute -bottom-8 -right-6 w-[190px] -rotate-12 opacity-[.08]" />
+          <img src="/mark.svg" alt="" className="pointer-events-none absolute -bottom-8 -right-6 w-[190px] -rotate-12 opacity-[.06]" />
           <div className="relative flex items-center gap-4 border-b border-line pb-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/mark.svg" alt="" className="h-11 w-auto" />
             <div>
               <h2 className="text-[21px] leading-tight">Certificate of authenticity</h2>
-              <p className="text-gray-600">This is the original FlyDollar website.</p>
+              <p className="text-gray-600">This is the original BNDBUX website.</p>
             </div>
           </div>
           <dl className="relative mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
             <Line k="Certificate number"><span className="font-mono text-[19px] font-bold text-gold">{!stats ? "…" : cert ? `CFN# ${cert.cfn}` : "Not published yet"}</span></Line>
             <Line k="Only real address">{SITE_HOST}</Line>
-            <Line k="Owner">FlyDollar</Line>
+            <Line k="Owner">BNDBUX</Line>
             {cert?.issued && <Line k="Issued">{new Date(`${cert.issued}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" })}</Line>}
           </dl>
-          <p className="relative mt-5 inline-block rounded-[4px] border-2 border-brand-500 px-3 py-1 font-head text-[14px] font-bold text-[#FF8A96]">Copying prohibited</p>
-          <p className="relative mt-2 max-w-[62ch] text-[13px] text-gray-600">The FlyDollar name, logo, pages and this certificate may not be copied or used on another site. The number is only valid together with our address.</p>
+          <p className="relative mt-5 inline-block rounded-[4px] border-2 border-brand-500 px-3 py-1 font-head text-[14px] font-bold text-red-300">Copying prohibited</p>
+          <p className="relative mt-2 max-w-[62ch] text-[13px] text-gray-600">The BNDBUX name, logo, pages and this certificate may not be copied or used on another site. The number is only valid together with our address.</p>
         </div>
       </section>
 
       <Check cfn={cert?.cfn} loading={!stats} />
 
-      <section className="mt-5 rounded-[12px] border border-line bg-[#070B18]/80 px-4 py-4 md:px-5">
+      <section className="mt-5 rounded-[12px] border border-line bg-pop px-4 py-4 md:px-5">
         <h2 className="mb-2 text-[17px] leading-tight">How to spot a copy</h2>
         {TIPS.map((t) => (
           <details key={t.q} className="group border-t border-line">
@@ -87,7 +87,7 @@ function Check({ cfn, loading }: { cfn?: string; loading: boolean }) {
     const typed = plainCfn(text);
     const host = hostOf(text);
     if (cfn && typed && typed === plainCfn(cfn)) setR({ ok: true, text: `CFN# ${cfn} is our number. A copy can show it too, so check that the address is ${SITE_HOST}.` });
-    else if (host) setR(isOfficial(host) ? { ok: true, text: `${host} is the real FlyDollar.` } : { ok: false, text: `${host} is not FlyDollar. Don't log in there.` });
+    else if (host) setR(isOfficial(host) ? { ok: true, text: `${host} is the real BNDBUX.` } : { ok: false, text: `${host} is not BNDBUX. Don't log in there.` });
     else setR({ ok: false, text: cfn ? "That is not our number or address." : "That is not our address." });
   };
   return (

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false, follow: false } };
 
 /**
- * The game page only exists for a signed-in member who has FlyDollar Credits (or a game in progress).
+ * The game page only exists for a signed-in member who has BNDBUX Credits (or a game in progress).
  * Everyone else (signed out, admins, users without credits, banned users) gets a plain 404,
  * so typing /game in the address bar shows nothing.
  */

@@ -12,7 +12,7 @@ type Ctx = {
   banned: boolean; // suspended: can't earn, chat or cash out
   flag: string; // why, when an automatic check did it: 'vpn' | 'household'
   completion: number; // Completion rate in %, for the warning
-  credits: number; // FlyDollar Credits (game)
+  credits: number; // BNDBUX Credits (game)
   gameOpen: boolean; // the game button shows only when this is true
   loading: boolean;
   refresh: () => Promise<void>;

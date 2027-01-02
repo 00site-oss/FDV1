@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Legal, { type LegalSection } from "@/components/Legal";
 
-export const metadata: Metadata = { title: "Terms of Service – FlyDollar" };
+export const metadata: Metadata = { title: "Terms of Service – BNDBUX" };
 
 /* Keep these true to how the site works. Change `updated` below when the text changes. */
 const SECTIONS: LegalSection[] = [
   { title: "Who can join", body: [
     "You must be at least 18 years old and allowed to use a service like this where you live. Joining is free.",
-    "Before your account is created you may have to pass a short quiz about how FlyDollar works. If you don't pass, you have to wait before you can try again. Welcome points for passing are given once per person.",
+    "Before your account is created you may have to pass a short quiz about how BNDBUX works. If you don't pass, you have to wait before you can try again. Welcome points for passing are given once per person.",
     "Only one account is allowed per person and per household. Give a real email address, keep your password to yourself, and tell us if you think someone else is using your account.",
   ] },
   { title: "Earning points", body: [
@@ -32,7 +32,7 @@ const SECTIONS: LegalSection[] = [
   ] },
   { title: "Bonus codes, credits and the game", body: [
     "Bonus codes can be limited to certain ranks. Each member can use a bonus code once. Codes can run out or expire. Bonus points can be cashed out.",
-    "FlyDollar Credits are only for playing the game on this site. They have no cash value and can't be turned back into points. Each game costs one credit, the result is decided by chance, and a win is not guaranteed. Don't play where games like this aren't allowed.",
+    "BNDBUX Credits are only for playing the game on this site. They have no cash value and can't be turned back into points. Each game costs one credit, the result is decided by chance, and a win is not guaranteed. Don't play where games like this aren't allowed.",
   ] },
   { title: "What isn't allowed", body: [
     [
@@ -51,22 +51,22 @@ const SECTIONS: LegalSection[] = [
   { title: "Breaking the rules", body: [
     "If you break these terms, we may remove the points involved, reject cash-outs, mute you or suspend your account. A suspended account can't open surveys and offers, chat or cash out. You can still write to Support if you think we got it wrong.",
     "If your Completion rate falls below 90%, because you often leave offerwalls before you are credited, we can deactivate (suspend) your account. You see a warning before that.",
-    "We check for VPNs, proxies and second accounts automatically when you sign up or log in, and suspend the account if we find one. If several people in your home want to use FlyDollar, ask Support first.",
-    "You can stop using FlyDollar at any time and ask us through Support to close your account. Cash out first: points in a closed account are lost.",
+    "We check for VPNs, proxies and second accounts automatically when you sign up or log in, and suspend the account if we find one. If several people in your home want to use BNDBUX, ask Support first.",
+    "You can stop using BNDBUX at any time and ask us through Support to close your account. Cash out first: points in a closed account are lost.",
   ] },
   { title: "Partner sites", body: [
     "Surveys and offers belong to independent companies with their own terms and privacy policies. We don't control them. If you buy something or start a subscription to complete an offer, that agreement is between you and that company, including cancelling it.",
   ] },
   { title: "Our responsibility", body: [
-    "We provide FlyDollar as it is. We can't promise that it will always be available, free of errors, or that there will always be surveys and offers for you.",
+    "We provide BNDBUX as it is. We can't promise that it will always be available, free of errors, or that there will always be surveys and offers for you.",
     "As far as the law allows, we are not responsible for indirect losses, or for losses caused by partner sites or payment providers. Nothing in these terms takes away rights that the law gives you and that can't be waived.",
   ] },
   { title: "Changes", body: [
-    "We may update these terms or change parts of the site. The date at the top shows the latest version. If you keep using FlyDollar after a change, the new version applies to you.",
+    "We may update these terms or change parts of the site. The date at the top shows the latest version. If you keep using BNDBUX after a change, the new version applies to you.",
   ] },
   { title: "Contact", body: ["Log in and write to us under Support in the chat panel. Support is open to every member."] },
 ];
 
 export default function Page() {
-  return <Legal href="/terms.cgi" updated="December 25, 2026" intro="These are the rules for using FlyDollar. By creating an account or using the site, you agree to them." sections={SECTIONS} />;
+  return <Legal href="/terms.cgi" updated="January 1, 2027" intro="These are the rules for using BNDBUX. By creating an account or using the site, you agree to them." sections={SECTIONS} />;
 }

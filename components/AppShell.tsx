@@ -13,6 +13,7 @@ type Props = {
   backLabel?: string;
   onBack?: () => void; // just before going back
   admin?: boolean;
+  open?: boolean; // the page brings its own boxes (Home)
   children: React.ReactNode;
 };
 
@@ -22,6 +23,7 @@ export default function AppShell({
   backLabel,
   onBack,
   admin,
+  open,
   children,
 }: Props) {
   const router = useRouter();
@@ -40,7 +42,7 @@ export default function AppShell({
   }
 
   return (
-    <Shell>
+    <Shell open={open}>
       {backLabel && (
         <button
           onClick={() => { onBack?.(); if (backHref) router.push(backHref); }}
@@ -52,7 +54,7 @@ export default function AppShell({
 
       {title && <PageTitle>{title}</PageTitle>}
 
-      <div className="animate-fadeUp">{children}</div>
+      <div className={open ? "contents" : "animate-fadeUp"}>{children}</div>
     </Shell>
   );
 }

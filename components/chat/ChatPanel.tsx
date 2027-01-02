@@ -23,10 +23,10 @@ type ChatState = Omit<ChatRes, "messages" | "removed">;
 
 const EMOJI = ["😀", "😂", "🥲", "😍", "😎", "🤔", "😅", "😭", "😡", "🥳", "👍", "👎", "👏", "🙏", "💪", "🔥", "💯", "🎉", "💰", "💸", "🪙", "🤑", "✅", "❌", "⏳", "👀", "❤️", "💙", "🚀", "⭐"];
 
-/** The FlyDollar emoji, sized like the emoji characters around it. */
+/** The BNDBUX emoji, sized like the emoji characters around it. */
 const FlyEmoji = ({ className = "" }: { className?: string }) => (
   // eslint-disable-next-line @next/next/no-img-element
-  <img src="/emoji-fly.svg" alt="FlyDollar emoji" title="FlyDollar" draggable={false} className={`inline-block h-[1.25em] w-[1.25em] object-contain align-[-0.25em] ${className}`} />
+  <img src="/mark.svg" alt="BNDBUX emoji" title="BNDBUX" draggable={false} className={`inline-block h-[1.25em] w-[1.25em] object-contain align-[-0.25em] ${className}`} />
 );
 
 /** The members' chat room. Shown inside ChatDock; it only asks for new messages while `active` (open). */
@@ -234,7 +234,7 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
                     <button
                       type="button"
                       disabled={!state.canFly}
-                      aria-label={state.canFly ? "FlyDollar emoji" : `FlyDollar emoji, unlocks at ${FLY_UNLOCK.toLocaleString()} points`}
+                      aria-label={state.canFly ? "BNDBUX emoji" : `BNDBUX emoji, unlocks at ${FLY_UNLOCK.toLocaleString()} points`}
                       onClick={() => { setText((t) => t + FLY); input.current?.focus(); }}
                       className="relative p-1.5 text-[20px] leading-none hover:bg-gray-100 disabled:cursor-not-allowed"
                     >
@@ -266,7 +266,7 @@ export default function ChatPanel({ active, tabs, close }: { active: boolean; ta
 
 /** The arrow at the end of the message box. */
 export const SendButton = ({ disabled }: { disabled: boolean }) => (
-  <button disabled={disabled} aria-label="Send" title="Send" className="flex w-11 shrink-0 items-center justify-center bg-deep text-brand-500 transition-colors hover:text-white disabled:text-gray-500">
+  <button disabled={disabled} aria-label="Send" title="Send" className="flex w-11 shrink-0 items-center justify-center bg-deep text-brand-500 transition-colors hover:text-ink disabled:text-gray-500">
     <svg viewBox="0 0 24 24" aria-hidden className="h-[19px] w-[19px]" fill="currentColor"><path d="M3 20.5 21.5 12 3 3.5v6.6l11 1.9-11 1.9z" /></svg>
   </button>
 );
@@ -289,7 +289,7 @@ function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; st
         {owner ? <svg viewBox="0 0 24 24" role="img" aria-label="Owner" className="h-[14px] w-[14px]" fill="currentColor"><path d="m12 2.5 2.9 6.3 6.9.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800L2.200 9.600l6.900-.8z" /></svg> : m.tier > 0 ? <Medal color={RANKS[m.tier - 1].color} className="h-[19px] w-[19px]" /> : null}
       </span>
       <span className={`${box} w-[34px] border-l border-t`}><Flag code={m.country} className="h-[12px] w-[17px]" /></span>
-      <p className={`min-h-[34px] min-w-0 flex-1 break-words border-l border-t border-[#4A629A] py-[6px] pl-2.5 pr-1 leading-[1.45] ${pingsMe ? "bg-gold-note/10" : ""}`}>
+      <p className={`min-h-[34px] min-w-0 flex-1 break-words border-l border-t border-[#4A629A] py-[6px] pl-2.5 pr-1 leading-[1.45] ${pingsMe ? "bg-[#C6FF4A]/10" : ""}`}>
         <button type="button" onClick={onUser} className={`mr-1.5 font-bold hover:underline ${mine ? "text-ink" : owner ? "text-brand-500" : nameColor(m.user_id)}`}>{m.name}</button>
         {m.chatRole === "mod" && <span className="mr-1.5 text-[12px] font-semibold text-gold">Mod</span>}
         {staff && m.muted && <span className="mr-1.5 text-[12px] text-gray-600">(muted)</span>}
@@ -302,7 +302,7 @@ function Row({ m, mine, staff, onUser, meName }: { m: ChatMsg; mine: boolean; st
 const NAME_COLORS = ["text-[#8CC8FF]", "text-[#8FE0B8]", "text-[#D9B0FF]", "text-[#FFBE85]", "text-[#7FDCE0]", "text-[#FFADC8]", "text-[#DDD98A]"];
 export const nameColor = (id: number) => NAME_COLORS[id % NAME_COLORS.length];
 
-/** Makes @mentions stand out and draws the FlyDollar emoji. */
+/** Makes @mentions stand out and draws the BNDBUX emoji. */
 function highlight(body: string) {
   return body.split(/(:fly:|@[\p{L}\p{N}_.\-]{2,40})/gu).map((part, i) =>
     part === FLY ? <FlyEmoji key={i} />

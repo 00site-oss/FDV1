@@ -47,7 +47,7 @@ export const POST = route(async (req, _ctx, user) => {
       if (a.active) throw new HttpError(409, "Finish your current game first.");
       if (!a.open) throw new HttpError(404, "Not found.");
       const { sequence, prize } = drawSequence(await settings(q));
-      await q("INSERT INTO credit_ledger (user_id, delta, reason, kind) VALUES ($1, -1, 'Played the FlyDollar game', 'game')", [user.id]);
+      await q("INSERT INTO credit_ledger (user_id, delta, reason, kind) VALUES ($1, -1, 'Played the BNDBUX game', 'game')", [user.id]);
       await q("INSERT INTO game_plays (user_id, sequence, prize_points) VALUES ($1, $2, $3)", [user.id, JSON.stringify(sequence), prize]);
       return;
     }
@@ -69,7 +69,7 @@ export const POST = route(async (req, _ctx, user) => {
       await q("UPDATE game_plays SET picks = $2, status = $3, finished_at = now() WHERE id = $1", [p.id, JSON.stringify(picks), won ? "won" : "lost"]);
       if (won)
         await q("INSERT INTO points_ledger (user_id, delta, reason, kind) VALUES ($1, $2, $3, 'game')", [
-          user.id, p.prize_points, `FlyDollar game win: 3× ${picks[0].symbol}`,
+          user.id, p.prize_points, `BNDBUX game win: 3× ${picks[0].symbol}`,
         ]);
       return;
     }

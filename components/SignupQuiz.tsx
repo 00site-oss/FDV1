@@ -28,7 +28,7 @@ export function QuizWindow({ quiz, note, error, busy, onFinish, onClose }: { qui
             const on = answers[q.id] === o.id;
             return (
               <label key={o.id} className={`flex min-h-[46px] cursor-pointer items-center gap-3 rounded-[6px] border px-3.5 py-2.5 leading-snug transition-colors focus-within:border-gold ${on ? "border-gold bg-panel-on" : "border-line bg-deep hover:border-field"}`}>
-                <input type="radio" name={q.id} checked={on} onChange={() => setAnswers({ ...answers, [q.id]: o.id })} className="h-4 w-4 shrink-0 accent-[#E8CB85]" />
+                <input type="radio" name={q.id} checked={on} onChange={() => setAnswers({ ...answers, [q.id]: o.id })} className="h-4 w-4 shrink-0 accent-[#1246E0]" />
                 {o.text}
               </label>
             );
@@ -54,7 +54,7 @@ export function QuizWindow({ quiz, note, error, busy, onFinish, onClose }: { qui
 export function QuizResultWindow({ r, passed, points = 0, need = 0, wait, onDone }: { r: QuizResult; passed: boolean; points?: number; need?: number; wait?: string; onDone: () => void }) {
   return (
     <Dialog label={passed ? "Quiz passed" : "Quiz not passed"}>
-      <h2 className="text-[20px] leading-tight">{passed ? "You passed. Welcome to FlyDollar!" : "Not enough right answers"}</h2>
+      <h2 className="text-[20px] leading-tight">{passed ? "You passed. Welcome to BNDBUX!" : "Not enough right answers"}</h2>
       <p className="mt-2 text-gray-700">
         {r.score} of {r.total} right{passed ? "." : `, you needed ${need}.`} {!passed && (wait ? `You can try again in ${wait}.` : "You can try again now.")}
       </p>
@@ -67,7 +67,7 @@ export function QuizResultWindow({ r, passed, points = 0, need = 0, wait, onDone
             <li key={x.text} className="py-3">
               <p className="font-semibold">{x.text}</p>
               <p className={`mt-1 ${x.right ? "text-gold" : "text-ink"}`}>{x.right ? "Right: " : "Right answer: "}{x.answer}</p>
-              {!x.right && <p className="text-[13px] text-[#FF8A96]">You chose: {x.yours}</p>}
+              {!x.right && <p className="text-[13px] text-red-300">You chose: {x.yours}</p>}
               {x.explain && <p className="mt-1 text-[13px] text-gray-600">{x.explain}</p>}
             </li>
           ))}

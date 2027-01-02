@@ -51,7 +51,7 @@ export default function Offerwalls({ act, tick }: SectionProps) {
         </form>
       )}
       {walls && walls.some(live) && !walls.some((w) => live(w) && !w.min_tier) && (
-        <p role="alert" className="mb-3 text-[14px] text-[#FFC76B]">New members have no rank, so they can&apos;t open any partner or earn now. Set at least one to Everyone.</p>
+        <p role="alert" className="mb-3 text-[14px] text-amber-300">New members have no rank, so they can&apos;t open any partner or earn now. Set at least one to Everyone.</p>
       )}
       {!walls ? <Loading /> : (
         <ul className={list}>
@@ -104,7 +104,7 @@ export default function Offerwalls({ act, tick }: SectionProps) {
                     <button type="button" className={btn2} aria-expanded={open === w.id} onClick={() => setOpen(open === w.id ? null : w.id)}>{open === w.id ? "Close" : "Settings"}</button>
                   </div>
                   {(noSecret || !w.app_id) && (
-                    <p className="w-full text-[13px] text-[#FFC76B]">
+                    <p className="w-full text-[13px] text-amber-300">
                       {noSecret ? "Secret key missing: points from this partner are refused until you add it in Settings." : "App id missing: add it in Settings."}
                     </p>
                   )}
@@ -122,7 +122,7 @@ export default function Offerwalls({ act, tick }: SectionProps) {
 function WallLogo({ w }: { w: Wall }) {
   const [broken, setBroken] = useState("");
   return (
-    <span className="flex h-9 w-[116px] items-center">
+    <span className="fd-dark flex h-9 w-[116px] items-center rounded-[6px] bg-pop px-2">
       {w.logo && broken !== w.logo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={w.logo} alt="" onError={() => setBroken(w.logo)} className="max-h-[28px] max-w-full object-contain object-left" style={w.logo_dark ? { filter: "invert(1) hue-rotate(180deg)" } : undefined} />

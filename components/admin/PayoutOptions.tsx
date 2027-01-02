@@ -86,11 +86,11 @@ function Form({ start, act, submit, saved, onSave, onCancel, onDelete }: {
           <label className={label}>
             Type
             <select className={`${input} mt-1`} value={f.kind} onChange={(e) => put(e.target.value === "credits"
-              ? { kind: "credits", name: f.name || "FlyDollar Credits", logo: "flycredits", min_points: f.points_per_credit }
+              ? { kind: "credits", name: f.name || "BNDBUX Credits", logo: "flycredits", min_points: f.points_per_credit }
               : { kind: e.target.value as Draft["kind"], logo: f.logo === "flycredits" ? "" : f.logo })}>
               <option value="payout">Payout you send by hand (PayPal, crypto)</option>
               <option value="giftcard">Instant gift card (claim codes)</option>
-              {!saved && <option value="credits">FlyDollar Credits (for the game)</option>}
+              {!saved && <option value="credits">BNDBUX Credits (for the game)</option>}
             </select>
           </label>
         )}
