@@ -69,7 +69,7 @@ export default function MemberHome() {
           <div className="mt-3 grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3">
             {open.map((w) => <EarnTile key={w.slug} w={w} href={wallHref(w)} />)}
             {gameOpen && !banned && (
-              <EarnTile w={{ slug: "game", name: "BNDBUX Credits game", category: "bonus", logo: "/credits-logo-white.svg", is_new: credits > 0 }} href="/game.cgi" caption="Play the game" />
+              <EarnTile w={{ slug: "game", name: "BNDBUX Credits game", category: "bonus", logo: "/credits-logo.svg", is_new: credits > 0 }} href="/game.cgi" caption="Play the game" />
             )}
             <BonusCode disabled={banned} />
             {sorted.filter((w) => !w.paused && w.locked).map((w) => <EarnTile key={w.slug} w={w} />)}

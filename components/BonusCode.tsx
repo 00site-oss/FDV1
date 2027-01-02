@@ -49,13 +49,13 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
   return (
     <>
       <EarnTile
-        w={{ slug: "bonus", name: "Bonus code", category: "bonus", logo: "/logo-white.svg", is_new: !!info?.available && !disabled }}
+        w={{ slug: "bonus", name: "Bonus code", category: "bonus", logo: "/logo.svg", is_new: !!info?.available && !disabled }}
         caption={info?.from ? `Bonus code, from ${info.from} rank` : "Bonus code"}
         onClick={disabled || !info?.allowed ? undefined : start}
       />
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1540]/80 p-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#060A16]/80 p-4" onClick={() => setOpen(false)}>
           <div
             role="dialog" aria-modal="true" aria-label="Redeem bonus code"
             className="relative w-full max-w-[420px] rounded-[10px] border border-line bg-pop p-5"

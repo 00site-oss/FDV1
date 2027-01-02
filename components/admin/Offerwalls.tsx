@@ -122,7 +122,7 @@ export default function Offerwalls({ act, tick }: SectionProps) {
 function WallLogo({ w }: { w: Wall }) {
   const [broken, setBroken] = useState("");
   return (
-    <span className="fd-dark flex h-9 w-[116px] items-center rounded-[6px] bg-pop px-2">
+    <span className="flex h-9 w-[116px] items-center rounded-[6px] bg-pop px-2">
       {w.logo && broken !== w.logo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={w.logo} alt="" onError={() => setBroken(w.logo)} className="max-h-[28px] max-w-full object-contain object-left" style={w.logo_dark ? { filter: "invert(1) hue-rotate(180deg)" } : undefined} />

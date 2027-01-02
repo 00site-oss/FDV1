@@ -20,7 +20,7 @@ export function PayoutChips() {
           key={m.id}
           href={user ? `/wallet.cgi?option=${m.id}` : "/signup.cgi"}
           title={`${m.name}, from ${m.from.toLocaleString()} points`}
-          className="flex h-9 max-w-full items-center overflow-hidden rounded-[6px] border border-line bg-white px-2 transition-colors hover:border-gold"
+          className="flex h-9 max-w-full items-center overflow-hidden rounded-[6px] border border-line bg-deep px-2 transition-colors hover:border-gold"
         >
           <PayoutBadge name={m.name} logo={m.logo} className="!h-auto !w-auto max-w-[130px] !gap-1.5 !border-0 !bg-transparent !px-0 [&_.font-bold]:!text-[13px] [&_img]:!max-h-[20px] [&_[aria-hidden]]:!h-[18px] [&_[aria-hidden]]:!w-[18px]" />
         </Link>

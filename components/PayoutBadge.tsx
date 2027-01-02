@@ -2,7 +2,7 @@
 import React from "react";
 import { resolveLogo, subLabel } from "@/lib/payoutLogos";
 
-/** One-colour brand icon drawn in a given colour (so they all show on white). */
+/** One-colour brand icon drawn in a given colour (so they all show on the dark site). */
 function Mono({ icon, color, size = 26 }: { icon: string; color: string; size?: number }) {
   const url = `url(/pay/${icon}.svg)`;
   return (
@@ -17,11 +17,11 @@ function Mono({ icon, color, size = 26 }: { icon: string; color: string; size?: 
 /** Logo card for a cash-out option (footer row, Cash Out page, admin). */
 export default function PayoutBadge({ name, logo, className = "" }: { name: string; logo?: string | null; className?: string }) {
   const d = resolveLogo(name, logo);
-  const box = `flex h-[52px] w-[136px] items-center justify-center gap-2 overflow-hidden border rounded-[6px] border-line bg-white px-2.5 ${className}`;
+  const box = `flex h-[52px] w-[136px] items-center justify-center gap-2 overflow-hidden border rounded-[6px] border-line bg-deep px-2.5 ${className}`;
 
   if (!d) return <span className={box}><span className="truncate text-[15px] font-extrabold text-ink">{name}</span></span>;
 
-  if (d.kind === "image") return <span className={box}><img src={d.url} alt={name} className="max-h-[38px] max-w-full rounded-[5px] bg-[#0B1748] object-contain px-2 py-1" /></span>;
+  if (d.kind === "image") return <span className={box}><img src={d.url} alt={name} className="max-h-[38px] max-w-full rounded-[5px] bg-transparent object-contain px-2 py-1" /></span>;
 
   if (d.kind === "flycredits")
     // eslint-disable-next-line @next/next/no-img-element

@@ -78,7 +78,7 @@ export default function NotificationBell({ className, text }: { className: strin
       <button type="button" onClick={toggle} aria-expanded={open} aria-label={unread ? `Notifications, ${unread} new` : "Notifications"} className={className}>
         {text ? `Messages (${unread})` : <span className="relative">
           <svg viewBox="0 0 24 24" aria-hidden className="h-[21px] w-[21px]" fill="currentColor"><path d="M12 2a2 2 0 0 0-2 2v.6A6.5 6.5 0 0 0 5.5 11v5L3.5 18v1h17v-1l-2-2v-5A6.5 6.5 0 0 0 14 4.6V4a2 2 0 0 0-2-2zM9.5 20a2.5 2.5 0 0 0 5 0z" /></svg>
-          {unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#FF3B52] box-content" />}
+          {unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-pop bg-[#FF3B52] box-content" />}
         </span>}
       </button>
       {open && (

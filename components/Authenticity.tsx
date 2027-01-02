@@ -29,7 +29,7 @@ export default function Authenticity() {
     <Shell>
       <PageTitle>Authenticity</PageTitle>
       {from && (
-        <p role="alert" className="mb-3 rounded-[6px] bg-[#FFD9DD] text-[#5A0A16] px-4 py-3">
+        <p role="alert" className="mb-3 rounded-[6px] bg-[#4A1626] text-[#FFC2C9] px-4 py-3">
           <b>You came from {from}. That address is not BNDBUX.</b> If it looked like our site, it is a copy: don&apos;t log in there. You are on the real site now.
         </p>
       )}

@@ -169,12 +169,12 @@ program, extend `COPIERS`. A production build opens only on the real address: fo
 
 ## Look
 
-Every page uses the same frame, `components/Shell.tsx`: white with cobalt and lime. Colours are named in `tailwind.config.ts` and their
-values are at the top of `app/globals.css`, with a second, dark set inside `.fd-dark` (chat, partner tiles, rank card). Buttons, boxes
-(`.fd-panel`), the blue menu bar (`.fd-nav`) and game squares are in the same file. Headings use Comfortaa and text uses Open Sans
-(`app/fonts`, loaded in `app/layout.tsx`). The drawing behind the pages is `public/background.svg`. The link preview is
+Every page uses the same frame, `components/Shell.tsx`: dark navy with a faint grid, blue and lime. Colours are named in
+`tailwind.config.ts` and their values are at the top of `app/globals.css`. The grid (`.fd-backdrop`), buttons, boxes (`.fd-panel`), the
+blue menu bar (`.fd-nav`) and game squares are in the same file. Headings use Comfortaa and text uses Open Sans (`app/fonts`, loaded in
+`app/layout.tsx`). On phones the header has a menu button (`components/MobileMenu.tsx`) and an account card. The link preview is
 `app/opengraph-image.jpg` (same file as `app/twitter-image.jpg`).
 
 The homepage is `components/Landing.tsx`, the members' home is `components/MemberHome.tsx`; both are made of the boxes in
-`components/Panel.tsx`. The logo is `public/logo.svg` (`logo-white.svg` on dark), the mark on its own `public/mark.svg`, and the game
-credits use `public/credits-logo.svg`.
+`components/Panel.tsx`. The logo is `public/logo.svg`, the mark on its own `public/mark.svg`, and the game credits use
+`public/credits-logo.svg`.

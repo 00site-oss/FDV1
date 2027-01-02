@@ -12,7 +12,7 @@ export default function AccountAlerts() {
   return (
     <>
       {banned && (
-        <div role="alert" className="bg-[#FFD9DD] px-4 py-3 text-[#5A0A16] md:px-5">
+        <div role="alert" className="bg-[#4A1626] px-4 py-3 text-[#FFC2C9] md:px-5">
           <b>Your account is suspended.</b>{" "}
           {flag === "vpn" ? "We noticed a VPN or proxy when you logged in. " : flag === "household" ? "Another account already uses your home internet connection. " : ""}
           You can&apos;t earn, chat or cash out. If this is a mistake,{" "}
@@ -21,7 +21,7 @@ export default function AccountAlerts() {
       )}
 
       {member && !banned && completion <= COMPLETION_WARN && (
-        <div role="alert" className={`px-4 py-2.5 text-[14px] text-ink md:px-5 ${completion < COMPLETION_MIN ? "bg-[#FFD9DD]" : "bg-[#FFF1CC]"}`}>
+        <div role="alert" className={`px-4 py-2.5 text-[14px] text-ink md:px-5 ${completion < COMPLETION_MIN ? "bg-[#4A1626]" : "bg-[#3A2C0C]"}`}>
           <b className={completion < COMPLETION_MIN ? "text-red-300" : "text-amber-300"}>Your Completion rate is {completion}%.</b>{" "}
           {completion < COMPLETION_MIN ? `It is below ${COMPLETION_MIN}%, so your account can be deactivated.` : `Below ${COMPLETION_MIN}% your account can be deactivated.`}{" "}
           Stay in the offerwall until you&apos;re credited to raise it.

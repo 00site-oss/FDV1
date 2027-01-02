@@ -46,7 +46,7 @@ function Body({ p }: { p: Profile }) {
   return (
     <div className="space-y-4">
       <section className="flex items-center gap-4 md:gap-6">
-        <div aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-600 font-head text-[25px] font-bold text-white">{initial}</div>
+        <div aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-600 font-head text-[25px] font-bold text-[#E6EDFF]">{initial}</div>
         <div className="min-w-0">
           <h1 className="break-words text-[22px] leading-tight">{name}</h1>
           <p className="mt-0.5 break-all text-[14px] text-gray-700">{p.user.email}</p>

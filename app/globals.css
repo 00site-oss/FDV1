@@ -2,18 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --bg: #FFFFFF; --deep: #F3F6FF; --panel: rgba(255,255,255,.92); --paneldark: #F7F9FF; --panelon: #DFE8FF; --pop: #FFFFFF; --line: rgba(18,70,224,.18); --seam: #BFCDF6; --field: #8494C4; --ink: #0B1233; --gold: #1246E0; --note: #C6FF4A; --pine: #E8EEFF; --link: #1246E0; --action: #1246E0; --g50: rgba(18,70,224,.04); --g100: rgba(18,70,224,.08); --g200: rgba(18,70,224,.16); --g300: #A3B1D9; --g400: #7B89B2; --g500: #56628A; --g600: #465279; --g700: #333E63; --g800: #1E2848; --g900: #0B1233; --good: #0F7A43; --bad: #B3152A; --warn: #875000; }
-/* Dark parts on the light pages */
-.fd-dark { --bg: #0B1540; --deep: rgba(3,8,32,.45); --panel: rgba(11,21,64,.9); --paneldark: #0A1238; --panelon: #23397F; --pop: #0B1748; --line: rgba(200,212,245,.18); --seam: #3B5184; --field: #7C8DB8; --ink: #F5F7FD; --gold: #C6FF4A; --note: #C6FF4A; --pine: #0A1238; --link: #C6FF4A; --action: #2F62F0; --g50: rgba(214,224,250,.05); --g100: rgba(214,224,250,.11); --g200: rgba(200,212,245,.16); --g300: #55668F; --g400: #98A5C4; --g500: #AEBAD6; --g600: #C4CDE3; --g700: #D5DCED; --g800: #E7EBF6; --g900: #F5F7FD; --good: #8FE0B8; --bad: #FF8A96; --warn: #FFC76B; color: var(--ink); color-scheme: dark; }
+:root { --bg: #0F1529; --deep: #0B1020; --panel: #161F3C; --paneldark: #131B34; --panelon: #24356B; --pop: #18223F; --line: rgba(160,182,240,.16); --seam: #2A3A69; --field: #55689F; --ink: #DCE5FB; --gold: #C6FF4A; --note: #C6FF4A; --pine: #1B2A4F; --link: #8FB0FF; --action: #1F55EE; --g50: rgba(160,182,240,.05); --g100: rgba(160,182,240,.1); --g200: rgba(160,182,240,.16); --g300: #46568A; --g400: #8191BC; --g500: #93A3CC; --g600: #A5B4DA; --g700: #B6C3E6; --g800: #CBD6F3; --g900: #DCE5FB; --good: #86E0AE; --bad: #FF8A96; --warn: #FFC76B; }
 
-html { color-scheme: light; scroll-behavior: smooth; }
+html { color-scheme: dark; scroll-behavior: smooth; }
 html, body { height: 100%; }
 body { @apply bg-bg font-sans text-ink antialiased; }
 
 input[type="checkbox"] { accent-color: #1246E0; width: 16px; height: 16px; }
 ::placeholder { color: var(--g500); opacity: 1; }
 select option { background: var(--pop); color: var(--ink); }
-/* text fields turn their border blue instead */
+/* text fields turn their border lime instead */
 :is(a, button, summary, input[type="checkbox"]):focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -21,18 +19,18 @@ select option { background: var(--pop); color: var(--ink); }
 
 /* Buttons: lime pill for the main action, outlined for the second one */
 .fd-btn, .fd-btn-line { border-radius: 999px; font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; text-align: center; transition: background-color .15s, color .15s, border-color .15s; }
-.fd-btn { background: linear-gradient(#C9F558, #A5DC2B); border: 1px solid #7FB414; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 1px 3px rgba(11,18,51,.25); color: #0B1F66; }
+.fd-btn { background: linear-gradient(#C9F558, #A5DC2B); border: 1px solid #7FB414; box-shadow: inset 0 1px 0 rgba(240,255,200,.6), 0 1px 3px rgba(11,18,51,.25); color: #0B1F66; }
 .fd-btn:hover:not(:disabled) { background: #C6FF4A; }
 .fd-btn-line { border: 2px solid currentColor; }
-.fd-btn-line:hover:not(:disabled) { background: #1246E0; border-color: #1246E0; color: #fff; }
+.fd-btn-line:hover:not(:disabled) { background: #1246E0; border-color: #1246E0; color: #E6EDFF; }
 
-/* Every page: white with the logo's line running behind it. */
+/* Every page: dark navy with a faint grid and the logo's line running over it. */
 .fd-app { font-size: 14px; line-height: 1.45; }
-.fd-backdrop { position: fixed; inset: 0; z-index: -1; background: #fff url(/background.svg) center top / cover; }
-/* Boxes: white, rounded, thin blue frame */
-.fd-panel { border: 1px solid var(--seam); border-radius: 12px; background: linear-gradient(rgba(255,255,255,.95), rgba(246,249,255,.9)); box-shadow: 0 1px 4px rgba(18,70,224,.14); }
+.fd-backdrop { position: fixed; inset: 0; z-index: -1; background: url(/background.svg) center top / cover no-repeat, linear-gradient(90deg, #18233F 1px, transparent 1px) 50% 0 / 160px 100%, linear-gradient(#141C35 1px, transparent 1px) 0 -1px / 100% 72px, #0F1529; }
+/* Boxes: a little lighter than the page, rounded, thin blue frame */
+.fd-panel { border: 1px solid var(--seam); border-radius: 12px; background: linear-gradient(#18223F, #141C36); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 /* The blue menu bar */
-.fd-nav { border: 1px solid #0D37B8; border-radius: 9px; background: linear-gradient(#3B70F5, #1246E0 55%, #0F3DC9); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 1px 3px rgba(11,18,51,.25); color: #fff; }
+.fd-nav { border: 1px solid #2A55D0; border-radius: 9px; background: linear-gradient(#2A5CE8, #1745CC 55%, #123AAF); box-shadow: inset 0 1px 0 rgba(160,190,255,.3), 0 2px 6px rgba(0,0,0,.35); color: #E6EDFF; }
 .fd-app :is(h1, h2, h3) {  font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; }
 .fd-app :is(a, button):focus-visible { outline-offset: -3px; }
 
@@ -40,14 +38,14 @@ select option { background: var(--pop); color: var(--ink); }
 @media (max-width: 767px) { .fd-chat-open, .fd-chat-open body { overflow: hidden; } }
 
 /* Slim scrollbars for the chat */
-.fd-scroll { scrollbar-width: thin; scrollbar-color: #98A5C4 transparent; }
+.fd-scroll { scrollbar-width: thin; scrollbar-color: #46568A transparent; }
 .fd-scroll::-webkit-scrollbar { width: 8px; }
-.fd-scroll::-webkit-scrollbar-thumb { background: #98A5C4; border-radius: 8px; }
+.fd-scroll::-webkit-scrollbar-thumb { background: #46568A; border-radius: 8px; }
 
 /* BNDBUX Credits game squares */
-.fd-tile { border: 2px solid #BFCDF6; border-radius: 6px; background: #F3F6FF; transition: transform .15s ease, border-color .15s ease; }
-.fd-tile-open { background: #FFFFFF; border-color: #1246E0; }
-.fd-tile-win { background: #E9FFBF; border-color: #7FB414; }
+.fd-tile { border: 2px solid #2A3A69; border-radius: 6px; background: #0B1020; transition: transform .15s ease, border-color .15s ease; }
+.fd-tile-open { background: #24356B; border-color: #4C7DFF; }
+.fd-tile-win { background: #2F4A1C; border-color: #C6FF4A; }
 .fd-flip { animation: fd-flip .35s ease-out; }
 @keyframes fd-flip { from { transform: rotateY(90deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 

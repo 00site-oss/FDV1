@@ -34,11 +34,11 @@ export default function RankBar({ score }: { score: number }) {
         return (
           <div key={r.name} className="absolute top-1/2" style={{ left: `${SPOTS[i]}%` }}>
             {gem ? (
-              <span className={`absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 ${done ? "border-white bg-[#FFE3C2]" : "border-[#2C3C62] bg-[#131F3C]"}`}>
+              <span className={`absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 ${done ? "border-pop bg-[#FFE3C2]" : "border-[#2C3C62] bg-[#131F3C]"}`}>
                 <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5">{gem.parts.map((d, j) => <path key={d} d={d} fill={(done ? gem.on : gem.off)[j]} />)}</svg>
               </span>
             ) : (
-              <span className={`absolute h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[5px] ${done ? "border-white bg-[#F58A2E]" : "border-[#4A5C88] bg-[#131F3C]"}`} />
+              <span className={`absolute h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[5px] ${done ? "border-pop bg-[#F58A2E]" : "border-[#4A5C88] bg-[#131F3C]"}`} />
             )}
             <span className="absolute top-[27px] -translate-x-1/2 whitespace-nowrap text-center leading-[1.25]">
               <b className="block font-head text-[15px] font-bold tabular-nums">{r.at}</b>

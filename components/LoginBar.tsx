@@ -29,13 +29,13 @@ export default function LoginBar() {
       setBusy(false);
     }
   };
-  const field = "h-[26px] w-[92px] lg:w-[118px] rounded-[3px] border border-field bg-white px-1.5 text-[13px] text-ink outline-none focus:border-gold";
-  const btn = "inline-flex h-[26px] items-center rounded-[4px] border border-field bg-gradient-to-b from-white to-[#E3E8F5] px-2.5 text-[13px] font-semibold hover:to-white disabled:opacity-60";
+  const field = "h-[26px] w-[92px] lg:w-[118px] rounded-[3px] border border-field bg-deep px-1.5 text-[13px] text-ink outline-none focus:border-gold";
+  const btn = "inline-flex h-[26px] items-center rounded-[4px] border border-field bg-gradient-to-b from-panel-on to-pine px-2.5 text-[13px] font-semibold hover:to-panel-on disabled:opacity-60";
   return (
     <>
-      <div className="flex gap-2 md:hidden">
-        <Link href="/login.cgi" className={`${btn} !h-10 !px-4`}>Login</Link>
-        <Link href="/signup.cgi" className={`${btn} !h-10 !px-4`}>Register</Link>
+      <div className="mb-2 flex gap-2 md:hidden">
+        <Link href="/login.cgi" className={`${btn} !h-11 flex-1 justify-center !text-[15px]`}>Login</Link>
+        <Link href="/signup.cgi" className={`${btn} !h-11 flex-1 justify-center !text-[15px]`}>Register</Link>
       </div>
       <div className="hidden md:block">
         <form onSubmit={submit} className="fd-panel flex items-center gap-1.5 px-2.5 lg:gap-2 py-1.5 text-[13px]">
