@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Legal, { type LegalSection } from "@/components/Legal";
 
-export const metadata: Metadata = { title: "Privacy Policy – FlyDollar" };
+export const metadata: Metadata = { title: "Privacy Policy – BNDBUX" };
 
 /* Keep this true to the code: what is stored (lib/db.ts), what partners get (the wall links in
    Admin → Offerwalls) and what members see (app/api/logs, app/api/chat). Change `updated` below when the text changes. */
@@ -10,7 +10,7 @@ const SECTIONS: LegalSection[] = [
     [
       "Account: your email address, your name if you give one, and your password. The password is stored only in a scrambled (hashed) form that we can't read.",
       "Country: worked out from your internet connection. It decides which cash-out options you see.",
-      "Earnings: the surveys and offers you complete, your points, bonus codes and games. While you have a partner's page open on FlyDollar, we note which one it is and whether you go back early, to work out your rank.",
+      "Earnings: the surveys and offers you complete, your points, bonus codes and games. While you have a partner's page open on BNDBUX, we note which one it is and whether you go back early, to work out your rank.",
       "Cash-outs: the option you choose and the payment details you enter, such as a PayPal email or wallet address. For instant gift cards, which claim code you received.",
       "Messages: what you write in chat and to Support, the pictures and PDFs you send to Support, and when you last had the chat open.",
       "Internet connection: the IP address you use (for IPv6, the first half), kept for up to 90 days, and whether it belongs to a VPN, a home or a mobile network. We use this to find VPNs and second accounts.",
@@ -58,11 +58,11 @@ const SECTIONS: LegalSection[] = [
   { title: "Security", body: [
     "We protect your information with encrypted connections and hashed passwords, and only the site team can open the admin area. No website can promise perfect security, so please use a password you don't use anywhere else.",
   ] },
-  { title: "Age", body: ["FlyDollar is only for people aged 18 or over. If we learn that someone younger has an account, we'll close it."] },
+  { title: "Age", body: ["BNDBUX is only for people aged 18 or over. If we learn that someone younger has an account, we'll close it."] },
   { title: "Changes", body: ["If we change this policy, we'll update this page and the date at the top."] },
   { title: "Contact", body: ["For any privacy question or request, log in and write to us under Support in the chat panel."] },
 ];
 
 export default function Page() {
-  return <Legal href="/privacy.cgi" updated="December 25, 2026" intro="This page explains what FlyDollar knows about you, why, and who else sees it." sections={SECTIONS} />;
+  return <Legal href="/privacy.cgi" updated="January 1, 2027" intro="This page explains what BNDBUX knows about you, why, and who else sees it." sections={SECTIONS} />;
 }

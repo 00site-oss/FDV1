@@ -121,10 +121,10 @@ CREATE TABLE IF NOT EXISTS bonus_redemptions (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (code_id, user_id)
 );
--- What a code gives: 'points' (balance) or 'credits' (FlyDollar Credits for the in-site game).
+-- What a code gives: 'points' (balance) or 'credits' (BNDBUX Credits for the in-site game).
 ALTER TABLE bonus_codes ADD COLUMN IF NOT EXISTS reward TEXT NOT NULL DEFAULT 'points';
 
--- FlyDollar Credits: a separate balance, only from credit codes, spent 1 per game.
+-- BNDBUX Credits: a separate balance, only from credit codes, spent 1 per game.
 CREATE TABLE IF NOT EXISTS credit_ledger (
   id          SERIAL PRIMARY KEY,
   user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -280,7 +280,7 @@ CREATE TABLE IF NOT EXISTS payout_methods (
 );
 -- the admin sets any minimum per option (older databases had a fixed 1,000 floor)
 ALTER TABLE payout_methods DROP CONSTRAINT IF EXISTS payout_methods_min_points_check;
--- kind 'credits' = users swap points for FlyDollar Credits (game); delivered as a personal redeem code when the admin approves
+-- kind 'credits' = users swap points for BNDBUX Credits (game); delivered as a personal redeem code when the admin approves
 ALTER TABLE payout_methods ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'payout';
 ALTER TABLE payout_methods ADD COLUMN IF NOT EXISTS points_per_credit INT NOT NULL DEFAULT 1000;
 

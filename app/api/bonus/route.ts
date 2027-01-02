@@ -55,7 +55,7 @@ export const POST = route(async (req, _ctx, user) => {
       if (u?.banned) throw new HttpError(403, SUSPENDED);
       const [c] = await q("SELECT * FROM bonus_codes WHERE code = $1 FOR UPDATE", [code]);
       if (!c || !c.enabled || (c.user_id && c.user_id !== user.id)) throw new HttpError(404, "That code doesn't exist.");
-      // codes made for one member (their own FlyDollar Credits) work with any rank
+      // codes made for one member (their own BNDBUX Credits) work with any rank
       if (!c.user_id && (await rankFor(user.id, q)).tier < from) throw new HttpError(403, `Bonus codes open from ${RANKS[from - 1].name} rank. See your rank in your Profile.`);
       if (c.expires_at && new Date(c.expires_at) <= new Date()) throw new HttpError(410, "That code has expired.");
       const [done] = await q("SELECT 1 FROM bonus_redemptions WHERE code_id = $1 AND user_id = $2", [c.id, user.id]);

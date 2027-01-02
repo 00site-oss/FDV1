@@ -1,6 +1,6 @@
 import AppShell from "@/components/AppShell";
-import RetroHome from "@/components/retro/RetroHome";
+import MemberHome from "@/components/MemberHome";
 
-export default function EarnPage() {
-  return <AppShell bare><RetroHome /></AppShell>;
+export default function HomePage() {
+  return <AppShell open><MemberHome /></AppShell>;
 }

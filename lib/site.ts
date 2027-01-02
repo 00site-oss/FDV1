@@ -5,7 +5,7 @@ const DOMAIN = SITE_HOST.replace(/^www\./, "");
 
 const under = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
 
-/** Is this FlyDollar's own address? "fdollar.site.example.com" and look-alikes are not. */
+/** Is this BNDBUX's own address? "fdollar.site.example.com" and look-alikes are not. */
 export const isOfficial = (host: string) => under(host.toLowerCase(), DOMAIN) || under(host.toLowerCase(), "fdollar.site");
 
 /** The host of whatever someone typed or pasted ("fdollar.site/login", "https://…"), or null when it isn't an address. */

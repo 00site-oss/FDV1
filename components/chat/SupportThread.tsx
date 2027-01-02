@@ -124,7 +124,7 @@ export default function SupportThread({ path, other, staff = false, active = tru
             const mine = m.from_staff === staff;
             return (
               <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end bg-[#2F4A8C]" : "self-start bg-panel-on"}`}>
-                <b className="block text-[13px]">{mine ? "You" : staff ? other : "FlyDollar support"}</b>
+                <b className="block text-[13px]">{mine ? "You" : staff ? other : "BNDBUX support"}</b>
                 {m.body}
                 {m.file && <Attachment file={m.file} onLoad={down} />}
               </div>

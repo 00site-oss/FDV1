@@ -1,4 +1,4 @@
-# FlyDollar
+# BNDBUX
 
 Rewards site: users sign up, earn points by taking surveys and completing offers on offerwalls
 (TimeWall and CPX Research to start, more can be added from the admin panel), chat with other members,
@@ -119,12 +119,12 @@ date when you change what is stored, shared or allowed.
 
 ## Signed-in pages
 
-`components/Shell.tsx` is the frame around every page. Members see: header with menu, avatar,
-log out and balance, the LIVE activity line, the page, and a footer with the cash-out options. On phones the menu is fixed to the bottom. Chat and support open on the right side of every page: hover the Chat tab on computers, press Chat in the bottom menu on phones.
+`components/Shell.tsx` is the frame around every page. Members see: header with messages, balance and
+log out, the menu bar, the LIVE activity line, the page, and a footer with the cash-out options. On phones the menu is fixed to the bottom. Chat and support open on the right side of every page: hover the Chat tab on computers, press Chat in the bottom menu on phones.
 
 - **Member card**: pressing an avatar or name in chat opens rank and stats (`components/chat/MemberCard.tsx`, `app/api/members/[id]`), with
   Reply, Delete and Mute where allowed. Members can hide it with **Hide my profile** in their Profile, which also shortens their name in LIVE.
-- **Chat**: the FlyDollar emoji (`public/emoji-fly.svg`) unlocks at 1,000 points from surveys and offers. Change it in
+- **Chat**: the BNDBUX emoji (`public/mark.svg`) unlocks at 1,000 points from surveys and offers. Change it in
   `lib/chatEmoji.ts`.
 - **Support**: members write from the Support side of the chat panel (also when chat is locked or they are
   suspended). Answer in **Admin → Support**; members get a notification. Both sides
@@ -169,15 +169,12 @@ program, extend `COPIERS`. A production build opens only on the real address: fo
 
 ## Look
 
-Every page uses the same frame, `components/Shell.tsx`. Colours are named in `tailwind.config.ts`; buttons, the page
-look (`.fd-app`) and game squares are in `app/globals.css`. Headings use Montserrat and text uses Open Sans (`app/fonts`,
-loaded in `app/layout.tsx`). The picture
-`public/background.webp` fills the whole screen and every panel is see-through navy over it, so change a panel's `rgba` in
-`tailwind.config.ts` to make it lighter or darker. The link preview is `app/opengraph-image.jpg`
-(same file as `app/twitter-image.jpg`).
+Every page uses the same frame, `components/Shell.tsx`: white with cobalt and lime. Colours are named in `tailwind.config.ts` and their
+values are at the top of `app/globals.css`, with a second, dark set inside `.fd-dark` (chat, partner tiles, rank card). Buttons, boxes
+(`.fd-panel`), the blue menu bar (`.fd-nav`) and game squares are in the same file. Headings use Comfortaa and text uses Open Sans
+(`app/fonts`, loaded in `app/layout.tsx`). The drawing behind the pages is `public/background.svg`. The link preview is
+`app/opengraph-image.jpg` (same file as `app/twitter-image.jpg`).
 
-The Earn page (`/home.cgi`) is the exception: it has its own 2009-style frame, `components/retro/RetroHome.tsx`, with its look in
-`retro.module.css` next to it and its pictures in `public/retro`.
-
-The homepage is `components/Landing.tsx`. The logo mark on its own (homepage, log in, 404) is `public/mark.svg`.
-The logo comes from `public/logo.png` (transparent PNG). Replace that file to change it.
+The homepage is `components/Landing.tsx`, the members' home is `components/MemberHome.tsx`; both are made of the boxes in
+`components/Panel.tsx`. The logo is `public/logo.svg` (`logo-white.svg` on dark), the mark on its own `public/mark.svg`, and the game
+credits use `public/credits-logo.svg`.

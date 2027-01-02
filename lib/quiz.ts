@@ -19,16 +19,16 @@ const Q = (id: string, text: string, options: string[], correct: number, explain
 
 /** Used until the admin saves their own version. */
 const DEFAULT_QUESTIONS: Question[] = [
-  Q("quizfree", "Is FlyDollar free to join and use?", ["No, there is a monthly fee", "Yes, joining and completing surveys and offers is completely free", "Only the first week is free", "You need a credit card to start"], 1,
+  Q("quizfree", "Is BNDBUX free to join and use?", ["No, there is a monthly fee", "Yes, joining and completing surveys and offers is completely free", "Only the first week is free", "You need a credit card to start"], 1,
     "Joining, taking surveys, and completing offers is free. No credit card is required."),
   Q("quizworth", "How much is 1,000 points worth?", ["$0.10", "$0.50", "$1.00", "$5.00"], 2, "1,000 points = $1.00."),
   Q("quizmin", "What is the minimum number of points needed to cash out?", ["100 points", "250 points", "1,000 points", "5,000 points"], 1,
     "You can cash out starting from 250 points (e.g. Litecoin from $0.25 / 250 points). Amazon gift cards start from $2.00 (2,000 points)."),
-  Q("quizearn", "How do you mainly earn points on FlyDollar?", ["By inviting friends only", "By completing surveys, trying apps and games, and finishing offers and tasks", "By watching long videos every day", "By depositing money first"], 1,
+  Q("quizearn", "How do you mainly earn points on BNDBUX?", ["By inviting friends only", "By completing surveys, trying apps and games, and finishing offers and tasks", "By watching long videos every day", "By depositing money first"], 1,
     "You earn by finishing surveys and offers from partners such as CPX Research (paid surveys), TimeWall (tasks, offers and quick jobs), and BitcoTasks (offers)."),
   Q("quizwhen", "When do points usually appear in your account?", ["Only at the end of the month", "Automatically once the partner confirms you completed the offer (usually within minutes)", "After you contact support", "Only after you reach 5,000 points"], 1,
     "Points are added automatically as soon as the partner confirms completion. Sometimes it can take longer. Partners can reverse points in cases of fraud or invalid answers."),
-  Q("quizwho", "Who can join FlyDollar?", ["Anyone of any age", "Users 18 years or older", "Only people in the USA", "Only users with a bank account"], 1,
+  Q("quizwho", "Who can join BNDBUX?", ["Anyone of any age", "Users 18 years or older", "Only people in the USA", "Only users with a bank account"], 1,
     "By joining you confirm you are 18 or over and agree to the Terms of Service and Privacy Policy."),
   Q("quizpaid", "How are cash-outs handled, other than instant gift cards?", ["Instantly and automatically", "They are checked and paid by hand", "Only once a year", "Through a third-party app only"], 1,
     "Go to the Cash out section, choose an available option, enter the payment details, and the request is checked and paid manually. Only gift cards marked Instant give you the code right away."),

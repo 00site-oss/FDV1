@@ -38,7 +38,7 @@ export default function MemberRecords() {
     setMsg(null);
     try {
       const r = await api<{ credits: number }>("/api/bonus", { body: { code } });
-      setMsg({ ok: true, text: `+${r.credits.toLocaleString()} FlyDollar Credits added. The game is ready.` });
+      setMsg({ ok: true, text: `+${r.credits.toLocaleString()} BNDBUX Credits added. The game is ready.` });
       await Promise.all([load(), refresh()]);
     } catch (e) {
       setMsg({ ok: false, text: (e as Error).message });
@@ -86,7 +86,7 @@ export default function MemberRecords() {
                       {x.note && <span className="break-words text-[13px] text-gray-500 max-sm:mt-1 max-sm:block sm:ml-2">{x.note}{x.tx_url && <> <a href={x.tx_url} target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:underline">Transaction</a></>}</span>}
                       {x.code && (
                         <span className="mt-1.5 flex flex-wrap items-center gap-2">
-                          <code className="rounded bg-black/30 px-1.5 py-0.5 break-all sm:px-2 font-mono text-[11px] font-bold text-amber-200 sm:text-[14px]">{x.code}</code>
+                          <code className="rounded bg-deep px-1.5 py-0.5 break-all sm:px-2 font-mono text-[11px] font-bold text-amber-200 sm:text-[14px]">{x.code}</code>
                           {x.code_used ? (
                             <Link href="/game.cgi" className="text-[14px] font-bold text-emerald-400 hover:underline">Redeemed. Play</Link>
                           ) : (

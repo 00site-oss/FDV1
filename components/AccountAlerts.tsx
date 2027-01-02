@@ -21,8 +21,8 @@ export default function AccountAlerts() {
       )}
 
       {member && !banned && completion <= COMPLETION_WARN && (
-        <div role="alert" className={`border-b-2 border-seam px-4 py-2.5 text-[14px] md:border-x-2 md:px-6 ${completion < COMPLETION_MIN ? "bg-[#5A1020]" : "bg-[#3A2C0C]"}`}>
-          <b className={completion < COMPLETION_MIN ? "text-[#FFB3BC]" : "text-gold"}>Your Completion rate is {completion}%.</b>{" "}
+        <div role="alert" className={`px-4 py-2.5 text-[14px] text-ink md:px-5 ${completion < COMPLETION_MIN ? "bg-[#FFD9DD]" : "bg-[#FFF1CC]"}`}>
+          <b className={completion < COMPLETION_MIN ? "text-red-300" : "text-amber-300"}>Your Completion rate is {completion}%.</b>{" "}
           {completion < COMPLETION_MIN ? `It is below ${COMPLETION_MIN}%, so your account can be deactivated.` : `Below ${COMPLETION_MIN}% your account can be deactivated.`}{" "}
           Stay in the offerwall until you&apos;re credited to raise it.
         </div>

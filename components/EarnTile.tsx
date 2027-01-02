@@ -13,7 +13,8 @@ export type EarnItem = {
   logo_dark?: boolean | null; // the logo has dark lettering: shown light so it can be read here
 };
 
-const CARD = "relative flex h-[112px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-[12px] border border-line bg-[#070B18]/90 px-4 text-center md:h-[124px]";
+/* Dark on purpose: partner logos are made for, or lightened for, a dark background. */
+const CARD = "fd-dark relative flex h-[112px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-[12px] border border-line bg-pop px-4 text-center md:h-[124px]";
 
 /** One card of the Earn page: just the logo in the middle. The whole card can be pressed. `caption` says what it is when the logo doesn't. */
 export default function EarnTile({ w, href, onClick, caption }: { w: EarnItem; href?: string; onClick?: () => void; caption?: string }) {

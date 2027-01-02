@@ -43,8 +43,8 @@ export default function Users({ act, tick }: SectionProps) {
                     {u.chat_role === "mod" && <Status tone="good">Moderator</Status>}
                   </p>
                   <p className="break-all text-[13px] text-gray-500">{u.email}, #{u.id}</p>
-                  {u.flag && <p className="text-[13px] text-[#FFC76B]">{u.flag_note}</p>}
-                  {u.completion < COMPLETION_MIN && <p className="text-[13px] text-[#FFC76B]">Completion rate {u.completion}%, below {COMPLETION_MIN}%{!u.banned && ". You can suspend this account."}</p>}
+                  {u.flag && <p className="text-[13px] text-amber-300">{u.flag_note}</p>}
+                  {u.completion < COMPLETION_MIN && <p className="text-[13px] text-amber-300">Completion rate {u.completion}%, below {COMPLETION_MIN}%{!u.banned && ". You can suspend this account."}</p>}
                 </div>
                 <dl className="grid w-full grid-cols-4 gap-x-4 sm:w-[300px]">
                   <Figure k="Balance">{num(u.balance)}</Figure>

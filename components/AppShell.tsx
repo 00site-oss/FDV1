@@ -13,7 +13,7 @@ type Props = {
   backLabel?: string;
   onBack?: () => void; // just before going back
   admin?: boolean;
-  bare?: boolean; // only the sign-in check: the page brings its own frame (the Earn page)
+  open?: boolean; // the page brings its own boxes (Home)
   children: React.ReactNode;
 };
 
@@ -23,7 +23,7 @@ export default function AppShell({
   backLabel,
   onBack,
   admin,
-  bare,
+  open,
   children,
 }: Props) {
   const router = useRouter();
@@ -41,10 +41,8 @@ export default function AppShell({
     return <div className="fd-backdrop" />;
   }
 
-  if (bare) return <>{children}</>;
-
   return (
-    <Shell>
+    <Shell open={open}>
       {backLabel && (
         <button
           onClick={() => { onBack?.(); if (backHref) router.push(backHref); }}
@@ -56,7 +54,7 @@ export default function AppShell({
 
       {title && <PageTitle>{title}</PageTitle>}
 
-      <div className="animate-fadeUp">{children}</div>
+      <div className={open ? "contents" : "animate-fadeUp"}>{children}</div>
     </Shell>
   );
 }

@@ -53,7 +53,7 @@ export const POST = route(async (req, _ctx, user) => {
   if (!text) throw new HttpError(400, "Write a message first.");
   if (text.length > 300) throw new HttpError(400, "Messages can be up to 300 characters.");
   if (text.includes(FLY) && !a.canFly)
-    throw new HttpError(403, `The FlyDollar emoji unlocks at ${FLY_UNLOCK.toLocaleString("en-US")} points from surveys and offers.`);
+    throw new HttpError(403, `The BNDBUX emoji unlocks at ${FLY_UNLOCK.toLocaleString("en-US")} points from surveys and offers.`);
   if (user.role !== "admin") {
     const recent = await one(
       "SELECT 1 FROM chat_messages WHERE user_id = $1 AND created_at > now() - interval '3 seconds'",

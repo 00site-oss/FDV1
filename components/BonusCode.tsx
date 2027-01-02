@@ -49,13 +49,13 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
   return (
     <>
       <EarnTile
-        w={{ slug: "bonus", name: "Bonus code", category: "bonus", logo: "/logo.png", is_new: !!info?.available && !disabled }}
+        w={{ slug: "bonus", name: "Bonus code", category: "bonus", logo: "/logo-white.svg", is_new: !!info?.available && !disabled }}
         caption={info?.from ? `Bonus code, from ${info.from} rank` : "Bonus code"}
         onClick={disabled || !info?.allowed ? undefined : start}
       />
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#040816]/80 p-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1540]/80 p-4" onClick={() => setOpen(false)}>
           <div
             role="dialog" aria-modal="true" aria-label="Redeem bonus code"
             className="relative w-full max-w-[420px] rounded-[10px] border border-line bg-pop p-5"
@@ -70,8 +70,8 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
                 {won.credits ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/credits-word.png" alt="FlyDollar Credits" className="mt-3 h-5 w-auto" />
-                    <p className="mt-2 text-[14px] text-gray-700">added. Use them to play the FlyDollar game.</p>
+                    <img src="/credits-logo.svg" alt="BNDBUX Credits" className="mt-3 h-5 w-auto" />
+                    <p className="mt-2 text-[14px] text-gray-700">added. Use them to play the BNDBUX game.</p>
                     <a href="/game.cgi" className="fd-btn mt-5 block w-full py-2.5 text-[15px]">Play now</a>
                   </>
                 ) : (
@@ -99,7 +99,7 @@ export default function BonusCode({ disabled = false }: { disabled?: boolean }) 
                     spellCheck={false}
                     className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] text-ink outline-none"
                   />
-                  <button disabled={busy || !code.trim()} className="h-full shrink-0 rounded-r-[8px] px-4 text-[15px] font-semibold text-gold transition-colors hover:text-white disabled:text-gray-500 disabled:opacity-70">
+                  <button disabled={busy || !code.trim()} className="h-full shrink-0 rounded-r-[8px] px-4 text-[15px] font-semibold text-gold transition-colors hover:text-ink disabled:text-gray-500 disabled:opacity-70">
                     {busy ? "Checking…" : "Redeem"}
                   </button>
                 </div>

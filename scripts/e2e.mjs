@@ -553,7 +553,7 @@ ok(await admin(`/api/chat/${modMsg.id}`, undefined, "DELETE"), "owner deletes an
 ok(await admin("/api/chat/moderate", { userId: MO, action: "unmod" }), "owner removes MOD");
 assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).status, 403, "ex-mod can't mute");
 
-// --- FlyDollar Credits + game ---
+// --- BNDBUX Credits + game ---
 {
   const gp = client(); ok(await gp("/api/auth/signup", { email: `gp${run}@t.co`, password: "secret1" }), "signup gamer");
   assert.equal((await gp("/api/game")).status, 404, "game doesn't exist for users without credits");
@@ -628,9 +628,9 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   ok(await admin("/api/admin/game", { win_pct: 20, prizes: [{ symbol: "fly", points: 1000, weight: 1 }, { symbol: "gem", points: 500, weight: 2 }, { symbol: "gold", points: 250, weight: 5 }, { symbol: "cash", points: 100, weight: 12 }] }, "PUT"), "restore defaults");
 }
 
-// --- FlyDollar Credits as a cash-out option (points → personal code → credits) ---
+// --- BNDBUX Credits as a cash-out option (points → personal code → credits) ---
 {
-  const fc = await admin("/api/admin/payout-methods", { name: "FlyDollar Credits", kind: "credits", points_per_credit: 200, min_points: 1 });
+  const fc = await admin("/api/admin/payout-methods", { name: "BNDBUX Credits", kind: "credits", points_per_credit: 200, min_points: 1 });
   ok(fc, "credits option");
   const opt = (await admin("/api/admin/payout-methods")).methods.find((m) => m.id === fc.id);
   assert.equal(opt.kind, "credits"); assert.equal(opt.points_per_credit, 200); assert.equal(opt.logo, "flycredits");
@@ -659,7 +659,7 @@ assert.equal((await mo("/api/chat/moderate", { userId: US, action: "mute" })).st
   ok(await admin(`/api/admin/payout-methods/${fc.id}`, { enabled: false }, "PATCH"), "credits option off");
 }
 
-// --- the FlyDollar emoji unlocks at 1,000 earned ---
+// --- the BNDBUX emoji unlocks at 1,000 earned ---
 {
   const f = client();
   ok(await f("/api/auth/signup", { email: `fly${run}@t.co`, password: "secret1" }), "signup fly");

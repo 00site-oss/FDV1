@@ -89,7 +89,7 @@ function CashOut() {
     if (isGift) return redeem();
     if (!m) return;
     const ask = isCredits
-      ? `Swap ${n.toLocaleString()} points for ${Number(amount).toLocaleString()} FlyDollar Credit${Number(amount) === 1 ? "" : "s"}?`
+      ? `Swap ${n.toLocaleString()} points for ${Number(amount).toLocaleString()} BNDBUX Credit${Number(amount) === 1 ? "" : "s"}?`
       : `Cash out ${n.toLocaleString()} points (${usd(Math.round(n / 10))}) via ${m.name} to ${account}?`;
     if (!confirm(ask)) return;
     setBusy(true);
@@ -140,7 +140,7 @@ function CashOut() {
                     key={x.id}
                     disabled={out}
                     onClick={() => { setMsg(null); choose(on ? null : x.id); }}
-                    className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 rounded-[8px] border-2 px-2 py-2 transition-colors ${on ? "border-gold-note bg-pine" : "border-line bg-deep enabled:hover:border-field disabled:opacity-60"}`}
+                    className={`relative flex min-h-[78px] flex-col items-center justify-center gap-0.5 rounded-[8px] border-2 px-2 py-2 transition-colors ${on ? "border-gold bg-pine" : "border-line bg-deep enabled:hover:border-field disabled:opacity-60"}`}
                   >
                     {on && <svg viewBox="0 0 24 24" aria-hidden className="absolute right-1.5 top-1.5 h-4 w-4 rounded-full bg-gold-note p-0.5 text-gold-ink" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                     <PayoutBadge name={x.name} logo={x.logo} className="!h-[38px] !w-auto max-w-full !border-0 !bg-transparent !px-0" />
@@ -173,7 +173,7 @@ function CashOut() {
             {m && isCredits && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-[14px] font-medium">
-                  How many FlyDollar Credits
+                  How many BNDBUX Credits
                   <input className={`${input} mt-1`} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="1" />
                   <span className="mt-1 block text-[14px] text-gray-500">
                     {Number(amount) > 0 ? `Costs ${n.toLocaleString()} points` : `1 credit = ${m.points_per_credit.toLocaleString()} points`}
@@ -182,8 +182,8 @@ function CashOut() {
                 </label>
                 <div className="bg-deep p-3 text-[14px] text-gray-500">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/credits-logo.png" alt="FlyDollar Credits" className="mb-2 h-7 w-auto" />
-                  Use credits to play the FlyDollar game. After the admin approves, a code appears in your Profile. Press <b className="text-ink">Redeem</b> there to add the credits.
+                  <img src="/credits-logo.svg" alt="BNDBUX Credits" className="mb-2 h-7 w-auto" />
+                  Use credits to play the BNDBUX game. After the admin approves, a code appears in your Profile. Press <b className="text-ink">Redeem</b> there to add the credits.
                 </div>
               </div>
             )}
@@ -211,7 +211,7 @@ function CashOut() {
             )}
             {m && !isGift && (
               <button disabled={busy || !can || !ready} className="fd-btn px-5 py-2.5 text-[15px] disabled:opacity-50">
-                {isCredits ? "Get FlyDollar Credits" : "Request cash out"}
+                {isCredits ? "Get BNDBUX Credits" : "Request cash out"}
               </button>
             )}
           </form>
@@ -229,7 +229,7 @@ function GiftResult({ m, r, onClose }: { m: Method; r: Gift; onClose: () => void
     return (
       <Dialog label="Declined" onClose={onClose}>
         <div className="flex">{badge}</div>
-        <h2 className="mt-4 text-[22px] leading-tight text-[#FF8A96]">Declined</h2>
+        <h2 className="mt-4 text-[22px] leading-tight text-red-300">Declined</h2>
         <p className="mt-2 text-gray-700">{r.declined} No points were taken.</p>
         {r.short
           ? <Link href="/home.cgi" className="fd-btn mt-5 block w-full py-2.5 text-center text-[15px]">Earn more points</Link>

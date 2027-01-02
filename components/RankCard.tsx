@@ -29,7 +29,7 @@ export default function RankCard({ rank, perks, walls, claim }: { rank: Rank; pe
   const now = RANKS[rank.tier - 1];
   const next = RANKS.find((r) => rank.score < r.at);
   return (
-    <section aria-label="Your rank" className="rounded-[12px] border border-line bg-[#070B18]/80 p-4 md:p-5">
+    <section aria-label="Your rank" className="fd-dark rounded-[12px] border border-line bg-pop p-4 md:p-5">
       <div className="flex items-center gap-3">
         <Medal color={now?.color ?? "#5B6C94"} className="h-9 w-9" />
         <div className="min-w-0 flex-1">

@@ -17,7 +17,7 @@ export const POST = route(async (req) => {
   if (kind === "credits" && !(rate >= 1 && rate <= 10_000_000)) throw new HttpError(400, "Points per credit must be 1 or more.");
   if (kind === "giftcard" && !(rate >= 1 && rate <= 100_000)) throw new HttpError(400, "The price in points must be from 1 to 100,000.");
   const name = String(b.name ?? "").trim().slice(0, 60);
-  const label = kind === "credits" ? "FlyDollar Credits" : String(b.field_label ?? "").trim().slice(0, 60) || "Account";
+  const label = kind === "credits" ? "BNDBUX Credits" : String(b.field_label ?? "").trim().slice(0, 60) || "Account";
   const min = Math.trunc(Number(b.min_points ?? 1000));
   if (!name) throw new HttpError(400, "Name the cash-out option, e.g. PayPal.");
   if (!(min >= 1 && min <= 100_000_000)) throw new HttpError(400, "The minimum must be a whole number of points, 1 or more.");
