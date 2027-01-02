@@ -123,8 +123,8 @@ export default function SupportThread({ path, other, staff = false, active = tru
           {msgs.map((m) => {
             const mine = m.from_staff === staff;
             return (
-              <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words px-2.5 py-1.5 ${mine ? "self-end bg-[#2F4A8C]" : "self-start bg-panel-on"}`}>
-                <b className="block text-[13px]">{mine ? "You" : staff ? other : "BNDBUX support"}</b>
+              <div key={m.id} title={new Date(m.created_at).toLocaleString()} className={`max-w-[88%] whitespace-pre-wrap break-words rounded-[16px] px-3 py-[7px] ${mine ? "self-end rounded-br-[5px] bg-brand-600 text-[#E6EDFF]" : "self-start rounded-tl-[5px] bg-[#22305C]"}`}>
+                {!mine && <b className="block text-[12px] text-brand-400">{staff ? other : "BNDBUX support"}</b>}
                 {m.body}
                 {m.file && <Attachment file={m.file} onLoad={down} />}
               </div>
@@ -142,7 +142,7 @@ export default function SupportThread({ path, other, staff = false, active = tru
           <button type="button" onClick={() => setFile(null)} className="shrink-0 text-gray-600 hover:text-gold">Remove</button>
         </p>
       )}
-      <form onSubmit={send} className="flex border-t border-line bg-deep">
+      <form onSubmit={send} className="mx-3 mb-3 mt-1 flex items-center rounded-full border border-line bg-deep pr-1 transition-colors focus-within:border-field">
         <input ref={picker} type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" aria-label="File" onChange={(e) => attach(e.target.files?.[0])} />
         <button type="button" onClick={() => picker.current?.click()} title="Send a picture or PDF" aria-label="Send a picture or PDF" className="flex w-11 shrink-0 items-center justify-center text-gray-600 transition-colors hover:text-gold">
           <ClipIcon className="h-[19px] w-[19px]" />
