@@ -51,12 +51,12 @@ export default function ChatDock() {
     <div
       onPointerEnter={(e) => { if (e.pointerType === "mouse") clearTimeout(leave.current); }}
       onPointerLeave={(e) => { if (e.pointerType !== "mouse" || pinned) return; clearTimeout(leave.current); leave.current = setTimeout(closeDock, 300); }}
-      className="pointer-events-none fixed right-0 top-[52px] z-[25] flex items-center max-md:bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-7 md:top-[88px]"
+      className="pointer-events-none fixed right-0 top-[80px] z-[25] flex items-center max-md:bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-7 md:top-[88px]"
     >
       <button
         type="button" onClick={toggleDock} aria-expanded={open} aria-label="Chat"
         onPointerEnter={(e) => { if (e.pointerType === "mouse" && !open) setDock({ open: true }); }}
-        className={`pointer-events-auto hidden flex-col items-center gap-2 rounded-l-[8px] border-2 border-r-0 border-seam px-2 py-3 font-head text-[13px] font-semibold transition-colors md:flex ${open ? "bg-[#2A4076]" : "bg-[#1246E0] hover:bg-panel-on"}`}
+        className={`pointer-events-auto hidden flex-col items-center gap-2 rounded-l-[12px] border border-r-0 border-seam px-2 py-3 font-head text-[13px] font-semibold transition-colors md:flex ${open ? "bg-[#2A4076]" : "bg-[#1246E0] hover:bg-panel-on"}`}
       >
         <NavIcon name="chat" className="h-[18px] w-[18px]" />
         <span className="[writing-mode:vertical-rl]">Chat</span>
@@ -65,7 +65,7 @@ export default function ChatDock() {
         <section
           aria-label={member ? "Chat and support" : "Chat"}
           onPointerDown={() => { clearTimeout(leave.current); setDock({ open: true, pinned: true }); }}
-          className="flex h-full w-screen flex-col border-seam bg-[#111930] text-[14px] md:w-[360px] md:border-y-2 md:border-l-2"
+          className="flex h-full w-screen flex-col overflow-hidden border-seam bg-[#111930] text-[14px] md:w-[360px] md:rounded-l-[16px] md:border-y md:border-l"
         >
           {used && (shown === "support"
             ? <SupportPanel key={user.id} active={open} tabs={tabs} close={close} />

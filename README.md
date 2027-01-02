@@ -120,7 +120,7 @@ date when you change what is stored, shared or allowed.
 ## Signed-in pages
 
 `components/Shell.tsx` is the frame around every page. Members see: header with messages, balance and
-log out, the menu bar, the LIVE activity line, the page, and a footer with the cash-out options. On phones the menu is fixed to the bottom. Chat and support open on the right side of every page: hover the Chat tab on computers, press Chat in the bottom menu on phones.
+log out, the menu bar, the LIVE activity line, the page, and a one-line footer. On phones the menu is fixed to the bottom. Chat and support open on the right side of every page: hover the Chat tab on computers, press Chat in the bottom menu on phones.
 
 - **Member card**: pressing an avatar or name in chat opens rank and stats (`components/chat/MemberCard.tsx`, `app/api/members/[id]`), with
   Reply, Delete and Mute where allowed. Members can hide it with **Hide my profile** in their Profile, which also shortens their name in LIVE.
@@ -158,7 +158,7 @@ and add a new page to `PAGES` in that file. `/api/…` has no `.cgi`, so postbac
 ## Authenticity
 
 `/authenticity.cgi` (`components/Authenticity.tsx`) shows the certificate with the number (CFN#) entered in Admin → Authenticity, a
-check for addresses and numbers, and how to spot a copy. While the number is shown, `components/CfnTag.tsx` puts a tag in the footer.
+check for addresses and numbers, and how to spot a copy. While the number is shown, `components/CfnTag.tsx` turns the footer's Authenticity link into an "Authentic site" link to the real address.
 Its link always goes to the real site, which then names the site it was pressed on. The real address is in `lib/site.ts`
 (`NEXT_PUBLIC_SITE_URL`): set that before moving to a new domain.
 

@@ -4,11 +4,10 @@ import React, { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ActivityLog from "./ActivityLog";
-import { PayoutChips } from "./Footer";
-import { Bullets, Hero, MoneyIcon, Panel, TasksIcon } from "./Panel";
+import { Hero } from "./Panel";
 import { useAuth } from "./providers/AuthProvider";
 import Shell from "./Shell";
-import { usd, useStats } from "./useStats";
+import { useStats } from "./useStats";
 
 /* Content kept true to how BNDBUX actually works. */
 
@@ -28,38 +27,30 @@ export default function Landing() {
   }, [loading, user, router]);
   const stats = useStats();
   const min = stats?.minCashout ?? 1000;
-  const partners = (c: string) => stats?.partners.filter((p) => p.category === c).map((p) => p.name).join(", ");
+  const methods = (stats?.payoutMethods ?? []).filter((m) => !m.credits).map((m) => m.name);
 
   return (
-    <Shell open landing>
+    <Shell open quiet>
       <Hero
         title="Earn Cash for Surveys & Offers"
         text="Take surveys, try apps and games, and get paid for your spare minutes."
-        facts={["1,000 points = $1", `Cash out from ${min.toLocaleString("en-US")} points`, stats?.welcomePoints ? `${stats.welcomePoints.toLocaleString()} free points for passing a short quiz` : "No credit card needed"]}
+        facts={[`Cash out from ${min.toLocaleString("en-US")} points`, stats?.welcomePoints ? `${stats.welcomePoints.toLocaleString()} free points with a short quiz` : "For ages 18 and over"]}
       >
         <Link href="/signup.cgi" className="fd-btn inline-block px-6 py-2.5 text-[17px]">Join Free →</Link>
       </Hero>
 
-      <div id="how" className="grid scroll-mt-4 gap-4 md:grid-cols-2">
-        <Panel title="Daily Tasks" icon={TasksIcon}>
-          <Bullets items={[
-            { name: "Paid surveys", text: partners("surveys") ? `share your opinion with ${partners("surveys")}` : "share your opinion" },
-            { name: "Apps and games", text: "try new ones and earn points" },
-            { name: "Offerwalls and tasks", text: partners("offers") ? `quick jobs and sign-ups from ${partners("offers")}` : "quick jobs and sign-ups" },
-            { name: "Member ranks", text: "stay active to reach Silver, Gold and Platinum" },
-            { name: "Bonus codes", text: "redeem them for extra points" },
-          ]} />
-        </Panel>
-        <Panel id="rewards" title="Easy Payouts" icon={MoneyIcon}>
-          <Bullets items={[
-            { name: "Low minimum", text: `cash out from ${min.toLocaleString("en-US")} points (${usd(Math.round(min / 10))})` },
-            { name: "Clear rate", text: "1,000 points is always $1.00" },
-            { name: "Instant gift cards", text: "cards marked Instant give you the code right away" },
-            { name: "Checked by hand", text: "other requests are reviewed before they are paid" },
-          ]} />
-          <div className="mt-3">{stats && !stats.payoutMethods.length ? <p className="text-[13px] text-gray-600">Cash-out options are coming soon.</p> : <PayoutChips />}</div>
-        </Panel>
-      </div>
+      <ol id="how" className="fd-panel grid scroll-mt-4 gap-x-6 gap-y-3 p-4 md:grid-cols-3">
+        {[
+          { t: "Join free", d: "No credit card needed." },
+          { t: "Do surveys and offers", d: "1,000 points is $1." },
+          { t: "Cash out", d: methods.length ? `With ${methods.slice(0, 3).join(", ")}${methods.length > 3 ? " and more" : ""}.` : `From ${min.toLocaleString("en-US")} points.` },
+        ].map((x, i) => (
+          <li key={x.t} id={i === 2 ? "rewards" : undefined} className="flex items-center gap-3">
+            <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-field font-head text-[15px] font-semibold text-[#9DB9FF]">{i + 1}</span>
+            <span><b className="block font-semibold">{x.t}</b><span className="text-[13px] text-gray-600">{x.d}</span></span>
+          </li>
+        ))}
+      </ol>
 
       <ActivityLog />
 

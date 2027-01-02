@@ -8,33 +8,20 @@ import AccountAlerts from "./AccountAlerts";
 import ActivityLog from "./ActivityLog";
 import BottomNav from "./BottomNav";
 import Footer from "./Footer";
-import LoginBar from "./LoginBar";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
 import NavIcon from "./NavIcon";
 import NotificationBell from "./NotificationBell";
 import { useAuth } from "./providers/AuthProvider";
 import { ADMIN_NAV, GUEST_NAV, isActive, userNav } from "./nav";
-import { usd, useStats } from "./useStats";
-
-/** Real numbers of the site, under the log in form. */
-function SiteNumbers() {
-  const s = useStats();
-  if (!s) return <p className="h-[18px]" />;
-  const n = "font-semibold text-emerald-400";
-  return (
-    <p className="text-[12px] text-gray-700 md:text-right md:text-[13px]">
-      Members: <b className={n}>{s.members.toLocaleString()}</b> • Paid: <b className={n}>{usd(s.paidCents)}</b> • Offers done: <b className={n}>{s.offersDone.toLocaleString()}</b>
-    </p>
-  );
-}
+import { usd } from "./useStats";
 
 /**
- * Frame for every page of the site: logo, log in form or account line, the blue menu bar, the LIVE line, the page and the footer.
+ * Frame for every page of the site: logo, log in links or account line, the blue menu bar, the LIVE line, the page and the footer.
  * The chat is separate (chat/ChatDock). On phones the menu moves to the bottom of the screen.
- * Pages sit in one box; with `open` they bring their own boxes. `landing` leaves the LIVE line and cash-out row to the page.
+ * Pages sit in one box; with `open` they bring their own boxes. `quiet` leaves out the LIVE line.
  */
-export default function Shell({ children, open, landing }: { children: React.ReactNode; open?: boolean; landing?: boolean }) {
+export default function Shell({ children, open, quiet }: { children: React.ReactNode; open?: boolean; quiet?: boolean }) {
   const pathname = usePath();
   const router = useRouter();
   const { user, points, logout, gameOpen } = useAuth();
@@ -59,9 +46,17 @@ export default function Shell({ children, open, landing }: { children: React.Rea
               <Logo className="w-[165px] md:w-[205px]" />
               <span className="mt-1 block text-[11px] text-[#9DB9FF] md:text-[12px]">Surveys, Offers &amp; Quick Tasks</span>
             </Link>
-            <MobileMenu items={nav} />
-            <div className="max-md:w-full md:space-y-1.5">
-              {guest ? <LoginBar /> : (
+            <div className="flex items-center gap-4 md:hidden">
+              {guest && <Link href="/login.cgi" className={link}>Log in</Link>}
+              <MobileMenu items={nav} />
+            </div>
+            <div className={guest ? "max-md:hidden" : "max-md:w-full"}>
+              {guest ? (
+                <div className="flex items-center gap-5">
+                  <Link href="/login.cgi" className={link}>Log in</Link>
+                  <Link href="/signup.cgi" className="rounded-full border border-field px-4 py-1.5 font-semibold transition-colors hover:border-gold hover:text-gold">Join free</Link>
+                </div>
+              ) : (
                 <>
                   <div className="hidden text-right leading-relaxed md:block">
                     Welcome back, <b>{name}</b>
@@ -92,7 +87,6 @@ export default function Shell({ children, open, landing }: { children: React.Rea
                   </div>
                 </>
               )}
-              {guest && <SiteNumbers />}
             </div>
           </div>
           <nav aria-label="Main" className="fd-nav mt-4 hidden gap-1 p-1.5 md:flex">
@@ -107,11 +101,11 @@ export default function Shell({ children, open, landing }: { children: React.Rea
           </nav>
         </header>
 
-        {!admin && !landing && <ActivityLog />}
+        {!admin && !quiet && <ActivityLog />}
         <div className="overflow-hidden rounded-[10px] empty:hidden"><AccountAlerts /></div>
 
         {open ? <main className="flex flex-col gap-4">{children}</main> : <main className="fd-panel p-4 md:min-h-[380px] md:p-6">{children}</main>}
-        {!admin && <Footer payouts={!landing} />}
+        {!admin && <Footer />}
       </div>
       <BottomNav />
     </div>

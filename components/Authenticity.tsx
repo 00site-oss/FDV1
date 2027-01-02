@@ -8,7 +8,7 @@ import { useStats } from "./useStats";
 
 const TIPS = [
   { q: "Look at the address", a: `The real site is always at ${SITE_HOST}. Look at the part just before the first single slash: an address such as ${SITE_HOST}.example.com belongs to someone else.` },
-  { q: "Press the tag", a: "Anyone can copy a picture or a number. Our tag has to open this page, on our address. If it opens something else, or nothing, the site is a copy." },
+  { q: "Press \"Authentic site\"", a: "It is at the bottom of every page. Anyone can copy a picture or a number, but this link has to open this page, on our address. If it opens something else, or nothing, the site is a copy." },
   { q: "Protect your password", a: "Only log in on our address. We never ask for your password in chat, by email or in a message." },
   { q: "You used a copy?", a: "Log in here and write to us under Support right away, so we can protect your account. If you use the same password anywhere else, change it there." },
   { q: "Report a copy", a: "Log in and send us its address under Support in the chat panel." },
