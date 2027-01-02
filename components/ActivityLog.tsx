@@ -34,13 +34,13 @@ export default function ActivityLog() {
 
   return (
     <section aria-label="Activity log" className="fd-panel flex h-[48px] items-center gap-2.5 overflow-hidden pr-4 text-[13px]">
-      <h2 className="flex shrink-0 items-center self-stretch border-r border-seam px-3 text-[13px] uppercase text-[#0B2C7E] md:px-4">Live:</h2>
+      <h2 className="flex shrink-0 items-center self-stretch border-r border-seam px-3 text-[13px] uppercase text-[#9DB9FF] md:px-4">Live:</h2>
       <div tabIndex={0} role="region" aria-label="Recent activity" className="no-scrollbar min-w-0 flex-1 overflow-x-auto">
         {logs && logs.length === 0 && <p className="text-gray-600">{EMPTY[show] ?? "Nothing here yet."}</p>}
         <ul className="flex gap-2 whitespace-nowrap pr-14">
           {logs?.map((l) => (
-            <li key={l.id} title={timeAgo(l.at)} className="relative flex h-10 shrink-0 items-center gap-2 overflow-hidden rounded-[8px] border border-line bg-white p-1">
-              <span aria-hidden className="relative flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[6px] bg-brand-600 font-head text-[14px] font-bold text-white">
+            <li key={l.id} title={timeAgo(l.at)} className="relative flex h-10 shrink-0 items-center gap-2 overflow-hidden rounded-[8px] border border-line bg-deep p-1">
+              <span aria-hidden className="relative flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[6px] bg-brand-600 font-head text-[14px] font-bold text-[#E6EDFF]">
                 {user ? l.name.trim().charAt(0).toUpperCase() : <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="currentColor"><circle cx="12" cy="8" r="4.2" /><path d="M4 20.500a8 8 0 0 1 16 0z" /></svg>}
               </span>
               <span className="relative">
@@ -53,7 +53,7 @@ export default function ActivityLog() {
         </ul>
       </div>
       {/* fades out at the end; a mask on this scrolling row turned black in some browsers */}
-      <span aria-hidden className="pointer-events-none relative z-10 -ml-[66px] w-14 shrink-0 self-stretch bg-gradient-to-r from-white/0 to-white" />
+      <span aria-hidden className="pointer-events-none relative z-10 -ml-[66px] w-14 shrink-0 self-stretch bg-gradient-to-r from-[#161F3C]/0 to-[#161F3C]" />
       {user && <span className="relative shrink-0 text-gray-600 hover:text-ink">
         <select value={show} onChange={(e) => setShow(e.target.value)} aria-label="Which logs to show" style={{ width: `calc(${SHOW.find(([v]) => v === show)![1].length}ch + 26px)` }} className="h-9 cursor-pointer appearance-none bg-transparent pr-5 text-right text-[13px] outline-none focus-visible:text-gold max-md:text-[16px]">
           {SHOW.map(([v, l]) => <option key={v} value={v}>{l}</option>)}

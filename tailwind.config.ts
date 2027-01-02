@@ -7,7 +7,7 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // White with cobalt and lime. The values are in app/globals.css: light ones for the pages, dark ones inside .fd-dark (chat, partner tiles, rank card).
+      // Dark navy with blue and lime. The values are at the top of app/globals.css.
       colors: {
         bg: "var(--bg)", // behind everything
         deep: "var(--deep)", // inputs, opened settings

@@ -64,7 +64,7 @@ export default function Landing() {
       <ActivityLog />
 
       <section id="faq" className="fd-panel scroll-mt-4 px-4 pb-2 pt-4">
-        <h2 className="text-[20px] leading-tight text-[#0B2C7E]">FAQ</h2>
+        <h2 className="text-[20px] leading-tight text-[#9DB9FF]">FAQ</h2>
         {FAQ.map((f) => (
           <details key={f.q} className="group border-b border-line last:border-0">
             <summary className="flex min-h-[46px] cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold hover:text-gold [&::-webkit-details-marker]:hidden">{f.q}

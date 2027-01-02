@@ -51,7 +51,7 @@ export default function ChatDock() {
     <div
       onPointerEnter={(e) => { if (e.pointerType === "mouse") clearTimeout(leave.current); }}
       onPointerLeave={(e) => { if (e.pointerType !== "mouse" || pinned) return; clearTimeout(leave.current); leave.current = setTimeout(closeDock, 300); }}
-      className="fd-dark pointer-events-none fixed right-0 top-[52px] z-[25] flex items-center max-md:bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-7 md:top-[88px]"
+      className="pointer-events-none fixed right-0 top-[52px] z-[25] flex items-center max-md:bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-7 md:top-[88px]"
     >
       <button
         type="button" onClick={toggleDock} aria-expanded={open} aria-label="Chat"
@@ -65,7 +65,7 @@ export default function ChatDock() {
         <section
           aria-label={member ? "Chat and support" : "Chat"}
           onPointerDown={() => { clearTimeout(leave.current); setDock({ open: true, pinned: true }); }}
-          className="flex h-full w-screen flex-col border-seam bg-[#0B1540] text-[14px] md:w-[360px] md:border-y-2 md:border-l-2"
+          className="flex h-full w-screen flex-col border-seam bg-[#111930] text-[14px] md:w-[360px] md:border-y-2 md:border-l-2"
         >
           {used && (shown === "support"
             ? <SupportPanel key={user.id} active={open} tabs={tabs} close={close} />
